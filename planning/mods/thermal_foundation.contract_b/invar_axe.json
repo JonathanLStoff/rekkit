@@ -1,0 +1,152 @@
+{
+  "id": "invar_axe",
+  "name": "Invar Axe",
+  "java": "Equipment Invar (tool.axe)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/invar/InvarAxe.png",
+  "durability": 450,
+  "attack_damage": 3.0,
+  "mining_speed": 7.0,
+  "mining_level": 2,
+  "enchantability": 16,
+  "repair": "thermal_foundation:invar_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "invar_axe"
+      ],
+      "name": "invar_axe loses one use when it hits a cow",
+      "level": 2,
+      "covers": [
+        "lasts 450 uses"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thermal_foundation:invar_axe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_axe"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "command": "kill @e[tag=tf_metal]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tf_metal\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "\"durability_left\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_axe"
+      ],
+      "name": "invar_axe hits a cow for at least its damage over a bare hand",
+      "level": 2,
+      "covers": [
+        "hits harder than a bare hand by its damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[tag=tf_metal]"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tf_metal\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "attack": "minecraft:cow",
+          "save": "bare"
+        },
+        {
+          "command": "kill @e[tag=tf_metal]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "give": "thermal_foundation:invar_axe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_axe"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tf_metal\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "attack": "minecraft:cow",
+          "save": "tool"
+        },
+        {
+          "expect_value": "$tool - $bare >= 3.0"
+        }
+      ]
+    }
+  ]
+}

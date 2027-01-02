@@ -1,4 +1,4 @@
-use super::terrain::{ground, key};
+use super::terrain::{column_floor, key};
 use ex::age::AgeSpec;
 use mod_api::*;
 
@@ -24,7 +24,8 @@ const STONE_DEPTH: i32 = 8;
 
 pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, random: &mut dyn FnMut(u32) -> u32) {
     let pos = chunk.pos();
-    let stone_top = ground(spec) - STONE_DEPTH;
+    let world = chunk.seed();
+    let stone_top = |x: i32, z: i32| column_floor(spec, world, x, z) - STONE_DEPTH;
     for &(id, tries, lo, hi, size) in VEINS {
         let Some(block) = key(id) else {
             continue;
@@ -33,7 +34,7 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, random: &mut dyn FnMut
             let x = pos.x * 16 + random(16) as i32;
             let z = pos.z * 16 + random(16) as i32;
             let y = lo + random((hi - lo + 1) as u32) as i32;
-            vein(chunk, block, stone_top, size, [x, y, z], random);
+            vein(chunk, block, &stone_top, size, [x, y, z], random);
         }
     }
 }
@@ -41,14 +42,14 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, random: &mut dyn FnMut
 fn vein(
     chunk: &mut dyn ChunkAccess,
     block: BlockKey,
-    stone_top: i32,
+    stone_top: &dyn Fn(i32, i32) -> i32,
     size: u32,
     start: [i32; 3],
     random: &mut dyn FnMut(u32) -> u32,
 ) {
     let mut at = start;
     for _ in 0..size {
-        if at[1] <= stone_top {
+        if at[1] <= stone_top(at[0], at[2]) {
             let state = chunk.state(block);
             chunk.set_block(at, state);
         }

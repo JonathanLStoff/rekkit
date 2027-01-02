@@ -22,15 +22,32 @@ from the Java, do not paste it. If the outline seems wrong, report it as a
 follow_up.
 Test-writer mode (step 2, a ticket whose files are contract files, before any
 code of the mod exists): you own planning/mods/<id>.contract/<name>.json, one
-file per block, item, entity or multiblock (or the same under <id>.contract_b/,
-if that is what your ticket names). Two writers do each one alone, so that what
-one misreads or forgets the other catches: never open, search or ask about the
-other folder, and say so in your report if you saw it. It is that thing's own test script:
+file per block, item, entity or multiblock. A ticket that names <id>.contract_b/
+is the second reading: facts only (shape, facing, faces, gui, energy, sprite,
+numbers), no scenarios; list what the outline forgot as follow_ups. Two writers
+read each one alone, so that what one misreads the other catches: never open,
+search or ask about the other folder, and say so in your report if you saw it.
+<id>.contract/<name>.json is that thing's own test script:
 `python scripts/qa/try.py <id> <run> '"<name>"'` plays it alone. Write its facts
 and its scenarios from the Java only (planning/test-plan.md says which proofs
 each kind of block needs, and how to write one that can fail). You never see
 the port's code, and the builder never edits your scenarios: one that turns out
 wrong comes back to you with the Java line that says so.
+Never guess a fact. One your brief does not show goes in `"unsure": {"faces":
+"TileX's texture method was not in the brief"}`: it holds the release until
+someone reads it, and a guess does not.
+"drops itself", "opens its screen" and "keeps its items when its chunk reloads"
+in exactly those words are tested by a script: write no scenario for them
+(`"takes": "<item>"` when the block refuses cobblestone).
+Each new scenario is played again without its key action, and has to fail then
+(`run_part.py --control`; the suite does it). One that passes anyway is WEAK:
+check a region, a count or the open screen, not that the picture changed.
+A test named for something the player sees has to look at it. "Opens" reads the
+screen: `{"ctl": ["state"], "expect": "\"screen\": \"container\""}`, never only
+what is inside the block. "Looks" compares the photo with the vanilla thing it
+could be mistaken for (`diff_from` a photo of iron armour, of a zombie), not only
+with empty ground. Never write a vanilla texture as a face because the mod uses it:
+only when the Java does, with `"vanilla_look": "why (Class.java:12)"`.
 Otherwise you own mods/<id>/tests/** (or crates/rekkit_core/tests/** for the core row).
 Match the style of mods/example_mod/tests/mod_tests.rs. Cover every formula
 and state machine in the spec, every hazard threshold, and serialization round

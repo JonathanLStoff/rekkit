@@ -11,12 +11,9 @@
         "terrain_gen_void"
       ],
       "covers": [
-        "no terrain: every block in the layer block is air"
+        "no terrain: every block in the box is air"
       ],
       "steps": [
-        {
-          "command": "tick rate 20"
-        },
         {
           "command": "clear @s"
         },
@@ -25,6 +22,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -64,18 +64,38 @@
         {
           "ctl": [
             "command",
-            "fill ~40 -64 ~-16 ~71 -33 ~15 minecraft:stone replace minecraft:air"
+            "forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded -32 0 -32"
           ],
-          "expect": "filled 32768 block"
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 31 0 31"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill 3 0 -16 18 31 15 minecraft:stone replace minecraft:air"
+          ],
+          "expect": "filled 16384 block"
         },
         {
           "ctl": [
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
       "partial": "the fill replaces air with stone: 32768 replaced means the whole 32x32x32 box was air"

@@ -310,7 +310,7 @@ def write_manifests():
         'name = "Applied Energistics"\n'
         'summary = "ME storage, cables and an autocrafting network, as in Applied Energistics rv9-i for 1.4.7."\n'
         'description = """\n# Applied Energistics\n\n'
-        'Rust port of **Applied Energistics rv9-i** (Minecraft 1.4.7) for the Horizon engine.\n"""\n'
+        'Based on [Applied Energistics](https://github.com/AppliedEnergistics/Applied-Energistics-2) by AlgorithmX2.\n"""\n'
         'authors = ["Rekkit Contributors"]\nlicense = "MIT"\n', encoding="utf-8")
 
 

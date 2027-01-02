@@ -1,4 +1,4 @@
-use super::terrain::{chunk_state, clear, ground, key, roll};
+use super::terrain::{chunk_state, clear, column_floor, key, roll};
 use ex::age::AgeSpec;
 use ex::age::spec::Feature;
 use mod_api::*;
@@ -16,12 +16,12 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, _random: &mut dyn FnMu
     let Some(block) = key("mystcraft:starfissure") else {
         return;
     };
-    let ground = ground(spec);
     let mut state = chunk_state(chunk.seed(), spec.seed ^ SALT, 0, 0);
     let rows = 10 + roll(&mut state, 8) as i32;
     let mut z = 4;
     for x in 0..rows {
         for dz in 0..2 {
+            let ground = column_floor(spec, chunk.seed(), x, z + dz);
             let fissure = chunk.state(block);
             chunk.set_block([x, ground, z + dz], fissure);
             for y in ground + 1..=SKY_TOP {

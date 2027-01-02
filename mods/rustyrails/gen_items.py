@@ -517,7 +517,7 @@ def write_items():
             "parent": parent, "textures": {"layer0": f"{NS}:item/{item_id}"}})
 
 
-# Texts the hooks show (the original's words, `en_US.lang`).
+# Texts the hooks show.
 UI_TEXTS = {
     "gui.rustyrails.goggles.mode": "Current Aura: %s",
     "gui.rustyrails.goggles.tip": "Use from hotbar to change Auras",

@@ -51,9 +51,9 @@ ROWS = {
         "entity": {"template": "minecraft:zombie", "width": 0.6, "height": 1.8, "attributes": {
             "minecraft:max_health": 60.0, "minecraft:attack_damage": 7.0, "minecraft:scale": 2.2}},
         "loot": [
-            {"rolls": 12, "entries": [{**ROTTEN, "functions": [{"function": "minecraft:set_count", "count": 2}]}],
+            {"rolls": 12, "entries": [{**ROTTEN, "modifier": [{"type": "minecraft:set_count", "count": 2}]}],
              "condition": {"type": "minecraft:random_chance", "chance": 0.5}},
-            {"rolls": 1, "entries": [{**BRAIN, "functions": [{"function": "minecraft:set_count", "count": 2}]}],
+            {"rolls": 1, "entries": [{**BRAIN, "modifier": [{"type": "minecraft:set_count", "count": 2}]}],
              "condition": LOOTING},
         ],
     },
@@ -223,7 +223,7 @@ def main():
         })
         write(DATA / "loot_table" / "entities" / f"{name}.json", {
             "type": "minecraft:entity",
-            "pools": [{"rolls": pool["rolls"], "entries": pool["entries"], "conditions": [pool["condition"]]}
+            "pools": [{"rolls": pool["rolls"], "entries": pool["entries"], "condition": pool["condition"]}
                       if "condition" in pool else pool for pool in row["loot"]],
         })
         lang[f"entity.{MOD}.{name}"] = row["name"]

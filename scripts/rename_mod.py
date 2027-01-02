@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checkout  # noqa: E402
+import final_tests  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MODS_ROOT = ROOT / "mods"
@@ -213,6 +214,8 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
             raise SystemExit(f"Mod folder not found: {old_dir}")
         if new_id != old_id and new_dir.exists():
             raise SystemExit(f"Target mod folder already exists: {new_dir}")
+        if not dry_run and not final_tests.renamed(old_id) and (todo := final_tests.left(old_id)):
+            raise SystemExit(f"{len(todo)} final test(s) left, so {old_id} is not renamed: make final-tests MOD={old_id}")
 
     old_display = current_display_name(new_dir if already_moved else old_dir, old_id)
     print(f"{'[DRY RUN] ' if dry_run else ''}Renaming {old_id} ({old_display}) -> {new_id} ({new_display})")
@@ -260,7 +263,7 @@ def rename_mod(old_id: str, new_display: str, new_id: str, dry_run: bool = False
         (PLANNING_MODS / f"{old_id}.md", PLANNING_MODS / f"{new_id}.md"),
         (PLANNING_MODS / f"{old_id}.features.json", PLANNING_MODS / f"{new_id}.features.json"),
         *((PLANNING_MODS / f"{old_id}.{part}", PLANNING_MODS / f"{new_id}.{part}")
-          for part in ("contract", "contract_b", "parts", "tickets")),
+          for part in ("contract", "contract_b", "parts", "tickets", "final.json", "played.json")),
     ):
         if src.exists() and new_id != old_id and not dst.exists():
             print(f"  mv {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)}")

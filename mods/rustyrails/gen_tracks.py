@@ -1,7 +1,7 @@
 """Writes the RustyRails track content (no Rust) under mods/rustyrails/content/.
 
 Run: python mods/rustyrails/gen_tracks.py
-Facts: planning/mods/rustyrails.parts/tracks.md (Parts 1, 2, 3, 4) and the Track*.java getTextureIndex methods.
+Facts: planning/mods/rustyrails.parts/tracks.md (Parts 1, 2, 3, 4).
 Sprites are sliced from assets/extracted/rustyrails/rustyrails/client/textures/tracks.png (16 x 16 cells, index = row * 16 + column).
 Arrows: the sprite's marker (the cap at the top of the image) points north. reversed = false uses the base sprite,
 so its marker is north; reversed = true uses the sprite whose marker is south (base + 2 powered, base + 3 unpowered).
@@ -54,7 +54,7 @@ OWN_FILE = {}  # relative path under content -> JSON object or ("png", (name, ce
 SPRITES = {}  # track id -> sprite cells used
 
 
-# Texture offsets from the Java getTextureIndex methods (relative to the track's base cell).
+# Texture offsets (relative to the track's base cell).
 def on(st, key):
     return st.get(key) == "true"
 

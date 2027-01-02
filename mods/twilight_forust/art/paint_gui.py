@@ -28,8 +28,9 @@ for row in range(3):
     for col in range(3):
         slot(draw, 170 + col * 18, 17 + row * 18, GHOST)
         slot(draw, 62 + col * 18, 17 + row * 18)
-draw.polygon([(88, 33), (100, 33), (94, 40)], fill=BAR)
-draw.rectangle([36, 35, 40, 37], fill=BAR)
+for left in (36, 122):
+    draw.rectangle([left, 50, left + 12, 52], fill=BAR)
+    draw.polygon([(left + 13, 47), (left + 17, 51), (left + 13, 55)], fill=BAR)
 for row in range(3):
     for col in range(9):
         slot(draw, 8 + col * 18, 84 + row * 18)

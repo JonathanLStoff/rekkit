@@ -268,6 +268,9 @@ impl BlockEntityPart for CastingBlock {
                     if !recipe.kept {
                         event.entity.items[CAST as usize] = None;
                     }
+                    if recipe.result.ends_with("_cast") {
+                        event.entity.items.swap(CAST as usize, RESULT as usize);
+                    }
                     pour = Pour::default();
                 }
             }

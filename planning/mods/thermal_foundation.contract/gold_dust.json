@@ -1,0 +1,153 @@
+{
+  "id": "gold_dust",
+  "name": "Pulverized Gold",
+  "java": "ItemBase meta 1 (ore dict dustGold)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustGold.png",
+  "rarity": "common",
+  "tags": [
+    "c:dusts/gold"
+  ],
+  "scenarios": [
+    {
+      "name": "gold_dust: electrum recipe (input)",
+      "for": [
+        "gold_dust"
+      ],
+      "level": 2,
+      "covers": [
+        "electrum recipe (input)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:gold_dust\",count:1},{Slot:1b,id:\"thermal_foundation:silver_dust\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:electrum_dust",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "gold_dust"
+      ],
+      "name": "tf-material: gold_dust common rarity",
+      "level": 1,
+      "covers": [
+        "common rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:gold_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:gold_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:gold_dust[minecraft:rarity=common]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:gold_dust[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "gold_dust"
+      ],
+      "name": "tf-material: gold_dust ore dictionary dustGold",
+      "level": 1,
+      "covers": [
+        "ore dictionary dustGold"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:gold_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:gold_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/gold"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/gold"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

@@ -48,6 +48,9 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import checkout  # noqa: E402 (scripts/, beside this folder)
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qa"))
+import contract_compare  # noqa: E402 (scripts/qa/)
+
 MAIN = checkout.MAIN
 # This checkout: the planning files a spec-writer writes (outline, tickets) are read where it wrote them.
 WORK = Path(__file__).resolve().parents[2]
@@ -65,11 +68,12 @@ BOARD = HOME / "planning" / "fleet-board.md"
 STEPS = {1: "Spec", 2: "Scaffold", 3: "Code", 4: "Check", 5: "Extract assets", 6: "New assets",
          7: "Recheck", 8: "Harness", 9: "Package", 10: "Human", 11: "Own art"}
 # Each story waits for these (Extract assets runs beside the code; Own art is the later pass).
-STEP_DEPS = {2: [1], 3: [2], 4: [3], 5: [1], 6: [3, 5], 7: [4, 6], 8: [7], 9: [8], 10: [9], 11: [10]}
+STEP_DEPS = {2: [1], 3: [2], 4: [3], 5: [1], 6: [4, 5], 7: [4, 6], 8: [7], 9: [8], 10: [9], 11: [10]}
 # The agent's part ends with Package; Human is the person's, Own art comes later.
 AGENT_STEPS = range(1, 10)
 MARK = {"closed": "✓", "in_progress": "▶", "blocked": "✗", "deferred": "—", "open": "·"}
 CORE = "rekkit_core"
+FIX_FIRST = "fix-first"
 SETTLED = ("closed", "deferred")
 
 
@@ -194,6 +198,13 @@ def ready_list(*labels: str) -> list[dict]:
            if i["status"] == "open" and all(l in i["labels"] for l in labels)
            and all(by_id.get(b, {"status": "closed"})["status"] == "closed" for b in i["blocked_by"])]
     return sorted(out, key=lambda i: (i["priority"], i["created_at"], i["id"]))
+
+
+def fix_first() -> list[str]:
+    """Mods with an open ticket labelled `fix-first`: a fault in a mod that may be finished already, which the swarm
+    takes before all other work. A ticket set to needs-info or deferred no longer counts."""
+    todo = issues("--label", FIX_FIRST, "--status", "in_progress") + ready_list(FIX_FIRST)
+    return list(dict.fromkeys(m for m in (label_value(i, "mod") for i in todo) if m))
 
 
 def label_value(issue: dict, prefix: str) -> str | None:
@@ -368,11 +379,16 @@ def active_mod() -> str | None:
     return next((m for m in active if m != CORE), active[0] if active else None)
 
 
+def queue_key(e: dict) -> tuple:
+    """Priority, then age; epics labelled `last` come after all others."""
+    return "last" in e.get("labels", []), e.get("priority", 2), e.get("created_at", "")
+
+
 def next_mod() -> str | None:
-    """The first ready epic: open, every epic it needs closed (priority, then age)."""
+    """The first ready epic: open, every epic it needs closed (see queue_key)."""
     core_sync()  # rekkit_core is ready only while core work is pending
     ready_ids = {i["id"] for i in ready_list() if i["issue_type"] == "epic"}
-    canonical = sorted(epics().items(), key=lambda kv: (kv[1]["priority"], kv[1]["created_at"], kv[0]))
+    canonical = sorted(epics().items(), key=lambda kv: (*queue_key(kv[1]), kv[0]))
     return next((mod for mod, e in canonical if e["id"] in ready_ids and mod != CORE), None)
 
 
@@ -664,9 +680,9 @@ def ticket_plan(mod: str) -> tuple[list[dict], list[str]]:
     except (OSError, ValueError):
         outline = {}
     # Tests before code, for a mod whose spec was written in passes (scripts/fleet/parts.py); older plans had none.
-    # What the outline calls simple (no behaviour of its own) has one writer (.agents/at-scale.md).
-    simple = {e.get("id") for v in outline.values() if isinstance(v, list) for e in v
-              if isinstance(e, dict) and e.get("difficulty") == "simple"}
+    # What the outline calls simple, or gives nothing above level 1 (a gear, an ingot), does nothing two writers could
+    # read differently: it has one writer (.agents/at-scale.md).
+    simple = contract_compare.simple(outline)
     if any(t["_file"].startswith("blocks") for t in tickets):
         tests: dict[str, dict[str, str]] = {}  # what is tested -> the writer's folder -> its ticket
         for t in tickets:
@@ -915,7 +931,7 @@ def board() -> str:
         if mod:
             by_mod.setdefault(mod, []).append(i)
     rows = []
-    order = sorted(epics().values(), key=lambda e: (e.get("priority", 2), e.get("created_at", "")))
+    order = sorted(epics().values(), key=queue_key)
     for n, e in enumerate(order, start=1):
         mod = label_value(e, "mod")
         family = by_mod.get(mod, [])
@@ -1006,7 +1022,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["status", "start", "features", "gaps", "contract", "tickets",
                                             "tickets-check", "tickets-schema", "ready", "inbox", "board", "seed",
-                                            "core-need", "core-sync"])
+                                            "core-need", "core-sync", "fix-first"])
     parser.add_argument("mod", nargs="?")
     parser.add_argument("--title", help="core-need: what core needs")
     parser.add_argument("--why", default="", help="core-need: which mod feature needs it, and why it is shared")
@@ -1060,6 +1076,8 @@ def main() -> int:
             if not args.title:
                 raise TrackerError("core-need needs TITLE=\"<what core needs>\"")
             print(core_need(args.mod, args.title, args.why))
+        elif args.command == "fix-first":
+            print("\n".join(fix_first()))
         elif args.command == "core-sync":
             print(core_sync())
         elif args.command == "seed":

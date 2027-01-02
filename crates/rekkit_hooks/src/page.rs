@@ -135,10 +135,10 @@ impl<'a> Page<'a> {
 /// A fluid's still sprite and the colour it is shown in.
 pub fn fluid_sprite(fluid: &str) -> (String, Option<u32>) {
     match fluid {
-        "minecraft:water" => ("minecraft:block/water_still".to_string(), Some(0x3F_76E4)),
-        _ => {
-            let (space, name) = fluid.split_once(':').unwrap_or(("minecraft", fluid));
-            (format!("{space}:block/{name}_still"), None)
-        }
+        "minecraft:water" => ("block/water_still".to_string(), Some(0x3F_76E4)),
+        _ => match fluid.split_once(':').unwrap_or(("minecraft", fluid)) {
+            ("minecraft", name) => (format!("block/{name}_still"), None),
+            (space, name) => (format!("{space}:block/{name}_still"), None),
+        },
     }
 }

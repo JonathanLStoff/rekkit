@@ -69,6 +69,7 @@ MANIFEST_KEYS = {
     "capabilities",
     "namespaces",
     "experimental",
+    "dependencies",
 }
 NATIVE_JSON_KEYS = {"schema", "id", "version", "game", "horizon", "mixins", "hooks"}
 REGISTRY_TOML_KEYS = {"name", "summary", "description", "authors", "license"}
@@ -313,6 +314,21 @@ def validate_mob_effect_json(rel_path: str, data: dict) -> None:
         raise ValidationError(f"{rel_path}: color must be 0..=16777215 (0xFFFFFF)")
 
 
+def validate_loot_table_shape(rel_path: str, node: object, path: str = "$") -> None:
+    if isinstance(node, dict):
+        sequence = node.get("type") == "minecraft:sequence"
+        for key, value in node.items():
+            if key in ("conditions", "functions") and not (sequence and key == "functions"):
+                raise ValidationError(
+                    f"{rel_path}: {path}.{key} is the old loot format; write \"condition\": {{...}} (one object, "
+                    f"or minecraft:all_of) and \"modifier\": [{{\"type\": \"minecraft:set_count\", ...}}]"
+                )
+            validate_loot_table_shape(rel_path, value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            validate_loot_table_shape(rel_path, value, f"{path}[{index}]")
+
+
 def validate_entity_type_json(rel_path: str, data: dict) -> None:
     """The rules of Horizon's reader (horizon-mod-package, content/entity_type.rs), so a typo fails here."""
     unknown = set(data) - ENTITY_TYPE_KEYS
@@ -418,6 +434,8 @@ def validate_content_dir(mod_id: str, content_dir: Path,
                 declared_ids.add(item_id)
                 if remainder is not None:
                     remainders.append((rel, remainder))
+            elif sub.startswith("loot_table/") and sub.endswith(".json"):
+                validate_loot_table_shape(rel, json.loads(raw.decode("utf-8")))
             elif sub.startswith("mob_effect/") and sub.endswith(".json"):
                 name = sub.removeprefix("mob_effect/").removesuffix(".json")
                 if "/" in name:

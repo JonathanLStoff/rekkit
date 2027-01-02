@@ -22,10 +22,10 @@ The spec-writer gives each block, item, entity and multiblock of the outline a `
 | `difficulty` | What | Who writes the contract |
 |---|---|---|
 | `simple` | materials, items with no behaviour, plain blocks | one Haiku writer in `<id>.contract/`, no second copy; the checks do the rest |
-| `ordinary` | everything else | two Haiku writers who do not see each other's work, a third Haiku settles the differences from the Java |
+| `ordinary` | everything else | two Haiku writers who do not see each other's work, the second of them the facts alone; a third Haiku settles the differences from the Java |
 | `hard` | creatures, whatever follows its player, screens, enchantments, anything random, and every name whose scenarios need a hit, a click, exact ticks or a dropped item (redstone, trophies, sponges failed most) | two Haiku drafts, then one Opus `test-smith` settles the differences and checks every fact and scenario against the Java, also where the drafts agree |
 
-In doubt take the harder one. `make fleet-tickets` and `make contract-compare` read the field: they want one writer for `simple` and two for the rest.
+In doubt take the harder one. `make fleet-tickets` and `make contract-compare` read the field: they want one writer for `simple`, and for what has only level 1 attributes, and two for the rest.
 
 ## Step 1: groups before writers
 

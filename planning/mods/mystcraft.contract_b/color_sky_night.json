@@ -1,0 +1,102 @@
+{
+  "id": "color_sky_night",
+  "name": "Night Sky Color symbol",
+  "source": "planning/mods/mystcraft.md, night sky colour (color_sky_night)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "rarity": 0.92,
+    "colour_source": "gradient, else one colour, else white",
+    "value": "gradient(t) x (1 - clamp(2 cos(2 pi c) + 0.5, 0, 1))",
+    "default": "popped colour, then white",
+    "instability": 0
+  },
+  "scenarios": [
+    {
+      "name": "color_sky_night: at midnight a blue colour symbol changes the night sky",
+      "level": 4,
+      "for": ["color_sky_night"],
+      "covers": [
+        "value = gradient(t) x (1 - clamp(2 cos(2 pi c) + 0.5, 0, 1))",
+        "night sky colour from the gradient; a colour modifier only when the gradient is empty; else white"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"photo": "color_sky_night_midnight_base"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_blue\", \"color_sky_night\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_sky_night_midnight", "diff_from": "color_sky_night_midnight_base", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the night sky changed against the same age without the symbol; the exact blue is not read off the image. Changed, not seen in game."
+    },
+    {
+      "name": "color_sky_night: at noon the night colour fades out of the sky",
+      "level": 4,
+      "for": ["color_sky_night"],
+      "covers": [
+        "value = gradient(t) x (1 - clamp(2 cos(2 pi c) + 0.5, 0, 1))"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"photo": "color_sky_night_noon_base"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_blue\", \"color_sky_night\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_sky_night_noon_dark", "diff_from": "color_sky_night_noon_base", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the noon sky changed by the night symbol against the same age without it; that the day term dims it is not read off the image. Changed, not seen in game."
+    }
+  ]
+}

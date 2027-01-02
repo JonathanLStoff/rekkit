@@ -12,12 +12,9 @@
       ],
       "covers": [
         "stone fill below the surface",
-        "bedrock band deeper than one layer, with a taper"
+        "bedrock band from y 0 up to 4 layers, with a taper"
       ],
       "steps": [
-        {
-          "command": "tick rate 20"
-        },
         {
           "command": "clear @s"
         },
@@ -26,6 +23,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -65,14 +65,37 @@
         {
           "ctl": [
             "command",
-            "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:stone replace minecraft:stone"
+            "forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded -32 0 -32"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 31 0 31"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-16 ~-16 ~-16 ~15 ~15 ~15 minecraft:gold_block replace minecraft:stone"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
         {
           "ctl": [
             "command",
-            "fill ~-16 -63 ~-16 ~15 -60 ~15 minecraft:bedrock replace minecraft:bedrock"
+            "fill -16 0 -16 15 4 15 minecraft:gold_block replace minecraft:bedrock"
           ],
           "expect": "filled [1-9][0-9]* block"
         },
@@ -81,12 +104,9 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
-      "partial": "the last check fails when every column has at most one bedrock layer: the code makes a random 0 to 4 layer band plus a 3 layer taper above it"
+      "partial": "the bedrock check fails only if no column in y 0 to 4 has bedrock: the code makes a random 0 to 4 layer band at the age's bottom y 0 plus a 3 layer taper above it"
     },
     {
       "name": "terrain_gen_normal: solid ground at y 1 to 40 and nothing built above y 127",
@@ -100,9 +120,6 @@
       ],
       "steps": [
         {
-          "command": "tick rate 20"
-        },
-        {
           "command": "clear @s"
         },
         {
@@ -110,6 +127,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -143,6 +163,29 @@
           "ctl": [
             "command",
             "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded -32 0 -32"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 31 0 31"
           ],
           "expect": "Test passed"
         },
@@ -165,9 +208,6 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ]
     }

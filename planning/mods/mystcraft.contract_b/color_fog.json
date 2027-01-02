@@ -1,0 +1,102 @@
+{
+  "id": "color_fog",
+  "name": "Fog Color symbol",
+  "source": "planning/mods/mystcraft.md, fog colour (color_fog)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "rarity": 0.98,
+    "poem_words": ["Image", "Entropy", "Weave", "Explore"],
+    "colour_source": "gradient, else one colour, else pale blue",
+    "value": "gradient at world time; default (0.75, 0.85, 1.0)",
+    "instability": 0
+  },
+  "scenarios": [
+    {
+      "name": "color_fog: a red colour symbol turns the fog red",
+      "level": 4,
+      "for": ["color_fog"],
+      "covers": [
+        "fog colour = gradient at world time; default (0.7529412, 0.8470588, 1.0)",
+        "fog colour comes from the gradient, else one colour, else pale blue"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"photo": "color_fog_base"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"color_fog\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_fog_red", "diff_from": "color_fog_base", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the fog changed against the same age without the symbol; the exact red is not read off the image. Changed, not seen in game."
+    },
+    {
+      "name": "color_fog: without a colour provider the fog stays the pale blue default",
+      "level": 4,
+      "for": ["color_fog"],
+      "covers": [
+        "fog colour = gradient at world time; default (0.7529412, 0.8470588, 1.0)"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"photo": "color_fog_default_base"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"color_fog\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_fog_default_pale_blue", "diff_from": "color_fog_default_base", "max_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the fog unchanged from the age without the symbol; that it is the pale blue value is not read off the image. Changed, not seen in game."
+    }
+  ]
+}

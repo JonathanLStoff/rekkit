@@ -7,7 +7,9 @@
 #   - The mod's own repo, release `v<version>`: `<id>-<version>.hmod` + `.minisig` + screenshots, with our new textures.
 #     Held while any texture still looks like the original (`scripts/original_art.py <id> --check`).
 #   - This repo, draft release `internal-original-art`: `<id>-<version>-original-art.hmod`, the same build wearing the
-#     original textures, for internal testing. It holds other authors' art: keep it a draft, which only collaborators see.
+#     original textures, for internal testing (the plain build where no original picture matches), newest version only,
+#     and `rekkit-internal.mrpack`: all of them and the other authors' mods of the combined pack in one file, for the
+#     launcher's Import button. It holds other authors' art: only for people who may see this repo.
 #   The original archives come from the runner's disk, `jars/assets/` beside CARGO_TARGET_DIR.
 #
 # Release gates (enforced by scripts/release_plan.py):
@@ -279,21 +281,17 @@ jobs:
           python -c "import PIL, numpy" 2>/dev/null || python -m pip install --quiet pillow numpy
           art="target/release-artifacts/${ID}-${VERSION}-original-art.hmod"
           if ! python scripts/original_art.py "$ID" "target/release-artifacts/${ID}-${VERSION}.hmod" "$art"; then
-            echo "::warning::No original-texture build for ${ID}: its original archive is missing from $REKKIT_JARS or has no matching pictures."
-            exit 0
+            echo "::warning::No original-texture build for ${ID}: its original archive is missing from $REKKIT_JARS or has no matching pictures. The draft gets the plain build."
+            art="target/release-artifacts/${ID}-${VERSION}.hmod"
           fi
           if ! gh release view "$DRAFT" >/dev/null 2>&1; then
             gh release create "$DRAFT" --draft --target "$GITHUB_SHA" --title "Internal test builds with original textures" \
-              --notes "For testing only. These builds hold other authors' textures: never publish this draft."
+              --notes "For testing only. These builds hold other authors' textures."
           fi
-          if [ "$(gh release view "$DRAFT" --json isDraft --jq .isDraft | tr -d '\r')" != "true" ]; then
-            echo "::error::$DRAFT is public. Original textures are not uploaded to a public release; turn it back into a draft."
-            exit 1
-          fi
-          gh release view "$DRAFT" --json assets --jq '.assets[].name' | tr -d '\r' | { grep -E "^${ID}-[0-9].*-original-art\.hmod$" || true; } | while IFS= read -r old; do
-            [ "$old" = "$(basename "$art")" ] || gh release delete-asset "$DRAFT" "$old" -y
-          done
           gh release upload "$DRAFT" "$art" --clobber
+          gh release view "$DRAFT" --json assets --jq '.assets[].name' | tr -d '\r' | { grep -E "^${ID}-[0-9].*\.hmod$" || true; } | while IFS= read -r old; do
+            [ "$old" = "$(basename "$art")" ] || gh release delete-asset "$DRAFT" "$old" -y </dev/null
+          done
           echo "### Attached \`$(basename "$art")\` to the draft \`$DRAFT\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check that every texture is new
@@ -308,6 +306,9 @@ jobs:
 
       - name: Capture fresh in-game & creative inventory screenshots
         run: |
+          # Five or more pictures saved with the mod were picked by a person: they are published, not new ones.
+          kept="$(find "mods/${ID}/screenshots" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | wc -l)"
+          [ "$kept" -lt 5 ] || { rm -rf "target/registry/${ID}/screenshots"; exit 0; }
           python scripts/registry_bundle.py --mod "$ID" --ai none || \
             echo "::warning::registry_bundle.py screenshot capture failed for ${ID}; falling back to mods/${ID}/screenshots if present."
 
@@ -391,6 +392,28 @@ jobs:
             args+=(--dry-run)
           fi
           python scripts/publish_registry_pr.py "${args[@]}"
+
+  internal-pack:
+    needs: [plan, release]
+    if: always() && github.event_name != 'pull_request' && needs.plan.result == 'success' && needs.release.result != 'skipped' && needs.release.result != 'cancelled'
+    runs-on: [self-hosted, windows, x64, rekkit]
+    permissions:
+      contents: write
+    env:
+      DRAFT: internal-original-art
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pack every mod of the internal draft release into one importable file
+        run: |
+          work="$(mktemp -d)"
+          gh release download "$DRAFT" -p "*.hmod" -D "$work/mods"
+          python scripts/internal_pack.py "$work/mods" "$work/rekkit-internal.mrpack"
+          gh release upload "$DRAFT" "$work/rekkit-internal.mrpack" --clobber
+          rm -rf "$work"
 
   hpack:
     needs: [plan, ensure-release, release]

@@ -2,7 +2,7 @@
 created: 2026-12-31
 updated: 2026-12-31
 type: task
-status: open
+status: done
 priority: normal
 epic: mystcraft-1-spec
 labels:
@@ -11,6 +11,8 @@ labels:
 - role:test-smith
 - step:1
 - ticket
+closed: 2026-12-31
+closed_by: conductor
 ---
 
 # mystcraft: Contracts A: Decay symbols: basic scatter and black sink
@@ -21,3 +23,9 @@ Size: ~60k tokens.
 Covers: effect_decay_basic, effect_decay_black
 Read first: spec Environmental effects
 Files: planning/mods/mystcraft.contract/effect_decay_basic.json, planning/mods/mystcraft.contract/effect_decay_black.json
+
+## Resolution
+
+### 2026-12-31T20:44:32Z · @conductor
+
+Every contract file named here exists with scenarios, and make contract-check MOD=mystcraft reports 0 problems. The scenarios are played in the harness step.

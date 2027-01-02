@@ -18,7 +18,7 @@ Give the map its own ticket under the Spec story, and each part of (b) one too: 
 
 ## Step 2 Scaffold
 
-The tests come before the code: the `test-smith` tickets of this step (test-writer mode) write every contract file, facts and scenarios, from the Java, twice: two fresh agents per block, one into <id>.contract/, one into <id>.contract_b/, neither told of the other's work (one agent alone for a block whose outline entry has `"difficulty": "simple"`; at scale, `.agents/at-scale.md` says which model writes and who checks a `hard` one). Then `make contract-compare MOD=<id>`: each difference goes to a third fresh `test-smith` with the Java member that settles it, who corrects both files; when none is left, `make contract-compare MOD=<id> ARGS=--merge` keeps every scenario of both. Close the story only when `make test-gaps MOD=<id>` finds no block without its proofs (planning/test-plan.md). No step 3 ticket starts on a block whose contract file is not written.
+The tests come before the code: the `test-smith` tickets of this step (test-writer mode) write every contract file from the Java: one fresh agent its facts and scenarios, into <id>.contract/, another its facts alone, into <id>.contract_b/, neither told of the other's work. A block or item with only level 1 attributes (a gear, an ingot) or whose outline entry has `"difficulty": "simple"` needs one writer; at scale, `.agents/at-scale.md` says which model writes and who checks a `hard` one. Then `make contract-compare MOD=<id>`: each difference goes to a third fresh `test-smith` with the Java member that settles it, who corrects both files; when none is left, `make contract-compare MOD=<id> ARGS=--merge` adds the facts only one gives. Close the story only when `make test-gaps MOD=<id>` finds no block without its proofs (planning/test-plan.md). No step 3 ticket starts on a block whose contract file is not written.
 
 `scaffolder` (Scaffold), and in the same round `asset-smith` for Step 5 (Extract assets: the original art and sound, tagged origin original).
 
@@ -29,6 +29,8 @@ The ticket loop (agent.md, *The ticket loop*), also for the tickets of steps 5 a
 ## Step 4 Check
 
 `make agent-gate MOD=<id>` (rustfmt, clippy -D warnings, tests, check-mods, harness dry run) and `parity-critic` in Check mode (the Rust against the spec and the decompiled Java). Every finding is a bug under Check; send it to the role that owns the file. `make fleet-contract MOD=<id>` files every difference from the original (a vanilla or swapped texture, a full cube for a thin block, no facing, a stock GUI grid, a scenario that fails) as a bug under the step that fixes it and reopens what it touches; give each to its owner (the ticket loop works them). Repeat until the gate passes, the contract check is clean and the verdict is pass. A block or item is never done while it differs from the original: placing, opening some screen and dropping is not the original.
+
+Then the final tests, before any new art or the rename: `make final-run MOD=<id>` plays and records what a script can, then `make final-tests MOD=<id>` lists the 55 for every mod and the 5 for this one that are left (`planning/final-tests.md`). `compat-auditor` runs them and records them in `planning/mods/<id>.final.json`; a failure is a bug for the owning role. Close the step when none is left.
 
 ## Step 5 Extract assets
 
@@ -44,7 +46,7 @@ The whole gate again, `make check-mods MOD=<id> COMPLETE=1`, `make art MOD=<id> 
 
 ## Step 8 Harness
 
-`compat-auditor` runs the live harness (isolated and all mods). Every block must be placed by /setblock and by a player, in every variant, with no WARN/ERROR line in the log; its outline is the original's shape, its GUI has the original's slots where the original has them, and every contract scenario passes. Then `make fleet-contract MOD=<id>` again: it files the live failures. The stop hook will not let you finish while the contract check or the last harness run finds a difference. If the harness exits 3 (only Horizon's own problems: see `make horizon-status`), close the story with a comment "Horizon <rev> broken: <what>", file a bug labelled horizon, and go on: a broken Horizon never holds up the mod.
+`compat-auditor` runs the live harness (isolated and all mods). Every block must be placed by /setblock and by a player, in every variant, with no WARN/ERROR line in the log; its outline is the original's shape, its GUI has the original's slots where the original has them, and every contract scenario passes: `make played MOD=<id>` must say that 0 do not count yet (one that needs other mods is played in a build with them). Then `make fleet-contract MOD=<id>` again: it files the live failures. The stop hook will not let you finish while the contract check or the last harness run finds a difference. If the harness exits 3 (only Horizon's own problems: see `make horizon-status`), close the story with a comment "Horizon <rev> broken: <what>", file a bug labelled horizon, and go on: a broken Horizon never holds up the mod.
 
 ## Step 9 Package
 

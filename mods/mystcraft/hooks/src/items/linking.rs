@@ -1,6 +1,6 @@
 use super::agebook;
 use crate::book_screen;
-use crate::entities::linkbook_entity::drop_book;
+use crate::entities::linkbook_entity::{drop_book, drop_stack};
 use crate::travel;
 use ex::linking::options::LinkOptions;
 use ex::linking::permissions::{self, Kind, Refusal, Traveller};
@@ -133,6 +133,8 @@ fn spend_held(host: &mut dyn ServerHost, player: u128, held: &ItemStack, followi
     };
     if leaves_entity(following) {
         drop_book(host, holder, item);
+    } else {
+        drop_stack(host, holder, item);
     }
 }
 

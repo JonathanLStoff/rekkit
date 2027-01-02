@@ -4,11 +4,86 @@
   "java": "ItemInkVial",
   "version": "0.10.1.00",
   "sprite": "myst/items.png#32",
-  "sprite_note": "cell 32 is empty in the sheet (progress mystcraft-assets-2): new art from scratch needed, OPEN",
+  "sprite_note": "real texture exists at mods/mystcraft/content/assets/mystcraft/textures/item/vial.png and the item model uses it; items.png cell 32 stays empty, OPEN only for the sheet",
   "max_stack": 16,
   "durability": null,
   "use": "none; holds ink for display",
   "tooltip": "none (default item tooltip)",
   "render": "glass vial with its liquid level drawn from the fluid it holds",
-  "scenarios": []
+  "scenarios": [
+    {
+      "name": "vial: a stack holds 16 and one more uses a second slot",
+      "level": 2,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "max stack size 16"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:vial 17"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "mystcraft:vial",
+            "==16"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "mystcraft:vial",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vial: its name shows on the tooltip",
+      "level": 2,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "found in the mystcraft creative tab",
+        "name on the tooltip"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:vial 1"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 1,
+            "text": "Ink Vial"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    }
+  ]
 }

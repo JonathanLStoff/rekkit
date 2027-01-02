@@ -11,5 +11,4 @@ State: an empty skeleton. It registers no blocks, items, art or recipes.
 
 ## Licence
 
-MIT, as the Rekkit crates. The upstream licence and author credit are not yet confirmed from the original archive, so
-none is claimed here.
+MIT, as the Rekkit crates. Based on [Dimensional Anchors](https://www.minecraftforum.net/topic/1001131) by immibis.

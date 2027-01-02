@@ -67,7 +67,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
 # What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
-# No clouds, no chat on the screen and no tutorial box: they change by themselves, and a picture check would count them.
+# No clouds, no chat on the screen and no tutorial box: they change by themselves (clouds alone: 5,000 pixels), and a picture check would count them.
 GAME_OPTIONS = (f"onboardAccessibility:false\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
                 'renderClouds:"false"\nchatScale:0.0\ntutorialStep:none\n')
 # REKKIT_GAME_OPTIONS="lang:de_de renderClouds:"true"" sets others for one run, for a look at them.
@@ -584,11 +584,13 @@ def stock_plan(spec: dict, plot_index: int = 0) -> list[dict]:
 
     # Stage 10: the contract's behaviour scenarios (what the original does: a solar panel at noon charges,
     # a voltmeter reads it, quantum boots jump higher), each on its own patch of the mod's scenario row.
-    ox = base_x
+    # REKKIT_SCENARIOS_AT "x,z": somewhere else in the world (scripts/final_run.py: across 0, far out).
+    at_x, at_z = map(int, os.environ.get("REKKIT_SCENARIOS_AT", "0,1024").split(","))
+    ox = base_x + at_x
     for scenario in spec.get("scenarios", []):
         width, depth, _ = probes.scenario_area(scenario)
         ox += probes.scenario_low(scenario)[0] - 2
-        steps += scenario_steps(scenario, ox, base_y, 1024 + plot_index * 128, depth, mod_id, setup=scenario_setup(mod_id, scenario))
+        steps += scenario_steps(scenario, ox, base_y, at_z + plot_index * 128, depth, mod_id, setup=scenario_setup(mod_id, scenario))
         ox += width + 4
     if spec.get("only"):  # --only: the chosen contract scenarios, on a peaceful world
         steps = [s for s in steps if str(s.get("stage", "")).startswith(("10_", "2_peace", "2_no_"))]
@@ -2146,16 +2148,18 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
             return f"photo check ({name}): missing baseline photo_{other}.png ({exc})"
         if (w, h) != (w2, h2):
             return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
-        changed = 0
-        for y in range(y0, y1):
-            row = y * w
-            for x in range(x0, x1):
-                r, g, b, _ = after[row + x]
-                br, bg, bb, _ = before[row + x]
-                if abs(r - br) + abs(g - bg) + abs(b - bb) > 30:
-                    changed += 1
         same = other == cfg.get("same_as")
-        if same or "max_changed" in cfg and not cfg.get("same_as"):  # the picture must stay as it was
+        stays = same or "max_changed" in cfg and not cfg.get("same_as")  # the picture must stay as it was
+
+        def moved(one, two) -> set[int]:
+            return {row + x for row in range(y0 * w, y1 * w, w) for x in range(x0, x1)
+                    if sum(abs(p - q) for p, q in zip(one[row + x][:3], two[row + x][:3])) > 30}
+        drift: set[int] = set()
+        still = shots / f"photo_{other}.still.png"
+        if not stays and still.is_file():
+            drift = {i + dy * w + dx for i in moved(before, read_png(still)[2]) for dy in range(-3, 4) for dx in range(-3, 4)}
+        changed = len(moved(after, before) - drift)
+        if stays:
             most = int(cfg.get("max_changed", max(20, total // 8000)))
             if changed > most:
                 return (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
@@ -2393,6 +2397,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         said = ""  # the command of the step before
         scenario_vars = None
         rate = 20
+        compared = {c["diff_from"] for st in plan if "diff_from" in (c := st.get("photo_check") or {}) and "gauge" not in c and ("max_changed" not in c or c.get("same_as"))}
         went_from = None  # where the player stood before `go_round`
         lost = False  # a step found no world open: the next scenario reopens it, the failed one stays failed
         for i, step in enumerate(plan):
@@ -2423,6 +2428,9 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
+                if words[0] == "screenshot" and words[1].name.startswith("photo_"):  # chat comes and goes by itself, and a photo check would count it as what the mod drew
+                    ctl("options-set", "chatVisibility", 2)
+                    ctl("wait", 2)
                 if faster := re.match(r"tick rate (\d+)", str(step["args"].get("command", ""))):
                     rate = max(20, int(faster[1]))
                 if step["stage"] == "10_scenario_wait" and not WAITS_MEASURED:
@@ -2549,6 +2557,11 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     ctl("wait", 3)
                     ctl(*words, timeout=30)
                     problem = photo_problem(shots, step["photo_check"])
+            if words[0] == "screenshot" and Path(str(words[1])).name.startswith("photo_"):
+                if Path(str(words[1])).stem.removeprefix("photo_") in compared:  # what moves by itself (the sea) is no change
+                    ctl("wait", 10)
+                    ctl("screenshot", Path(str(words[1])).with_suffix(".still.png"))
+                ctl("options-set", "chatVisibility", 0)
             if problem:
                 entry["error"] = problem
                 errors.append(entry)
@@ -2585,14 +2598,15 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     continue
                 text = log_file.read_text(encoding="utf-8", errors="replace")
                 (shots / log_file.name).write_text(text, encoding="utf-8")
-                for line in log_errors(text, allow):
+                # Each line once: one tag nothing fills was logged 6 times a run, and every repeat is read and paid for.
+                for line in {normalize_log_line(line): line for line in reversed(log_errors(text, allow))}.values():
                     if ctl and ctl.repeated and "the server thread did not answer within" in line:
                         continue  # a busy computer; the harness asked again and it did
                     entry = {"stage": "8_game_log", "file": log_file.name, "error": line.strip()}
                     if normalize_log_line(line) in baseline:
                         entry["horizon"] = True  # Horizon logs it with no mods loaded too
                     errors.append(entry)
-            bad_log = sum(1 for e in errors if e["stage"] == "8_game_log")
+            bad_log = sum(1 for e in errors if e["stage"] == "8_game_log" and not e.get("horizon"))
             if bad_log:
                 print(f"  FAIL game log: {bad_log} error line(s); logs copied to {shots}")
         if args.keep_home:
@@ -2647,11 +2661,12 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         print(f"[{session_name}] level {n} {lv['name']}: {lv['ok']}/{lv['total']} ok")
     # The failures themselves, short: what an agent needs without reading summary.json (each line it
     # reads is paid again on every later turn).
-    for e in errors[:FAILURES_SHOWN]:
+    shown = [e for e in errors if not e.get("horizon")]  # what Horizon logs without mods is no news
+    for e in shown[:FAILURES_SHOWN]:
         what = " ".join(f"{k}={e[k]}" for k in ("block", "item", "entity", "feature", "recipe", "scenario") if e.get(k))
         print(f"[{session_name}] FAIL {e.get('stage', '?')} {what}: {str(e.get('error', ''))[:200]}".rstrip(": "))
-    if len(errors) > FAILURES_SHOWN:
-        print(f"[{session_name}] ... {len(errors) - FAILURES_SHOWN} more in {REPORT_DIR / 'summary.json'} "
+    if len(shown) > FAILURES_SHOWN:
+        print(f"[{session_name}] ... {len(shown) - FAILURES_SHOWN} more in {REPORT_DIR / 'summary.json'} "
               "(search it for one block or scenario; do not read it whole)")
     return {"session": session_name, "mods": [s["id"] for s in specs], "status": status, "blocks": blocks,
             "creative": creative, "levels": levels, **subjects,

@@ -20,7 +20,7 @@ Block identities resolved in this pass: the sea block default is still water (re
 | hide_horizon | Hide Horizon | horizon set to 0, horizon not drawn, void not drawn | 0.84 | 0 | Celestial, Inhibit, Image, Void | none |
 
 Decisions:
-- The fog and sky colour symbols take a gradient first and fall back to a single colour. Fog's fallback is pale blue, sky's and night sky's fallback is white; this is kept from the original.
+- The fog and sky colour symbols take a gradient first and fall back to a single colour. Fog's fallback is pale blue, sky's and night sky's fallback is white; this is intended.
 - Night sky does not fall back to a colour when no gradient is given (only sets a colour when the gradient is empty); the original's behaviour is kept.
 
 ## Terrain generator symbols

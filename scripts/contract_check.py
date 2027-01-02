@@ -46,6 +46,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import atlas_sprites  # noqa: E402
 import checkout  # noqa: E402
 import crack_checks
+sys.path.insert(0, str(ROOT / "scripts" / "qa"))
+import contract_compare  # noqa: E402
 import look_checks
 import port_marks  # noqa: E402
 from art import read_png  # noqa: E402
@@ -366,6 +368,9 @@ OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_
 # What an `expect_photo` may ask for. Any other key would be ignored and its check would always pass.
 PHOTO_KEYS = ("name", "diff_from", "same_as", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed",
               "no_magenta", "min_colors", "mean", "tries")
+STEP_KEYS = set(ACTING) | set(OBSERVING) | {"setblock", "relog", "settings", "block_tag", "resource_pack", "expect_block", "expect_json",
+    "expect_match", "expect_screen", "expect_hit", "expect_gui", "expect_no_menu", "expect_drop", "expect_drop_any",
+    "check", "render_check", "photo_check", "tp", "look", "key", "use_item", "walk_speed", "smelt", "craft", "place"}
 
 
 def vanilla_registry() -> dict:
@@ -553,6 +558,29 @@ def tab_item(entry: object) -> str:
     return str(entry.get("id", "")) if isinstance(entry, dict) else str(entry)
 
 
+# What most blocks do, tested by a script: an attribute in exactly these words needs no scenario of a writer's.
+STANDARD = {
+    "drops itself": lambda b, e: [
+        {"setblock": [0, 0, 0, b]}, {"expect_block": [0, 0, 0, b]}, {"command": "gamemode survival"}, {"hold": "minecraft:netherite_pickaxe"},
+        {"break": [0, 0, 0]}, {"tp": [0, 1, 0]}, {"wait": 40}, {"expect_item": [b, "==1"]}],
+    "opens its screen": lambda b, e: [
+        {"setblock": [0, 0, 0, b]}, {"ctl": ["state"], "expect": '"screen": "playing"'}, {"interact": [0, 0, 0]}, {"wait": 10},
+        {"ctl": ["state"], "expect": '"screen": "container"'}],
+    "keeps its items when its chunk reloads": lambda b, e: [
+        {"setblock": [0, 0, 0, b]}, {"insert": [0, 0, 0, e.get("takes", "minecraft:cobblestone"), 3]}, {"wait": 5},
+        {"expect_container": [0, 0, 0, e.get("takes", "minecraft:cobblestone"), "==3"]}, {"reload_chunk": True}, {"wait": 5},
+        {"expect_container": [0, 0, 0, e.get("takes", "minecraft:cobblestone"), "==3"]}],
+}
+
+
+def standard_scenarios(mod_id: str, contract: dict) -> list[dict]:
+    """The scenarios of STANDARD for each block that has such an attribute and no scenario of its own for it."""
+    covered = {(name, text) for sc in contract["scenarios"] for name in sc.get("for", []) for text in sc.get("covers", []) if isinstance(text, str)}
+    return [{"name": f"{b['id']} {text} [standard]", "for": [b["id"]], "level": level, "covers": [text], "steps": STANDARD[text](f"{mod_id}:{b['id']}", b)}
+            for b in contract.get("blocks", []) if isinstance(b, dict) for text, level in map(attribute, b.get("attributes") or [])
+            if text in STANDARD and (b["id"], text) not in covered]
+
+
 def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
     """The spec-writer's outline (planning/mods/<id>.features.json: every block and item, with the
     attributes a player must find) merged with each block's and item's own contract file,
@@ -588,6 +616,7 @@ def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
             contract["scenarios"] += e2e_probes.expand_multiblock(mb, default_for)
         except (KeyError, ValueError, TypeError) as exc:
             contract.setdefault("broken", []).append(f"multiblock {mb.get('name', '?')!r}: {exc}")
+    contract["scenarios"] += standard_scenarios(mod_id, contract)
     return contract
 
 
@@ -636,6 +665,10 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
         if unknown:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label}: no script reads "
                     f"{', '.join(unknown)} in expect_photo, so that check always passes (known: {', '.join(PHOTO_KEYS)})")
+        for st in sc.get("steps", []):
+            if not set(st) & STEP_KEYS:
+                problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author",
+                        f"{label} has a step the harness does not know ({', '.join(st)})")
         vacuous = vacuous_scenario(sc)
         if vacuous:
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label} (level {sc.get('level')}) is "
@@ -1000,6 +1033,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             check_any(name, "icon", [texture], sprites)
     for owner_id, kind, owner, why in look_checks.problems(mod_id, {n: b for n, b in blocks.items() if n in port_blocks}, scenarios):
         problem(owner_id, kind, owner, why)
+    for name, why in contract_compare.unsettled(mod_id):
+        problem(name, "writers differ", "test-smith", f"{why}: look it up in the Java and correct both files (make contract-compare)")
     for owner_id, kind, owner, why in crack_checks.problems(mod_id, blocks, items, scenarios):
         problem(owner_id, kind, owner, why)
     hook_problems: list[dict] = []

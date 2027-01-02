@@ -1,4 +1,4 @@
-use super::terrain::{chunk_state, ground, key, roll};
+use super::terrain::{chunk_state, column_floor, key, roll};
 use ex::age::AgeSpec;
 use ex::age::spec::Feature;
 use mod_api::*;
@@ -25,7 +25,6 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, _random: &mut dyn FnMu
         return;
     };
     let pos = chunk.pos();
-    let base_y = ground(spec) - 2;
     let (left, right) = (pos.x * 16, pos.x * 16 + 15);
     let (top, bottom) = (pos.z * 16, pos.z * 16 + 15);
     for ox in pos.x - REACH..=pos.x + REACH {
@@ -41,6 +40,7 @@ pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess, _random: &mut dyn FnMu
             }
             let x = ox * 16 + roll(&mut state, 16) as i32 + 8;
             let z = oz * 16 + roll(&mut state, 16) as i32 + 8;
+            let base_y = column_floor(spec, chunk.seed(), x, z) - 2;
             if x + SPOT_RANGE < left || x - SPOT_RANGE > right {
                 continue;
             }

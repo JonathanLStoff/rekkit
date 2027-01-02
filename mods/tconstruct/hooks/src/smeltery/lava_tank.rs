@@ -7,8 +7,13 @@ use std::collections::HashMap;
 const CAPACITY_MB: u32 = 4000;
 const FLUID: &str = "fluid";
 const AMOUNT: &str = "amount";
+const LAVA: &str = "minecraft:lava";
+const LAVA_BUCKET: &str = "minecraft:lava_bucket";
+const BUCKET: &str = "minecraft:bucket";
+const BUCKET_MB: u32 = 1000;
 
 pub fn register(r: &mut dyn Registrar) {
+    game::remember(LAVA_TANK, r.item_key(LAVA_TANK));
     let block = r.block_key(LAVA_TANK);
     let entity = r
         .block_entity_type("lava_tank")
@@ -36,10 +41,49 @@ fn write(nbt: &mut Compound, fluid: &str, mb: u32) {
     machine::set_tanks(nbt, &[&tank]);
 }
 
+fn swap_held(game: &mut Game<'_>, item: &str) {
+    game.consume_held();
+    game.give(&game::Stack {
+        item: item.to_string(),
+        count: 1,
+        damage: 0,
+        extra: None,
+    });
+}
+
 struct LavaBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for LavaBlock {
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let held = event.click.stack?;
+        let pos = event.click.pos;
+        let mut game = Game::new(host)?.with_player(event.click.player, Some(held));
+        match game.stack(held).item.as_str() {
+            LAVA_BUCKET => {
+                if game.fill_fluid(pos, None, LAVA, BUCKET_MB, false) == BUCKET_MB {
+                    game.fill_fluid(pos, None, LAVA, BUCKET_MB, true);
+                    swap_held(&mut game, BUCKET);
+                }
+            }
+            BUCKET => {
+                if let Some((fluid, came)) = game.drain_fluid(pos, Direction::Up, BUCKET_MB, false)
+                    && fluid == LAVA
+                    && came == BUCKET_MB
+                {
+                    game.drain_fluid(pos, Direction::Up, BUCKET_MB, true);
+                    swap_held(&mut game, LAVA_BUCKET);
+                }
+            }
+            _ => return None,
+        }
+        Some(InteractionResult::Success)
+    }
+
     fn set_placed_by(&self, host: &mut dyn ServerHost, event: &mut SetPlacedByEvent<'_>) {
         let Some(stack) = event.stack else {
             return;

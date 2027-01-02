@@ -62,7 +62,9 @@ Unit tests, `check-mods` and the dry run never start the game. The contract's sc
 2. All scenarios, 12 parts, 3 games at a time: `scripts/qa/suite.sh "$(cat tmp/qa/bins_<id>.txt)" <prefix> <id> 3`. Chosen ones: `ONLY=<file of names>` before it. It runs without a window, so scenarios that click or read a screen are left out; a run left with no test at all stops with exit code 2 and says so.
 3. Those: `scripts/qa/run_part.py <id> <bins> 1/1 --drawn --rate 60 --name <run>`.
 4. With other mods installed (a scenario says `"with": ["railcraft"]`): build `<id>+railcraft`, then `WITH=railcraft scripts/qa/suite.sh ...` or `run_part.py ... --with railcraft`.
-5. `scripts/qa/suite_report.py <prefix>` lists what failed and what never ran. An exit code of 0 is not a pass: read the report, or the log's `FAILED` line for `run_part.py`.
+5. The suite ends by playing what newly passed without its key action. WEAK names tests that pass all the same: back to the test-smith. After a `--drawn` run do it yourself: the same command with `--control`.
+6. `make played MOD=<id>` lists what still does not count for a release.
+7. `scripts/qa/suite_report.py <prefix>` lists what failed and what never ran. An exit code of 0 is not a pass: read the report, or the log's `FAILED` line for `run_part.py`.
 
 A failed scenario is triaged from its trace (`tmp/qa/trace_<prefix>*.jsonl`), the contract and the Java: either the scenario or the port is wrong, and only the Java says which. A scenario is never loosened to pass.
 

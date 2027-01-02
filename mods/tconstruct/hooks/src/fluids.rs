@@ -8,6 +8,7 @@ const SOURCE_ODDS: u64 = 100;
 const KING_ODDS: u64 = 300;
 const SAMPLES_PER_PLAYER: u32 = 2;
 const SCAN_CAP: usize = 12;
+const AIR: &str = "minecraft:air";
 const SOURCE: &str = "tconstruct:liquid_slime";
 const BLUE: &str = "tconstruct:blue_slime";
 const KING: &str = "tconstruct:king_blue_slime";
@@ -64,18 +65,29 @@ pub fn sample_sources(host: &mut dyn ServerHost) {
                 center[2] + roll(17) as i32 - 8,
             ];
             if game.native_block(pos) != SOURCE
-                || game.native_block_property(pos, "level").as_deref() != Some("0")
+                || game
+                    .native_block_property(pos, "level")
+                    .is_some_and(|level| level != "0")
                 || roll(SOURCE_ODDS) != 0
             {
                 continue;
             }
             let kind = if roll(KING_ODDS) == 0 { KING } else { BLUE };
-            let low = pos.map(|at| f64::from(at - 1));
-            let high = pos.map(|at| f64::from(at + 2));
+            let low = [pos[0] - 1, pos[1] + 1, pos[2] - 1].map(f64::from);
+            let high = [pos[0] + 2, pos[1] + 4, pos[2] + 2].map(f64::from);
             if level
                 .entities_in(&*game.host, low, high)
                 .is_some_and(|found| !found.is_empty())
             {
+                continue;
+            }
+            let blocked = (1..=3).any(|dy| {
+                (-1..=1).any(|dx| {
+                    (-1..=1)
+                        .any(|dz| game.native_block([pos[0] + dx, pos[1] + dy, pos[2] + dz]) != AIR)
+                })
+            });
+            if blocked {
                 continue;
             }
             let at = [

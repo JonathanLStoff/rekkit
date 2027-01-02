@@ -52,7 +52,7 @@ Block ids are `rustybiomes_xl:<name>`. Config id column is the original default,
 | `red_rock_brick_stairs` | Red Rock Brick Stairs | 2221 | 1 | copies red rock brick |
 | `red_cobblestone_wall` | Red Cobblestone Wall | 2210 | 1 | |
 
-Total: 69 variant states across the 26 entries. Metadata numbering is kept from the original (section 4.1).
+Total: 69 variant states across the 26 entries. Metadata numbering is fixed (section 4.1).
 
 Names: each variant has its own shown name (section 4.2). Planks, slabs and the wall use one item per metadata so every type shows its name.
 
@@ -73,7 +73,7 @@ Decision: cat tail stack size 64 (instruction), not the 95 the constructor passe
 
 ## 4. Block details
 
-### 4.1 Metadata (kept from the original)
+### 4.1 Metadata
 
 - Leaves: bits 0-1 type; bit 4 = user-placed (never decays); bit 8 = decaying (set by the decay pass).
 - Autumn leaves type: brown 0, orange 1, purple 2, yellow 3 (values above 3 read as 3).

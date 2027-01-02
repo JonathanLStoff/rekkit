@@ -79,12 +79,14 @@ write, in one pass, three files of your own:
   content before its GUI, anything sharing a file ordered after it). Keys are
   unique across parts: prefix them with your part (`blocks-solar-panel`). Every
   block, item, entity and multiblock gets two test-smith tickets, step 2: one
-  writes <id>.contract/<name>.json, the other <id>.contract_b/<name>.json, with
-  no order between them and neither naming the other. Every ticket that builds
-  it is `after` both. Give each outline entry a `difficulty`: `simple` (no
-  behaviour of its own: only the first of the two tickets), `ordinary`, or
-  `hard` (a creature, a follower of its player, a screen, an enchantment,
-  anything random). Name
+  writes <id>.contract/<name>.json, facts and scenarios; the other reads the
+  same Java again and writes only the facts, <id>.contract_b/<name>.json (many
+  blocks in one ticket), with no order between them and neither naming the other.
+  Every ticket that builds it is `after` both. What has only level 1 attributes
+  (a gear, an ingot) gets the first ticket alone, many such items in one. Give
+  each outline entry a `difficulty`: `simple` (no behaviour of its own: also the
+  first ticket alone), `ordinary`, or `hard` (a creature, a follower of its
+  player, a screen, an enchantment, anything random). Name
   tickets in other parts you depend on by their key if you know it; otherwise
   say so in Open questions of your report.
 `make fleet-tickets MOD=<id> CHECK=1` merges the part files into the spec and

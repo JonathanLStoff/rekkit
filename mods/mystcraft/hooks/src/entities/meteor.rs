@@ -1,7 +1,10 @@
 use mod_api::*;
 use rekkit_hooks::game::Game;
+use std::sync::{Arc, Mutex, PoisonError};
 
 pub const KIND: &str = "mystcraft:meteor";
+const ITEM: &str = "mystcraft:crystal";
+const SPIN_DEGREES_PER_TICK: f32 = 20.0;
 
 const OPEN: &[&str] = &[
     "minecraft:air",
@@ -13,15 +16,62 @@ const OPEN: &[&str] = &[
     "mystcraft:lavaflow",
 ];
 
+static CRYSTAL: Mutex<Option<ItemKey>> = Mutex::new(None);
+
+pub fn register(r: &mut dyn Registrar) {
+    if let Err(error) = r.declare_general_entity(
+        "meteor",
+        GeneralEntityCategory::Misc,
+        0.625,
+        0.625,
+        GeneralSavePolicy::NoSave,
+        true,
+        4,
+        1,
+        1,
+        &[],
+    ) {
+        log::error!("mystcraft: the meteor entity was refused: {error:?}");
+    }
+    r.entity_part(KIND, Part);
+}
+
 pub fn spawn(host: &mut dyn ServerHost, level: LevelRef, pos: [f32; 3], velocity: [f32; 3]) {
-    let Some(entity) = level.spawn_mob(host, KIND, pos.map(f64::from), SpawnReason::Event) else {
-        return;
-    };
-    entity.set_velocity(host, velocity.map(f64::from));
+    summon(host, level, pos, velocity);
+}
+
+pub fn summon(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    pos: [f32; 3],
+    velocity: [f32; 3],
+) -> bool {
+    let mut spawn = EntitySpawn::new(SpawnBody::General);
+    spawn.velocity = velocity.map(f64::from);
+    level
+        .spawn_entity(host, KIND, pos.map(f64::from), &spawn)
+        .is_some()
+}
+
+struct Part;
+
+#[mod_api::horizon_part]
+impl EntityPart for Part {
+    fn general_entity_tick(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut GeneralEntityTickEvent<'_>,
+    ) {
+        tick(host, event.entity);
+    }
 }
 
 pub fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
-    let (Some(pos), Some(level)) = (entity.position(&*host), entity.level(&*host)) else {
+    let (Some(pos), Some(level), Some(vel)) = (
+        entity.position(&*host),
+        entity.level(&*host),
+        entity.velocity(&*host),
+    ) else {
         entity.discard(host);
         return;
     };
@@ -30,11 +80,36 @@ pub fn tick(host: &mut dyn ServerHost, entity: EntityRef) {
         entity.discard(host);
         return;
     }
-    if !stopped(&*host, level, pos) {
+    let Some(hit) = contact(&*host, level, pos, vel) else {
+        let _ = entity.teleport_to(
+            host,
+            [pos[0] + vel[0], pos[1] + vel[1], pos[2] + vel[2]],
+            None,
+        );
         return;
-    }
+    };
     entity.discard(host);
-    detonate(host, level, pos);
+    detonate(host, level, hit);
+}
+
+fn contact(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    pos: [f64; 3],
+    vel: [f64; 3],
+) -> Option<[f64; 3]> {
+    let reach = vel.iter().fold(0.0_f64, |most, v| most.max(v.abs()));
+    let steps = (reach * 2.0).ceil().max(1.0) as u32;
+    (0..=steps)
+        .map(|i| {
+            let t = f64::from(i) / f64::from(steps);
+            [
+                pos[0] + vel[0] * t,
+                pos[1] + vel[1] * t,
+                pos[2] + vel[2] * t,
+            ]
+        })
+        .find(|&at| stopped(host, level, at))
 }
 
 fn stopped(host: &dyn ServerHost, level: LevelRef, pos: [f64; 3]) -> bool {
@@ -80,4 +155,42 @@ fn detonate(host: &mut dyn ServerHost, level: LevelRef, pos: [f64; 3]) {
             ExplosionSettings::default(),
         );
     }
+}
+
+pub fn client_tick(host: &dyn ClientHost) {
+    let key = Identifier::parse(ITEM)
+        .ok()
+        .and_then(|id| host.item_key(&id));
+    *CRYSTAL.lock().unwrap_or_else(PoisonError::into_inner) = key;
+}
+
+struct Drawn;
+
+impl EntityRenderer for Drawn {
+    fn submit(
+        &self,
+        entity: &EntityRenderState,
+        draw: &mut dyn BlockEntityDrawContext,
+    ) -> Result<(), String> {
+        let shown = *CRYSTAL.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(item) = shown else {
+            return Ok(());
+        };
+        let stack = ItemStack::of(item);
+        let pivot = [0.0; 3];
+        draw.push();
+        draw.rotate_about([0.0, 1.0, 0.0], entity.age * SPIN_DEGREES_PER_TICK, pivot);
+        draw.translate([-0.5; 3]);
+        let drawn = draw.item(&stack, ItemDisplayContext::None, None, 0);
+        draw.pop();
+        if drawn {
+            Ok(())
+        } else {
+            Err("mystcraft: the meteor's item model is missing".into())
+        }
+    }
+}
+
+pub fn register_renderers(event: &mut RegisterEntityRenderersEvent<'_>) {
+    event.renderers.register(KIND.to_string(), Arc::new(Drawn));
 }

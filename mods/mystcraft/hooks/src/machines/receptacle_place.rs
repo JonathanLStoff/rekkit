@@ -4,21 +4,20 @@ use rekkit_hooks::Game;
 
 pub const ID: &str = "mystcraft:receptacle";
 
-fn name_of(side: Direction) -> &'static str {
-    match side {
-        Direction::Down => "down",
+fn facing_on(clicked: Direction) -> Option<&'static str> {
+    Some(match clicked {
+        Direction::Down => return None,
         Direction::Up => "up",
-        Direction::North => "north",
-        Direction::South => "south",
-        Direction::East => "east",
-        Direction::West => "west",
-    }
+        Direction::North => "south",
+        Direction::South => "north",
+        Direction::East => "west",
+        Direction::West => "east",
+    })
 }
 
 pub(crate) fn step(facing: &str) -> Option<[i32; 3]> {
     Some(match facing {
-        "down" => [0, -1, 0],
-        "up" => [0, 1, 0],
+        "up" => [0, -1, 0],
         "north" => [0, 0, -1],
         "south" => [0, 0, 1],
         "east" => [1, 0, 0],
@@ -38,7 +37,8 @@ impl ItemPart for Place {
         let Some(game) = Game::new(host) else {
             return Some(InteractionResult::Fail);
         };
-        (game.native_block(event.pos) != crystal::ID).then_some(InteractionResult::Fail)
+        let refused = event.face == [0, -1, 0] || game.native_block(event.pos) != crystal::ID;
+        refused.then_some(InteractionResult::Fail)
     }
 }
 
@@ -52,7 +52,9 @@ impl BlockPart for Watch {
         event: &mut StateForPlacementEvent<'_>,
     ) -> Option<Option<BlockState>> {
         let states = level.block_states();
-        let facing = name_of(event.context.face.opposite());
+        let Some(facing) = facing_on(event.context.face) else {
+            return Some(None);
+        };
         event.state.with(&states, "facing", facing).ok().map(Some)
     }
 }

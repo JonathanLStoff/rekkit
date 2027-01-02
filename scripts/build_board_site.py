@@ -82,7 +82,7 @@ ORIGINAL_NAMES = {
     "mrfs": "Modular Force Field System", "minefactory_reloaded": "MineFactory Reloaded",
     "obsidian_pressure_plates": "ObsidiPlates", "omnitools": "OmniTools",
     "pams_harvestcraft": "Pam's HarvestCraft", "railcraft": "Railcraft", "redpower_2": "RedPower 2",
-    "rf_windmill": "RF Windmill", "special_ai": "Special AI", "steves_carts_2": "Steve's Carts 2",
+    "flans_mod": "Flan's Mod", "rf_windmill": "RF Windmill", "special_ai": "Special AI", "steves_carts_2": "Steve's Carts 2",
     "tconstruct": "Tinkers' Construct", "thaumcraft_3": "Thaumcraft 3", "thaumrust_4": "Thaumcraft 4",
     "travellers_gear": "Traveller's Gear", "wireless_redstone_cbe": "Wireless Redstone CBE",
     "xenos_reliquary": "Xeno's Reliquary", "xycraft": "XyCraft",

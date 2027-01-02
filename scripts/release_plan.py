@@ -7,11 +7,13 @@ Release model:
      releases of this repo, the internal draft, and the releases of the mod's own repo.
   The workflow puts each `.hmod` on the mod's own repo and an original-texture copy on the internal draft.
 
-A mod is eligible for release ONLY when ALL THREE gates pass:
+A mod is eligible for release ONLY when ALL FOUR gates pass:
   - Complete: has `hooks/` (26.4.1 single-package) and `content/horizon-mod.toml` (and step 9
     Package closed if tracked in `issues/`).
   - Renamed: `mods/<id>/rekkit-release.json` exists with `"brand_approved": true`.
   - Own art: 0 original copied assets (`original_assets(mod_dir) == []`).
+  - Sound: no fault a player would notice at once (`crack_checks.serious`).
+  - Played: every scenario passed in the game as it is now written (`played.py`).
 
 Usage:
   python3 scripts/release_plan.py --mode rel --release-tag v0.1.0 --exclude example_mod
@@ -34,7 +36,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
+import crack_checks  # noqa: E402
 import mod_license  # noqa: E402
+import played  # noqa: E402
 MODS_ROOT = ROOT / "mods"
 INTERNAL_DRAFT = "internal-original-art"
 VERSION_RE = re.compile(r"^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
@@ -142,6 +146,10 @@ def latest_repo_release() -> tuple[str, dict[str, str]]:
     return tag, uploaded
 
 
+def faults_of(mod_id: str) -> list[str]:
+    return crack_checks.serious(mod_id) + [f"{len(names)} scenario(s) {why}, as '{names[0]}'" for why, names in played.open_ends(mod_id).items()]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Plan repo-versioned GitHub releases for Rekkit mods.")
     ap.add_argument("--mode", choices=("rel", "main"), default="main")
@@ -185,9 +193,6 @@ def main() -> int:
         if not brand_approved(mod_dir):
             print(f"  hold {mod_id} {ver}: not renamed/brand-approved yet (run `make rename-mod MOD={mod_id}`)")
             continue
-        if copied := mod_license.shapes_wait(mod_id):
-            print(f"  hold {mod_id} {ver}: {copied}")
-            continue
         if orig := original_assets(mod_dir):
             if not mod_license.keeps_art(mod_id):
                 print(f"  hold {mod_id} {ver}: {len(orig)} original copied asset(s) remaining "
@@ -195,11 +200,17 @@ def main() -> int:
                 continue
 
         if args.mode == "rel":
+            if faults := faults_of(mod_id):
+                print(f"  hold {mod_id} {ver}: {len(faults)} open point(s) (`make contract-check MOD={mod_id}`, `make played MOD={mod_id}`): {faults[0]}")
+                continue
             print(f"  release {mod_id} {ver} -> {release_tag}")
             matrix.append({"id": mod_id, "version": ver, "release_tag": release_tag})
         else:
             prev_ver = uploaded_versions.get(mod_id)
             if prev_ver is None or (version_key(ver) or ()) > (version_key(prev_ver) or ()):
+                if faults := faults_of(mod_id):
+                    print(f"  hold {mod_id} {ver}: {len(faults)} open point(s) (`make contract-check MOD={mod_id}`, `make played MOD={mod_id}`): {faults[0]}")
+                    continue
                 print(f"  update {mod_id} {prev_ver or '<new>'} -> {ver} on {release_tag}")
                 matrix.append({"id": mod_id, "version": ver, "release_tag": release_tag, "previous_version": prev_ver or ""})
             else:

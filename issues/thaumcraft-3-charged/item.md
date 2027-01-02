@@ -35,7 +35,7 @@ Files: mods/thaumrust_3/src/items/charged_wand.rs, mods/thaumrust_3/src/items/mo
 TEST: cargo test (domain) pass, 942 + 1, 5 of them new; cargo clippy (domain, -D warnings) clean; hooks crate tests pass, 335; make contract-check OWNER=domain-builder clean. No scenario was played.
 Done in the game code: Charging for all five wands (inventory_tick, main slots and off hand, as the casting wands) and no re-equip bob; pulls are forgotten at logout and server stop (two lines in lib.rs).
 For the callers: attack_wands::{wear, wear_slot, enchants, pulls} and ChargedWand::{pull_wear, pull_ends, uses_left}; described in items.md.
-Kept from the Java: a creative player's wand with Charging takes the vis but does not mend (ItemStack.damageItem does nothing in creative).
+Behaviour: a creative player's wand with Charging takes the vis but does not mend (ItemStack.damageItem does nothing in creative).
 Differs from the Java: the wand breaks when its damage reaches the durability, by the engine's rule, as the contract scenarios expect.
 DEFERRED: what each wand does (streams, shard, swaps, melee) belongs to thaumcraft-3-wands, thaumcraft-3-wand and thaumcraft-3-wand-3, so the Frugal and use scenarios cannot pass before them. The equal trade notes (sound, one swap a tick, dropped swaps, remembered state) are for thaumcraft-3-wand-3's swap_queue.rs.
 CORE-NEEDS: none.

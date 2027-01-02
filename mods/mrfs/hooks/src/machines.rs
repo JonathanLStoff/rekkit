@@ -12,11 +12,11 @@ use mrfs::power::{
 use rekkit_core::side::Direction as Side;
 use rekkit_hooks::bridge::{custom_data_text, set_custom_data};
 use rekkit_hooks::eu::give;
-use rekkit_hooks::eu_machine;
 use rekkit_hooks::game::SlotView;
 use rekkit_hooks::machine;
 use rekkit_hooks::power::{MJ, MjReceiver, MjStore};
 use rekkit_hooks::{Entity, Game, Stack};
+use rekkit_hooks::{detonation, eu_machine};
 use std::collections::HashMap;
 
 const KINDS: [(&str, Kind); 2] = [
@@ -59,12 +59,7 @@ pub fn register(r: &mut dyn Registrar) {
         let slots = match kind {
             Kind::Capacitor | Kind::Projector => continue,
             Kind::Extractor => {
-                eu_machine::joins(
-                    r,
-                    &entity,
-                    eu_machine::everywhere,
-                    eu_machine::explode_machine,
-                );
+                eu_machine::joins(r, &entity, eu_machine::everywhere, detonation::overload);
                 r.block_entity_capability(&MJ, &entity, |_, at| Some(Box::new(MjIntake(at))));
                 EXTRACTOR_SLOTS.len()
             }

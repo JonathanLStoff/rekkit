@@ -5,6 +5,79 @@
   "version": "0.10.1.00",
   "scenarios": [
     {
+      "name": "biome_controller_native: the world type's own layout",
+      "level": 4,
+      "for": [
+        "biome_controller_native"
+      ],
+      "covers": [
+        "uses the world type's own biome layout"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"biocon_native\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ #minecraft:is_overworld"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "weak: only proves an overworld biome"
+    },
+    {
       "name": "biome_controller_native: the world type's own layout gives a biome that is not desert",
       "level": 4,
       "for": [
@@ -15,9 +88,6 @@
       ],
       "steps": [
         {
-          "command": "tick rate 20"
-        },
-        {
           "command": "clear @s"
         },
         {
@@ -25,6 +95,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -127,9 +200,6 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
       "partial": "Changed, not seen in game. The control scenario below is the same measurement in a single-desert age; a native layout that reads desert at all four far points fails here too, which the vanilla layout makes unlikely."
@@ -145,9 +215,6 @@
       ],
       "steps": [
         {
-          "command": "tick rate 20"
-        },
-        {
           "command": "clear @s"
         },
         {
@@ -155,6 +222,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -257,9 +327,6 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
       "partial": "Changed, not seen in game. Control for biome_controller_native."
@@ -275,9 +342,6 @@
       ],
       "steps": [
         {
-          "command": "tick rate 20"
-        },
-        {
           "command": "clear @s"
         },
         {
@@ -285,6 +349,9 @@
         },
         {
           "wait": 5
+        },
+        {
+          "command": "tick rate 20"
         },
         {
           "hold": "mystcraft:agebook"
@@ -387,9 +454,6 @@
             "command",
             "execute in minecraft:overworld run tp @s 1200 64 1200"
           ]
-        },
-        {
-          "command": "tick rate 60"
         }
       ],
       "partial": "Changed, not seen in game. The desert symbol is in the outline but the native controller takes no biome symbols, so a controller that used the chosen list would read desert at the far points and fail. Threshold 2 of 4 far points, not 4 of 4, to leave room for the native layout's own desert patches."

@@ -58,20 +58,8 @@ EXTERNAL_REGISTRY_MODS: dict[str, dict[str, str]] = {
     },
     "mekanism_horizon": {
         "id": "mekanism_horizon",
-        "version": "0.3.0",
-        "sha256": "bb41a8b664d75669130444e216c32100d474ca75f8cd3df58d637324028fd865",
-        "game": "26.4.1",
-    },
-    "mekanismgenerators": {
-        "id": "mekanismgenerators",
-        "version": "0.2.28",
-        "sha256": "ed2ac99ef77e57a1bff73354655f4e1ce0424dcc91a9d0094ba202995e262e67",
-        "game": "26.4.1",
-    },
-    "mekanismtools": {
-        "id": "mekanismtools",
-        "version": "0.2.9",
-        "sha256": "12a80b8dc18d25d2009f5cee1a051fe274aa84ba085918d96ecb61c188cc8365",
+        "version": "0.7.0",
+        "sha256": "81e009141fabfeb00d50cab23b9160eb4b79eeef61416e47c6c837a640a11867",
         "game": "26.4.1",
     },
     "bigreactors": {
@@ -108,6 +96,36 @@ EXTERNAL_REGISTRY_MODS: dict[str, dict[str, str]] = {
         "id": "accelerateddecay",
         "version": "0.2.5",
         "sha256": "e4997a06c0e373a57349b2bfb5aebb256beaff2935d573a24fa4e13192ba6452",
+        "game": "26.4.1",
+    },
+    "xycraft_core": {
+        "id": "xycraft_core",
+        "version": "0.1.0-alpha.1",
+        "sha256": "c53def1ca904d9d737f197b93cf4f380fef43b8be3e8a3686b82a84387dcf03c",
+        "game": "26.4.1",
+    },
+    "xycraft_world": {
+        "id": "xycraft_world",
+        "version": "0.1.0-alpha.1",
+        "sha256": "6a0f0619efd4d315102180b9b99becb8a59f34131c29418680a058fb543211ff",
+        "game": "26.4.1",
+    },
+    "xycraft_machines": {
+        "id": "xycraft_machines",
+        "version": "0.1.0-alpha.1",
+        "sha256": "4ad387d83cd4a431285346cc04574b12e200bc463d568ce9e6be28a31017fd33",
+        "game": "26.4.1",
+    },
+    "xycraft_override": {
+        "id": "xycraft_override",
+        "version": "0.1.0-alpha.1",
+        "sha256": "aef66506106a20f08e646708cd5435d9370b878a67b9f66b71143b2544c7a401",
+        "game": "26.4.1",
+    },
+    "reliquary": {
+        "id": "reliquary",
+        "version": "0.1.0-alpha.1",
+        "sha256": "73c77c1c27ef0e42ff86889915ff46f76beaf9eef3a54cfd72855a104b3ef787",
         "game": "26.4.1",
     },
 }
@@ -225,14 +243,16 @@ PACK_PROFILES: dict[str, dict] = {
         "name": "Rekkit: Direwolf20",
         "description": "Direwolf20 1.4.7 mods ported to Horizon plus official Horizon registry companions (EnderStorage, CC: Tweaked, JEI, AE2, Chunk Map).",
         "rekkit_allow": DIREWOLF20_REKKIT_MODS,
-        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon", "chunkmap"],
+        "external_ids": ["enderstorage", "computercraft", "jei_horizon", "ae2_horizon", "chunkmap",
+                         "xycraft_core", "xycraft_world", "xycraft_machines", "xycraft_override", "reliquary"],
     },
     "agrarian": {
         "pack_id": "rekkit_agrarian",
         "name": "Rekkit: Agrarian Skies",
         "description": "Agrarian Skies 2 skyblock mods ported to Horizon plus official Horizon registry companions (AE2, JEI, Extreme Reactors, Chisel, Chunk Map).",
         "rekkit_allow": AGRARIAN_REKKIT_MODS,
-        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel", "chunkmap", "bibliocraft", "waila", "accelerateddecay"],
+        "external_ids": ["ae2_horizon", "jei_horizon", "bigreactors", "chisel", "chunkmap", "bibliocraft", "waila", "accelerateddecay",
+                         "reliquary", "storagedrawers"],
     },
     "all": {
         "pack_id": "rekkit",
@@ -244,15 +264,16 @@ PACK_PROFILES: dict[str, dict] = {
             "computercraft",
             "jei_horizon",
             "ae2_horizon",
-            "mekanism_horizon",
-            "mekanismgenerators",
-            "mekanismtools",
+            "mekanism_horizon",  # holds Generators and Tools; the game refuses it beside the separate ones
             "bigreactors",
             "chisel",
             "chunkmap",
             "bibliocraft",
             "waila",
             "accelerateddecay",
+            "xycraft_core", "xycraft_world", "xycraft_machines", "xycraft_override",
+            "reliquary",
+            "storagedrawers",  # joins by itself once Horizon lists a 26.4.1 build
             # Planned for Combined pack only once updated from 26.3 -> 26.4.1+:
             # "horizon_ultimine",
         ],
@@ -302,7 +323,23 @@ def fetch_registry_index(url: str) -> dict | None:
         return None
 
 
-def resolve_external_mods(external_ids: list[str], game: str, index_url: str | None) -> list[dict[str, str]]:
+def listed_mods(mods: list[dict[str, str]], game: str, index_url: str) -> list[dict[str, str]]:
+    """Our mods as Horizon lists them. The launcher installs a pack only when every mod, version and hash in it is listed."""
+    index = fetch_registry_index(index_url) or {}
+    newest: dict[str, dict[str, str]] = {}
+    for project in index.get("projects", []):
+        versions = [v for v in project.get("versions", []) if v.get("game") == game]
+        if versions:
+            top = max(versions, key=lambda v: version_key(str(v["version"])))
+            newest[project["id"]] = {"id": project["id"], "version": str(top["version"]), "sha256": top["file"]["sha256"].lower()}
+    for mod in mods:
+        if mod["id"] not in newest:
+            print(f"  left out {mod['id']}: Horizon does not list it yet")
+    return [newest[mod["id"]] for mod in mods if mod["id"] in newest]
+
+
+def resolve_external_mods(external_ids: list[str], game: str, index_url: str | None, until: str = "9999") -> list[dict[str, str]]:
+    """The newest listed version of each mod, published on the day `until` or before."""
     index = fetch_registry_index(index_url) if index_url else None
     by_id: dict[str, dict] = {}
     if index:
@@ -313,13 +350,13 @@ def resolve_external_mods(external_ids: list[str], game: str, index_url: str | N
 
     resolved: list[dict[str, str]] = []
     for pid in external_ids:
-        fallback = EXTERNAL_REGISTRY_MODS[pid]
+        fallback = EXTERNAL_REGISTRY_MODS.get(pid)
         chosen = None
         proj = by_id.get(pid)
         if proj:
             versions = [
                 v for v in proj.get("versions", [])
-                if v.get("game") == game and isinstance(v.get("file"), dict) and v["file"].get("sha256")
+                if v.get("game") == game and isinstance(v.get("file"), dict) and v["file"].get("sha256") and v.get("published", "") <= until
             ]
             if versions:
                 versions.sort(key=lambda v: version_key(str(v.get("version", ""))), reverse=True)
@@ -328,10 +365,13 @@ def resolve_external_mods(external_ids: list[str], game: str, index_url: str | N
                     "id": pid,
                     "version": str(top["version"]),
                     "sha256": str(top["file"]["sha256"]).lower(),
+                    "url": str(top["file"]["url"]),
                 }
         if chosen:
             print(f"  registry {pid}: {chosen['version']} ({chosen['sha256'][:12]}) [live]")
             resolved.append(chosen)
+        elif fallback is None:
+            print(f"  left out {pid}: Horizon has no build of it for Minecraft {game} yet")
         else:
             print(f"  registry {pid}: {fallback['version']} ({fallback['sha256'][:12]}) [pinned]")
             resolved.append({"id": pid, "version": fallback["version"], "sha256": fallback["sha256"]})
@@ -410,6 +450,8 @@ def main() -> int:
 
     print(f"=== Building pack '{args.pack}' ({pack_id}) ===")
     rekkit_mods = read_hmods(args.hmods_dir, allow=profile["rekkit_allow"])
+    if args.registry_index_url:
+        rekkit_mods = listed_mods(rekkit_mods, args.game, args.registry_index_url)
     for m in rekkit_mods:
         print(f"  rekkit   {m['id']}: {m['version']} ({m['sha256'][:12]})")
 

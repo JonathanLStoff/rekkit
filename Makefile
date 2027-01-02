@@ -28,7 +28,7 @@ COMPLETE ?= 0
 
 export CURSEFORGE_API_KEY
 
-.PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
+.PHONY: claims claim unclaim coord-sheet contract-compare gui-gauges test-gaps played known-faults final-tests final-run fleet-flat fleet-local contract-check fleet-contract fleet-parts fleet-tickets fleet-ready setup doctor all tekkit direwolf20 agrarian voltz list clean help extract-jar extract-assets test-mods check-mods pack-mods e2e-setup e2e-mod e2e-all-mods integration-test agents agents-check agent-gate fleet-next fleet-models agy omp omporch ompm365 ompstop fleet-start fleet-resume tasks watch board-html board-live tickets-live fleet-stop \
 	fleet-task fleet-inbox fleet-features fleet-gaps core-need version-sync fleet-status fleet-context spec-toc spec-show board decompile java-outline java-show java-find hook-find hook-show hooks-cargo art play horizon-baseline horizon-status horizon-pull pull \
 	fleet-dispatch content-gen e2e-gen skill-toc skill-show conductor-step spec-merge token-audit registry-bundle
 
@@ -73,16 +73,25 @@ test-mod/%:
 
 # COMPLETE=1 also fails on any asset 26.4.1 needs that the mod lacks (the New assets and Recheck steps).
 check-mods:
+	$(PYTHON) scripts/qa/known_faults.py
 	$(PYTHON) scripts/pack_mod.py --check-only $(if $(filter 1,$(COMPLETE)),--complete,) $(if $(MOD),--mod "$(MOD)",)
 
 pack-mods:
 	$(PYTHON) scripts/pack_mod.py $(if $(MOD),--mod "$(MOD)",)
 
 # The mod with its hooks/ code, as Horizon builds it and the release zips it: target/package/<id>.
-.PHONY: package-mod original-assets
+.PHONY: package-mod original-assets share-pack external
 package-mod:
 	$(if $(MOD),,$(error Usage: make package-mod MOD=<id>))
 	$(PYTHON) scripts/package_hooks.py "$(MOD)"
+
+# Every mod of the internal draft release in one .zip for the launcher, to share privately: make share-pack [ZIP=file.zip]
+share-pack:
+	$(PYTHON) scripts/share_pack.py "$(or $(ZIP),target/rekkit-internal.zip)"
+
+# The source of other people's mods in our packs, for fixes we send them (external/README.md): make external
+external:
+	git submodule update --init --checkout $(addprefix external/,$(shell git config -f .gitmodules --get-regexp "^submodule.external/.*path" | sed "s|.*external/||"))
 
 original-assets:
 	$(if $(MOD),,$(error Usage: make original-assets MOD=<id>))
@@ -123,6 +132,20 @@ gui-gauges:
 
 test-gaps:
 	$(PYTHON) scripts/qa/test_gaps.py "$(MOD)" $(ARGS)
+
+# Which scenarios were really played, and how each went (planning/mods/<id>.played.json; a release waits for all).
+played:
+	$(PYTHON) scripts/played.py "$(MOD)" $(ARGS)
+
+# The checks against faults they once let through: each must be found, and its repaired twin left alone.
+known-faults:
+	$(PYTHON) scripts/qa/known_faults.py
+
+final-tests:
+	$(PYTHON) scripts/final_tests.py "$(MOD)" $(ARGS)
+
+final-run:
+	$(PYTHON) scripts/final_run.py "$(MOD)" $(ARGS)
 
 contract-compare:
 	$(PYTHON) scripts/qa/contract_compare.py "$(MOD)" $(ARGS)
@@ -467,6 +490,10 @@ make contract-compare MOD=<id> [ARGS=--merge]
                       The two test writers' contracts against each other; merged once the Java settled every difference
 make gui-gauges MOD=<id> / test-gaps MOD=<id> [ARGS=--names]
                       Gauges that miss their well, against the original's sheets / machines no scenario proves
+make final-run MOD=<id>[+<id>] [ARGS="--only 16,u1"]
+                      Plays the final tests a script can play and records them; prints only failures
+make final-tests MOD=<id> [ARGS=--after-art]
+                      The final tests still left, after the code and before the rename and new art (planning/final-tests.md)
 make contract-check MOD=<id> [OWNER=<role>] [VERBOSE=1] / contract-check SCHEMA=1
                       The port against its contract (40 lines; one role's; all) / the contract file's format
 make token-audit [SAMPLES=s0-start,s3a-full] [N=2] [MODEL=<agy model>]

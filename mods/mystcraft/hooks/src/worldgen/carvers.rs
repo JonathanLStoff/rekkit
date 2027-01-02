@@ -8,7 +8,7 @@ const TUNNEL_RADIUS: i32 = 2;
 const RAVINE_DEPTH: i32 = 24;
 const RAVINE_LENGTH: i32 = 32;
 const CHUNK_REACH: i32 = 8;
-const SEA_CLEARANCE: i32 = 2;
+const CRUST: i32 = 4;
 
 #[derive(Clone, Copy)]
 struct Bounds {
@@ -16,13 +16,15 @@ struct Bounds {
     z: i32,
     lo: i32,
     hi: i32,
+    caps: [i32; 256],
 }
 
 impl Bounds {
     fn holds(self, p: [i32; 3]) -> bool {
         (self.x..self.x + 16).contains(&p[0])
             && (self.z..self.z + 16).contains(&p[2])
-            && (self.lo..=self.hi).contains(&p[1])
+            && p[1] >= self.lo
+            && p[1] <= self.caps[((p[0] - self.x) * 16 + p[2] - self.z) as usize]
     }
 
     fn reaches(self, center: [i32; 3], reach: i32) -> bool {
@@ -37,7 +39,7 @@ impl Bounds {
 
 fn clear(chunk: &mut dyn ChunkAccess, bounds: Bounds, p: [i32; 3]) {
     if bounds.holds(p) {
-        terrain::clear(chunk, p);
+        terrain::hollow(chunk, p);
     }
 }
 
@@ -114,19 +116,27 @@ fn ravine(
 pub fn place(spec: &AgeSpec, chunk: &mut dyn ChunkAccess) {
     let caves = spec.features.contains(&Feature::Caves);
     let ravines = spec.features.contains(&Feature::Ravines);
-    let lo = (chunk.min_y() + 5).max(spec.sea.saturating_add(SEA_CLEARANCE));
-    let hi = terrain::ground(spec) - 4;
+    let lo = chunk.min_y() + 5;
+    let pos = chunk.pos();
+    let world = chunk.seed();
+    let mut caps = [0; 256];
+    for dx in 0..16 {
+        for dz in 0..16 {
+            let floor = terrain::column_floor(spec, world, pos.x * 16 + dx, pos.z * 16 + dz);
+            caps[(dx * 16 + dz) as usize] = floor - CRUST;
+        }
+    }
+    let hi = caps.iter().copied().max().unwrap_or(lo);
     if (!caves && !ravines) || hi < lo {
         return;
     }
-    let pos = chunk.pos();
     let bounds = Bounds {
         x: pos.x * 16,
         z: pos.z * 16,
         lo,
         hi,
+        caps,
     };
-    let world = chunk.seed();
     for ox in pos.x - CHUNK_REACH..=pos.x + CHUNK_REACH {
         for oz in pos.z - CHUNK_REACH..=pos.z + CHUNK_REACH {
             let mut state = terrain::chunk_state(world, spec.seed, ox, oz);

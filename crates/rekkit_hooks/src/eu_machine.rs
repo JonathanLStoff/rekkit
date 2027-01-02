@@ -1,14 +1,12 @@
 //! What InrustrialCraft 2's machines and their add-ons do with the world the same way: the energy a
-//! machine holds in its block entity, how the cables of any mod reach it, and its explosion.
+//! machine holds in its block entity and how the cables of any mod reach it.
 
 use crate::eu::{EU, EuTile};
-use crate::{Game, Stack, bridge, game};
+use crate::{Game, bridge, game};
 use mod_api::*;
-use rekkit_core::eu::blast::{Ground, blast, reach};
 use rekkit_core::eu::{Buffer, Injected, electric_item};
 use rekkit_core::side::Direction as Side;
 use std::collections::HashMap;
-use std::sync::OnceLock;
 
 const ENERGY: &str = "energy";
 const CAPACITY: &str = "eu_capacity";
@@ -42,7 +40,7 @@ pub fn store(nbt: &mut Compound, buffer: &Buffer) {
 /// Whether the block at a place takes energy by this side of it.
 pub type Takes = fn(&Game, [i32; 3], Side) -> bool;
 
-/// What a packet too big for the machine at a place does to it (`IC2.explodeMachineAt`).
+/// What a packet too big for the machine at a place does to it.
 pub type Explodes = fn(&mut Game, [i32; 3]);
 
 /// A machine that takes energy by every side.
@@ -99,7 +97,7 @@ impl EuTile for Machine {
 }
 
 /// Joins the blocks of `kind` to the cables of any mod. An add-on's machines pass
-/// [`explode_machine`] for `explodes`.
+/// [`crate::detonation::overload`] for `explodes`.
 pub fn joins(r: &mut dyn Registrar, kind: &BlockEntityTypeKey, takes: Takes, explodes: Explodes) {
     joins_asking(r, kind, takes, explodes, Buffer::demand);
 }
@@ -123,28 +121,6 @@ pub fn joins_asking(
     });
 }
 
-pub struct Charge {
-    pub power: f32,
-    /// The part of what the broken blocks would drop that is left.
-    pub drops: f32,
-    /// The kind of damage it does.
-    pub damage: &'static str,
-}
-
-/// The blast of an overloaded machine (`IC2.explodeMachineAt`).
-pub const MACHINE: Charge = Charge {
-    power: 2.5,
-    drops: 0.75,
-    damage: "minecraft:explosion",
-};
-
-static BURST: OnceLock<ParticleKey> = OnceLock::new();
-
-/// Once, when the mod registers: without it an explosion shows no burst.
-pub fn register(r: &mut dyn Registrar) {
-    BURST.get_or_init(|| r.particle_key("minecraft:explosion_emitter"));
-}
-
 /// A number under `n` from the world's own random.
 pub fn roll(game: &mut Game, n: u32) -> u32 {
     let bound = i32::try_from(n).unwrap_or(i32::MAX);
@@ -152,124 +128,6 @@ pub fn roll(game: &mut Game, n: u32) -> u32 {
     let roll = level.with_random(game.host, |random| random.next_int_bound(bound));
     let roll = roll.and_then(Result::ok);
     roll.map_or(0, i32::unsigned_abs)
-}
-
-struct World<'a, 'b> {
-    game: &'a mut Game<'b>,
-    /// The resistance of the kinds of block met so far.
-    known: HashMap<BlockState, Option<f32>>,
-}
-
-impl Ground for World<'_, '_> {
-    fn resistance(&mut self, pos: [i32; 3]) -> Option<f32> {
-        let host = &*self.game.host;
-        let state = self.game.level.block_state(host, pos)?;
-        *self.known.entry(state).or_insert_with(|| {
-            let air = state.block().id(host).ends_with("air");
-            let states = host.block_states();
-            (!air).then(|| states.explosion_resistance(state)).flatten()
-        })
-    }
-
-    fn height(&self) -> (i32, i32) {
-        let (low, tall) = self.game.native_world_height();
-        (low, low + tall)
-    }
-
-    fn random(&mut self) -> f64 {
-        const STEPS: u32 = 1 << 24;
-        f64::from(roll(self.game, STEPS)) / f64::from(STEPS)
-    }
-}
-
-/// The machine at `pos` is gone, and what stands by it suffers (`IC2.explodeMachineAt`).
-pub fn explode_machine(game: &mut Game, pos: [i32; 3]) {
-    game.set_block(pos, "minecraft:air");
-    explode(game, pos.map(|c| f64::from(c) + 0.5), &MACHINE);
-}
-
-/// The mod's own explosion (`ExplosionIC2`) on the world.
-pub fn explode(game: &mut Game, center: [f64; 3], charge: &Charge) {
-    explode_with(game, center, charge, &mut |_| {}, &mut |_, _, _| false);
-}
-
-/// [`explode`] for the mod that has more to say: `first` runs once the rays are cast and before
-/// anything is hurt or broken; a block `caught` answers true for is left to it (its explosives).
-pub fn explode_with(
-    game: &mut Game,
-    center: [f64; 3],
-    charge: &Charge,
-    first: &mut dyn FnMut(&mut Game),
-    caught: &mut dyn FnMut(&mut Game, [i32; 3], &str) -> bool,
-) {
-    let far = reach(charge.power);
-    let near = game
-        .level
-        .entities_in(game.host, center.map(|c| c - far), center.map(|c| c + far));
-    let mut near = near.unwrap_or_default();
-    near.retain(|&entity| {
-        game.host.living(entity).is_some() || game.host.item_entity(entity).is_some()
-    });
-    let bodies: Vec<_> = near
-        .iter()
-        .map(|entity| entity.position(game.host).unwrap_or([f64::NAN; 3]))
-        .collect();
-    let mut world = World {
-        game,
-        known: HashMap::new(),
-    };
-    let done = blast(center, charge.power, &bodies, &mut world);
-    first(game);
-    game.play_sound("minecraft:entity.generic.explode", center, 4.0, 0.7);
-    if let Some(&burst) = BURST.get() {
-        let burst = ParticleOptions::simple(burst);
-        game.level
-            .send_particles(game.host, &burst, None, center, [0.0; 3], 0.0, 1);
-    }
-    for (entity, hit) in near.into_iter().zip(done.hits) {
-        if hit.damage > 0 {
-            entity.hurt(game.host, charge.damage, hit.damage as f32, None, None);
-            if let Some(motion) = entity.velocity(game.host) {
-                let motion = std::array::from_fn(|i| motion[i] + hit.push[i]);
-                entity.set_velocity(game.host, motion);
-            }
-        }
-    }
-    let mut left: Vec<([i32; 3], Stack)> = Vec::new();
-    for (pos, drops) in done.broken {
-        let id = game.native_block(pos);
-        if caught(game, pos, &id) {
-            continue;
-        }
-        if drops {
-            for mut stack in game.block_drops(pos) {
-                let kept = |_: &u32| (roll(game, 1000) as f32) < charge.drops * 1000.0;
-                stack.count = (0..stack.count).filter(kept).count() as u32;
-                gather(&mut left, pos, stack);
-            }
-        }
-        game.set_block(pos, "minecraft:air");
-    }
-    for (pos, stack) in left {
-        game.pop_resource(pos, stack);
-    }
-}
-
-/// Puts what fell near each other on one pile.
-fn gather(left: &mut Vec<([i32; 3], Stack)>, pos: [i32; 3], stack: Stack) {
-    if stack.count == 0 {
-        return;
-    }
-    let cell = |pos: [i32; 3]| (pos[0].div_euclid(2), pos[2].div_euclid(2));
-    let pile = left.iter_mut().rev().find(|(at, pile)| {
-        let same =
-            pile.item == stack.item && pile.damage == stack.damage && pile.extra == stack.extra;
-        same && cell(*at) == cell(pos) && pile.count + stack.count <= 64
-    });
-    match pile {
-        Some((_, pile)) => pile.count += stack.count,
-        None => left.push((pos, stack)),
-    }
 }
 
 const CHARGE: &str = "charge";

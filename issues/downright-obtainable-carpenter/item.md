@@ -1,8 +1,8 @@
 ---
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2027-01-01
 type: epic
-status: open
+status: deferred
 priority: low
 labels:
 - mod
@@ -25,3 +25,9 @@ rk-doz
 - Beads priority: `3`
 - Beads type: `epic`
 - Created (Beads): 2026-11-04T15:51:11Z
+
+## Comments
+
+### 2027-01-01T18:38:25Z · @conductor
+
+Put off: the packs take Horizon's four xycraft mods instead.

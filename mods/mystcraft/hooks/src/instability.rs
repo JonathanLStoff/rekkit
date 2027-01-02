@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
 
 use ex::blocks::unstable;
-use ex::instability::player_status::Status;
+use ex::instability::player_status::{Audience, Status};
 use ex::instability::{self, Action, Chunk, EntityEffect, SECTIONS, World};
 use mod_api::*;
 
@@ -78,6 +78,13 @@ impl World for Engine<'_> {
         self.host.block_entity(self.level, pos).is_some()
     }
 
+    fn tagged(&self, pos: [i32; 3], tag: &str) -> bool {
+        self.level
+            .block(self.host, pos)
+            .and_then(|block| self.host.block_in_tag(block, tag))
+            == Some(true)
+    }
+
     fn raining(&self) -> bool {
         self.level.is_raining(self.host).unwrap_or(false)
     }
@@ -101,7 +108,68 @@ fn rng(seed: u64) -> impl FnMut(u32) -> u32 {
     }
 }
 
+type SeenChunks = Mutex<HashSet<(i64, [i32; 2])>>;
+
+static SEEN_CHUNKS: OnceLock<SeenChunks> = OnceLock::new();
+
+fn first_seen(host: &dyn ServerHost, seed: i64, origin: [i32; 2]) -> bool {
+    let seen = SEEN_CHUNKS.get_or_init(|| Mutex::new(HashSet::new()));
+    let mut seen = seen.lock().unwrap_or_else(|e| e.into_inner());
+    if !seen.insert((seed, origin)) {
+        return false;
+    }
+    let Some(path) = ages::data_file(host, &format!("populated-{:x}.txt", seed as u64)) else {
+        return false;
+    };
+    let line = format!("{} {}", origin[0], origin[1]);
+    let done = std::fs::read_to_string(&path).unwrap_or_default();
+    if done.lines().any(|known| known == line) {
+        return false;
+    }
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    use std::io::Write;
+    match std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
+        Ok(mut file) => writeln!(file, "{line}").is_ok(),
+        Err(_) => false,
+    }
+}
+
+const POPULATE_RADIUS: i32 = 6;
+
+fn unseen_chunk(
+    host: &dyn ServerHost,
+    level: LevelRef,
+    seed: i64,
+    origin: [i32; 2],
+) -> Option<[i32; 2]> {
+    let fresh = {
+        let seen = SEEN_CHUNKS.get_or_init(|| Mutex::new(HashSet::new()));
+        let seen = seen.lock().unwrap_or_else(|e| e.into_inner());
+        (0..=POPULATE_RADIUS)
+            .flat_map(|ring| {
+                (-ring..=ring).flat_map(move |dx| {
+                    (-ring..=ring)
+                        .filter(move |dz| dx.abs().max(dz.abs()) == ring)
+                        .map(move |dz| [origin[0] + dx * 16, origin[1] + dz * 16])
+                })
+            })
+            .find(|at| {
+                !seen.contains(&(seed, *at)) && level.block(host, [at[0], 0, at[1]]).is_some()
+            })
+    }?;
+    first_seen(host, seed, fresh).then_some(fresh)
+}
+
 pub fn stopped() {
+    if let Some(seen) = SEEN_CHUNKS.get() {
+        seen.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    }
     blocks::stopped();
     volcano::stopped();
 }
@@ -136,6 +204,28 @@ pub fn tick(host: &mut dyn ServerHost) {
                 sections: [true; SECTIONS],
                 active: true,
             };
+            if let Some(fresh) = unseen_chunk(&*host, level, spec.seed, origin) {
+                let difficulty = crate::config().difficulty.parse::<u8>().ok();
+                let score = ex::instability::score::score(spec.instability, difficulty);
+                let mut seeded = rng(spec.seed as u64
+                    ^ ((fresh[0] as u32 as u64) << 32)
+                    ^ (fresh[1] as u32 as u64));
+                let around = Chunk {
+                    origin: fresh,
+                    sections: [true; SECTIONS],
+                    active: true,
+                };
+                let placed = {
+                    let engine = Engine {
+                        host: &*host,
+                        level,
+                    };
+                    instability::populate(&spec.effects, score, &engine, &around, &mut seeded)
+                };
+                for action in placed {
+                    apply(host, level, action, &mut seeded, &players);
+                }
+            }
             let actions = {
                 let engine = Engine {
                     host: &*host,
@@ -217,9 +307,11 @@ fn apply(
                 let is_player = players.iter().any(|p| p.entity().id() == found.id());
                 let fits = match &effect {
                     EntityEffect::Ignite { .. } => host.living(found).is_some(),
-                    EntityEffect::Apply { non_player, .. } => {
-                        is_player || (*non_player && host.living(found).is_some())
-                    }
+                    EntityEffect::Apply { audience, .. } => match (is_player, audience) {
+                        (true, Audience::Players | Audience::Both) => true,
+                        (false, Audience::Mobs | Audience::Both) => host.living(found).is_some(),
+                        _ => false,
+                    },
                 };
                 if fits {
                     candidates.push(found);
@@ -253,7 +345,7 @@ fn apply(
                     status,
                     duration,
                     amplifier,
-                    non_player: _,
+                    audience: _,
                 } => {
                     let Some(key) = host.effect_key(status_id(&status)) else {
                         return;

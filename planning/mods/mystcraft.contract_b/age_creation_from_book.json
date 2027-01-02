@@ -38,7 +38,68 @@
   },
   "starfield": "one is added if none, with no penalty",
   "unknown_symbols": "logged and skipped",
-  "scenarios": [],
+  "scenarios": [
+    {
+      "name": "agebook with a symbol page: using it on the book screen creates a new age the player is moved into",
+      "level": 3,
+      "for": [
+        "age_creation_from_book"
+      ],
+      "covers": [
+        "save_folder DIM_MYST<id>: the age is a dimension of its own, not the overworld, nether or end"
+      ],
+      "partial": "the age name, seed, instability and penalties are not printed by any command; only the dimension move is checked",
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ],
   "not_observable": {
     "age named Age <id>, instability 0, disabled, not visited": "the name and instability are not printed; the toggle reply text is not in the contract",
     "sun count 1 to 3 with a penalty of 25 when the sun is missing": "penalties are scores and are not printed",
