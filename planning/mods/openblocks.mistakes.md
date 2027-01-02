@@ -433,3 +433,12 @@ Outline and grouping: Opus. Simple items: one Haiku writer. Ordinary blocks: two
 - The washed away rope ladder, the glider and the cartographer were unsteady scenarios: an item carried out of the searched area, sped up waits, clicks ignored after a change of dimension.
 - Lead: merging scenarios, a wrong `for` from the agent's file was kept out only because the old entry was compared. Compare before replacing.
 - Lead: two starts lost because `try.py` matches names inside a longer text, so `^` never fits. Names go in a file: `@file`.
+
+### Replay after the merge of 2027-01-02: 165 scenarios on `native-050b304-a134910311d8`
+
+- No fault in the mod. Four scenarios had a scene or a measure that another world or a busy computer upset:
+- A picture of the sky taken low caught a hill in front of it. Look at the sky from 60 blocks up.
+- A picture compared down to 0.95 of the screen holds the hotbar, where the chosen slot moves. End the region at 0.85.
+- Purple particles were taken for the pink of a missing texture. `"no_magenta": false` where the check is for something that is gone.
+- A wait is counted in the server's ticks, a player falls by the client's: 83 of the one were 14 of the other. Divide a player's way by the `ticks` of `state`.
+- A scenario that needs a structure looks for it first (`locate structure`), so that a world without one says so.
