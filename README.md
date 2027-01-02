@@ -104,6 +104,7 @@ For manual setup or picking a specific mod, run `./setup.sh` (`setup.cmd` on Win
 | Rusteller's Gear | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Rustenter's Blocks | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Special RustAI | ❌ | ❌ | ❌ | ❌ | ❌ |
+| OpenRustyBlocks | ✅ | ✅ | ❌ | ❌ | ❌ |
 
 ### Planned for Later
 
