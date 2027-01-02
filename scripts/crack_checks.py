@@ -13,6 +13,8 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
+import needed_mods
+
 ROOT = Path(__file__).resolve().parents[1]
 LOOKS = re.compile(r"\b(needles?|glows?|glowing|animat\w+|spins?|turns? (?:red|green)|colou?r of|shows? (?:the|its|a)|bar (?:shows|fills)|"
                    r"overlay|particles?|beam|looks? like|renders?|hud)\b", re.I)
@@ -324,8 +326,8 @@ def unopened(scenarios: list[dict]) -> list[tuple]:
 
 
 def needs_mods(mod_id: str) -> tuple:
-    """The mods an add-on is nothing without, as its outline says ("needs_mods": [...])."""
-    return tuple(_json(ROOT / "planning" / "mods" / f"{mod_id}.features.json").get("needs_mods") or ())
+    """The mods an add-on is nothing without, as its outline ("needs_mods": [...]) or its manifest ([dependencies]) says."""
+    return (*(_json(ROOT / "planning" / "mods" / f"{mod_id}.features.json").get("needs_mods") or ()), *needed_mods.needed(mod_id))
 
 
 def not_alone(mod_id: str, sources: list) -> list[tuple]:

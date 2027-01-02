@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # native_build.sh MOD [TAG|COMMIT]: build MOD's 26.4.1 package with the launcher, in a launcher home of its own
 # MOD may be several joined with + (rustpower_2+buildrust): one game with all of them.
+# A mod that needs one of somebody else's (rustbm: Mekanism) is built with that one from Horizon's list.
 # (X:/rekkit-build/launcher), so the player's Horizon and its instances are never touched.
 # A worktree uses the main checkout's launcher home, and one build runs at a time on the machine, beside the games
 # (scripts/checkout.py). REKKIT_BUILD_ROOT overrides the home.
@@ -34,12 +35,14 @@ fi
 SET_KEY="$MOD"
 [ ${#SET_KEY} -gt 60 ] && SET_KEY="set-$(printf '%s' "$MOD" | "$PY" -c 'import hashlib,sys; print(hashlib.sha1(sys.stdin.read().encode()).hexdigest()[:12])')"
 FOLDER="target/package/$MOD"
-[ "${MOD#*+}" = "$MOD" ] || { FOLDER="target/package_sets/$SET_KEY"; rm -r "$FOLDER" 2>/dev/null; mkdir -p "$FOLDER"; }
+NEEDED=$("$PY" scripts/needed_mods.py "$MOD") || exit 1
+[ "${MOD#*+}" = "$MOD" ] && [ -z "$NEEDED" ] || { FOLDER="target/package_sets/$SET_KEY"; rm -r "$FOLDER" 2>/dev/null; mkdir -p "$FOLDER"; }
 for ONE in ${MOD//+/ }; do
   t "$PY" scripts/package_hooks.py "$ONE" "${TAG##*-}" || exit 1
   t "$L" native-lock "target/package/$ONE" --update-lock || exit 1
   [ "$FOLDER" = "target/package/$MOD" ] || cp -r "target/package/$ONE" "$FOLDER/$ONE" || exit 1
 done
+[ -z "$NEEDED" ] || t "$PY" scripts/needed_mods.py "$MOD" "$FOLDER" || exit 1
 # Windows: Rust's own mingw linker has no imm32, version or dinput8 import library, which the game needs;
 # the launcher's full MinGW-w64 (unpacked by native-lock or a first build) does. gcc reads LIBRARY_PATH.
 for D in "$HORIZON_LAUNCHER_HOME"/rust/*-pc-windows-gnu/mingw64/x86_64-w64-mingw32/lib; do
