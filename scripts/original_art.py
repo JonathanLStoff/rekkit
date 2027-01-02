@@ -20,6 +20,7 @@ import mod_license  # noqa: E402
 import sounds  # noqa: E402
 
 LIMIT = .9
+PANEL = (0, 55, 85, 139, 198, 255)  # the greys of Minecraft's own inventory panel
 FACES = {"all": "north", "side": "west", "end": "up", "top": "up", "bottom": "down", "front": "north", "cross": "north"}
 
 
@@ -53,23 +54,52 @@ def original_textures(mod):
     return {path: art for path, art in found.items() if path not in own}
 
 
+def minecraft_slots(grey):
+    """Pixels of Minecraft's own 18x18 slots, drawn exactly as its screens draw them."""
+    import numpy as np
+    slot = np.full((18, 18), 139)
+    slot[0, :17] = slot[:17, 0] = 55
+    slot[17, 1:] = slot[1:, 17] = 255
+    found = np.zeros(grey.shape, bool)
+    if min(grey.shape) >= 18:
+        corners = (grey[:-17, :-17] == 55) & (grey[1:-16, 1:-16] == 139) & (grey[17:, 17:] == 255)
+        for y, x in zip(*np.nonzero(corners)):
+            if (grey[y:y + 18, x:x + 18] == slot).all():
+                found[y:y + 18, x:x + 18] = True
+    return found
+
+
+def same_drawing(ours, theirs):
+    """Whether two pictures of one size hold the same drawing, recoloured or not.
+
+    Only what is drawn counts: not the outline (the model or Minecraft's tool shape sets it), nor Minecraft's own slots and
+    panel on a screen. A glow or another plain shape has nothing inside, so there its transparency has to match."""
+    import numpy as np
+    a, b = (np.asarray(i.convert("RGBA"), float) for i in (ours, theirs))
+    both, equal = (a[..., 3] > 127) & (b[..., 3] > 127), (a == b).all(2)
+    if both.sum() < 9:
+        return False
+    grey, theirs_grey = (np.where((i[..., 3] == 255) & (i[..., 0] == i[..., 1]) & (i[..., 1] == i[..., 2]), i[..., 0], -1) for i in (a, b))
+    slots = minecraft_slots(grey) | minecraft_slots(theirs_grey)
+    if slots.any():
+        # On a screen, look for the original's own art. One made of Minecraft's greys alone has none: there its layout counts.
+        art = both & ~slots & ~np.isin(theirs_grey, PANEL)
+        both = art if art.sum() >= 9 else both
+    x, y = (i[both][:, :3].mean(1) for i in (a, b))
+    if x.std() <= 1 and y.std() <= 1:
+        p, q = a[..., 3].ravel(), b[..., 3].ravel()
+        return bool((p == q).all() or (p.std() > 0 and q.std() > 0 and np.corrcoef(p, q)[0, 1] > .99))
+    if x.std() > 1 and y.std() > 1 and np.corrcoef(x, y)[0, 1] > LIMIT:
+        return True
+    _, colour, count = np.unique(a[both], axis=0, return_inverse=True, return_counts=True)
+    drawn = colour.ravel() != count.argmax()
+    return bool(drawn.sum() >= 9 and equal[both][drawn].mean() > .5)
+
+
 def near_copies(mod):
     """Our textures whose light and dark pattern matches a picture (or a tile of a sheet) in the original's archives."""
     import numpy as np
     from PIL import Image
-
-    def same_inside(a, b):
-        """Whether two pictures also match where both are solid: a shared cut-out shape alone is the model's, not the art's."""
-        a, b = (np.asarray(i, float) for i in (a, b))
-        both = (a[..., 3] > 127) & (b[..., 3] > 127)
-        if both.sum() < 9:
-            return False
-        if both.all():
-            return True
-        a, b = a[both][:, :3], b[both][:, :3]
-        x, y = a.mean(1), b.mean(1)
-        alike = np.corrcoef(x, y)[0, 1] if x.std() > 1 and y.std() > 1 else 0
-        return alike > .6 or (np.abs(a - b).max(1) < 12).mean() > .25
 
     def pattern(image):
         flat = Image.new("RGBA", image.size, "#808080")
@@ -105,7 +135,7 @@ def near_copies(mod):
             continue
         rows, pictures = by_size.get(image.size, (np.zeros((0, ours.size)), []))
         alike = [pictures[i] for i in np.flatnonzero(rows @ ours > LIMIT)]
-        if any(same_inside(image, other) for other in alike):
+        if any(same_drawing(image, other) for other in alike):
             near.append(path.relative_to(textures).as_posix())
     return near
 
