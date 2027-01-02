@@ -38,6 +38,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 import crack_checks  # noqa: E402
 import mod_license  # noqa: E402
+import needed_mods  # noqa: E402
 import played  # noqa: E402
 MODS_ROOT = ROOT / "mods"
 INTERNAL_DRAFT = "internal-original-art"
@@ -147,7 +148,8 @@ def latest_repo_release() -> tuple[str, dict[str, str]]:
 
 
 def faults_of(mod_id: str) -> list[str]:
-    return crack_checks.serious(mod_id) + [f"{len(names)} scenario(s) {why}, as '{names[0]}'" for why, names in played.open_ends(mod_id).items()]
+    waits = [f"needs {i}, which is not released yet" for i in needed_mods.ours(mod_id) if not brand_approved(MODS_ROOT / i)]
+    return waits + crack_checks.serious(mod_id) + [f"{len(names)} scenario(s) {why}, as '{names[0]}'" for why, names in played.open_ends(mod_id).items()]
 
 
 def main() -> int:

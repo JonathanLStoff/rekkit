@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """needed_mods.py MOD[+MOD...] [DIR]: the mods of other people that MOD cannot run without ([dependencies] in its horizon-mod.toml).
 
-With DIR, puts each one's newest build for Minecraft 26.4.1 from Horizon's list in DIR/<id>, checked against the listed
+Ours come from mods/ (`--ours` prints them, their own needs too). With DIR, puts each one's newest build for Minecraft 26.4.1 from Horizon's list in DIR/<id>, checked against the listed
 sha256, so the game is built with it as a player's is. Without DIR, prints their ids.
 """
 import hashlib
@@ -30,6 +30,14 @@ def theirs(mods: str) -> list[str]:
     return sorted({i for mod in mods.split("+") for i in needed(mod) if not (ROOT / "mods" / i / "content").is_dir()})
 
 
+def ours(mods: str) -> list[str]:
+    asked = mods.split("+")
+    found = list(asked)
+    for mod in found:
+        found += [i for i in needed(mod) if i not in found and (ROOT / "mods" / i / "content").is_dir()]
+    return found[len(asked):]
+
+
 def fetch(mod: dict, folder: Path) -> None:
     kept = ROOT / "target" / "needed" / f"{mod['id']}-{mod['version']}.hmod"
     if not kept.is_file():
@@ -50,7 +58,10 @@ def fetch(mod: dict, folder: Path) -> None:
 
 
 def main() -> None:
-    ids = theirs(sys.argv[1])
+    if sys.argv[1] == "--ours":
+        print("\n".join(ours(sys.argv[2])))
+        return
+    ids = theirs("+".join([sys.argv[1], *ours(sys.argv[1])]))
     if not sys.argv[2:]:
         print("\n".join(ids))
         return

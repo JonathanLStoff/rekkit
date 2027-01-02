@@ -721,7 +721,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"Minecraft already has {twin}: drop {name} from the outline and the port, and make every recipe, "
                     f"loot table and tag use {twin} (or c:ingots/... style tags); if it really is a different thing, "
                     f'say why in the outline entry ("not_vanilla": "why")')
-        if name in others and not entry.get("shared_with") and not entry.get("not_shared"):
+        if name in others and not entry.get("shared_with") and not entry.get("not_shared") and name not in (contract.get("moved_to_core") or {}):
             problem(name, "duplicate", "spec-writer",
                     f"{others[name]} already ports {name}: one mod owns it (move it to crates/rekkit_core or keep "
                     f'it in {others[name]} and mark this entry "shared_with": "{others[name]}", using its id or a c: tag), '
@@ -1068,6 +1068,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                         "why": (f"stub handler in native/mixins/{mod_id}/use_item_on.rs only sets "
                                 f"*claimed = true without performing the item action; wire it to mods/{mod_id}/src/"),
                     })
+    if contract.get("library"):  # Rekkit Core: no original to compare with, and the copies still in other mods are theirs to give up
+        problems = [p for p in problems if p["kind"] not in ("duplicate", "contract", "outline")]
     return hook_problems + problems
 
 

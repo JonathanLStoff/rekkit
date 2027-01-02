@@ -6,6 +6,7 @@ with no words, a sound the game does not have, an id that names nothing, a block
 world is saved, an item no survival player can get. contract_check.py calls `problems`; run alone it counts them."""
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 import sys
@@ -238,6 +239,37 @@ def dropless(mod_id: str) -> list[tuple]:
             for p in sorted((ROOT / "mods" / mod_id / "content").glob("data/*/loot_table/**/*.json")) if bare(_json(p))]
 
 
+def growless(mod_id: str) -> list[tuple]:
+    """Ore veins and plants that never generate: a placed feature of the mod, or a biome modifier, naming one of its own that is not there."""
+    data = ROOT / "mods" / mod_id / "content/data" / mod_id
+    found = []
+    for folder, key, where in (("worldgen/placed_feature", "feature", "worldgen/feature"), ("neoforge/biome_modifier", "features", "worldgen/placed_feature")):
+        for p in sorted((data / folder).glob("**/*.json")):
+            named = _json(p).get(key)
+            for n in named if isinstance(named, list) else [named]:
+                if isinstance(n, str) and n.startswith(f"{mod_id}:") and not any((data / w / f"{n.split(':')[1]}.json").is_file() for w in (where, where.replace("worldgen/", "worldgen/configured_"))):
+                    found.append((p.stem, "never generates", "content-author", f"{p.relative_to(ROOT).as_posix()} names {n}, and {where} has no such file: the game skips it"))
+    return found
+
+
+def bare_ore(mod_id: str) -> list[tuple]:
+    """Ores a player looks through: a full cube whose picture is only the specks, with no stone under it."""
+    from PIL import Image
+    assets = ROOT / "mods" / mod_id / "content/assets" / mod_id
+    ores = {i.split(":")[1] for tag, items in _tags(mod_id).items() if tag.startswith("c:ores") for i in items if isinstance(i, str) and i.startswith(f"{mod_id}:")}
+    found = []
+    for name in sorted(ores):
+        model = _json(assets / f"models/block/{name}.json")
+        pictures = {v for v in model.get("textures", {}).values() if isinstance(v, str)}
+        if not pictures or any(not v.startswith(f"{mod_id}:") for v in pictures):
+            continue  # stone or the like is under it
+        files = [assets / f"textures/{v.split(':')[1]}.png" for v in pictures]
+        if all(f.is_file() and Image.open(f).convert("RGBA").getchannel("A").getextrema()[0] < 255 for f in files):
+            found.append((name, "see-through", "asset-smith", f'the picture of {name} has clear parts and its model puts nothing under them: give the model a cube of minecraft:block/stone first '
+                          "(mods/rekkit_materials sulfur_ore.json)"))
+    return found
+
+
 def forgets(mod_id: str, blocks: dict, scenarios: list[dict]) -> list[tuple]:
     """Blocks that hold something (a screen, energy, a tank) and no scenario saves, drops and loads again with it inside."""
     kept = {str(b).split(":")[-1] for sc in scenarios if any("reload_chunk" in st for st in sc.get("steps", [])) for b in sc.get("for") or []}
@@ -396,6 +428,40 @@ def not_alone(mod_id: str, sources: list) -> list[tuple]:
                      'or say "needs_mod": why in its contract ("needs_mods": [ids] in the outline for an add-on)') for i, ok in sorted(made.items()) if not ok and not meant(mod_id, i.split(":")[1], "needs_mod")]
 
 
+CORE = "rekkit_materials"
+SHARED = ("ores", "ingots", "nuggets", "dusts", "gears", "plates", "gems", "raw_materials", "storage_blocks", "rubber", "silicon", "fuels/coke")
+GROUPS = SHARED[:9]  # a tag of every ingot there is names none
+
+
+def _spelling(name: str) -> frozenset:
+    """ore_tin and tin_ore are one material."""
+    return frozenset(name.split("_"))
+
+
+def unshared(mod_id: str) -> list[tuple]:
+    """Ores, ingots and the like that the mod has of its own, where another mod could want them: they belong to rekkit_materials, which
+    every mod uses, so a pack has one tin ingot. A material no other mod would ever use stays: "only_here": {"<c: tag or item>": why} in
+    the outline (`*` allowed). An old item kept only so that worlds do not lose it: "moved_to_core": {"<item>": "<core item>"}."""
+    if mod_id == CORE:
+        return []
+    outline = _json(ROOT / "planning" / "mods" / f"{mod_id}.features.json")
+    alone, moved = outline.get("only_here") or {}, outline.get("moved_to_core") or {}
+    core = {_spelling(i.split(":")[1]): i for i in _ids(ROOT / "mods" / CORE / "content", ("block", "item"))}
+    where = {f"{mod_id}:{i}": "" for i in (n.split(":")[1] for n in _ids(ROOT / "mods" / mod_id / "content", ("block", "item"))) if _spelling(i) in core}
+    for tag, items in sorted(_tags(mod_id).items()):  # `c:ingots` comes before `c:ingots/tin`, which says more
+        if tag.removeprefix("c:").split("/")[0] in SHARED or tag.removeprefix("c:") in SHARED:
+            where |= {i: tag for i in items if isinstance(i, str) and i.startswith(f"{mod_id}:")}
+    found = []
+    for item, tag in sorted(where.items()):
+        name = item.split(":")[1]
+        if any(fnmatch.fnmatch(x, pattern) for pattern in alone for x in (name, tag.removeprefix("c:"))) or (name in moved and not tag):
+            continue
+        there = core.get(_spelling(name)) or next((i for i in _tags(CORE).get(tag, []) if tag.removeprefix("c:") not in GROUPS), None)
+        found.append((name, "belongs in the core", "content-author", f"use {there} instead (`python scripts/qa/use_core.py {mod_id}`)" if there else
+                      f"another mod could want it ({tag}): move it to mods/{CORE}, or say why not in the outline (\"only_here\")"))
+    return found
+
+
 def plain(mod_id: str) -> list[tuple]:
     """Blocks, armour and mobs that look like a vanilla one. One that should says so in its contract: "vanilla_look": why."""
     content = ROOT / "mods" / mod_id / "content"
@@ -530,7 +596,7 @@ def unsourced(mod_id: str) -> list[tuple]:
 
 
 # What a player would notice at once: a mod with one of these is not released (release_plan.py).
-SERIOUS = {"needs another mod", "looks vanilla", "never opens", "names nothing", "no picture", "no words", "silent sound", "no such state", "no drops",
+SERIOUS = {"belongs in the core", "never generates", "see-through", "needs another mod", "looks vanilla", "never opens", "names nothing", "no picture", "no words", "silent sound", "no such state", "no drops",
            "drawn grey", "art over a slot", "screen denied", "not read", "no source"}
 
 
@@ -545,9 +611,10 @@ def serious(mod_id: str) -> list[str]:
 
 def problems(mod_id: str, blocks: dict, items: dict, scenarios: list[dict]) -> list[tuple[str, str, str, str]]:
     sources = _sources(mod_id)
-    return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + stateless(mod_id) + dropless(mod_id) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
-            + forgets(mod_id, blocks, scenarios) + ungettable(mod_id, sources, {**blocks, **items})
-            + not_alone(mod_id, sources) + plain(mod_id) + unopened(scenarios) + grey(mod_id, sources) + crossed(mod_id, blocks)
+    library = bool(_json(ROOT / "planning" / "mods" / f"{mod_id}.features.json").get("library"))
+    return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + stateless(mod_id) + dropless(mod_id) + growless(mod_id) + bare_ore(mod_id) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
+            + forgets(mod_id, blocks, scenarios) + unshared(mod_id)
+            + ([] if library else ungettable(mod_id, sources, {**blocks, **items}) + not_alone(mod_id, sources)) + plain(mod_id) + unopened(scenarios) + grey(mod_id, sources) + crossed(mod_id, blocks)
             + misread(mod_id, blocks, sources) + unsure(blocks, items) + unsourced(mod_id))
 
 
