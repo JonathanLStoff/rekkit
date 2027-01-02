@@ -333,8 +333,10 @@ if prio_file.is_file():
 
 epics = {}
 active = None
+fix_first = []
 if tracker is not None:
     try:
+        fix_first = tracker.fix_first()
         epics = tracker.epics()
         active = tracker.active_mod()
     except Exception:
@@ -350,6 +352,9 @@ skip = {
     "not_enough_items",
     "applied_energistics",
 }
+# A finished mod with a fix-first ticket is worked on again, until the ticket is closed.
+skip -= set(fix_first)
+completed -= set(fix_first)
 for _sm in re.split(r"[\s,]+", os.environ.get("REKKIT_SKIP_MODS", "").strip()):
     if _sm.strip():
         skip.add(_sm.strip())
@@ -383,7 +388,7 @@ def add(mod_id: str) -> None:
     if not mod_id or mod_id in skip or mod_id in completed or mod_id in queue:
         return
     e = epics.get(mod_id)
-    if e and e.get("status") in ("closed", "deferred"):
+    if e and e.get("status") in ("closed", "deferred") and mod_id not in fix_first:
         return
     queue.append(mod_id)
 
@@ -391,6 +396,8 @@ if pinned:
     add(pinned)
 for pm in pinned_many:
     add(pm)
+for m in fix_first:
+    add(m)
 if active:
     add(active)
 for m in priority_order:
@@ -517,6 +524,13 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     log "Could not work out the mod queue (error above). Stopping loop."
     exit 1
   fi
+  # A mod that was only here for its fix-first tickets is finished already: no rename, no new art.
+  if [ "${PREV_FIX_FIRST:-0}" = 1 ] && [ "${MOD_QUEUE%% *}" != "$PREV_ACTIVE_MOD" ]; then
+    log "The fix-first tickets of $PREV_ACTIVE_MOD are done."
+    "$PYTHON" "$ROOT/scripts/qa/stage_mod.py" "$PREV_ACTIVE_MOD" || true
+    "$PYTHON" "$ROOT/scripts/mod_claim.py" release "$PREV_ACTIVE_MOD" || true
+    PREV_ACTIVE_MOD=""
+  fi
   if [ -z "$MOD_QUEUE" ]; then
     if [ "$STOP_ON_MOD_COMPLETE" = 1 ] && [ -n "${PREV_ACTIVE_MOD:-}" ]; then
       printf '%s\n' "$PREV_ACTIVE_MOD" >"$QA_DIR/.workit-finished-mod"
@@ -568,6 +582,9 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
     break
   fi
   PREV_ACTIVE_MOD="$ACTIVE_MOD"
+  FIX_FIRST_MODS=" $("$PYTHON" "$ROOT/scripts/fleet/tracker.py" fix-first | tr -d '\r' | tr '\n' ' ')"
+  PREV_FIX_FIRST=0
+  case "$FIX_FIRST_MODS" in *" $ACTIVE_MOD "*) PREV_FIX_FIRST=1 ;; esac
   QUEUE_PREVIEW="$(printf '%s\n' "$MOD_QUEUE" | awk '{for(i=1;i<=NF && i<=8;i++) printf "%s%s",$i,(i<NF && i<8?", ":""); print ""}')"
 
   pass_start="$(date +%s)"
@@ -587,6 +604,7 @@ while [ "$INTERRUPTED" = 0 ] && { [ "$UNTIL_LIMIT" = 1 ] || [ "$(date +%s)" -lt 
       printf 'TOPOLOGY: %s | ORCHESTRATOR: %s (%s) | WORKERS: %sx %s (%s) | AGENT TEAMS: %s | REKKIT_GAMES: %s | CARGO_TARGET_DIR: %s\n' \
         "$TOPOLOGY" "$ORCH_MODEL" "$EFFORT" "$MAX_SUBAGENTS" "$AGENT_MODEL" "$WORKER_EFFORT" "$AGENT_TEAMS" "${REKKIT_GAMES:-2}" "${CARGO_TARGET_DIR:-default}"
     fi
+    [ -n "${FIX_FIRST_MODS// /}" ] && printf 'FIX FIRST:%s\n' "$FIX_FIRST_MODS"
     printf 'CURRENT TIME: %s | TARGET STOP: %s (%s)\n\n' "$(date '+%Y-%m-%d %H:%M')" "$STOP_CLOCK" "$STOP_LABEL"
     printf '%s\n' "$BASE_PROMPT"
   } >"$CURRENT_PROMPT_FILE"

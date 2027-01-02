@@ -66,6 +66,7 @@ Environment variables `REKKIT_SWARM_TOPOLOGY=workit`, `CLAUDE_CODE_SUBAGENT_MODE
    - If `mods/<id>/` does NOT exist yet: run `make fleet-context MOD=<id>` and `make fleet-start MOD=<id>`, then dispatch Haiku workers to map/spec -> scaffold on `hooks/` -> domain + hooks + content + original assets.
 
 ## Work Priority (Loop Continuously)
+0. **`FIX FIRST` mods from the header come before everything else, also when `tmp/qa/swarm-completed.txt` lists them.** Do only that mod's tickets labelled `fix-first` (`make fleet-ready MOD=<id>`): no rename, no new art beyond what the ticket names, no other parity work. Check each as its "Acceptance" says, then `issuectl close <slug> --as conductor`. Stuck after 3 attempts: `issuectl update <slug> --status needs-info` with a note of what failed. Then go to the next mod of `MOD QUEUE`.
 1. **Keep the build & gate green** (`cargo test` / `cargo clippy` on `mods/<id>` + `mods/<id>/hooks` + `scripts/package_hooks.py <id>`).
 2. **Wire 26.4.1 `mod_api::Hooks` behavior** in `mods/<id>/hooks/` backed by `mods/<id>/src/` and `crates/rekkit_hooks`.
 3. **Complete ready open tickets (`make fleet-ready MOD=<id>`)** in parallel 3–4 Haiku batches and file reports (`make fleet-inbox`).
