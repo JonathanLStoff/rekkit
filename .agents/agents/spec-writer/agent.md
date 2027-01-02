@@ -82,7 +82,8 @@ write, in one pass, three files of your own:
   block, item, entity and multiblock gets two test-smith tickets, step 2: one
   writes <id>.contract/<name>.json, the other <id>.contract_b/<name>.json, with
   no order between them and neither naming the other. Every ticket that builds
-  it is `after` both. Name
+  it is `after` both. What has only level 1 attributes (a gear, an ingot) gets
+  the first ticket alone, many such items in one. Name
   tickets in other parts you depend on by their key if you know it; otherwise
   say so in Open questions of your report.
 `make fleet-tickets MOD=<id> CHECK=1` merges the part files into the spec and

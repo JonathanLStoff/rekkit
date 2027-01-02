@@ -107,6 +107,7 @@ Scenario steps beyond the ones above: `{"ctl": ["inventory"], "expect": "\"damag
 - What a player can combine (materials, wand parts, pages) is played with `rows`, every value in every place at least once.
 - What spans dimensions says which one it is in with `expect_dimension`, and checks that the others did not change.
 - An item the original gives in creative only says `"creative_only": "why"` in its contract.
+- A block, armour piece or mob that is meant to look like a vanilla one says `"vanilla_look": "why"`; an item only craftable with another mod, `"needs_mod": "why"` (for a whole add-on, `"needs_mods": ["<mod id>"]` in the outline). Without the why, the release is held.
 - Every system in the features file has a level-4 scenario that uses it as a player does.
 
 ## Tickets

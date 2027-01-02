@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import crack_checks  # noqa: E402
 import e2e_harness as h  # noqa: E402
 import e2e_probes as probes  # noqa: E402
 import final_tests  # noqa: E402
@@ -651,65 +652,27 @@ def needed_mod_missing(g: Game, base: Base, named: bool = True):
     return f"started without {', '.join(others)}: the game runs and its log names the missing mod"
 
 
-def usable_alone(recipe: dict, mod: str) -> bool:
-    """Whether a recipe loads, and can be made, with no mod but this one."""
-    def holds(c: dict) -> bool:
-        kind = str(c.get("type", "")).split(":")[-1]
-        if kind == "mod_loaded":
-            return c.get("modid") in (mod, "minecraft")
-        if kind == "not":
-            return not holds(c.get("value") or {})
-        if kind in ("and", "or"):
-            return (all if kind == "and" else any)(holds(v) for v in c.get("values") or c.get("children") or [])
-        return True
-    if not all(holds(c) for c in recipe.get("neoforge:conditions") or []):
-        return False
-    parts = json.dumps({k: v for k, v in recipe.items() if k not in ("type", "result", "results", "neoforge:conditions")})
-    return all(space in ("minecraft", "c", "neoforge", mod) for space in re.findall(r'"#?([a-z0-9_.-]+):[a-z0-9_./-]+"', parts))
-
-
 def works_alone(g: Game, base: Base):
     told = QA / f"bins_{g.mod}.txt"
     if g.mods != g.mod or not told.is_file() or told.read_text(encoding="utf-8").strip() != g.bins:
         needed_mod_missing(g, base, named=False)
+    beside = crack_checks.needs_mods(g.mod)
     made: dict[str, bool] = {}
     for p in (ROOT / "mods" / g.mod / "content/data").glob("*/recipe/**/*.json"):
         recipe = json.loads(p.read_text(encoding="utf-8"))
         result = recipe.get("result")
         item = (result.get("id") or result.get("item")) if isinstance(result, dict) else result
         if isinstance(item, str) and item.startswith(f"{g.mod}:"):
-            made[item] = made.get(item, False) or usable_alone(recipe, g.mod)
-    stuck = sorted(i for i, ok in made.items() if not ok)
+            made[item] = made.get(item, False) or crack_checks.usable_alone(recipe, g.mod, beside)
+    stuck = sorted(i for i, ok in made.items() if not ok and not crack_checks.meant(g.mod, i.split(":")[1], "needs_mod"))
     expect(not stuck, f"without other mods nothing makes {len(stuck)} of its {len(made)} items: {', '.join(stuck[:5])}")
     return f"started with no other mod, and all {len(made)} items that have a recipe can be made"
 
 
-def textures(model: str, mod: str) -> set[str]:
-    """Every texture a model of the mod shows, its parents' too; the particle is not seen on the block."""
-    found: dict[str, str] = {}
-    while model.startswith(f"{mod}:"):
-        path = ROOT / "mods" / mod / "content/assets" / mod / "models" / f"{model.split(':')[1]}.json"
-        if not path.is_file():
-            break
-        data = json.loads(path.read_text(encoding="utf-8"))
-        for key, value in (data.get("textures") or {}).items():
-            found.setdefault(key, value if isinstance(value, str) else value.get("sprite", ""))
-        model = data.get("parent", "")
-    return {v for k, v in found.items() if k != "particle" and not v.startswith("#")}
-
-
 def own_textures(g: Game, base: Base):
-    plain = []
-    for b in base.ids:
-        path = ROOT / "mods" / g.mod / "content/assets" / g.mod / "blockstates" / f"{b.split(':')[1]}.json"
-        if not path.is_file():
-            continue
-        models = {d["model"] for d in probes.walk(json.loads(path.read_text(encoding="utf-8"))) if isinstance(d, dict) and isinstance(d.get("model"), str)}
-        seen = set().union(*(textures(m, g.mod) for m in models)) if models else set()
-        if any(m.startswith("minecraft:") for m in models) or (seen and all(t.startswith("minecraft:") or ":" not in t for t in seen)):
-            plain.append(b)
-    expect(not plain, f"only vanilla textures on {', '.join(plain[:5])}")
-    return f"{len(base.ids)} blocks: none shows only vanilla textures"
+    wrong = [name for name, _, _, why in crack_checks.plain(g.mod) if why.startswith("every texture")]
+    expect(not wrong, f"only vanilla textures on {', '.join(wrong[:5])}")
+    return f"{len(base.ids)} blocks: none shows only vanilla textures, but those meant to"
 
 
 def own_mobs(g: Game, base: Base):
@@ -978,6 +941,9 @@ def main() -> int:
         return 0
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else set()
     final_tests.read_tests(mod)
+    if faults := crack_checks.serious(mod):
+        print(f"{mod}: fix these first, no game is started (make contract-check MOD={mod}):", *faults[:20], sep="\n  ")
+        return 1
     told = QA / f"bins_{mods}.txt"
     if "--bins" not in args and not told.is_file():
         print(f"No build of {mods}: bash scripts/qa/native_build.sh {mods}")

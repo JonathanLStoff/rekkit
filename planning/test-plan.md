@@ -20,7 +20,7 @@ The causes behind them:
 ## The order of work
 
 1. **Spec, in passes** (`make fleet-parts`), one kind of thing each: entities, block entities, structure gen, biome gen, ore gen, mobs, items, blocks, multiblocks, then `other`. Every Java file is in exactly one pass. `other` runs last and compares everything the Java registers with the outline, with both counts for each kind.
-2. **Tests, by two writers who do not see each other's work.** Each writes one contract file per block, item, entity and multiblock, from the Java: writer A in `<id>.contract/`, writer B in `<id>.contract_b/`. `make contract-compare` lists where they differ, the Java settles each, and `ARGS=--merge` keeps every scenario of both. `make fleet-tickets` refuses a plan that builds a block before both are written.
+2. **Tests, by two writers who do not see each other's work.** Each writes one contract file per block, item, entity and multiblock, from the Java: writer A in `<id>.contract/`, writer B in `<id>.contract_b/`. What has only level 1 attributes (a gear, an ingot) needs writer A alone. `make contract-compare` lists where they differ, the Java settles each, and `ARGS=--merge` keeps every scenario of both. `make fleet-tickets` refuses a plan that builds a block before both are written.
 3. **Code.** The builder never edits a scenario. A wrong one goes back with the Java line that shows it.
 4. **Run the tests**: one block alone with `python scripts/qa/try.py <id> <run> '"<block>"'` (add `--drawn` for screens), then the suite, then all mods together.
 
@@ -86,6 +86,12 @@ Each of these let a fault past a mod whose checks all passed. `scripts/contract_
 | a check that is true before anything happens | "redstone adds the redstone modifier" looked for "redstone", the item its own setblock had put in | `already true` |
 | a button nobody pressed | every pattern button of the stencil table was drawn and none could be clicked; the test never opened the screen | `never pressed` |
 | a look the block can never have | 50 blocks had models for turned, open or lit, and no such state: they never turned, and the code setting it failed in silence | `no such state` |
+| two writers who disagree, and nobody reads it | the demon chest was oak planks to one and a chest to the other; the line stood among 1,123 about wording | `contract-compare` compares facts only, and `contract-check` lists each as `writers differ` |
+| a photo that differs by the sky behind it | armour drawn as plain iron "differed from iron_chestplate": drifting clouds and the sea changed 6,457 pixels, 150 were enough | the harness draws no clouds and no chat, and leaves out what moves by itself in the photo compared with |
+| a look copied from our own content | demon chest, schematic saver, 21 armour pieces and four mobs looked vanilla | `looks vanilla`, or `"vanilla_look": why` in the contract |
+| a mod only ever played beside others | Compact SolRust did not start, and could not be crafted, without IC2 | `needs another mod`, or `"needs_mod": why` |
+| "opens" proved by what is inside | the demon chest opened nothing; its test read its items by command | `never seen open` |
+| a fault that was printed and released | `never opens` was listed for the demon chest | `release_plan.py` holds a mod with a fault in `crack_checks.SERIOUS` |
 | a drop file the game skips | nine ore and crate drop files had a number range the game cannot read, so those blocks dropped nothing | `no drops` |
 | a run that played nothing | a drawn run of scenarios that need no screen skipped them all with a warning | `run_part.py` fails: "nothing played" |
 | contents never saved and loaded | a machine empty after the world is reopened | `never reloaded`: a block with a screen, energy or a tank needs a `reload_chunk` scenario |
