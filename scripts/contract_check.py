@@ -60,6 +60,7 @@ FACE_DIRS = {"top": ("up",), "bottom": ("down",), "front": ("north",), "back": (
 # Vanilla parents a mod model may use: their faces' texture variables, and their shape.
 CUBE = (0, 0, 0, 16, 16, 16)
 VANILLA_PARENTS = {
+    "block/block": ({}, None),  # draws nothing itself: only how the block lies in the hand
     "block/cube_all": ({d: "#all" for d in DIRS}, CUBE),
     "block/leaves": ({d: "#all" for d in DIRS}, CUBE),
     "block/cube_mirrored_all": ({d: "#all" for d in DIRS}, CUBE),
@@ -349,7 +350,7 @@ def turns(blockstate: dict) -> bool:
     shown = {}  # what each facing shows: a turned model, or a model of its own (a torch on each wall)
     for k, v in variants.items():
         for part in k.split(","):
-            if part.startswith("facing="):
+            if part.startswith(("facing=", "axis=")):
                 v = v[0] if isinstance(v, list) else v
                 shown.setdefault(part, (v.get("y", 0), v.get("model")))
     if len({y for y, _ in shown.values()}) > 1 or 1 < len(shown) == len(set(shown.values())):
@@ -364,6 +365,9 @@ ACTING = ("interact", "use", "command", "wait", "ctl", "reload_chunk", "give", "
 OBSERVING = ("expect_message", "expect_data", "expect", "expect_value", "expect_item", "expect_entity",
              "expect_container", "expect_slot", "expect_blocks", "expect_effect", "expect_photo", "expect_tooltip",
              "expect_dimension")
+# What an `expect_photo` may ask for. Any other key would be ignored and its check would always pass.
+PHOTO_KEYS = ("name", "diff_from", "same_as", "gauge", "size", "fill", "grow", "region", "min_changed", "max_changed",
+              "no_magenta", "min_colors", "mean", "tries")
 STEP_KEYS = set(ACTING) | set(OBSERVING) | {"setblock", "relog", "settings", "block_tag", "resource_pack", "expect_block", "expect_json",
     "expect_match", "expect_screen", "expect_hit", "expect_gui", "expect_no_menu", "expect_drop", "expect_drop_any",
     "check", "render_check", "photo_check", "tp", "look", "key", "use_item", "walk_speed", "smelt", "craft", "place"}
@@ -456,6 +460,28 @@ def misplayed_steps(sc: dict) -> list[str]:
     return out
 
 
+def _block_changes(sc: dict) -> bool:
+    """Whether a scenario sees a block become another one: a place expected to hold two different things in turn
+    (nothing where it may not stand, then the block), or, in a place the scenario filled itself, something that
+    is neither what it put there nor nothing (lava that became obsidian)."""
+    put: dict[tuple, str] = {}
+    seen: dict[tuple, str] = {}
+    for st in sc.get("steps", []):
+        for kind in ("setblock", "expect_block"):
+            at = st.get(kind)
+            if not isinstance(at, list) or len(at) < 4:
+                continue
+            place, block = tuple(at[:3]), str(at[3])
+            if kind == "setblock":
+                put[place] = block
+                continue
+            name = re.split(r"[\[{]", block)[0].split(":")[-1]
+            if seen.get(place, name) != name or (place in put and name != "air" and name not in put[place]):
+                return True
+            seen[place] = name
+    return False
+
+
 def vacuous_scenario(sc: dict) -> str:
     """Why a scenario above level 1 proves nothing, or "". Level 1 is placement and may only place.
 
@@ -471,7 +497,7 @@ def vacuous_scenario(sc: dict) -> str:
         return "no step acts on the block (only setblock and expect_block)"
     state_check = any(isinstance(st.get("expect_block"), list) and len(st["expect_block"]) > 4
                       or (isinstance(st.get("expect_block"), list) and len(st["expect_block"]) == 4
-                          and "[" in str(st["expect_block"][3])) for st in steps)
+                          and re.search(r"\[|\\W", str(st["expect_block"][3]))) for st in steps) or _block_changes(sc)
     if sc.get("multiblock"):  # its blocks turn into others when it forms, and stay as built when one is missing
         built = json.dumps([st["build"] for st in steps if "build" in st])
         ids = [re.split(r"[\[{.]", str(st["expect_block"][3]))[0] for st in steps if isinstance(st.get("expect_block"), list)]
@@ -496,6 +522,9 @@ def vacuous_scenario(sc: dict) -> str:
     for st in steps:
         if isinstance(st.get("setblock"), list):
             placed.add(tuple(st["setblock"][:3]))
+        seen = st.get("expect_block")
+        if isinstance(seen, list) and len(seen) > 3 and "air" not in re.split(r"[:|\[\W]", str(seen[3])):
+            placed.add(tuple(seen[:3]))  # a grave: something else than a step put it there
         if "build" in st or "place" in st or re.search(r"\b(?:fill|setblock|place|clone)\b", f"{st.get('command', '')} {st.get('ctl', '')}"):
             anything = True
         target = st.get("on") if "use" in st else st.get("interact")
@@ -631,6 +660,11 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     f"{label} has no test level (\"level\": 1-6: {', '.join(f'{k} {v}' for k, v in LEVELS.items())})")
         if not any(k.startswith("expect") or "expect" in st for st in sc.get("steps", []) for k in st):
             problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author", f"{label} checks nothing (no expect step)")
+        unknown = sorted({k for st in sc.get("steps", []) if isinstance(st.get("expect_photo"), dict)
+                          for k in st["expect_photo"] if k not in PHOTO_KEYS})
+        if unknown:
+            problem(",".join(sc.get("for", [])) or mod_id, "scenario", "test-smith", f"{label}: no script reads "
+                    f"{', '.join(unknown)} in expect_photo, so that check always passes (known: {', '.join(PHOTO_KEYS)})")
         for st in sc.get("steps", []):
             if not set(st) & STEP_KEYS:
                 problem(",".join(sc.get("for", [])) or mod_id, "scenario", "content-author",
@@ -657,6 +691,7 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
     for name in sorted(port_items - set(items)):
         problem(name, "contract", "spec-writer", "an item of the port with no contract entry (or no original)")
     shared = {n for n, e in {**items, **blocks}.items() if e.get("shared_with")}  # another mod's id is used
+    shared |= {n for n, e in items.items() if e.get("item_of") in port_blocks}  # a block's own item, described by itself
     for name in sorted(set(blocks) - port_blocks - shared):
         problem(name, "missing", "content-author", "in the contract, not in the port")
     for name in sorted(set(items) - port_items - shared):
@@ -946,7 +981,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
                     else not same_shape(shape, want_shape):
                 drawn = "a full cube" if shape == CUBE else shape
                 problem(name, "shape", "content-author", f"the original's shape is {list(want_shape) if isinstance(want_shape, tuple) else want_shape}; the model is {drawn}")
-        if entry.get("facing") in ("horizontal", "all") and not turns(blockstate):
+        by_code = isinstance(want_faces, dict) and want_faces and set(want_faces.values()) == {"drawn by the original's code"}
+        if entry.get("facing") in ("horizontal", "all") and not by_code and not turns(blockstate):
             problem(name, "facing", "content-author",
                     "the original turns to face the player; the blockstate does not turn the model (facing=... variants with y/x)")
 

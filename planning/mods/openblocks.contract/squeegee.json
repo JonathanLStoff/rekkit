@@ -1,0 +1,581 @@
+{
+  "id": "squeegee",
+  "name": "Squeegee",
+  "java": "ItemSqueegee (Item, tab tabOpenBlocks, setMaxStackSize(1) at ItemSqueegee.java line 17, so the stack is ONE; no metadata, no setMaxDamage). func_77648_a (line 20-35): when the block is a TileEntityCanvas: sneak removes the paint from TileEntityCanvas.ALL_SIDES (six sides), else removePaint(clicked side); then openblocks:squeegee.use at volume 1.0 and pitch 1.0, returns true; any other block returns false (default behaviour). TileEntityCanvas.removePaint (150-171): per side, a top stencil that is the last layer drops as an openblocks:stencil item with the stencil's ordinal as damage, the layers are cleared and the side's base colour becomes 16777215; when every side is clean and the canvas has a painted block, the block becomes that block. Crafting (Config.java 754-760, ShapedOreRecipe): sss / ' w ' / ' w ', s = sponge, w = c:rods/wooden; slimeball (c:slime_balls) instead when no sponge is registered (vanilla always has the sponge, so that branch is not reachable in the test world).",
+  "sprite": "openblocks/textures/items/squeegee.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a canvas side with it: the paint on the clicked side is removed (a stencil on top drops as an openblocks:stencil item with the stencil's pattern as damage, and the side's base colour becomes white 16777215); sneak right-click removes the paint on all six sides the same way; the sound openblocks:squeegee.use, volume 1.0, pitch 1.0 (a person listens); on any other block nothing happens. The stack loses nothing. A canvas with a painted block returns to it once every side is clean.",
+  "scenarios": [
+    {
+      "name": "two squeegees given stay two stacks of one: the stack size is 1 (Java setMaxStackSize(1))",
+      "level": 1,
+      "covers": [
+        "registered, stack size 1, no metadata"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:squeegee"
+        },
+        {
+          "give": "openblocks:squeegee"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "openblocks:squeegee",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?i)count\"?\\W+1\\b[\\s\\S]*count\"?\\W+1\\b"
+        }
+      ]
+    },
+    {
+      "name": "a squeegee on a canvas's north side removes that side's stencil (it drops, size 0) and its colour (white), the other five colours stay, the squeegee is kept",
+      "level": 2,
+      "covers": [
+        "use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:openblocks:squeegee\\.use\\W+|(?![\\s\\S]*openblocks:squeegee\\.use)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[custom_model_data={floats:[1.0f]}]"
+        },
+        {
+          "use": "openblocks:stencil[custom_model_data={floats:[1.0f]}]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "baseColors[\\s\\S]*16711680\\W+65280\\W+16777215\\W+16776960\\W+65535\\W+16711935"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:squeegee",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "floats[^0-9]+1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:openblocks:squeegee\\.use\\W+|(?![\\s\\S]*openblocks:squeegee\\.use)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "sneaking with a squeegee on a canvas clears all six colours and drops the north stencil (pattern 2)",
+      "level": 3,
+      "covers": [
+        "use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:stencil[custom_model_data={floats:[2.0f]}]"
+        },
+        {
+          "use": "openblocks:stencil[custom_model_data={floats:[2.0f]}]",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "stencilsNorth[\\s\\S]*size[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "baseColors[\\s\\S]*16777215\\W+16777215\\W+16777215\\W+16777215\\W+16777215\\W+16777215"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "openblocks:stencil",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "floats[^0-9]+2(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "squeegee is crafted from three of OpenBlocks' own sponges over two sticks (sss / ' w ' / ' w ': sponge in slots 0-2, sticks in 4 and 7)",
+      "level": 4,
+      "covers": [
+        "crafted from sponge (or slime ball when no sponge is registered) and wooden rods (sss / ' w ' / ' w ')"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:squeegee",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a squeegee on a canvas side with no stencil turns that side's colour white and drops nothing: the other five colours stay [b]",
+      "level": 2,
+      "covers": [
+        "use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "baseColors[\\s\\S]*16711680\\W+65280\\W+16777215\\W+16776960\\W+65535\\W+16711935"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a squeegee on an oak stairs block does nothing: the stairs keep their facing and the squeegee stays [b]",
+      "level": 3,
+      "covers": [
+        "use on any other block does nothing (default behaviour)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_stairs[facing=north]"
+          ]
+        },
+        {
+          "hold": "openblocks:squeegee"
+        },
+        {
+          "use": "openblocks:squeegee",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:squeegee",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a squeegee cleans the side and no torch of the off hand is placed",
+      "level": 2,
+      "covers": [
+        "use on a canvas removes the paint from the clicked side, or from all six sides when sneaking; plays openblocks:squeegee.use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {baseColors:[I;16711680,65280,255,16776960,65535,16711935]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with openblocks:squeegee"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[\\s\\S]*16711680\\W+65280\\W+16777215\\W+16776960"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    }
+  ]
+}

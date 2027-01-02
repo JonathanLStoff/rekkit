@@ -1,0 +1,553 @@
+{
+  "id": "crayon_glasses",
+  "java": "ItemImaginationGlasses.ItemCrayonGlasses (Type CRAYON, the subclass, ItemImaginationGlasses.java:65-102): ctor as the pencil (ArmorMaterial.GOLD, renderIndex 1, helmet): stack size 1 and durability 77, GOLD helmet armour 2 and toughness 0 (vanilla); creative list: one stack per ColorUtils.getAllColors() entry (16, OpenModsLib ColorMeta enum order, rgb values from ColorUtils.java:142-), each with Color = that rgb int (createCrayonGlasses :81-86); getGlassesColor reads Color, 0 when absent (:27-30); tooltip openblocks.misc.color = 'Color: %06X' (:94-96, a client view); getArmorTexture: 'overlay' gives models/glasses_crayon_overlay.png, any other type models/glasses_crayon.png (:99-101); visibility Type.CRAYON.checkBlock (:113-114) = (!te.isPencil() && getGlassesColor == te.color) ^ te.isInverted(), so it also shows every inverted pencil; name item.openblocks.glasses.crayon.name = 'Crayon Glasses'",
+  "sprite": "openblocks/textures/items/glasses_crayon.png",
+  "max_stack": 1,
+  "durability": 77,
+  "armor": 2,
+  "toughness": 0,
+  "armor_slot": "head",
+  "worn": {
+    "minecraft:armor": 2
+  },
+  "use": "No right-click action; worn in the helmet slot (GOLD helmet, armour 2). Its colour is the Color tag (0 when absent); the creative list has one per colour (16): black 1973019, red 11743532, green 3887386, brown 5320730, blue 2437522, purple 8073150, cyan 2651799, light gray 11250603, gray 4408131, pink 14188952, lime 4312372, yellow 14602026, light blue 6719955, magenta 12801229, orange 15435844, white 15790320. The worn look is openblocks/textures/models/glasses_crayon.png dyed by Color, with the overlay openblocks/textures/models/glasses_crayon_overlay.png drawn over it undyed (client view). The helmet rule is imaginary_visibility_rule. Sound: none.",
+  "scenarios": [
+    {
+      "name": "crayon glasses of red: the worn look is the base texture, and the overlay changes with the colour",
+      "level": 3,
+      "covers": [
+        "worn look: texture models/glasses_crayon.png with the overlay models/glasses_crayon_overlay.png dyed by Color",
+        "crayon glasses overlay dyed by Color; the worn texture is an equipment asset like vanilla armour"
+      ],
+      "steps": [
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "equip": "openblocks:crayon_glasses[custom_data={Color:11743532}]",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "red",
+            "diff_from": "bare",
+            "min_changed": 100,
+            "region": [
+              0.46,
+              0.42,
+              0.54,
+              0.56
+            ]
+          }
+        },
+        {
+          "equip": "openblocks:crayon_glasses[custom_data={Color:3887386}]",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "green",
+            "diff_from": "red",
+            "min_changed": 100,
+            "region": [
+              0.46,
+              0.42,
+              0.54,
+              0.56
+            ]
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        }
+      ]
+    },
+    {
+      "name": "crayon glasses of red show a red crayon and an inverted green crayon, hide a green crayon and a red inverted one; pencils follow the pencil rule",
+      "level": 3,
+      "for": [
+        "crayon_glasses",
+        "imaginary"
+      ],
+      "covers": [
+        "helmet shows crayons of its colour (not inverted) and inverted crayons of other colours, and every inverted pencil; the rule in imaginary_visibility_rule",
+        "sent to clients with the chunk and on change; the client merges it"
+      ],
+      "steps": [
+        {
+          "equip": "openblocks:crayon_glasses[custom_data={Color:11743532}]",
+          "slot": "head"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:11743532}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:3887386}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:11743532,IsInverted:1b}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:3887386,IsInverted:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {IsInverted:1b}"
+          ],
+          "at": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "view[^a-z]+normal"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "view[^a-z]+ghost"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "view[^a-z]+ghost"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "view[^a-z]+normal"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "view[^a-z]+solid_only"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "view[^a-z]+normal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crayon glasses of red hold Color 11743532: a held red one carries that tag",
+      "level": 1,
+      "covers": [
+        "registered, one per colour (16 in creative), Color tag of the glasses (0 when absent), tooltip openblocks.misc.color"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crayon_glasses[custom_data={Color:11743532}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Color[^0-9]+11743532\\b"
+        }
+      ]
+    },
+    {
+      "name": "crayon glasses with no Color match a crayon of colour 0 and not a red one",
+      "level": 3,
+      "for": [
+        "crayon_glasses",
+        "imaginary"
+      ],
+      "covers": [
+        "helmet shows crayons of its colour (not inverted) and inverted crayons of other colours, and every inverted pencil; the rule in imaginary_visibility_rule"
+      ],
+      "steps": [
+        {
+          "equip": "openblocks:crayon_glasses",
+          "slot": "head"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:0}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:imaginary[shape=block,facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Color:11743532}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "view[^a-z]+normal"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "view[^a-z]+ghost"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a red crayon and paper make crayon glasses of Color red; the crayon is left with 9 uses",
+      "level": 4,
+      "covers": [
+        "recipe: paper and one imaginary item with uses >= 1 (a pencil gives Color 0): crayon_glasses_recipe",
+        "paper and one imaginary item with uses >= 1 (a pencil allowed): result crayon glasses with that Color (0 for a pencil)",
+        "the imaginary item leaves uses - 1 (null at 0)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:imaginary[custom_data={Uses:10,Color:11743532}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:crayon_glasses",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "crayon_glasses[\\s\\S]*Color[^0-9]+11743532|Color[^0-9]+11743532(?![0-9])[^U]*crayon_glasses"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Uses[^0-9]+9(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a crayon of Color 0 and paper make crayon glasses with Color 0",
+      "level": 4,
+      "covers": [
+        "recipe: paper and one imaginary item with uses >= 1 (a pencil gives Color 0): crayon_glasses_recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:imaginary[custom_data={Uses:10,Color:0}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:crayon_glasses",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Color[^0-9]+0(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "a survival player hit for 4 by a mob: the worn crayon glasses lose 1 durability of 77 (armour takes damage / 4)",
+      "level": 2,
+      "covers": [
+        "registered, one per colour (16 in creative), Color tag of the glasses (0 when absent), tooltip openblocks.misc.color"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "equip": "openblocks:crayon_glasses[custom_data={Color:11743532}]",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:mob_attack"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "expect": "damage[^0-9]+1(?![0-9])"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

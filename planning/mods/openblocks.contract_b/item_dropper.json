@@ -1,0 +1,749 @@
+{
+  "id": "item_dropper",
+  "name": "Item Dropper",
+  "java": "BlockItemDropper (rotation NONE) + TileEntityItemDropper. Edge: setRedstoneSignal drops on a change to true with a non-empty inventory; one item split from the first non-empty slot, dropped DOWN through FakePlayerPool (OpenModsFakePlayer#dropItemAt, library not in this decompile: its zero motion is not checked against Java). canUpdate false. getInventory is @IncludeInterface IInventory with the default validity, so a hopper can fill it (the outline's 'not exposed to pipes' is wrong). Textures: DOWN itemDropper_down; other faces the OpenBlock default, itemDropper.png. Title lang openblocks.gui.itemdropper = Item Dropper.",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/itemDropper.png",
+    "bottom": "openblocks/textures/blocks/itemDropper_down.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      167
+    ],
+    "title": "Item Dropper",
+    "gauges": [],
+    "slots": [
+      [
+        62,
+        18
+      ],
+      [
+        80,
+        18
+      ],
+      [
+        98,
+        18
+      ],
+      [
+        62,
+        36
+      ],
+      [
+        80,
+        36
+      ],
+      [
+        98,
+        36
+      ],
+      [
+        62,
+        54
+      ],
+      [
+        80,
+        54
+      ],
+      [
+        98,
+        54
+      ]
+    ]
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "item dropper is placed and has nine slots",
+      "level": 1,
+      "covers": [
+        "registered, tile entity with a 9-slot inventory, the mod's creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "item_dropper[^a-z]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item dropper shaped recipe",
+      "level": 1,
+      "covers": [
+        "recipe shaped iron ingot, cobblestone, redstone dust, hopper: 'icc', 'src', 'icc'"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:hopper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:item_dropper",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rising edge drops one item from the first non-empty slot, and only on the edge",
+      "level": 3,
+      "proves": [
+        "repeat"
+      ],
+      "covers": [
+        "on a rising redstone edge (neighbor_changed, server) it drops one item from the first non-empty slot (slot 0 upward), splitting one from the stack",
+        "the item is dropped one block below the dropper (a fake player at x + 0.5, y - 1.5, z + 0.5 looking down, OpenModsFakePlayer#dropItemAt), with zero motion; the eye offset of the drop: not checked"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 3"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:dirt 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:cobblestone\"}}]"
+          ],
+          "expect": "cobblestone"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dropped item lands one block below with zero motion",
+      "level": 3,
+      "covers": [
+        "the item is dropped one block below the dropper (a fake player at x + 0.5, y - 1.5, z + 0.5 looking down, OpenModsFakePlayer#dropItemAt), with zero motion; the eye offset of the drop: not checked"
+      ],
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "sy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..1.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1]",
+            "path": "Motion[0]"
+          },
+          "save": "mx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1]",
+            "path": "Motion[2]"
+          },
+          "save": "mz"
+        },
+        {
+          "expect_value": "abs($mx) < 0.01"
+        },
+        {
+          "expect_value": "abs($mz) < 0.01"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "py"
+        },
+        {
+          "expect_value": "($py - $sy) < 1"
+        }
+      ]
+    },
+    {
+      "name": "empty inventory does nothing and there is no per-tick drop",
+      "level": 3,
+      "covers": [
+        "an empty inventory does nothing on an edge; the dropper never runs a per-tick update (canUpdate false)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed|No entity was found"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed|No entity was found"
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a hopper fills the dropper's inventory (its inventory is exposed to pipes)",
+      "level": 3,
+      "covers": [
+        "no energy, no fluid, no side config; hoppers and pipes reach its 9 slots from every side (getInventory is an included IInventory)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            4,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            4,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item dropper opens its 9-slot screen from its block",
+      "level": 2,
+      "covers": [
+        "opens its 9-slot GUI (176 x 167) from its block, title openblocks.gui.itemdropper; slots as the placer's"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "62[^0-9]+18"
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "8[^0-9]+85"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item dropper textures are drawn",
+      "level": 3,
+      "covers": [
+        "textures: DOWN itemDropper_down; the other faces: not checked (the OpenBlock default)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -10
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "dropper"
+        },
+        {
+          "expect_photo": {
+            "name": "dropper",
+            "min_colors": 8
+          }
+        }
+      ]
+    }
+  ]
+}

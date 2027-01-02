@@ -5,8 +5,10 @@ Run by `make check-mods` and after every change to a check. Each fault has to be
 check that misses one is broken, and one that reports the twin costs an agent a needless search. Needs no game and no build.
 To add a fault that got through: a line in CASES with the files that had it, and the same files repaired."""
 import json
+import random
 import sys
 import tempfile
+from importlib.util import find_spec
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -15,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import crack_checks as cracks  # noqa: E402
 import e2e_harness as harness  # noqa: E402
+import original_art  # noqa: E402
 import played  # noqa: E402
 
 DATA, ASSETS, PLAN, CODE = "mods/m/content/data/m", "mods/m/content/assets/m", "planning/mods/m.contract", "mods/m/hooks/src/lib.rs"
@@ -107,11 +110,69 @@ def rules() -> list[str]:
     return wrong
 
 
+def tool(seed: int, colour: tuple = (1, 1, 1), edited: float = 0) -> Image.Image:
+    """A tool shape on a clear ground, shaded at random by the seed: one outline, another drawing for every seed."""
+    shade, touch = random.Random(seed), random.Random(99)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            if abs(x + y - 15) < 3 or y < 5:
+                v = shade.randrange(200)
+                v = touch.randrange(200) if touch.random() < edited else v
+                img.putpixel((x, y), (*(round(v * c) for c in colour), 255))
+    return img
+
+
+def glow(wide: float, colour: tuple = (255, 255, 255)) -> Image.Image:
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), (*colour, max(0, 255 - int(((x - 7.5) ** 2 + (y - 7.5) ** 2) * 255 / wide**2))))
+    return img
+
+
+def inventory(art: Image.Image | None) -> Image.Image:
+    """Minecraft's panel with its slots, and a mod's own picture above them."""
+    img = Image.new("RGBA", (176, 96), (198, 198, 198, 255))
+    draw = ImageDraw.Draw(img)
+    for x in range(7, 169, 18):
+        for y in range(25, 79, 18):
+            draw.rectangle((x, y, x + 17, y + 17), fill=(139, 139, 139, 255))
+            draw.line((x, y, x + 16, y), fill=(55, 55, 55, 255))
+            draw.line((x, y, x, y + 16), fill=(55, 55, 55, 255))
+            draw.line((x + 1, y + 17, x + 17, y + 17), fill=(255, 255, 255, 255))
+            draw.line((x + 17, y + 1, x + 17, y + 17), fill=(255, 255, 255, 255))
+    if art:
+        img.alpha_composite(art, (80, 4))
+    return img
+
+
+# what the texture check is shown, the original, a copy of it, our own picture of the same thing
+PICTURES = [
+    ("a tool copied as it is", tool(1), tool(1), tool(2)),
+    ("a tool in other colours", tool(1), tool(1, (.5, .9, .6)), tool(2, (.5, .9, .6))),
+    ("a tool with a few pixels changed", tool(1), tool(1, edited=.1), tool(3)),
+    ("a glow in another colour", glow(7), glow(7, (255, 200, 0)), glow(4)),
+    ("a screen with its own art", inventory(tool(1)), inventory(tool(1, (.5, .9, .6))), inventory(tool(2))),
+    ("a screen in Minecraft's greys alone", inventory(None), inventory(None), None),
+]
+
+
+def pictures() -> list[str]:
+    """What the release's texture check makes of copies, and of new pictures with the same outline or the same slots."""
+    if not find_spec("numpy"):
+        print("known faults: the texture check is not tried here, it needs numpy (python -m pip install numpy)")
+        return []
+    wrong = [f"MISSED: {name} [near copy]" for name, theirs, copy, _ in PICTURES if not original_art.same_drawing(copy, theirs)]
+    return wrong + [f"FALSE ALARM: {name}, drawn anew [near copy]" for name, theirs, _, ours in PICTURES
+                    if ours and original_art.same_drawing(ours, theirs)]
+
+
 def main() -> int:
     wrong = [f"MISSED: {name} [{kind}]" for name, kind, bad, _ in CASES if kind not in found(bad)]
     wrong += [f"FALSE ALARM: {name}, repaired [{kind}]" for name, kind, _, good in CASES if kind in found(good)]
-    wrong += rules()
-    print("\n".join(wrong) or f"known faults: all {len(CASES)} found, their repaired twins left alone")
+    wrong += rules() + pictures()
+    print("\n".join(wrong) or f"known faults: all {len(CASES) + len(PICTURES)} found, their repaired twins left alone")
     return 1 if wrong else 0
 
 

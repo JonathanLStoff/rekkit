@@ -1,0 +1,297 @@
+{
+  "id": "autoanvil",
+  "name": "Auto Anvil",
+  "java": "BlockAutoAnvil (anvil material and anvil step sound; TWO_DIRECTIONS; TESR_ONLY, drawn by its model only; not opaque, no solid side; no setBlockBounds, so the box is the full cube); tile TileEntityAutoAnvil; ContainerAutoAnvil; GuiAutoAnvil; ModelAutoAnvil (texture 128 x 32, four parts always drawn: base 16x6x10 at y 0, neck 8x5x4 at y 6, top 10x1x8 at y 11, cap 14x4x12 at y 12; the renderer lifts it one block, turns it 180 degrees about x, then by minus the orientation about y). Tank: TANK_CAPACITY = getLiquidForLevel(45) = 2490 xp points x Config.xpToLiquidRatio 20 = 49 800 mB openblocks:xpjuice; canDrain is false. Fill: while the xp flag is set, every tick fillFromSides(100) from the XP sides. Slots: 0 tool (refuses anything that is not damageable or an enchanted book), 1 modifier (any item), 2 output (refuses every insert; take only). Auto flags (AutoSlots order): tool 1, modifier 2, output 4, xp 8; each side set is one byte. Tool is pulled in while slot 0 is empty; the modifier is pulled in while its flag is set; output is pushed out while its flag is set and slot 2 holds something. Repair: cooldown-- < 0 with slot 2 empty runs VanillaAnvilLogic on slots 0 and 1; the tool leaves slot 0 for slot 2, the modifier loses the modifier cost (0 clears slot 1); cooldown is set to 40 after each attempt, so one attempt every 42 ticks, and while slot 2 is full the count keeps falling. The repair needs the tank to drain exactly liquidXp(getExperienceForLevel(levelCost)): getExperienceForLevel(3) = 3 x 17 = 51, so one diamond on a 1000-damage diamond pickaxe (levelCost 3, damage 610) needs 1 020 mB. GUI: 176 x 175, title Auto Anvil (openblocks.gui.autoanvil), slots at (14,40), (56,40), (110,40); hammer sprite at (80,34), plus sprite at (36,41); tank gauge at (140,30) 17 x 37 by GuiComponentTankLevel (fluid icon, not a sheet slice); tabs in order tool, modifier, xp, output: tool blue with diamond pickaxe, label Auto extract; modifier lightblue with enchanted book, label Auto extract; xp yellow with bucket, label Auto drink; output green with diamond pickaxe with fortune 1, label Auto eject.",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/autoanvil.png"
+  },
+  "gui": {
+    "size": [176, 175],
+    "title": "Auto Anvil",
+    "slots": [[14, 40], [56, 40], [110, 40]],
+    "gauges": [
+      {"at": [140, 30], "from": null, "size": [17, 37], "grow": "up", "shows": "fluid", "full": 49800}
+    ]
+  },
+  "energy": null,
+  "use": "on a repair: the sound random.anvil_use at the block, volume 0.3, pitch 1.0 (a person listens; no step can hear it). The tabs and their look are a person's check; the side sets and flags they set are tested in the scenarios.",
+  "attributes": [
+    "L1: registered (OpenBlocks.java 499), two-direction rotation, TESR-only render, not opaque",
+    "L3: four stacked model parts always drawn, texture autoanvil.png, turned by the block's orientation",
+    "L3: 3-slot inventory: tool (damageable or enchanted book), modifier (any), output (take only)",
+    "L4: every 42 ticks (a counter set to 40 that must fall below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level",
+    "L4: fills its tank (49 800 mB, level 45 by xp.md's points, computed) from neighbours on the XP faces, 100 mB per tick",
+    "L3: four side sets (tool, modifier, output, XP) and four auto flags with GUI tabs",
+    "L3: sound random.anvil_use on repair",
+    "L3: recipe shaped iii/iai/rrr (i iron ingot, a anvil, r redstone dust)",
+    "L5: saves the 3-slot inventory; tank, side sets, flags and counter must be saved too"
+  ],
+  "scenarios": [
+    {
+      "name": "axis state x and z is kept by setblock",
+      "level": 1,
+      "covers": ["registered (OpenBlocks.java 499), two-direction rotation, TESR-only render, not opaque"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"expect_block": [0, 0, 0, "autoanvil.*axis[^a-z]+x"]},
+        {"setblock": [1, 0, 0, "openblocks:autoanvil[axis=z]"]},
+        {"expect_block": [1, 0, 0, "autoanvil.*axis[^a-z]+z"]}
+      ]
+    },
+    {
+      "name": "placed by a player on the floor, the player looks south: axis z",
+      "level": 1,
+      "covers": ["registered (OpenBlocks.java 499), two-direction rotation, TESR-only render, not opaque"],
+      "steps": [
+        {"hold": "openblocks:autoanvil"},
+        {"use": "openblocks:autoanvil", "on": [0, -1, 0]},
+        {"expect_block": [0, 0, 0, "autoanvil.*axis[^a-z]+z"]}
+      ]
+    },
+    {
+      "name": "the model turns with its axis: a photo from the x axis differs from one on the z axis",
+      "level": 3,
+      "covers": ["four stacked model parts always drawn, texture autoanvil.png, turned by the block's orientation"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"wait": 4},
+        {"photo": "axis_x"},
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=z]"]},
+        {"wait": 4},
+        {"expect_photo": {"name": "axis_z", "diff_from": "axis_x", "min_changed": 100}}
+      ]
+    },
+    {
+      "name": "tool slot takes a damaged pickaxe, the modifier slot takes a stone",
+      "level": 3,
+      "covers": ["3-slot inventory: tool (damageable or enchanted book), modifier (any), output (take only)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"give": "minecraft:diamond_pickaxe[damage=1000]"},
+        {"give": "minecraft:stone"},
+        {"interact": [0, 0, 0], "keep": true}, {"wait": 5},
+        {"click_slot": 0, "shift": true}, {"wait": 2},
+        {"click_slot": 1, "shift": true}, {"wait": 2},
+        {"expect_container": [0, 0, 0, "minecraft:diamond_pickaxe", "==1"]},
+        {"expect_container": [0, 0, 0, "minecraft:stone", "==1"]},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "tool slot refuses a stone: a shift-clicked stone goes to the modifier slot",
+      "level": 3,
+      "covers": ["3-slot inventory: tool (damageable or enchanted book), modifier (any), output (take only)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"give": "minecraft:stone"},
+        {"interact": [0, 0, 0], "keep": true}, {"wait": 5},
+        {"click_slot": 0, "shift": true}, {"wait": 2},
+        {"expect_data": [0, 0, 0, "Inventory", "Slot\\W+1\\b[^}]*stone"]},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "tool slot takes an enchanted book",
+      "level": 3,
+      "covers": ["3-slot inventory: tool (damageable or enchanted book), modifier (any), output (take only)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"give": "minecraft:enchanted_book"},
+        {"interact": [0, 0, 0], "keep": true}, {"wait": 5},
+        {"click_slot": 0, "shift": true}, {"wait": 2},
+        {"expect_container": [0, 0, 0, "minecraft:enchanted_book", "==1"]},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "output refuses a stone: with a diamond in the modifier slot, a shift-clicked stone has no slot",
+      "level": 3,
+      "covers": ["3-slot inventory: tool (damageable or enchanted book), modifier (any), output (take only)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"], "at": [0, 0, 0]},
+        {"give": "minecraft:stone"},
+        {"interact": [0, 0, 0], "keep": true}, {"wait": 5},
+        {"click_slot": 0, "shift": true}, {"wait": 2},
+        {"expect_container": [0, 0, 0, "minecraft:stone", "==0"]},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "tank fills 100 mB per tick from the XP-side tank beside it: 10 000 after 120 ticks, then the gauge",
+      "level": 4,
+      "covers": ["fills its tank (49 800 mB, level 45 by xp.md's points, computed) from neighbours on the XP faces, 100 mB per tick"],
+      "proves": ["gauge"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"setblock": [1, 0, 0, "openblocks:tank"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:10000,Capacity:16000}}"], "at": [1, 0, 0]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {xpSides:32b,automaticSlots:8b}"], "at": [0, 0, 0]},
+        {"expect_data": [1, 0, 0, "tank", "Amount\\W+10000\\b"]},
+        {"interact": [0, 0, 0], "keep": true}, {"wait": 2},
+        {"photo": "tank_empty"},
+        {"wait": 60},
+        {"expect_data": [0, 0, 0, "tank", "Amount\\W+[56]\\d{3}\\b"]},
+        {"wait": 60},
+        {"expect_data": [0, 0, 0, "tank", "Amount\\W+10000\\b"]},
+        {"expect_photo": {"name": "tank_fill_0.2", "diff_from": "tank_empty", "gauge": [140, 30, 17, 37], "fill": 0.2, "grow": "up"}},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:24900}}"], "at": [0, 0, 0]},
+        {"wait": 5},
+        {"expect_photo": {"name": "tank_half", "diff_from": "tank_empty", "gauge": [140, 30, 17, 37], "fill": 0.5, "grow": "up"}},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:49800}}"], "at": [0, 0, 0]},
+        {"wait": 5},
+        {"expect_photo": {"name": "tank_full", "diff_from": "tank_empty", "gauge": [140, 30, 17, 37], "fill": 1, "grow": "up"}},
+        {"ctl": ["close"]}
+      ]
+    },
+    {
+      "name": "one diamond repairs a 1000-damage pickaxe to 610 with exactly the 1 020 mB of level 3",
+      "level": 4,
+      "covers": ["every 42 ticks (a counter set to 40 that must fall below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1020}}"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"], "at": [0, 0, 0]},
+        {"wait": 60},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==0"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond_pickaxe", "==1"]},
+        {"expect_data": [0, 0, 0, "Inventory", "damage\\W+610"]}
+      ]
+    },
+    {
+      "name": "a tank of 1 000 mB, 20 short of the 1 020 mB of level 3, repairs nothing",
+      "level": 4,
+      "covers": ["every 42 ticks (a counter set to 40 that must fall below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1000}}"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"], "at": [0, 0, 0]},
+        {"wait": 100},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==1"]},
+        {"expect_data": [0, 0, 0, "Inventory", "damage\\W+1000"]}
+      ]
+    },
+    {
+      "name": "no tank, no repair: the pickaxe keeps its 1000 damage and the diamond stays",
+      "level": 4,
+      "covers": ["every 42 ticks (a counter set to 40 that must fall below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"], "at": [0, 0, 0]},
+        {"wait": 100},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==1"]},
+        {"expect_data": [0, 0, 0, "Inventory", "damage\\W+1000"]}
+      ]
+    },
+    {
+      "name": "three diamonds repair the pickaxe and all three are used",
+      "level": 4,
+      "covers": ["every 42 ticks (a counter set to 40 that must fall below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level"],
+      "proves": ["repeat"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:49800}}"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [0, 0, 0]},
+        {"insert": [0, 0, 0, "minecraft:diamond", 3]},
+        {"wait": 80},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==0"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond_pickaxe", "==1"]}
+      ]
+    },
+    {
+      "name": "a full output stalls the repair; a chest beside the output takes it and the repair goes on",
+      "level": 4,
+      "covers": ["every 42 ticks (a counter set to 40 that must fall below zero) repairs the tool in slot 0 with the modifier in slot 1, if the tank holds the exact XP cost of the level", "four side sets (tool, modifier, output, XP) and four auto flags with GUI tabs"],
+      "proves": ["stall"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {outputSides:16b,automaticSlots:4b,tank:{FluidName:\"xpjuice\",Amount:49800}}"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:stone 1"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"], "at": [0, 0, 0]},
+        {"wait": 60},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==1"]},
+        {"expect_container": [0, 0, 0, "minecraft:stone", "==1"]},
+        {"setblock": [-1, 0, 0, "minecraft:chest"]},
+        {"wait": 100},
+        {"expect_container": [-1, 0, 0, "minecraft:stone", "==1"]},
+        {"expect_container": [-1, 0, 0, "minecraft:diamond_pickaxe", "==1"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==0"]}
+      ]
+    },
+    {
+      "name": "tool flag pulls a pickaxe from the west chest into slot 0",
+      "level": 3,
+      "covers": ["four side sets (tool, modifier, output, XP) and four auto flags with GUI tabs"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"setblock": [-1, 0, 0, "minecraft:chest"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [-1, 0, 0]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {toolSides:16b,automaticSlots:1b}"], "at": [0, 0, 0]},
+        {"wait": 10},
+        {"expect_container": [0, 0, 0, "minecraft:diamond_pickaxe", "==1"]},
+        {"expect_container": [-1, 0, 0, "minecraft:diamond_pickaxe", "==0"]}
+      ]
+    },
+    {
+      "name": "modifier flag pulls a stone from the west chest into slot 1",
+      "level": 3,
+      "covers": ["four side sets (tool, modifier, output, XP) and four auto flags with GUI tabs"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"setblock": [-1, 0, 0, "minecraft:chest"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:stone 1"], "at": [-1, 0, 0]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {modifierSides:16b,automaticSlots:2b}"], "at": [0, 0, 0]},
+        {"wait": 10},
+        {"expect_container": [0, 0, 0, "minecraft:stone", "==1"]},
+        {"expect_container": [-1, 0, 0, "minecraft:stone", "==0"]}
+      ]
+    },
+    {
+      "name": "saved across a chunk reload: pickaxe, diamond, tank, XP side and flag kept, then the repair runs",
+      "level": 5,
+      "covers": ["saves the 3-slot inventory; tank, side sets, flags and counter must be saved too"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:autoanvil[axis=x]"]},
+        {"ctl": ["command", "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:49800},xpSides:32b,automaticSlots:8b}"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:diamond_pickaxe[damage=1000] 1"], "at": [0, 0, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"], "at": [0, 0, 0]},
+        {"reload_chunk": true},
+        {"expect_container": [0, 0, 0, "minecraft:diamond_pickaxe", "==1"]},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==1"]},
+        {"expect_data": [0, 0, 0, "Inventory", "damage\\W+1000"]},
+        {"expect_data": [0, 0, 0, "tank", "Amount\\W+49800\\b"]},
+        {"expect_data": [0, 0, 0, "xpSides", "32b"]},
+        {"expect_data": [0, 0, 0, "automaticSlots", "8b"]},
+        {"wait": 60},
+        {"expect_container": [0, 0, 0, "minecraft:diamond", "==0"]},
+        {"expect_data": [0, 0, 0, "Inventory", "damage\\W+610"]}
+      ]
+    },
+    {
+      "name": "crafted from five iron, an anvil and three redstone in the shape iii/iai/rrr",
+      "level": 3,
+      "covers": ["recipe shaped iii/iai/rrr (i iron ingot, a anvil, r redstone dust)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:anvil 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.8 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:autoanvil", "==1"]}
+      ]
+    }
+  ]
+}

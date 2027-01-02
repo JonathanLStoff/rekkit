@@ -1,0 +1,234 @@
+{
+  "tickets": [
+    {
+      "key": "eye-golden-eye-contract-a",
+      "title": "golden_eye item and flying entity: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": [
+        "golden_eye",
+        "golden_eye_entity"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/golden_eye.json",
+        "planning/mods/openblocks.contract/golden_eye_entity.json"
+      ],
+      "spec": [
+        "golden_eye",
+        "Structure list",
+        "Where it goes",
+        "Time and end"
+      ],
+      "java": [
+        "openblocks.common.item.ItemGoldenEye#onItemRightClick",
+        "openblocks.common.item.ItemGoldenEye#addInformation",
+        "openblocks.common.entity.EntityGoldenEye#targetStructure"
+      ],
+      "after": [],
+      "description": "Write one contract file per name from the Java: golden_eye.json for the item (stack size 1, max damage 100, the two creative stacks at damage 0 and 100, the sneak learn, the throw with its refusals, the tooltip line, the sound) and golden_eye_entity.json for the flying entity (id 707, size 0.02, 60 ticks to live, removed on the 62nd tick, the drop at the end, the target rules). A scenario per attribute of planning/mods/openblocks.features.json (eye.features.json), at its level. Done: both files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "eye-golden-eye-contract-b",
+      "title": "golden_eye item and flying entity: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 70,
+      "covers": [
+        "golden_eye",
+        "golden_eye_entity"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/golden_eye.json",
+        "planning/mods/openblocks.contract_b/golden_eye_entity.json"
+      ],
+      "spec": [
+        "golden_eye",
+        "Structure list",
+        "Where it goes",
+        "Time and end"
+      ],
+      "java": [
+        "openblocks.common.item.ItemGoldenEye#onItemRightClick",
+        "openblocks.common.item.ItemGoldenEye#addInformation",
+        "openblocks.common.entity.EntityGoldenEye#targetStructure"
+      ],
+      "after": [],
+      "description": "Write one contract file per name from the Java, independently of writer A: golden_eye.json for the item and golden_eye_entity.json for the flying entity, with the same attributes and levels as eye.features.json. Done: both files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "eye-golden-eye-content",
+      "title": "golden_eye: data files (item, item model, fresh-eye recipe)",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 40,
+      "covers": [
+        "golden_eye"
+      ],
+      "files": [
+        "mods/openblocks/content/items/golden_eye.json",
+        "mods/openblocks/content/models/item/golden_eye.json",
+        "mods/openblocks/content/recipes/golden_eye.json"
+      ],
+      "spec": [
+        "golden_eye",
+        "Recipes"
+      ],
+      "java": [],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "eye-golden-eye-contract-a",
+        "eye-golden-eye-contract-b"
+      ],
+      "description": "Write the data files for golden_eye under mods/openblocks/content/: the item file (stack size 1, max damage 100), the item model with the texture golden_eye named in the For base list, and the fresh-eye recipe: shaped, 8 gold nuggets (c:nuggets/gold) around one minecraft:ender_eye, one golden_eye out. The flying entity has no data file: it is declared in code. The recharge recipe is code, not data. Record any other file in your notes. Textures and sounds are named in the For base list of the part outline, never in this ticket's files."
+    },
+    {
+      "key": "eye-flight",
+      "title": "eye: where the golden eye flies, as pure Rust",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "golden_eye_flight"
+      ],
+      "files": [
+        "mods/openblocks/src/eye/flight.rs"
+      ],
+      "spec": [
+        "Flight"
+      ],
+      "java": [
+        "openblocks.common.entity.EntitySmoothMove#MoveSmoother"
+      ],
+      "after": [
+        "base-scaffold",
+        "crane-smooth-move"
+      ],
+      "description": "Build src/eye/flight.rs as pure Rust (no hooks) on the smoother of crate::crane::smooth (server and client numbers are there; do not write a second one): the start (0.75 blocks before the owner along its yaw, at eye height), the target (under 16 blocks of horizontal distance to the structure: the owner's x and z, eye height minus 4, pitch 90; else the owner plus 6 blocks toward the structure at eye height, yaw atan2(dx, dz); a distance of 0 counts as near, never a division by 0) and the life of 60 ticks. Unit tests: near, far, distance 0, each yaw quarter, the last tick. Done: the unit tests pass; the file has no engine call."
+    },
+    {
+      "key": "eye-golden-eye-entity",
+      "title": "EntityGoldenEye: time, where it goes, one item at every end",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "golden_eye_entity",
+        "golden_eye_flight"
+      ],
+      "files": [
+        "mods/openblocks/src/eye/golden_eye_entity.rs",
+        "mods/openblocks/hooks/src/eye/golden_eye_entity.rs"
+      ],
+      "spec": [
+        "golden_eye",
+        "Entities",
+        "Where it goes",
+        "Time and end",
+        "Flight"
+      ],
+      "java": [
+        "openblocks.common.entity.EntityGoldenEye#targetStructure",
+        "openblocks.common.entity.EntityGoldenEye#writeEntityToNBT",
+        "openblocks.common.entity.EntityGoldenEye#readEntityFromNBT"
+      ],
+      "after": [
+        "eye-golden-eye-content",
+        "eye-golden-eye-contract-a",
+        "eye-golden-eye-contract-b",
+        "eye-flight"
+      ],
+      "description": "Build the flying golden eye: declare the general entity (id 707, size 0.02) and its server tick (general_entity_tick): the spawn point 0.75 blocks in front of the owner at owner y + 1.62 minus yOffset; the target from targetStructure (flight.rs); the smoother of crate::crane::smooth moves it with entity_move_self and entity_teleport_to above the snap; 60 ticks to live, removed on the 62nd tick. Exactly one item is dropped at every end (level_spawn_item with the stack copy, its damage and Structure tag): the 62nd tick, the owner gone, a dimension change, a chunk unload, a server stop, any removal. The saved state is the stack only; after a reload there is no target, so the eye drops at once. Done: contract-check clean for golden_eye_entity; levels 1, 3 and 4 pass; the count of dropped items per flight is one in every test. The client's copy shows one portal particle a tick around it."
+    },
+    {
+      "key": "eye-golden-eye",
+      "title": "Golden Eye item: learn a structure, throw, tooltip",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "golden_eye",
+        "golden_eye_structure_search"
+      ],
+      "files": [
+        "mods/openblocks/src/eye/golden_eye.rs",
+        "mods/openblocks/hooks/src/eye/golden_eye.rs"
+      ],
+      "spec": [
+        "Right click",
+        "Structure list",
+        "Tooltip",
+        "Hooks"
+      ],
+      "java": [
+        "openblocks.common.item.ItemGoldenEye#onItemRightClick",
+        "openblocks.common.item.ItemGoldenEye#tryLearnStructure",
+        "openblocks.common.item.ItemGoldenEye#trySpawnEntity",
+        "openblocks.common.item.ItemGoldenEye#addInformation"
+      ],
+      "after": [
+        "eye-golden-eye-content",
+        "eye-golden-eye-contract-a",
+        "eye-golden-eye-contract-b",
+        "eye-golden-eye-entity"
+      ],
+      "description": "Build the item: the item registration (max stack 1, max damage 100, the two creative stacks); the sneak right click on the server (use_item, player_is_secondary_use_active): one level_find_nearest_structure per entry of golden_eye.structures (radius 100 chunks), nearest by squared distance, stored in the Structure tag through custom_data and set_custom_data; the plain right click on the server: needs damage under 100 and the tag, one search for the stored entry, found: damage +1 before the copy, spawn the entity (level_spawn_entity) holding the copy, sound random.bow at the entity with volume 0.5 and pitch 0.4 / (rand * 0.4 + 0.8), the hand's stack set to size 0; not found: nothing. The tooltip (tooltip hook): the lock line with the stored name when the tag is set. eyeDebug gives a debug chat line. The damage is ItemStack::set_damage. A click that searches gives the item a cooldown of 20 ticks, so a held button never searches again and again. Done: contract-check clean for golden_eye; levels 1, 3 and 5 pass; the structure search runs once per click, never per tick."
+    },
+    {
+      "key": "eye-golden-eye-recharge",
+      "title": "golden_eye_recharge_recipe: pearls lower the damage",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "golden_eye_recharge_recipe"
+      ],
+      "files": [
+        "mods/openblocks/src/eye/recharge.rs",
+        "mods/openblocks/hooks/src/eye/recharge.rs"
+      ],
+      "spec": [
+        "golden_eye_recharge_recipe",
+        "Recipes"
+      ],
+      "java": [
+        "openblocks.common.recipe.GoldenEyeRechargeRecipe#matches",
+        "openblocks.common.recipe.GoldenEyeRechargeRecipe#getCraftingResult"
+      ],
+      "after": [
+        "eye-golden-eye",
+        "eye-golden-eye-content"
+      ],
+      "description": "Build the shapeless recharge recipe (id openblocks:golden_eye_recharge, registered as a crafting kind with register_crafting_recipe_serializer): one golden eye of any damage plus one or more ender pearls; valid when the eye's damage minus 10 times the pearls is at least 0; the result is a copy of the eye with the damage minus 10 per pearl, its Structure tag kept. Done: contract-check clean for golden_eye_recharge_recipe; levels 3 and 4 pass (the recipe sorter entry is listed)."
+    },
+    {
+      "key": "eye-golden-eye-render",
+      "title": "golden eye drawing: flat 13x13 sprite, interpolated yaw and pitch",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 50,
+      "covers": [
+        "golden_eye_entity"
+      ],
+      "files": [
+        "mods/openblocks/src/eye/golden_eye_render.rs",
+        "mods/openblocks/hooks/src/eye/golden_eye_render.rs"
+      ],
+      "spec": [
+        "Drawing",
+        "Flight"
+      ],
+      "java": [
+        "openblocks.client.renderer.entity.EntityGoldenEyeRenderer#doRender",
+        "openblocks.client.renderer.entity.EntityGoldenEyeRenderer#getEntityTexture"
+      ],
+      "after": [
+        "eye-golden-eye-entity",
+        "eye-golden-eye-contract-a",
+        "eye-golden-eye-contract-b"
+      ],
+      "description": "Draw the flying golden eye as the item's icon 0 (the sprite golden_eye) flat, 13 by 13, scale 1/6, with the yaw and pitch interpolated between the client's ticks, through register_entity_renderers. The client's copy moves with the client numbers of crate::crane::smooth (0.25, 1.0, 8.0, 0.01). Done: contract-check clean for the entity's drawing; level 3 passes."
+    }
+  ]
+}

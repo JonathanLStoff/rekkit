@@ -1,0 +1,461 @@
+{
+  "tickets": [
+    {
+      "key": "enchant-enchantments-contract-a",
+      "title": "explosive / last_stand / flim_flam: contract (writer A)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 90,
+      "covers": [
+        "explosive_enchantment",
+        "last_stand_enchantment",
+        "flim_flam_enchantment"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract/explosive.json",
+        "planning/mods/openblocks.contract/last_stand.json",
+        "planning/mods/openblocks.contract/flim_flam.json"
+      ],
+      "spec": [
+        "Explosive enchantment (EnchantmentExplosive, ExplosiveEnchantmentsHandler)",
+        "Last Stand enchantment (EnchantmentLastStand, LastStandEnchantmentsHandler)",
+        "Flim Flam enchantment (EnchantmentFlimFlam, FlimFlamEnchantmentsHandler)"
+      ],
+      "java": [
+        "EnchantmentExplosive",
+        "EnchantmentLastStand",
+        "EnchantmentFlimFlam"
+      ],
+      "after": [],
+      "description": "Write one contract file per name from the Java: explosive, last_stand and flim_flam (the three enchantments). Each: the enchantment's id from its config key (211, 212, 213; the port has no numeric id), max level, table weight 2, minimum and maximum enchantability per level, the supported items (armour for explosive and last stand, every item for flim flam), creative-list presence (books, no recipe for explosive and last stand), and a scenario per attribute of planning/mods/openblocks.parts/enchant.features.json for these three enchantments. Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "enchant-enchantments-contract-b",
+      "title": "explosive / last_stand / flim_flam: contract (writer B)",
+      "role": "test-smith",
+      "step": 2,
+      "effort_k": 90,
+      "covers": [
+        "explosive_enchantment",
+        "last_stand_enchantment",
+        "flim_flam_enchantment"
+      ],
+      "files": [
+        "planning/mods/openblocks.contract_b/explosive.json",
+        "planning/mods/openblocks.contract_b/last_stand.json",
+        "planning/mods/openblocks.contract_b/flim_flam.json"
+      ],
+      "spec": [
+        "Explosive enchantment (EnchantmentExplosive, ExplosiveEnchantmentsHandler)",
+        "Last Stand enchantment (EnchantmentLastStand, LastStandEnchantmentsHandler)",
+        "Flim Flam enchantment (EnchantmentFlimFlam, FlimFlamEnchantmentsHandler)"
+      ],
+      "java": [
+        "EnchantmentExplosive",
+        "EnchantmentLastStand",
+        "EnchantmentFlimFlam"
+      ],
+      "after": [],
+      "description": "Write one contract file per name from the Java: explosive, last_stand and flim_flam (the three enchantments). Each: the enchantment's id from its config key (211, 212, 213; the port has no numeric id), max level, table weight 2, minimum and maximum enchantability per level, the supported items (armour for explosive and last stand, every item for flim flam), creative-list presence (books, no recipe for explosive and last stand), and a scenario per attribute of planning/mods/openblocks.parts/enchant.features.json for these three enchantments. Done: the files exist and make contract-check passes for each name."
+    },
+    {
+      "key": "enchant-enchantments-content",
+      "title": "Enchantment data, flim flam book recipes",
+      "role": "content-author",
+      "step": 3,
+      "effort_k": 80,
+      "covers": [
+        "explosive_enchantment",
+        "last_stand_enchantment",
+        "flim_flam_enchantment"
+      ],
+      "files": [
+        "mods/openblocks/content/**/enchantment/explosive.json",
+        "mods/openblocks/content/**/enchantment/last_stand.json",
+        "mods/openblocks/content/**/enchantment/flim_flam.json",
+        "mods/openblocks/content/**/recipes/flim_flam_book_*.json",
+        "mods/openblocks/content/**/tags/enchantment/*.json"
+      ],
+      "spec": [
+        "Systems",
+        "Recipes",
+        "For base"
+      ],
+      "java": [],
+      "after": [
+        "base-scaffold",
+        "base-content",
+        "enchant-enchantments-contract-a",
+        "enchant-enchantments-contract-b"
+      ],
+      "description": "Data files under mods/openblocks/content/ (the layout base-content fixes): one enchantment file each for explosive, last_stand and flim_flam with max level, weight 2, the cost per level and the supported items from the spec's Systems (the effects are code, not data). Four shapeless flim flam book recipes: minecraft:book with c:gems/emerald x1, x2, x4 or x8 gives an enchanted book with flim flam level 1, 2, 3 or 4. Enchantment tag files only if the layout needs them (the supported items are a field of each enchantment file, so expect none; say so in notes). The books' creative-tab entries belong to base-content (For base): do not edit creative_tab.rs; check in notes that base-content lists them. The enchantments' display names are base's too. Done: make check-mods MOD=openblocks is clean for these files; each recipe's output carries the stored enchantment at its level."
+    },
+    {
+      "key": "enchant-luck-rolls",
+      "title": "Luck rolls, canFlimFlam, prank choice and the registry table (pure)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "player_luck",
+        "flim_flam_enchantment",
+        "flim_flam_registry"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/luck.rs",
+        "mods/openblocks/src/enchant/choice.rs"
+      ],
+      "spec": [
+        "Flim Flam enchantment (EnchantmentFlimFlam, FlimFlamEnchantmentsHandler)",
+        "Player luck (FlimFlamEnchantmentsHandler.Luck)",
+        "Pranks registry (FlimFlamRegistry, blacklist)"
+      ],
+      "java": [
+        "FlimFlamEnchantmentsHandler.Luck",
+        "FlimFlamEnchantmentsHandler#deliverKarma",
+        "FlimFlamRegistry"
+      ],
+      "after": [
+        "enchant-enchantments-content",
+        "enchant-enchantments-contract-a",
+        "enchant-enchantments-contract-b"
+      ],
+      "description": "Pure Rust, no engine types. luck.rs: the hit rule (diff = armour levels total / 3 as an integer, minus the held item's level; above 0 gives the attacker diff rolls, below 0 gives the victim -diff rolls, 0 gives none; each roll is a d20 from an injected source; a 20 sets forceNext; each roll takes its value off luck; luck below -30 after the hits sets forceNext); the check rule (forceNext: true, cooldown 300, forceNext cleared; else luck at or below 30 and the cooldown counted down to 0 gives true with cooldown set to 300 and probability p = 1.5 * |atan(luck / 250)| / pi; else false); the luck change of a prank (luck -= cost). choice.rs: the 17-entry table of the spec's prank table (key, cost, weight, luck range, safe, silent); the blacklist (safeOnly; the listed names removed, or with reverseBlacklist only the listed names run; unknown names are reported and ignored); a weighted order without repeats from an injected random; the first prank whose action returns true is used, one per check; a prank whose action fails is skipped. The actions are a trait the caller gives, so this file has no prank code. Unit tests: p at luck 0, -30, -100, -250, -500, -1000 (0, 5.7, 18.2, 37.5, 52.9, 63.3 per cent) and never above 75; the 300-tick delay and a check about every 301 ticks at luck 30 or below; the hit margins for diff 3, -1 and 0 and a roll of 20; the blacklist both ways; the weights over many draws; every cost negative. Done: cargo test passes for luck.rs and choice.rs."
+    },
+    {
+      "key": "enchant-last-stand-cost",
+      "title": "Last Stand cost (pure)",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 60,
+      "covers": [
+        "last_stand_enchantment"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/last_stand.rs"
+      ],
+      "spec": [
+        "Last Stand enchantment (EnchantmentLastStand, LastStandEnchantmentsHandler)"
+      ],
+      "java": [
+        "LastStandEnchantmentsHandler#onHurt",
+        "EnchantmentLastStand"
+      ],
+      "after": [
+        "enchant-enchantments-content",
+        "enchant-enchantments-contract-a",
+        "enchant-enchantments-contract-b"
+      ],
+      "description": "Pure Rust in src/enchant/last_stand.rs: ench = the sum of the Last Stand levels over the four armour pieces (0 to 8); the trigger (ench > 0 and hp - dmg < 1); the required points max(1, 50 * (1 - (hp - dmg)) / ench) as a float, compared exactly with the player's XP points; the points taken as the truncated required value; the outcome (save: health 1, points taken, damage 0, hit cancelled; otherwise the hit goes through). The formula is fixed Rust (no formula text is read). Unit tests: hp 5 dmg 6 ench 1 needs 100, ench 2 needs 50; ench 8 needs 12.5 (13 points needed, 12 taken); hp 0.5 dmg 0.5 needs 50 at ench 1 and 25 at ench 2; the minimum of 1 point; no trigger at ench 0 or when hp - dmg is exactly 1; the save and the not-enough case. Done: cargo test passes for last_stand.rs."
+    },
+    {
+      "key": "enchant-explosive",
+      "title": "Explosive enchantment: boots, armour and jump",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 180,
+      "covers": [
+        "explosive_enchantment"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/explosive.rs",
+        "mods/openblocks/hooks/src/enchant/explosive.rs"
+      ],
+      "spec": [
+        "Explosive enchantment (EnchantmentExplosive, ExplosiveEnchantmentsHandler)",
+        "Hooks",
+        "Hazards"
+      ],
+      "java": [
+        "EnchantmentExplosive",
+        "ExplosiveEnchantmentsHandler#onFall",
+        "ExplosiveEnchantmentsHandler#onJump",
+        "ExplosiveEnchantmentsHandler#onDamage"
+      ],
+      "after": [
+        "enchant-enchantments-content",
+        "enchant-enchantments-contract-a",
+        "enchant-enchantments-contract-b"
+      ],
+      "description": "src/enchant/explosive.rs (pure): the LEVELS table (jump base 0.1, 0.75, 1.0; height cap 5.0, 7.5, 10.0; jump blast 5.0, 10.0, 5.0; armour blast 1.0, 2.0, 4.0; destructive at level 3 only when explosiveEnchantGrief, default true; gunpowder 1, 2, 4). The boot rule: fall over 4.0 blocks, not sneaking, gunpowder in the 36 main slots (the first such slot), one durability off the boots (not in creative), fall damage cancelled, a blast at the feet. The jump multiplier m = base + min(sqrt(fall), cap): horizontal x5m, vertical x m. The hit rule: a player victim, damage type arrow, player or mob (a blast's own damage type is never one of these, so no chain); pieces chestplate (2), helmet (3), leggings (1) in random order from an injected source; the first with the enchantment and enough gunpowder gives one durability, takes the gunpowder and one blast; at most one blast per hit; boots are not in the list. hooks/src/enchant/explosive.rs: the fall read and the fall-damage cancel (entity_fall_distance, living_incoming_damage), the blast (level_explode), the hit (living_incoming_damage, living_last_attacker, living_hurt_and_break), the jump boost applied by the side that runs the jump (living_jump, living_jump_velocity; entity_set_velocity on the server, push_player on the client) with the boost kept on the player until that jump; no key is pressed. Each hook checks its own namespace (openblocks:) before acting. Done: cargo test passes for explosive.rs (the table, the boot and hit rules, the random order); hook tests for the fall cancel, one blast per hit and the jump multiplier pass; the level-3 and level-4 scenarios of explosive_enchantment pass."
+    },
+    {
+      "key": "enchant-last-stand-hook",
+      "title": "Last Stand hook: damage, XP and health",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 70,
+      "covers": [
+        "last_stand_enchantment"
+      ],
+      "files": [
+        "mods/openblocks/hooks/src/enchant/last_stand.rs"
+      ],
+      "spec": [
+        "Last Stand enchantment (EnchantmentLastStand, LastStandEnchantmentsHandler)",
+        "Hooks"
+      ],
+      "java": [
+        "LastStandEnchantmentsHandler#onHurt"
+      ],
+      "after": [
+        "enchant-last-stand-cost",
+        "enchant-enchantments-contract-a",
+        "enchant-enchantments-contract-b"
+      ],
+      "description": "hooks/src/enchant/last_stand.rs: on the player's incoming damage (living_incoming_damage to cancel, living_damage_pre for the logic): sum the four pieces' Last Stand levels, call the pure rule of src/enchant/last_stand.rs (enchant-last-stand-cost), and on a save set health to 1 (living_set_health), take the points (player_set_experience_points), set the damage to 0 and cancel the hit; otherwise the hit goes through. The module line is declared by the scaffold. Checks its own namespace (openblocks:) before acting. Done: hook tests for the save, the not-enough case, ench 0 and the exact-one case pass; the level-3 scenario of last_stand_enchantment passes."
+    },
+    {
+      "key": "enchant-registry",
+      "title": "Prank registry: the 17 pranks wired in, blacklist settings",
+      "role": "hook-engineer",
+      "step": 3,
+      "effort_k": 80,
+      "covers": [
+        "flim_flam_registry"
+      ],
+      "files": [
+        "mods/openblocks/hooks/src/enchant/registry.rs"
+      ],
+      "spec": [
+        "Pranks registry (FlimFlamRegistry, blacklist)",
+        "Hooks"
+      ],
+      "java": [
+        "FlimFlamRegistry",
+        "OpenBlocks#postInit"
+      ],
+      "after": [
+        "enchant-luck-rolls",
+        "enchant-prank-items",
+        "enchant-prank-names",
+        "enchant-prank-mobs",
+        "enchant-prank-places",
+        "enchant-prank-sounds"
+      ],
+      "description": "hooks/src/enchant/registry.rs: when the flim flam enchantment id (config flimFlamEnchantmentId) is above 0, register the 17 pranks of src/enchant/choice.rs with their action functions from the five prank files; with the id at 0 the registry stays empty. Read safeOnly, flimFlamBlacklist and reverseBlacklist; rebuild the list when flimFlamBlacklist changes; unknown names are logged and ignored. Checks its own namespace (openblocks:) before acting. Done: hook tests for the 17 keys with the id on, an empty registry with it off, the safeOnly count of 9, the list and the reverse list, and an unknown name pass; the level-3 scenarios of flim_flam_registry pass."
+    },
+    {
+      "key": "enchant-luck-store",
+      "title": "Luck store: save, the hit that lowers it, the timer",
+      "role": "domain-builder-pro",
+      "step": 3,
+      "effort_k": 150,
+      "covers": [
+        "player_luck",
+        "flim_flam_enchantment"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/store.rs",
+        "mods/openblocks/hooks/src/enchant/luck.rs"
+      ],
+      "spec": [
+        "Player luck (FlimFlamEnchantmentsHandler.Luck)",
+        "Flim Flam enchantment (EnchantmentFlimFlam, FlimFlamEnchantmentsHandler)",
+        "Hooks"
+      ],
+      "java": [
+        "FlimFlamEnchantmentsHandler.Luck",
+        "FlimFlamEnchantmentsHandler#onDamage",
+        "ServerTickHandler#onPlayerTick"
+      ],
+      "after": [
+        "enchant-registry",
+        "enchant-luck-rolls"
+      ],
+      "description": "src/enchant/store.rs (pure): luck (i32, starts 0), cooldown (starts 0), forceNext (starts false); only luck is saved; the timer step (cooldown down by 1 each tick while luck is at or below 30; the check of canFlimFlam from enchant-luck-rolls). hooks/src/enchant/luck.rs: the store is attached when a player is constructed; luck is saved and loaded in the player's persistent data under OpenBlocks-Luck (player_persistent_data, player_set_persistent_data), zero when absent; death leaves luck at 0 (the Java copies nothing). Each server tick, per player, canFlimFlam (server_tick or entity_tick_post for minecraft:player); when true, the registry's deliverKarma: one prank, luck -= cost, the chat line openblocks.flim_flammed unless the prank is silent. The hit: a player hit by another player (living hurt, attacker a different player) applies the luck rolls of luck.rs, with the armour and held-item levels. Checks its own namespace (openblocks:) before acting. Done: hook tests for the save and load (luck only), zero after death, one check per 301 ticks at luck 30 or below, a forced check at once, and the hit lowering luck; the level-3 and level-4 scenarios of player_luck and flim_flam_enchantment pass."
+    },
+    {
+      "key": "enchant-commands",
+      "title": "/flimflam and /luck commands",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "flim_flam_command",
+        "luck_command"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/commands.rs",
+        "mods/openblocks/hooks/src/enchant/commands.rs"
+      ],
+      "spec": [
+        "/flimflam command (CommandFlimFlam)",
+        "/luck command (CommandLuck)",
+        "Hooks"
+      ],
+      "java": [
+        "openblocks.rubbish.CommandFlimFlam",
+        "openblocks.rubbish.CommandLuck"
+      ],
+      "after": [
+        "enchant-registry",
+        "enchant-luck-store"
+      ],
+      "description": "src/enchant/commands.rs (pure): /flimflam <player> [<effect>] takes one or two arguments (permission level 4); /luck <player> [<amount>] takes one or two (zero or more than two is invalid); amount parsed as an i32 (not an int: invalid); the sum with luck clamped to the i32 range; the effect key is an exact registry key (unknown gives the no_flim_flam message key); with no effect a uniformly random registered prank (the blacklist and luck range not applied); the message keys openblocks.misc.command.*. hooks/src/enchant/commands.rs: register both commands (register_commands, registered_player_command or command_info for the permission); tab completion (player names; effect keys for the second argument of /flimflam); the prank runs on the target: true sends flim_flam_source to the sender and flim_flam_target to the target when they differ, false sends flim_flam_failed, with no luck change and no cost; with an empty registry and no effect the answer is an error line, never a crash. Checks its own namespace (openblocks:) before acting. Done: cargo test passes for commands.rs (argument counts, amount parse, clamp at both ends, unknown effect); hook tests for the empty-registry error and the sender and target messages pass; the level-3 scenarios of flim_flam_command and luck_command pass."
+    },
+    {
+      "key": "enchant-prank-items",
+      "title": "Pranks in the inventory: inventory-shuffle, useless-tool, disarm, bane",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 120,
+      "covers": [
+        "flim_flam_inventory_shuffle",
+        "flim_flam_useless_tool",
+        "flim_flam_disarm",
+        "flim_flam_bane"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/pranks/items.rs",
+        "mods/openblocks/hooks/src/enchant/pranks/items.rs"
+      ],
+      "spec": [
+        "Prank: inventory-shuffle (InventoryShuffleFlimFlam)",
+        "Prank: useless-tool (UselessToolFlimFlam)",
+        "Prank: disarm (ItemDropFlimFlam)",
+        "Prank: bane (BaneFlimFlam)"
+      ],
+      "java": [
+        "InventoryShuffleFlimFlam",
+        "UselessToolFlimFlam",
+        "ItemDropFlimFlam",
+        "BaneFlimFlam"
+      ],
+      "after": [
+        "enchant-luck-rolls",
+        "enchant-enchantments-content"
+      ],
+      "description": "src/enchant/pranks/items.rs (pure): inventory-shuffle, a random permutation of the 36 main slots (hotbar 0 to 8, backpack 9 to 35), armour and offhand untouched; false when the target has an open container that is not its own. useless-tool: one of 36 items chosen uniformly (16 tools, 20 armour pieces), one enchantment from those possible at power 30 at a random level 1 to its maximum (nextInt(level) + 1), damage set to the maximum. disarm: five rolls (the four armour slots and the held item), each non-empty one 50% (nextFloat not above 0.5) loses one item thrown from the player. bane: the first main slot (0 to 35) whose stack has max size 1 and that can NOT be enchanted, is not enchanted, is not a filled bucket, saddle or potion, and is not damaged, gets bane of arthropods level 5; false when none. hooks/src/enchant/pranks/items.rs: the slot writes with the client update (player_set_inventory_slot, player_update_inventory_slot), the drop (player_drop_stack), the thrown item (entity_spawn_at_location at the feet), the enchantment write on the stack and the engine's read of the enchantments possible at power 30 (find both with make hook-find; a missing one is a follow_up 'horizon: ...').  The prank's pure part is in its src file, its engine calls in its hooks file; the key, cost, weight, luck range, safe and silent flags are in src/enchant/choice.rs (enchant-luck-rolls): do not change them. The module lines of the enchant group's files are declared by the scaffold, not listed here. Done: cargo test passes for items.rs (a permutation, the 36 choices, the 0.5 edge, the bane's first-slot rule); hook tests for the slot write and the throw pass; the level-3 scenarios of the four pranks pass."
+    },
+    {
+      "key": "enchant-prank-names",
+      "title": "Pranks on names, lore and looks: epic-lore, living-rename, sheep-dye",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "flim_flam_epic_lore",
+        "flim_flam_living_rename",
+        "flim_flam_sheep_dye"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/pranks/names.rs",
+        "mods/openblocks/hooks/src/enchant/pranks/names.rs"
+      ],
+      "spec": [
+        "Prank: epic-lore (LoreFlimFlam)",
+        "Prank: living-rename (RenameFlimFlam)",
+        "Prank: sheep-dye (SheepDyeFlimFlam)"
+      ],
+      "java": [
+        "LoreFlimFlam",
+        "RenameFlimFlam",
+        "SheepDyeFlimFlam",
+        "LoreFlimFlam.DisplayHandler"
+      ],
+      "after": [
+        "enchant-luck-rolls",
+        "enchant-enchantments-content",
+        "gadgets-lore"
+      ],
+      "description": "src/enchant/pranks/names.rs (pure): epic-lore, the slots shuffled over the four armour pieces and the held item; the first holding a stack gets the SillyLore list from LoreGenerator.generateLore(player name, kind) (the gadgets group's function: call it, do not write it); kind from the item (helmet, chestplate, leggings, boots, pickaxe, shears, axe, shovel, block, bucket, else gizmo); lines wrapped at 30 characters (a word joins while the line is at most 30; a longer word is its own line); a rerun replaces the list; false when all five slots are empty. living-rename: living non-player mobs within 20 blocks each side, shuffled; the first without a custom name gets LoreGenerator.generateName() cut to 64 characters; true at the first rename, false when none. sheep-dye: sheep within 20 blocks each side, one at random gets (its colour + random 0 to 14) mod 16; false when none. hooks/src/enchant/pranks/names.rs: the lore in the stack's lore component (find the engine's lore write with make hook-find); the tooltip (item_tooltip, listen) for sillyLoreDisplay 0 (hidden), 1 (default: the hidden line openblocks.misc.hidden_lore unless Alt is held, key codes 56 or 184) and 2 (always), green italic; the custom name (entity_set_custom_name); the fleece colour (entity_merge_nbt, the Color byte).  The prank's pure part is in its src file, its engine calls in its hooks file; the key, cost, weight, luck range, safe and silent flags are in src/enchant/choice.rs (enchant-luck-rolls): do not change them. The module lines of the enchant group's files are declared by the scaffold, not listed here. Done: cargo test passes for names.rs (wrap at 30, cut at 64, the modulo 16, the three tooltip levels, the rename order); hook tests for the lore write and the sheep colour pass; the level-3 scenarios of the three pranks pass."
+    },
+    {
+      "key": "enchant-prank-mobs",
+      "title": "Pranks on mobs: squid, mount, creepers",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "flim_flam_squid",
+        "flim_flam_mount",
+        "flim_flam_creepers"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/pranks/mobs.rs",
+        "mods/openblocks/hooks/src/enchant/pranks/mobs.rs"
+      ],
+      "spec": [
+        "Prank: squid (SquidFilmFlam)",
+        "Prank: mount (MountFlimFlam)",
+        "Prank: creepers (DummyCreepersFlimFlam)"
+      ],
+      "java": [
+        "SquidFilmFlam",
+        "MountFlimFlam",
+        "DummyCreepersFlimFlam"
+      ],
+      "after": [
+        "enchant-luck-rolls",
+        "enchant-enchantments-content"
+      ],
+      "description": "src/enchant/pranks/mobs.rs (pure): squid, false when the player rides a living entity; a squid at the player's x, feet y, z, named one of six names (uniform), and the player made to ride it. mount: creatures (mobs and animals, not creepers or squids) within 40 blocks each side, one at random; the player rides it; false when none. creepers: 15 creepers at x +-10 and z +-10 from the player, 5 to 10 blocks above the feet, with NBT powered 1b and ExplosionRadius 0b; always true. hooks/src/enchant/pranks/mobs.rs: the squid spawn (level_spawn_entity) and the ride (entity_start_riding or entity_mount), the mount (entity_mount), the creepers with summon and the NBT (no engine gap).  The prank's pure part is in its src file, its engine calls in its hooks file; the key, cost, weight, luck range, safe and silent flags are in src/enchant/choice.rs (enchant-luck-rolls): do not change them. The module lines of the enchant group's files are declared by the scaffold, not listed here. Done: cargo test passes for mobs.rs (the name table, the creature filter, the 15 offsets); hook tests for the ride and the creeper NBT pass; the level-3 scenarios of squid, mount and creepers pass."
+    },
+    {
+      "key": "enchant-prank-places",
+      "title": "Pranks on places and projectiles: snowballs, teleport, encase, skyblock",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 140,
+      "covers": [
+        "flim_flam_snowballs",
+        "flim_flam_teleport",
+        "flim_flam_encase",
+        "flim_flam_skyblock"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/pranks/places.rs",
+        "mods/openblocks/hooks/src/enchant/pranks/places.rs"
+      ],
+      "spec": [
+        "Prank: snowballs (SnowballsFlimFlam)",
+        "Prank: teleport (TeleportFlimFlam)",
+        "Prank: encase (EncaseFlimFlam)",
+        "Prank: skyblock (SkyblockFlimFlam)"
+      ],
+      "java": [
+        "SnowballsFlimFlam",
+        "TeleportFlimFlam",
+        "EncaseFlimFlam",
+        "SkyblockFlimFlam"
+      ],
+      "after": [
+        "enchant-luck-rolls",
+        "enchant-enchantments-content"
+      ],
+      "description": "src/enchant/pranks/places.rs (pure): snowballs, 200 at the player's x, feet y + 4, z; horizontal velocity Gaussian x 0.05 each, vertical 1.0 up. teleport: one ender pearl owned by the player at x, feet y + 1, z; velocity Gaussian x and z (sd 1.0), vertical 0.5. encase (only at luck at or below -300): the 3 by 3 ring around the column at the block under the feet and the two layers above (centre column open), and the 9 roof cells at y0 + 3; only air cells change, to dirt, at most 33; a torch at (x, y0 + 2, z) when that cell is air and a torch can stand there; always true. skyblock (only at luck at or below -400; false in the Nether and the End): H = min(feet block y + 150, build top - 6), the build top from level_height (lowest y + height); five ice cells (x, H-1, z), (x+1, H, z), (x-1, H, z), (x, H, z+1), (x, H, z-1), all air or false; the player set to (x + 0.5, H + 1, z + 0.5); a player above the cap is moved to build top - 5. hooks/src/enchant/pranks/places.rs: spawn_projectile_from_rotation or level_spawn_entity with projectile_set_owner (snowballs, pearl); ender_pearl_teleport (the landing); level_set_block (encase, skyblock); entity_teleport_to (skyblock).  The prank's pure part is in its src file, its engine calls in its hooks file; the key, cost, weight, luck range, safe and silent flags are in src/enchant/choice.rs (enchant-luck-rolls): do not change them. The module lines of the enchant group's files are declared by the scaffold, not listed here. Done: cargo test passes for places.rs (the snowball counts and velocity bounds, the encase cell list, the skyblock height at the cap and at the limit, the air check); hook tests for the pearl owner and the block writes pass; the level-3 and level-4 scenarios of the four pranks pass."
+    },
+    {
+      "key": "enchant-prank-sounds",
+      "title": "Pranks on sounds and effects: sound, effect, invisible-mobs",
+      "role": "domain-builder",
+      "step": 3,
+      "effort_k": 110,
+      "covers": [
+        "flim_flam_sound",
+        "flim_flam_effect",
+        "flim_flam_invisible_mobs"
+      ],
+      "files": [
+        "mods/openblocks/src/enchant/pranks/sounds.rs",
+        "mods/openblocks/hooks/src/enchant/pranks/sounds.rs"
+      ],
+      "spec": [
+        "Prank: sound (SoundFlimFlam)",
+        "Prank: effect (EffectFlimFlam)",
+        "Prank: invisible-mobs (InvisibleMobsFlimFlam)"
+      ],
+      "java": [
+        "SoundFlimFlam",
+        "EffectFlimFlam",
+        "InvisibleMobsFlimFlam"
+      ],
+      "after": [
+        "enchant-luck-rolls",
+        "enchant-enchantments-content"
+      ],
+      "description": "src/enchant/pranks/sounds.rs (pure): sound, one of the 12 sounds uniformly (the spec's Systems list; the four openblocks ids are base's sounds, the others vanilla); always true; silent. effect: two distinct effects from the six (blindness 15 amplifier 1 duration 300 to 1200; nausea 9 amplifier 1, 300 to 1200; mining fatigue 4 amplifier 50 to 100, 300 to 1200; jump boost 8 amplifier 30 to 50, 100 to 300; speed 1 amplifier 50 to 100, 100 to 300; slowness 2 amplifier 4 to 7, 100 to 300), each duration and amplifier uniform in its range; always true. invisible-mobs: every non-player living mob within 20 blocks each side, 30% chance of invisibility for 12000 ticks at amplifier 1; true when any mob is near, false when none. hooks/src/enchant/pranks/sounds.rs: the sound to the one player's connection at the player's position, volume 1.0, pitch 1.0 (player_play_sound); the effects and the invisibility (living_add_effect).  The prank's pure part is in its src file, its engine calls in its hooks file; the key, cost, weight, luck range, safe and silent flags are in src/enchant/choice.rs (enchant-luck-rolls): do not change them. The module lines of the enchant group's files are declared by the scaffold, not listed here. Done: cargo test passes for sounds.rs (the 12 entries, two distinct effects, the duration and amplifier ranges, the 0.3 chance with a fixed source, true and false when none is near); hook tests for one sound to one player and the effect add pass; the level-3 scenarios of the three pranks pass."
+    }
+  ]
+}

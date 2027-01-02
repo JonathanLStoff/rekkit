@@ -1,0 +1,312 @@
+{
+  "id": "heal",
+  "name": "Healer",
+  "java": "BlockHeal (tile entity TileEntityHealBlock)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/heal.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 1.0,
+  "scenarios": [
+    {
+      "name": "heal block is placed by a player and does not burn",
+      "level": 1,
+      "covers": [
+        "registered, default item block, not replaced by leaves, not flammable"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:heal"
+        },
+        {
+          "use": "openblocks:heal",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a survivor in the box above the heal block regains 5 health in 100 ticks, one cell outside it gains none [b]",
+      "level": 3,
+      "covers": [
+        "tile entity ticks on the server; the box is the block's own cell up one: x..x+1, y..y+2, z..z+1",
+        "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "command": "damage @s 10 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hurt"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "outside"
+        },
+        {
+          "expect_value": "$outside - $hurt == 0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "before"
+        },
+        {
+          "command": "tick step 100"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "inside"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$inside - $before == 5"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "a creative player in the box gets no regeneration over 100 ticks [b]",
+      "level": 3,
+      "covers": [
+        "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "command": "damage @s 10 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hurt"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "state": "health",
+          "save": "after"
+        },
+        {
+          "expect_value": "$after - $hurt == 0"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "the heal block has no recipe",
+      "level": 1,
+      "covers": [
+        "no recipe (creative only)"
+      ],
+      "steps": [
+        {
+          "command": "recipe give @s *"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s recipeBook.recipes"
+          ],
+          "expect": "openblocks:beam"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s recipeBook.recipes"
+          ],
+          "expect": "^(?![\\s\\S]*openblocks:heal)"
+        }
+      ]
+    },
+    {
+      "name": "a hungry survivor in the box gets food from the saturation",
+      "level": 3,
+      "covers": [
+        "every 20 world ticks, each non-creative player in the box gets regeneration (1 tick, amplifier 10) and saturation (1 tick, amplifier 0)"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:heal"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "effect give @s minecraft:hunger 10 255"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "foodLevel"
+          },
+          "save": "hungry"
+        },
+        {
+          "expect_value": "$hungry < 18"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "foodLevel"
+          },
+          "save": "fed"
+        },
+        {
+          "expect_value": "$fed > $hungry"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    }
+  ]
+}

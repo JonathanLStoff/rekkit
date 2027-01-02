@@ -1,0 +1,1901 @@
+{
+  "id": "fan",
+  "name": "Fan",
+  "java": "BlockFan extends OpenBlock, registry openblocks:fan, default block item (no itemBlock), material circuits, not opaque, render mode TESR_ONLY (no block model: TileEntityFanRenderer draws the stand, base, outline and the ModelFan blade from openblocks/textures/models/fan.png). canPlaceBlockOnSide = isOnTopOfSolidBlock. BlockFan has no block state: the direction is the tile entity's angle. Box from setBlockBounds 0.2, 0, 0.2 to 0.8, 1, 0.8 blocks (3.2 to 12.8 on x and z, 0 to 16 on y), the same as collision and selection. TileEntityFan: angle (SyncableFloat, placer.rotationYawHead on placement, default 0); power (SyncableByte: 15 when Config.redstoneActivatedFan is false, else the redstone power input of the fan's cell, read on neighbour change and when added). Blade: bladeRotation += power/15 each tick. Push each tick: maxForce = fanForce (0.05) * power/15; the cone apex is the cell centre minus cos(a) and sin(a) times 1.1, the axis runs to the centre at fanRange (10) along a = angle - 90 degrees; entities (non-player, or player not creative) inside the cone half aperture 0.6 get force (1 - d/fanRange) * maxForce added to motionX and motionZ only, no cap.",
+  "tile_entity": "TileEntityFan",
+  "shape": [
+    3.2,
+    0,
+    3.2,
+    12.8,
+    16,
+    12.8
+  ],
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": null,
+  "energy": null,
+  "facing": "none",
+  "scenarios": [
+    {
+      "name": "fan is placed on the top of a solid block",
+      "level": 1,
+      "covers": [
+        "registered as fan with a tile entity, default item, placed only on top of a solid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            -2
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            -2
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -2,
+            "openblocks:fan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan is refused on the side of a block",
+      "level": 1,
+      "covers": [
+        "registered as fan with a tile entity, default item, placed only on top of a solid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan breaks and drops itself as its default item",
+      "level": 1,
+      "covers": [
+        "registered as fan with a tile entity, default item, placed only on top of a solid block",
+        "material circuits; not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:fan",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "fan is drawn on screen (blade, stand and base from fan.png)",
+      "level": 1,
+      "covers": [
+        "material circuits; not opaque; box x and z 0.2-0.8, y 0-1; TESR-only render (no block model)",
+        "renderer draws the stand, base, 8 outline parts and the blade (ModelFan) from openblocks:textures/models/fan.png"
+      ],
+      "steps": [
+        {
+          "photo": "empty"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "fan"
+        },
+        {
+          "expect_photo": {
+            "name": "fan",
+            "diff_from": "empty",
+            "min_changed": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "fan recipe: iron bars, iron ingot and stone slab in one column make one fan",
+      "level": 1,
+      "covers": [
+        "recipe shaped column: iron bars, iron ingot, stone slab (Config.java line 488)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_bars 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:fan",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan turns to the placer's head yaw on placement",
+      "level": 3,
+      "covers": [
+        "angle set from the placer's head yaw on placement (synced); the model turns by it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            -2
+          ],
+          "face": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -2,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            -2,
+            "angle[^a-z]+90[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan keeps its angle and power after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "the angle and power survive save and reload and sync to the client"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            -2,
+            "angle[^a-z]+90[^0-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            -2,
+            "power[^a-z]+15[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan power is 15 with a redstone block beside it",
+      "level": 3,
+      "covers": [
+        "power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "power[^a-z]+15[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan power is 0 with no redstone beside it",
+      "level": 3,
+      "covers": [
+        "power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "power[^a-z]+0[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blade turns while powered",
+      "level": 3,
+      "covers": [
+        "blade turns by power/15 per tick; blade speed is power/15"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": {
+            "name": "b",
+            "diff_from": "a",
+            "region": [
+              0.45,
+              0.856,
+              0.55,
+              0.91
+            ],
+            "min_changed": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "blade stands still with no power",
+      "level": 3,
+      "covers": [
+        "blade turns by power/15 per tick; blade speed is power/15"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "zz_c"
+        },
+        {
+          "wait": 11
+        },
+        {
+          "expect_photo": {
+            "name": "zz_d",
+            "diff_from": "zz_c",
+            "region": [
+              0.45,
+              0.856,
+              0.55,
+              0.91
+            ],
+            "max_changed": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "powered fan with angle 0 pushes a pig in its cone toward -z",
+      "level": 4,
+      "area": [
+        6,
+        12
+      ],
+      "covers": [
+        "each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only",
+        "the server pushes non-player entities in the cone each tick (entity_push); the client pushes the local player (push_player)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            1,
+            2
+          ],
+          "nbt": "{attributes:[{id:\"minecraft:movement_speed\",base:0.0d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos[2]",
+          "save": "z0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos[2]",
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z0 - $z1 > 0.05"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig]"
+        }
+      ]
+    },
+    {
+      "name": "non-player entity 3.5 blocks east in the cone is pushed east (its x velocity turns positive) [b]",
+      "level": 4,
+      "covers": [
+        "each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only"
+      ],
+      "steps": [
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "angle[^a-z]+(89|90)[^0-9]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1,sort=nearest] Motion"
+          ],
+          "expect": "\\[0\\.\\d*[1-9]\\d*d"
+        },
+        {
+          "command": "kill @e[type=minecraft:armor_stand]"
+        }
+      ]
+    },
+    {
+      "name": "with power 0 (no redstone) the same entity 3.5 blocks east gets no push: its x velocity stays 0 [b]",
+      "level": 4,
+      "covers": [
+        "power 0 pushes nothing; creative players are skipped"
+      ],
+      "steps": [
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "angle[^a-z]+(89|90)[^0-9]"
+          ]
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1,sort=nearest] Motion"
+          ],
+          "expect": "\\[0\\.0d, -?[0-9.]+d, 0\\.0d\\]"
+        },
+        {
+          "command": "kill @e[type=minecraft:armor_stand]"
+        }
+      ]
+    },
+    {
+      "name": "an entity 11 blocks away, past fanRange 10, is not pushed: its x velocity stays 0 [b]",
+      "level": 4,
+      "covers": [
+        "each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only"
+      ],
+      "steps": [
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "angle[^a-z]+(89|90)[^0-9]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            11,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1,sort=nearest] Motion"
+          ],
+          "expect": "\\[0\\.0d, -?[0-9.]+d, 0\\.0d\\]"
+        },
+        {
+          "command": "kill @e[type=minecraft:armor_stand]"
+        }
+      ]
+    },
+    {
+      "name": "a creative player 3.5 blocks east in the cone is not pushed: x and z velocity stay 0 [b]",
+      "level": 4,
+      "covers": [
+        "power 0 pushes nothing; creative players are skipped"
+      ],
+      "steps": [
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "angle[^a-z]+(89|90)[^0-9]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Motion"
+          ],
+          "expect": "\\[0\\.0d, -?[0-9.]+d, 0\\.0d\\]"
+        }
+      ]
+    },
+    {
+      "name": "a survival player 3.5 blocks east in the cone is pushed east by the client's own push (x goes past 3.6) [b]",
+      "level": 4,
+      "covers": [
+        "each client tick pushes its own local player with the same cone and force (push_player); players are never pushed by the server"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "angle[^a-z]+(89|90)[^0-9]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "expect_value": "($x1 - $sx + 0.5) >= 3.6"
+        }
+      ]
+    },
+    {
+      "name": "with the redstone setting off the fan has power 15 and no redstone is needed [b]",
+      "level": 3,
+      "covers": [
+        "power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "fan.isRedstoneActivated": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "power[^a-z]+15[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fan stands on a whole opaque block, an upper slab, stairs upside down and redstone, not on glass, ice, glowstone, leaves or a lower slab",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom]"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=top]"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:fan(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_stairs[facing=north,half=top]"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:fan(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:fan(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:fan(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:fan(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the fan off: not in the search nor in a recipe, and the one that stands blows on and drops itself",
+      "level": 4,
+      "covers": [],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Fan"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"openblocks:fan\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "settings": {
+            "blocks.fan": false
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Fan"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "^(?![\\s\\S]*\"openblocks:fan\")[\\s\\S]*\"screen\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_bars 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:fan",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s openblocks:fan"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:fan",
+            ">=1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @e[type=item] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "openblocks:fan",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "settings": null
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_bars 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:fan",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            182,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            40,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "type",
+            "Fan"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"openblocks:fan\""
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        }
+      ]
+    }
+  ]
+}

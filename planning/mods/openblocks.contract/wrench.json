@@ -1,0 +1,2653 @@
+{
+  "id": "wrench",
+  "name": "Big Metal Bar",
+  "not_shared": "buildrust's wrench is a different item with the same name; this is OpenBlocks' 'Big Metal Bar' (ItemWrench: its own sneak-only set and iron recipe, turns blocks through OpenModsLib's rotation modes)",
+  "java": "ItemWrench (openblocks.common.item, extends Item), registry 'wrench': setMaxStackSize 1, tab tabOpenBlocks, no setMaxDamage (no durability), held full 3D (isFull3D true), no icon set in the class (the texture is the registry's wrench.png). sneakOnly = BlockLever, BlockButton, BlockChest (vanilla classes). doesSneakBypassUse always true. onItemUseFirst: no block -> false; a sneakOnly block and not sneaking -> false; else the clicked side is the rotation axis when block.getValidRotations contains it and block.rotateBlock(axis) succeeds: the player swings the arm and the method returns !isRemote (consumed on the server only). OpenBlock.rotateBlock (OpenModsLib) returns false unless the block's rotation mode is not NONE. Six directions (SIX_DIRECTIONS, e.g. blockbreaker, blockplacer; the flag, grave and rope ladder refuse tools, canRotateWithTool is false): calculateToolRotation = directionToOrientation(clicked side), so the clicked side becomes the facing. Four directions (FOUR_DIRECTIONS): a horizontal clicked side sets the facing to that side; UP and DOWN turn about the vertical axis. Recipe (Config.java 833-835): shaped 'iii' / 'iii' with 'ingotIron' (minecraft:iron_ingot), one wrench. CHANGED IN THE PORT (user's decision, 2026-12-30): the pattern is 'i i' / 'iii' / ' i ', because vanilla iron bars have the original's pattern and win.",
+  "sprite": "openblocks/textures/items/wrench.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a block with the wrench: when the block has a rotation mode and the clicked side is one of its rotations, it turns so its facing is that side (blockbreaker: facing=east after a click on its east face), the player swings the arm, and the click is consumed on the server. A lever, button or chest is left to its own right-click without sneaking (the lever toggles, the button presses, the chest opens). Sneaking with the wrench bypasses the block's own right-click, so a sneaking click reaches the wrench first and leaves a lever, button or chest switched and closed as it was. Name: 'Big Metal Bar'.",
+  "scenarios": [
+    {
+      "name": "wrench stacks one per slot, two wrenches in two slots",
+      "for": [
+        "wrench"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, max stack 1, held full 3D, creative tab OpenBlocks"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:wrench 2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:wrench",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:wrench[\\s\\S]*openblocks:wrench"
+        }
+      ]
+    },
+    {
+      "name": "wrench click turns a blockbreaker to the clicked east face",
+      "for": [
+        "wrench",
+        "blockbreaker"
+      ],
+      "level": 2,
+      "covers": [
+        "right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wrench click on blockbreaker north face (player side) turns it north, not east",
+      "for": [
+        "wrench",
+        "blockbreaker"
+      ],
+      "level": 3,
+      "covers": [
+        "right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneaking wrench click still reaches the wrench and turns the blockbreaker",
+      "for": [
+        "wrench",
+        "blockbreaker"
+      ],
+      "level": 3,
+      "covers": [
+        "sneaking bypasses the block's own use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain wrench click on a lever leaves it to the lever (powered toggles, facing kept)",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lever[face=floor,facing=north,powered=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneaking wrench click neither switches nor turns a lever",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench",
+        "sneaking bypasses the block's own use"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:lever[face=floor,facing=north,powered=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "face[^a-z]+floor"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain wrench click on a stone button presses it (powered true)",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:copper_bulb[lit=false,powered=false]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone_button[face=floor,facing=north,powered=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "lit[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain wrench click on a chest opens the chest screen, facing kept",
+      "for": [
+        "wrench"
+      ],
+      "level": 3,
+      "covers": [
+        "lever, button and chest need sneaking to be turned by the wrench"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north,type=single,waterlogged=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "wrench_chest",
+            "min_colors": 15
+          }
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "iron ingots in the top and bottom rows with the middle row empty make no wrench",
+      "for": [
+        "wrench"
+      ],
+      "level": 5,
+      "covers": [
+        "recipe 'i i' / 'iii' / ' i ' with ingotIron (changed by the user's decision; original iii / iii)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:wrench",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "six iron ingots in the shape of a wrench make one wrench, kept after a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "recipe 'i i' / 'iii' / ' i ' with ingotIron (changed by the user's decision; original iii / iii)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:wrench",
+            "==1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:wrench",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "every block with a side turns with a structure, what hangs on a wall still hangs",
+      "level": 4,
+      "covers": [],
+      "area": [
+        18,
+        12
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              0,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "openblocks:autoanvil[axis=x]"
+            ],
+            [
+              4,
+              0,
+              0,
+              "openblocks:bear_trap[axis=x]"
+            ],
+            [
+              5,
+              0,
+              0,
+              "openblocks:block_placer[facing=north]"
+            ],
+            [
+              6,
+              0,
+              0,
+              "openblocks:blockbreaker[facing=south]"
+            ],
+            [
+              7,
+              0,
+              0,
+              "openblocks:builder_guide[facing=up,turn=0]"
+            ],
+            [
+              0,
+              0,
+              1,
+              "openblocks:bigbutton[facing=south]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "openblocks:flag[facing=south]"
+            ],
+            [
+              2,
+              0,
+              1,
+              "openblocks:ropeladder[facing=south]"
+            ],
+            [
+              3,
+              0,
+              1,
+              "openblocks:sprinkler[axis=z]"
+            ],
+            [
+              4,
+              0,
+              1,
+              "openblocks:donation_station[facing=north]"
+            ],
+            [
+              5,
+              0,
+              1,
+              "openblocks:drawingtable[facing=east]"
+            ],
+            [
+              6,
+              0,
+              1,
+              "openblocks:elevator_rotating[facing=west,color=red]"
+            ],
+            [
+              7,
+              0,
+              1,
+              "openblocks:grave[facing=north]"
+            ],
+            [
+              0,
+              0,
+              2,
+              "openblocks:guide[facing=west,turn=0]"
+            ],
+            [
+              1,
+              0,
+              2,
+              "openblocks:imaginary[facing=east,shape=stairs]"
+            ],
+            [
+              2,
+              0,
+              2,
+              "openblocks:paintcan[facing=south]"
+            ],
+            [
+              3,
+              0,
+              2,
+              "openblocks:paintmixer[facing=west]"
+            ],
+            [
+              4,
+              0,
+              2,
+              "openblocks:target[facing=north]"
+            ],
+            [
+              5,
+              0,
+              2,
+              "openblocks:trophy[facing=east]"
+            ],
+            [
+              6,
+              0,
+              2,
+              "openblocks:village_highlighter[facing=south]"
+            ],
+            [
+              7,
+              0,
+              2,
+              "openblocks:xpbottler[facing=west]"
+            ],
+            [
+              0,
+              0,
+              3,
+              "openblocks:xpdrain[facing=north]"
+            ],
+            [
+              1,
+              0,
+              3,
+              "openblocks:xpshower[facing=north]"
+            ],
+            [
+              2,
+              0,
+              3,
+              "openblocks:ladder[facing=south,half=bottom,open=true]"
+            ]
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"ff4:all\",posX:2,posY:0,posZ:2,sizeX:8,sizeY:1,sizeZ:5,ignoreEntities:1b}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            -2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "place template ff4:all {x} {y} {z} clockwise_90 none"
+          ],
+          "at": [
+            14,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            3,
+            "openblocks:autoanvil(?![a-z_])(?=.*axis=z(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            4,
+            "openblocks:bear_trap(?![a-z_])(?=.*axis=z(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            5,
+            "openblocks:block_placer(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            6,
+            "openblocks:blockbreaker(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            7,
+            "openblocks:builder_guide(?![a-z_])(?=.*facing=up(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            0,
+            "openblocks:bigbutton(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            1,
+            "openblocks:flag(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            2,
+            "openblocks:ropeladder(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            3,
+            "openblocks:sprinkler(?![a-z_])(?=.*axis=x(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            4,
+            "openblocks:donation_station(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            5,
+            "openblocks:drawingtable(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            6,
+            "openblocks:elevator_rotating(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*color=red(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            0,
+            7,
+            "openblocks:grave(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            0,
+            "openblocks:guide(?![a-z_])(?=.*facing=north(?![a-z_0-9]))(?=.*turn=2(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            1,
+            "openblocks:imaginary(?![a-z_])(?=.*facing=south(?![a-z_0-9]))(?=.*shape=stairs(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            2,
+            "openblocks:paintcan(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            3,
+            "openblocks:paintmixer(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            4,
+            "openblocks:target(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            5,
+            "openblocks:trophy(?![a-z_])(?=.*facing=south(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            6,
+            "openblocks:village_highlighter(?![a-z_])(?=.*facing=west(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            12,
+            0,
+            7,
+            "openblocks:xpbottler(?![a-z_])(?=.*facing=north(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            11,
+            0,
+            0,
+            "openblocks:xpdrain(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            11,
+            0,
+            1,
+            "openblocks:xpshower(?![a-z_])(?=.*facing=east(?![a-z_0-9]))"
+          ]
+        },
+        {
+          "expect_block": [
+            11,
+            0,
+            2,
+            "openblocks:ladder(?![a-z_])(?=.*facing=west(?![a-z_0-9]))(?=.*half=bottom(?![a-z_0-9]))(?=.*open=true(?![a-z_0-9]))"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a wrench turns a guide by the clicked face through all twelve ways",
+      "level": 3,
+      "covers": [
+        "right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a wrench turns a builder guide by the clicked face through all twelve ways",
+      "level": 3,
+      "covers": [
+        "right click on a block turns it by the clicked face when the block allows that rotation (a six- or four-direction block then faces the clicked side); the player swings"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:builder_guide[facing=up,turn=0]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+up(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+2(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+1(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+3(?![0-9])"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+west(?![a-z])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "turn[^0-9]+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a plain wrench click turns a paint mixer and a dispenser and opens neither",
+      "for": [
+        "wrench"
+      ],
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer[facing=east]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dispenser[facing=east]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:wrench"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+down"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

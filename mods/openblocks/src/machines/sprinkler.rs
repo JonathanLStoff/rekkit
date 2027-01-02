@@ -1,0 +1,139 @@
+use super::sprinkler_rates::due;
+use crate::xp::tank_fluid::FluidTank;
+use crate::xp::xpjuice;
+
+pub const SLOTS: usize = 9;
+pub const WATER: &str = "minecraft:water";
+pub const LAVA: &str = "minecraft:lava";
+const WETS: i32 = 4;
+
+pub fn takes(fluid: &str) -> bool {
+    fluid == WATER || fluid == xpjuice::ID
+}
+
+pub fn capacity(setting: i32) -> u32 {
+    u32::try_from(setting).unwrap_or(0)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Rates {
+    pub bonemeal: i32,
+    pub water: i32,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Work {
+    pub ticks: i32,
+    pub enabled: bool,
+    pub boosted: bool,
+}
+
+impl Work {
+    pub fn tick(
+        &mut self,
+        rates: Rates,
+        tank: &mut FluidTank,
+        bonemeal: impl FnOnce() -> bool,
+    ) -> bool {
+        if due(self.ticks, rates.bonemeal) {
+            self.boosted = bonemeal();
+        }
+        let drinks = due(self.ticks, rates.water);
+        if drinks {
+            self.enabled = tank.amount_mb() > 0;
+            tank.drain(1, true);
+        }
+        self.ticks = self.ticks.wrapping_add(1);
+        drinks
+    }
+}
+
+pub fn wets([x, y, z]: [i32; 3]) -> [[i32; 3]; 2] {
+    [
+        [x - WETS, y - 1, z - WETS],
+        [x + WETS + 1, y + 1, z + WETS + 1],
+    ]
+}
+
+pub fn hardened(level: u8) -> Option<&'static str> {
+    match level {
+        0 => Some("minecraft:obsidian"),
+        1..=4 => Some("minecraft:cobblestone"),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::xp::tank_fluid::stored;
+
+    const RATES: Rates = Rates {
+        bonemeal: 600,
+        water: 20,
+    };
+
+    fn run(work: &mut Work, tank: &mut FluidTank, rates: Rates, ticks: u32, meals: &mut u32) {
+        for _ in 0..ticks {
+            work.tick(rates, tank, || {
+                let any = *meals > 0;
+                *meals = meals.saturating_sub(1);
+                any
+            });
+        }
+    }
+
+    #[test]
+    fn takes_a_drop_each_twenty_ticks_and_stops_when_dry() {
+        let (mut work, mut tank) = (Work::default(), stored(WATER, 50, 50));
+        run(&mut work, &mut tank, RATES, 200, &mut 0);
+        assert_eq!((tank.amount_mb(), work.enabled), (40, true));
+        run(&mut work, &mut tank, RATES, 800, &mut 0);
+        assert_eq!((tank.amount_mb(), work.enabled), (0, true));
+        run(&mut work, &mut tank, RATES, 1, &mut 0);
+        assert!(!work.enabled);
+    }
+
+    #[test]
+    fn takes_one_bone_meal_in_six_hundred_ticks() {
+        let (mut work, mut tank, mut meals) = (Work::default(), FluidTank::new(50), 2);
+        run(&mut work, &mut tank, RATES, 600, &mut meals);
+        assert_eq!((meals, work.boosted), (1, true));
+        run(&mut work, &mut tank, RATES, 600, &mut meals);
+        assert_eq!((meals, work.boosted), (0, true));
+        run(&mut work, &mut tank, RATES, 1, &mut meals);
+        assert!(!work.boosted);
+    }
+
+    #[test]
+    fn a_rate_of_nothing_changes_nothing() {
+        let still = Rates {
+            bonemeal: 0,
+            water: 0,
+        };
+        let mut work = Work {
+            enabled: true,
+            boosted: true,
+            ticks: 0,
+        };
+        let (mut tank, mut meals) = (stored(WATER, 7, 50), 3);
+        run(&mut work, &mut tank, still, 1300, &mut meals);
+        assert_eq!((tank.amount_mb(), meals), (7, 3));
+        assert!(work.enabled && work.boosted);
+    }
+
+    #[test]
+    fn takes_water_and_experience_only() {
+        assert!(takes("minecraft:water") && takes("openblocks:xpjuice"));
+        assert!(!takes("minecraft:lava") && !takes("minecraft:milk"));
+        assert_eq!((capacity(50), capacity(-1)), (50, 0));
+    }
+
+    #[test]
+    fn acts_as_water() {
+        assert_eq!(wets([10, 64, 10]), [[6, 63, 6], [15, 65, 15]]);
+        assert_eq!(hardened(0), Some("minecraft:obsidian"));
+        assert_eq!(hardened(4), Some("minecraft:cobblestone"));
+        assert_eq!((hardened(5), hardened(8)), (None, None));
+    }
+}

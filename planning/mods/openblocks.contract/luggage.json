@@ -1,0 +1,1221 @@
+{
+  "id": "luggage",
+  "name": "Luggage",
+  "original": "luggage",
+  "java": "ItemLuggage (extends Item): creative tab OpenBlocks, stack size 1, no max damage. Recipe (Config.java 653-654): shaped sds / scs / sss, s = stickWood, d = gemDiamond, c = chestWood. ItemRendererLuggage draws the EntityLuggage model in every place, with the inventory size of the stack's tag: over 27 slots the special texture openblocks/textures/models/luggage_special.png and the blue tint; textures/items/luggage.png is never drawn. LuggageDropHandler: a dropped luggage with any tag cannot be hurt and never expires (each expiry adds 19880127 ticks; the port sets Age -32768).",
+  "use": "Right click in the air (server): a luggage_mob appears at x = player x + 2 * look x + 0.5, y = the player's feet, z = player z + 2 * look z + 0.5, tamed and owned by the player. Its inventory comes from the stack's tag (size, Items; over 27 slots makes it special), the rest of the tag becomes its ItemTag, a custom name its name. The stack loses one. No sound.",
+  "sprite": "drawn by the original's code",
+  "max_stack": 1,
+  "durability": null,
+  "energy": null,
+  "attributes": [
+    "L1: registered, stack size 1, creative tab",
+    "L1: recipe (Config.java 653-654): shaped sds / scs / sss, s = c:rods/wooden, d = c:gems/diamond, c = c:chests/wooden",
+    "L1: item drawn as the 3D bag in every place (no flat icon); the special look follows the contents' size (not checked)",
+    "L3: right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one",
+    "L4: the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form"
+  ],
+  "scenarios": [
+    {
+      "name": "the luggage stacks to 1: two given fill two slots",
+      "level": 1,
+      "covers": [
+        "registered, stack size 1, creative tab"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:luggage",
+          "count": 2
+        },
+        {
+          "expect_slot": [
+            0,
+            "openblocks:luggage",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "openblocks:luggage",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the recipe: sticks, a diamond in the top middle and a chest in the centre make one luggage",
+      "level": 1,
+      "covers": [
+        "recipe (Config.java 653-654): shaped sds / scs / sss, s = c:rods/wooden, d = c:gems/diamond, c = c:chests/wooden"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:diamond 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:chest 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:luggage",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the held luggage is the 3D bag and follows its size: with 54 slots it is drawn with the special texture",
+      "level": 1,
+      "covers": [
+        "item drawn as the 3D bag in every place (no flat icon); the special look follows the contents' size (not checked)",
+        "the special look shows on the mob's model and the item's model alike"
+      ],
+      "steps": [
+        {
+          "look": [
+            0,
+            -20
+          ]
+        },
+        {
+          "hold": "openblocks:luggage"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "plain_bag"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:luggage[custom_data={size:54}]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "special_bag",
+            "diff_from": "plain_bag",
+            "region": [
+              0.6,
+              0.4,
+              1.0,
+              0.85
+            ],
+            "min_changed": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "a right click looking 60 degrees up puts the mob at the feet's height, look * 2 + 0.5 away, and uses up the one luggage",
+      "level": 3,
+      "covers": [
+        "right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one"
+      ],
+      "steps": [
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "state": "position.1",
+          "save": "py"
+        },
+        {
+          "state": "position.2",
+          "save": "pz"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:luggage"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:luggage_mob,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "mx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:luggage_mob,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "my"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:luggage_mob,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "mz"
+        },
+        {
+          "expect_value": "abs($mx - $px - 0.5) < 0.1"
+        },
+        {
+          "expect_value": "abs($my - $py) < 0.1"
+        },
+        {
+          "expect_value": "abs($mz - $pz - 1.5) < 0.1"
+        }
+      ]
+    },
+    {
+      "name": "the stack's own tag and name go to the mob [b]",
+      "level": 2,
+      "covers": [
+        "right click in the air (server only) spawns the mob 2 blocks ahead of the player, owned by the player, with the stack's contents, tag and name; the stack loses one",
+        "mob to item: a new luggage with the inventory, the ItemTag and the name; always carries a tag"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:luggage[custom_name=\"Bob\",custom_data={Note:7}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "Note[^0-9]+7(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "CustomName[^A-Za-z]+Bob"
+        }
+      ]
+    },
+    {
+      "name": "item to mob to item to mob: an apple in slot 53, the extra tag, the name and the special form all come along [b]",
+      "level": 4,
+      "covers": [
+        "the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form",
+        "item to mob: the inventory from the tag, special above 27 slots, the rest of the tag as ItemTag, the stack's name as the mob's name",
+        "round trip keeps contents, extra tag, name and special form"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:luggage[custom_name=\"Bob\",custom_data={size:54,Note:7}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "shiny[^a-z0-9]+1b"
+        },
+        {
+          "hold": "minecraft:apple"
+        },
+        {
+          "interact_entity": "openblocks:luggage_mob"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\\\"screen\\\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 353
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:luggage_mob"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "size[^0-9]+54(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Note[^0-9]+7(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "apple"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Bob"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "shiny[^a-z0-9]+1b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "size[^0-9]+54(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "Note[^0-9]+7(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "apple"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "Slot[^0-9]+53b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest]"
+          ],
+          "expect": "CustomName[^A-Za-z]+Bob"
+        }
+      ]
+    },
+    {
+      "name": "two luggage dropped into lava: the one without a tag burns, the one with a tag is not hurt [b]",
+      "for": [
+        "luggage_drop",
+        "luggage"
+      ],
+      "level": 3,
+      "covers": [
+        "a dropped luggage item with a tag is made invulnerable when it joins the world (entity_join_level, entity_set_invulnerable)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~ ~-3 ~5 ~6 ~5 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "nbt": "{Item:{id:\"openblocks:luggage\",count:1},Tags:[\"fx9_lava\"]}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "nbt": "{Item:{id:\"openblocks:luggage\",count:1,components:{\"minecraft:custom_data\":{Note:7}}},Tags:[\"fx9_lava\"]}"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,tag=fx9_lava,distance=..8]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "[Cc]ount: [12]\\b"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,tag=fx9_lava,distance=..8]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,tag=fx9_lava,distance=..8,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        }
+      ]
+    },
+    {
+      "name": "two luggage dropped 10 ticks before they expire: the one without a tag goes, the one with a tag stays with Age -32768 [b]",
+      "for": [
+        "luggage_drop",
+        "luggage"
+      ],
+      "level": 3,
+      "covers": [
+        "it never expires (the original adds 19880127 ticks at each expiry; the port sets its Age to -32768 when it joins the world)",
+        "a recipe luggage has no tag and expires as any item; a mob's luggage always has one"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "nbt": "{Age:5990s,Item:{id:\"openblocks:luggage\",count:1}}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            1,
+            2
+          ],
+          "nbt": "{Age:5990s,Item:{id:\"openblocks:luggage\",count:1,components:{\"minecraft:custom_data\":{Note:7}}}}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,limit=1,sort=nearest,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest,nbt={Item:{components:{\"minecraft:custom_data\":{Note:7}}}}]",
+            "path": "Age"
+          },
+          "save": "age"
+        },
+        {
+          "expect_value": "$age == -32768"
+        }
+      ]
+    },
+    {
+      "name": "a luggage given, placed, picked up and placed again never doubles",
+      "level": 3,
+      "covers": [
+        "the spawned mob is the luggage_mob entity; mob to item and back keeps contents, extra tag, name and special form",
+        "the item form is the same whichever way it came back (use or pick up): no duplicate, no loss"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "give @s openblocks:luggage[custom_data={size:54,Note:7}]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest,nbt={\"horizon:attachments\":{openblocks:{luggage:{value:{Items:[{id:\"openblocks:luggage\"}]}}}}}]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "openblocks:luggage_mob"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==1"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "openblocks:luggage_mob",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=openblocks:luggage_mob,limit=1,sort=nearest,nbt={\"horizon:attachments\":{openblocks:{luggage:{value:{Items:[{id:\"openblocks:luggage\"}]}}}}}]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_item": [
+            "openblocks:luggage",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the icons of can, luggage, grave, xp shower, bear trap and cannon in slots",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fs6_slots_empty"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.0 with openblocks:paintcan[custom_data={color:16711680,amount:30}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.1 with openblocks:luggage"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.2 with openblocks:luggage[custom_data={size:54}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.3 with openblocks:grave"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with openblocks:xpshower"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with openblocks:bear_trap"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.6 with openblocks:cannon"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.7 with openblocks:projector"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.8 with openblocks:target"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.9 with openblocks:drawingtable"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.10 with openblocks:paintmixer"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.11 with openblocks:tank"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.12 with openblocks:devnull"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.13 with openblocks:hangglider"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_slots",
+            "diff_from": "fs6_slots_empty",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_luggage_lock",
+            "region": [
+              0.38229,
+              0.525,
+              0.38438,
+              0.53426
+            ],
+            "min_colors": 1,
+            "mean": {
+              "b": [
+                55,
+                120
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_grave_stone",
+            "region": [
+              0.45312,
+              0.51667,
+              0.46042,
+              0.52963
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_shower_end",
+            "region": [
+              0.49323,
+              0.525,
+              0.49479,
+              0.52593
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                146,
+                175
+              ]
+            }
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "the luggage in the hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "fs6_luggage_no1"
+        },
+        {
+          "hold": "openblocks:luggage"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "fs6_luggage_first",
+            "diff_from": "fs6_luggage_no1",
+            "region": [
+              0.4,
+              0.3,
+              1,
+              1
+            ],
+            "min_changed": 1000
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "fs6_luggage_back"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "fs6_luggage_front"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    }
+  ]
+}

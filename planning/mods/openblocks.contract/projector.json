@@ -1,0 +1,4928 @@
+{
+  "id": "projector",
+  "name": "Height Map Projector",
+  "original": "projector",
+  "java": "BlockProjector (OpenBlock, material iron (Material.field_151573_f), setBlockBounds 0,0,0 to 1,0.5,1, not opaque (func_149662_c false), not a cube (func_149637_q false), not a normal render (func_149686_d false), setRenderMode BOTH, func_149701_w render pass 1, canRenderInPass true for every pass; no facing, no redstone, no sound or particle code; hardness and step sound are the OpenBlock defaults (1.0, stone). Textures (func_149651_a): sides north, south, east and west stone_slab_side, top and bottom (the default icon field_149761_L) stone_slab_top (1.7.10's names of the smooth stone slab: today block/smooth_stone_slab_side and block/smooth_stone); the cone is drawn by BlockProjectorRenderer and TileEntityProjectorRenderer with openblocks:projector_cone (openblocks:projector_cone_grid when Config.renderHoloGrid is on). getLightValue: active bit 0 of the meta set -> clamp(Config.projectorLightLevelValue (default 10), 0, 15), else 0. Config.litWhenDisplayingMap (Config.java 289) is read nowhere in the original; the port gives it its comment's meaning (off: no light). TileEntityProjector (SyncedTileEntity, IHasGui, IInventoryProvider, ISyncListener, IRotatable), canUpdate false: one slot 'openblocks.projector' (size 1, stack limit 1) accepting only an ItemHeightMap or an ItemEmptyMap; onInventoryChanged (server): a count-1 height map sets mapId to its damage, a count-1 empty map is replaced in the slot by ItemEmptyMap.upgradeToMap, anything else sets mapId -1; then sync(), and the meta bit 0 is set to (mapId >= 0) with a block update when it changed. Saves its inventory and the synced fields rotation (byte, 0; rotate(delta) = (rotation + delta) & 3) and mapId (int, -1). ContainerProjector: RestrictedSlot(inventory, 0, 79, 130), player inventory at (8, 152). GuiProjector: 176 x 234, title '' (empty), the map view 160 x 138 at (8, 8) drawn from the map data, rotate buttons at (7, 130) (delta -1) and (152, 130) (delta +1).",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    8,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "minecraft:block/smooth_stone",
+    "bottom": "minecraft:block/smooth_stone",
+    "side": "minecraft:block/smooth_stone_slab_side",
+    "cone": "openblocks/textures/blocks/projector_cone.png"
+  },
+  "vanilla_look": "the original's own base is the smooth stone slab: its four sides and its top and bottom; the cone of light above it has its own picture (BlockProjector.java:53)",
+  "gui": {
+    "size": [
+      176,
+      234
+    ],
+    "title": "",
+    "slots": [
+      [
+        79,
+        130
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "hardness": 1.0,
+  "max_stack": 64,
+  "use": "right click opens the projector screen (176 x 234, no title): one map slot at (79, 130) that takes only a height map or an empty map; the map view (160 x 138 at (8, 8)) shows the height map of the slot's map id, turned by the two rotate buttons at (7, 130) and (152, 130) (13 x 13 each: left turns by -1, right by +1). An empty map put in the slot is replaced at once by a height map of a new id. Any height map (damage = map id, 0 or more) sets the block's active bit (meta bit 0) and the projector shows its map; no map leaves it inactive. The block drops the map in its slot when it breaks. Hoppers and pipes reach the slot from every side. No redstone, no sound, no particles. The cone is a translucent quad drawn above the block (openblocks/textures/blocks/projector_cone.png; the grid variant projector_cone_grid.png when renderHoloGrid is on), a person's check.",
+  "scenarios": [
+    {
+      "name": "projector is placed by setblock and by a player onto a stone top, half a block high",
+      "for": [
+        "projector"
+      ],
+      "level": 1,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1",
+        "textures: stone slab sides and top (the block's default icon)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:projector"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:projector"
+        },
+        {
+          "use": "openblocks:projector",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "openblocks:projector"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an empty projector is not active; a height map put in its slot sets the active bit",
+      "for": [
+        "projector",
+        "height_map"
+      ],
+      "level": 3,
+      "covers": [
+        "meta bit 0 is active (the tile entity's map id is 0 or more); no other meta bits, the rotation is not in the meta"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right click opens the projector's one-slot screen; the slot refuses a stone and takes an empty map, which becomes a height map",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles",
+        "one slot, stack limit 1, accepts only a height map or an empty map",
+        "opens from the projector block's right click; screen 176 x 234, texture openblocks:textures/gui/projector.png, player inventory at (8, 152)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+false"
+          ]
+        },
+        {
+          "hold": "openblocks:empty_map"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "with_map"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking the projector drops the height map in its slot",
+      "level": 3,
+      "covers": [
+        "breaking drops the map in its slot (OpenBlock rule); hardness 1.0, stone step sound"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[2.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run data get entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:height_map\"}},sort=nearest,limit=1] Item"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?=[\\s\\S]*openblocks:height_map(?![a-z_]))(?=[\\s\\S]*floats[^0-9]+2(?![0-9]))"
+        }
+      ]
+    },
+    {
+      "name": "a projector keeps its height map and its active bit when its chunk reloads",
+      "for": [
+        "projector",
+        "height_map"
+      ],
+      "level": 5,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[3.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "registered: a projector given and placed on the stone floor is inactive (active=false, no map id) [b]",
+      "level": 1,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:projector"
+        },
+        {
+          "use": "openblocks:projector",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the active bit follows the map id: an empty map put in the slot is upgraded to a height map, the block turns active=true and mapId is 0 or more [b]",
+      "level": 3,
+      "covers": [
+        "meta bit 0 is active (the tile entity's map id is 0 or more); no other meta bits, the rotation is not in the meta",
+        "a count-1 height map sets the map id to its damage; a count-1 empty map is replaced in the slot by upgradeToMap (a new id); anything else sets the id to -1; the active bit follows the id (id 0 or more)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "mapId[^-0-9]*[0-9]"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the slot of the screen takes an empty map held in the hand: the click upgrades it and the block turns active [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "hold": "openblocks:empty_map"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redstone power next to the projector changes nothing: it stays active=false [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the left rotate button (7, 130) turns the projector from rotation 0 to 3 (the wrap of -1 & 3) [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles",
+        "rotation 0..3, rotate(delta) sets (rotation + delta) and 3; rotation and map id are synced fields and saved with the inventory (SyncedTileEntity saves them)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the right rotate button (152, 130) turns the projector from rotation 0 to 1 [b]",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a projector keeps its map and its turn over a relog",
+      "level": 5,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[3.0f]}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "ggm_screen"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*2"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "rotation[^-0-9]*2"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "mapId[^-0-9]*3(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoppers bring one map and take it away again",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down,enabled=true]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:empty_map 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "openblocks:empty_map",
+            "==2"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+false"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            -1,
+            0,
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "mapId[^-0-9]*-1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper brings no stone",
+      "level": 3,
+      "covers": [
+        "right click opens the projector's screen (its one map slot); no redstone, no sounds, no particles"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:hopper[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 5"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it gives light while it has a map, and none when the setting is off",
+      "level": 3,
+      "covers": [
+        "light 10 (projectorLightLevelValue) when active and litWhenDisplayingMap is on; 0 otherwise (the setting off means no light even when active)"
+      ],
+      "steps": [
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-off"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-off"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-on"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-on"
+        },
+        {
+          "settings": {
+            "projector.lightUpWhenWorking": false
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-off"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-off"
+        },
+        {
+          "settings": {
+            "projector.lightUpWhenWorking": true
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-off"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-off"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:9}}}} run say light-on"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_message": "light-on"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "a projector is made with glowstone on the left",
+      "level": 4,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glowstone_dust 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:lapis_lazuli 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:projector",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a projector is made with glowstone on the right",
+      "level": 4,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:lapis_lazuli 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:glowstone_dust 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:smooth_stone_slab 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:projector",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a projector is half a block from every side, in the world and in a slot",
+      "level": 5,
+      "covers": [
+        "registered as projector, iron material, creative tab tabOpenBlocks, half-height block (box 0,0,0 to 1,0.5,1), not opaque, not a cube, custom render in passes 0 and 1",
+        "textures: stone slab sides and top (the block's default icon)"
+      ],
+      "steps": [
+        {
+          "photo": "ggs_none"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[0.0f]}] 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ggs_front",
+            "diff_from": "ggs_none"
+          }
+        },
+        {
+          "hold": "openblocks:projector"
+        },
+        {
+          "tp": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "look": [
+            140,
+            40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "ggs_back"
+        }
+      ]
+    },
+    {
+      "name": "map lies as the land and each button turns it a quarter",
+      "level": 5,
+      "covers": [
+        "drawn at y + 1.0 in the block's rotation (90 degrees x rotation about Y) and centred; visible through the block's top in the game",
+        "two 13 x 13 buttons: left (7, 130) calls rotate(-1), right (152, 130) calls rotate(+1) (drawn mirrored); each click turns the hologram 90 degrees about Y on the server"
+      ],
+      "area": [
+        6,
+        6,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~-32 ~-1 ~40 ~-1 minecraft:red_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~-32 ~31 ~40 ~-1 minecraft:lime_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~0 ~-1 ~40 ~31 minecraft:blue_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~0 ~31 ~40 ~31 minecraft:yellow_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,7101]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~38 ~-32 ~31 ~42 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpa_0",
+            "region": [
+              0.4494,
+              0.3281,
+              0.489,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                110,
+                256
+              ],
+              "g": [
+                0,
+                90
+              ],
+              "b": [
+                0,
+                90
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpa_1",
+            "region": [
+              0.5659,
+              0.3281,
+              0.5989,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                60,
+                180
+              ],
+              "g": [
+                140,
+                256
+              ],
+              "b": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpa_2",
+            "region": [
+              0.4494,
+              0.5234,
+              0.489,
+              0.6719
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                100
+              ],
+              "g": [
+                0,
+                120
+              ],
+              "b": [
+                120,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpa_3",
+            "region": [
+              0.5659,
+              0.5234,
+              0.5989,
+              0.6719
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                180,
+                256
+              ],
+              "g": [
+                180,
+                256
+              ],
+              "b": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpb_0",
+            "region": [
+              0.4033,
+              0.3242,
+              0.4868,
+              0.3828
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                60,
+                180
+              ],
+              "g": [
+                140,
+                256
+              ],
+              "b": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpb_1",
+            "region": [
+              0.5132,
+              0.3242,
+              0.5967,
+              0.3828
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                180,
+                256
+              ],
+              "g": [
+                180,
+                256
+              ],
+              "b": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpb_2",
+            "region": [
+              0.4033,
+              0.5195,
+              0.4868,
+              0.5899
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                110,
+                256
+              ],
+              "g": [
+                0,
+                90
+              ],
+              "b": [
+                0,
+                90
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpb_3",
+            "region": [
+              0.5132,
+              0.5195,
+              0.5967,
+              0.5899
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                100
+              ],
+              "g": [
+                0,
+                120
+              ],
+              "b": [
+                120,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            13,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            13,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpc_0",
+            "region": [
+              0.5132,
+              0.6172,
+              0.5967,
+              0.6758
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                60,
+                180
+              ],
+              "g": [
+                140,
+                256
+              ],
+              "b": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpc_1",
+            "region": [
+              0.4033,
+              0.6172,
+              0.4868,
+              0.6758
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                180,
+                256
+              ],
+              "g": [
+                180,
+                256
+              ],
+              "b": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpc_2",
+            "region": [
+              0.5132,
+              0.4101,
+              0.5967,
+              0.4805
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                110,
+                256
+              ],
+              "g": [
+                0,
+                90
+              ],
+              "b": [
+                0,
+                90
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpc_3",
+            "region": [
+              0.4033,
+              0.4101,
+              0.4868,
+              0.4805
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                100
+              ],
+              "g": [
+                0,
+                120
+              ],
+              "b": [
+                120,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "water is half clear over the ground below it",
+      "level": 3,
+      "covers": [
+        "build: terrain layer then liquid layer; each pixel with colour id not 0 goes to the plane of its height; colour is the MapColor RGB with alpha (terrain opaque, liquid 0x80); liquid wins where both sit on the same height and pixel",
+        "one XZ plane per height that has a pixel, at y = h / 64 (0 to 3.98 blocks); a height of 255 is the top; no fixed number of planes (the port draws planes as quads coloured by cell or from one texture per map)"
+      ],
+      "area": [
+        6,
+        6,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~36 ~-26 ~32 ~40 ~26 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~37 ~-25 ~31 ~40 ~-3 minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~36 ~-25 ~31 ~36 ~-3 minecraft:gold_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~37 ~3 ~31 ~40 ~25 minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~36 ~3 ~31 ~36 ~25 minecraft:black_concrete"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,7102]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~36 ~-26 ~32 ~40 ~26 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpw_gold",
+            "min_colors": 1,
+            "region": [
+              0.5659,
+              0.3632,
+              0.5989,
+              0.4609
+            ],
+            "mean": {
+              "r": [
+                100,
+                190
+              ],
+              "g": [
+                90,
+                190
+              ],
+              "b": [
+                90,
+                200
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpw_black",
+            "min_colors": 1,
+            "region": [
+              0.5659,
+              0.5391,
+              0.5989,
+              0.6368
+            ],
+            "mean": {
+              "r": [
+                0,
+                80
+              ],
+              "g": [
+                0,
+                80
+              ],
+              "b": [
+                70,
+                200
+              ]
+            }
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "it is shown again after a relog",
+      "level": 5,
+      "covers": [
+        "drawn at y + 1.0 in the block's rotation (90 degrees x rotation about Y) and centred; visible through the block's top in the game"
+      ],
+      "area": [
+        6,
+        6,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~-32 ~-1 ~40 ~-1 minecraft:red_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~-32 ~31 ~40 ~-1 minecraft:lime_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~0 ~-1 ~40 ~31 minecraft:blue_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~0 ~31 ~40 ~31 minecraft:yellow_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,7103]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~38 ~-32 ~31 ~42 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_a_0",
+            "region": [
+              0.4494,
+              0.3281,
+              0.489,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                110,
+                256
+              ],
+              "g": [
+                0,
+                90
+              ],
+              "b": [
+                0,
+                90
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_a_1",
+            "region": [
+              0.5659,
+              0.3281,
+              0.5989,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                60,
+                180
+              ],
+              "g": [
+                140,
+                256
+              ],
+              "b": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_a_2",
+            "region": [
+              0.4494,
+              0.5234,
+              0.489,
+              0.6719
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                100
+              ],
+              "g": [
+                0,
+                120
+              ],
+              "b": [
+                120,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_a_3",
+            "region": [
+              0.5659,
+              0.5234,
+              0.5989,
+              0.6719
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                180,
+                256
+              ],
+              "g": [
+                180,
+                256
+              ],
+              "b": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_b_0",
+            "region": [
+              0.4494,
+              0.3281,
+              0.489,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                110,
+                256
+              ],
+              "g": [
+                0,
+                90
+              ],
+              "b": [
+                0,
+                90
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_b_1",
+            "region": [
+              0.5659,
+              0.3281,
+              0.5989,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                60,
+                180
+              ],
+              "g": [
+                140,
+                256
+              ],
+              "b": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_b_2",
+            "region": [
+              0.4494,
+              0.5234,
+              0.489,
+              0.6719
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                0,
+                100
+              ],
+              "g": [
+                0,
+                120
+              ],
+              "b": [
+                120,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpr_b_3",
+            "region": [
+              0.5659,
+              0.5234,
+              0.5989,
+              0.6719
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                180,
+                256
+              ],
+              "g": [
+                180,
+                256
+              ],
+              "b": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "a map drawn anew while it is shown changes",
+      "level": 3,
+      "covers": [
+        "one cache entry per map id, rebuilt when the record object changes (identity); the cache is bounded and an entry is freed (its planes and atlas cells) when the record is replaced or unloaded (the original never frees: fixed)"
+      ],
+      "area": [
+        6,
+        6,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~-32 ~-1 ~40 ~-1 minecraft:red_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~-32 ~31 ~40 ~-1 minecraft:lime_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~0 ~-1 ~40 ~31 minecraft:blue_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~0 ~31 ~40 ~31 minecraft:yellow_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,7104]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~-32 ~-1 ~40 ~-1 minecraft:yellow_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,7105]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.0"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 125
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~38 ~-32 ~31 ~42 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            3.4,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kpd_0",
+            "region": [
+              0.4494,
+              0.3281,
+              0.489,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                180,
+                256
+              ],
+              "g": [
+                180,
+                256
+              ],
+              "b": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kpd_1",
+            "region": [
+              0.5659,
+              0.3281,
+              0.5989,
+              0.4766
+            ],
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                60,
+                180
+              ],
+              "g": [
+                140,
+                256
+              ],
+              "b": [
+                0,
+                80
+              ]
+            }
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "a number no map has shows nothing",
+      "level": 3,
+      "covers": [
+        "a map that is not yet valid (a stub or empty) draws nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "settings": {
+            "projector.renderHolographicCone": false
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            1.2,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            10
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "kpn_none"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[9999.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "kpn_9999",
+            "same_as": "kpn_none",
+            "region": [
+              0.3,
+              0.1,
+              0.7,
+              0.45
+            ],
+            "max_changed": 300
+          }
+        },
+        {
+          "settings": {
+            "projector.renderHolographicCone": true
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "a projector in a slot has its model on the slab",
+      "level": 1,
+      "covers": [
+        "texture openblocks:textures/models/projector.png, 32 x 32; base1 plate 8 x 1 x 8 px and four arms 1 x 5 x 1 px; base2 plate 4 x 1 x 4 px with four posts 1 x 2 x 1 px"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "hold": "minecraft:smooth_stone_slab"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "kpi_slab"
+        },
+        {
+          "hold": "openblocks:projector"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "kpi_slot",
+            "region": [
+              0.3583,
+              0.9296,
+              0.3917,
+              0.9889
+            ],
+            "diff_from": "kpi_slab",
+            "min_changed": 300
+          }
+        }
+      ]
+    },
+    {
+      "name": "the cone is there while a map is, by day and night, and follows its settings",
+      "level": 5,
+      "covers": [
+        "drawn in render pass 1 only, when renderHoloCone is on (default true) and the active bit is set",
+        "brightness: coneBrightness (default -1 = the world's light at the position; otherwise clamped 0 to 255)",
+        "a translucent light beam from the slab top to 1 block above it, visible in day and night"
+      ],
+      "area": [
+        8,
+        9
+      ],
+      "steps": [
+        {
+          "build": [
+            [
+              -2,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -2,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              -1,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              0,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              1,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              2,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              0,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              1,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              2,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              3,
+              5,
+              "minecraft:smooth_stone"
+            ],
+            [
+              3,
+              4,
+              5,
+              "minecraft:smooth_stone"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -0.4
+          ]
+        },
+        {
+          "look": [
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "sn_kpo_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[9999.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "sn_kpo_day",
+            "region": [
+              0.44,
+              0.41,
+              0.56,
+              0.5
+            ],
+            "diff_from": "sn_kpo_empty",
+            "min_changed": 15000,
+            "mean": {
+              "from": "sn_kpo_empty",
+              "g": [
+                5,
+                200
+              ],
+              "b": [
+                3,
+                200
+              ],
+              "r": [
+                -200,
+                -15
+              ]
+            }
+          }
+        },
+        {
+          "settings": {
+            "projector.renderHolographicCone": false
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "sn_kpo_off",
+            "region": [
+              0.44,
+              0.41,
+              0.56,
+              0.5
+            ],
+            "diff_from": "sn_kpo_empty",
+            "max_changed": 600
+          }
+        },
+        {
+          "settings": {
+            "projector.renderHolographicCone": true
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "sn_kpo_gone",
+            "region": [
+              0.44,
+              0.41,
+              0.56,
+              0.5
+            ],
+            "diff_from": "sn_kpo_empty",
+            "max_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[9999.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "sn_kpo_night"
+        },
+        {
+          "settings": {
+            "projector.brightness": 255
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "sn_kpo_bright",
+            "region": [
+              0.44,
+              0.41,
+              0.56,
+              0.5
+            ],
+            "diff_from": "sn_kpo_night",
+            "min_changed": 15000,
+            "mean": {
+              "from": "sn_kpo_night",
+              "g": [
+                20,
+                250
+              ],
+              "b": [
+                20,
+                250
+              ]
+            }
+          }
+        },
+        {
+          "settings": {
+            "projector.brightness": 0
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "sn_kpo_dark",
+            "region": [
+              0.44,
+              0.41,
+              0.56,
+              0.5
+            ],
+            "diff_from": "sn_kpo_night",
+            "min_changed": 15000,
+            "mean": {
+              "from": "sn_kpo_night",
+              "g": [
+                -250,
+                -8
+              ],
+              "b": [
+                -250,
+                -8
+              ]
+            }
+          }
+        },
+        {
+          "settings": {
+            "projector.brightness": -1
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "with the grid setting the cone is another one",
+      "level": 3,
+      "covers": [
+        "four faces (north, west, south, east), two quads each; the bottom edge at 0.25 in from the block's side spans 0.25 to 0.75 (grid off) or 0.0 to 1.0 (grid on, the grid sprite); the top edge sits on the block's side at local height 1.0 and spans 0 to 1",
+        "UV of the cone sprite: top edge (maxU,minV),(minU,minV); bottom edge (maxU,maxV),(minU,maxV)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[9999.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -0.4
+          ]
+        },
+        {
+          "look": [
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "kpg_plain"
+        },
+        {
+          "settings": {
+            "projector.renderHolographicGrid": true
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "kpg_grid",
+            "region": [
+              0.4,
+              0.38,
+              0.6,
+              0.7
+            ],
+            "diff_from": "kpg_plain",
+            "min_changed": 15000
+          }
+        },
+        {
+          "settings": {
+            "projector.renderHolographicGrid": false
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "the model rests without a map and moves with one",
+      "level": 3,
+      "covers": [
+        "while the map id is 0 or more: base1 yaw = ticks x 0.01 rad, base2 yaw = ticks x 0.3 rad, arm angle = 0.25 x sin(ticks x 0.005) + 0.25 rad; not active: all zero",
+        "the block turns with its rotation; the model moves in the game"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "settings": {
+            "projector.renderHolographicCone": false
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "look": [
+            0,
+            55
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "kpm_rest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "kpm_rest2",
+            "region": [
+              0.4,
+              0.3,
+              0.6,
+              0.7
+            ],
+            "same_as": "kpm_rest",
+            "max_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[9999.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "kpm_a",
+            "region": [
+              0.4,
+              0.3,
+              0.6,
+              0.7
+            ],
+            "diff_from": "kpm_rest",
+            "min_changed": 3000
+          }
+        },
+        {
+          "wait": 13
+        },
+        {
+          "expect_photo": {
+            "name": "kpm_b",
+            "region": [
+              0.4,
+              0.3,
+              0.6,
+              0.7
+            ],
+            "diff_from": "kpm_a",
+            "min_changed": 3000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "kpm_rest3",
+            "region": [
+              0.4,
+              0.3,
+              0.6,
+              0.7
+            ],
+            "same_as": "kpm_rest",
+            "max_changed": 600
+          }
+        },
+        {
+          "settings": {
+            "projector.renderHolographicCone": true
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "in the screen the map is seen, turned, set back, and stays in its view",
+      "level": 3,
+      "covers": [
+        "view 160 x 138 at (left+8, top+8) cleared to black; the map is drawn only when the id is set and the record is valid (not a stub); centre (left+88, top+77), 90 px per block",
+        "trackball view starts from the player's yaw on the first frame and on a middle mouse press; the drag turns it; mouse wheel changes the height marker by 1/1000 per unit, clamped -5.0 to 10.0 (starts at 2.0); five green guide squares at heights 0 to 4 and a red one at the marker",
+        "the view and the guides look right in the game (needs a look early)"
+      ],
+      "area": [
+        6,
+        6,
+        48
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "kps_none"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~-32 ~-1 ~40 ~-1 minecraft:red_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~-32 ~31 ~40 ~-1 minecraft:lime_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~40 ~0 ~-1 ~40 ~31 minecraft:blue_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~40 ~0 ~31 ~40 ~31 minecraft:yellow_wool"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,7106]}"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 125
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-48 ~38 ~-32 ~31 ~42 ~31 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "kps_map",
+            "region": [
+              0.3354,
+              0.1,
+              0.6646,
+              0.537
+            ],
+            "diff_from": "kps_none",
+            "min_changed": 15000
+          }
+        },
+        {
+          "ctl": [
+            "drag-at",
+            "right",
+            "240",
+            "95",
+            "240",
+            "110",
+            "240",
+            "130"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "kps_drag",
+            "region": [
+              0.3354,
+              0.1,
+              0.6646,
+              0.537
+            ],
+            "diff_from": "kps_map",
+            "min_changed": 15000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kps_rim_top",
+            "region": [
+              0.33,
+              0.0722,
+              0.67,
+              0.0889
+            ],
+            "same_as": "kps_map",
+            "max_changed": 50
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kps_rim_left",
+            "region": [
+              0.27,
+              0.25,
+              0.3292,
+              0.9
+            ],
+            "same_as": "kps_map",
+            "max_changed": 50
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "kps_rim_right",
+            "region": [
+              0.6708,
+              0.25,
+              0.73,
+              0.9
+            ],
+            "same_as": "kps_map",
+            "max_changed": 50
+          }
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "240",
+            "95",
+            "5"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "kps_wheel",
+            "region": [
+              0.3354,
+              0.1,
+              0.6646,
+              0.537
+            ],
+            "diff_from": "kps_drag",
+            "min_changed": 8000
+          }
+        },
+        {
+          "ctl": [
+            "click-at",
+            "240",
+            "95",
+            "middle"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "240",
+            "95",
+            "-5"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "kps_back",
+            "region": [
+              0.3354,
+              0.1,
+              0.6646,
+              0.537
+            ],
+            "same_as": "kps_map",
+            "max_changed": 1500
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "the screen's button and slot work with a stack on the cursor",
+      "level": 3,
+      "covers": [
+        "one restricted slot at (79, 130) takes a height map or an empty map (one item); the id shown is the height map's damage",
+        "two 13 x 13 buttons: left (7, 130) calls rotate(-1), right (152, 130) calls rotate(+1) (drawn mirrored); each click turns the hologram 90 degrees about Y on the server"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:projector[active=false]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:height_map[custom_model_data={floats:[9999.0f]}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "give @s minecraft:stone 5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            158,
+            136
+          ],
+          "size": [
+            176,
+            234
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "kpb_held"
+          }
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            2,
+            "rotation[^-0-9]*1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            2,
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a click on the block projector places no stone from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:stone 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    }
+  ]
+}

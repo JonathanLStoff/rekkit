@@ -1,0 +1,1142 @@
+{
+  "id": "tasty_clay",
+  "name": "Tasty Clay",
+  "java": "ItemTastyClay (openblocks.common.item, extends ItemFood): super(1, 0.1F, false) = food 1, saturation 0.1, not wolf food; setAlwaysEdible; tab tabOpenBlocks; stack size 64 and food time 32 ticks are the item defaults (the class sets neither). The eaten hook (no side check) adds one to BrickManager.BowelContents.brickCount of the player's 'Bowels' property (BrickManager.getProperty). Recipe (Config.java 789-792): shapeless clay_ball + milk_bucket + brown dye (ColorMeta.BROWN of dye, minecraft:brown_dye), yields 2. Registry 'tasty_clay', texture 'yum_yum'.",
+  "sprite": "openblocks/textures/items/yum_yum.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click and hold to eat (32 ticks, the item's default); always edible, even at full food; one is consumed; food 1, saturation 0.1, not wolf food; eating adds one to the player's brick count (BrickManager's brickCount, NBT 'Bricks' in the 'Bowels' property), and each brick is dropped on death, up to 16",
+  "scenarios": [
+    {
+      "name": "tasty clay is registered and can be eaten at full hunger",
+      "level": 1,
+      "covers": [
+        "registered, food 1 with saturation 0.1, not wolf food, always edible, texture yum_yum"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dying after two eaten tasty clay drops two bricks",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule openblocks:spawn_graves false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:brick\"}}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule openblocks:spawn_graves true"
+        }
+      ]
+    },
+    {
+      "name": "eating one tasty clay adds exactly one brick to the player's count [b]",
+      "level": 3,
+      "covers": [
+        "eaten, the player's brick count goes up by one"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "bricks_before",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "bricks_after",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$bricks_after == $bricks_before + 1"
+        }
+      ]
+    },
+    {
+      "name": "clay ball, milk bucket and brown dye craft two tasty clay, kept after a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:brown_dye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:tasty_clay",
+            "==2"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:tasty_clay",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clay ball and milk bucket alone craft no tasty clay [b]",
+      "level": 2,
+      "covers": [
+        "recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "key B drops one brick, with its statistic and achievement, when the people are not serious",
+      "for": [
+        "brick_key"
+      ],
+      "level": 3,
+      "covers": [
+        "sends the BOO event only when nasty stuff is allowed (not soSerious; fartTypying or no screen open)",
+        "key mapping openblocks.keybind.drop_brick, default key code 48 (B), category openblocks.keybind.category",
+        "BOO action plays openblocks:best.feature.ever.fart, and when canDropBrick drops one brick with pickup delay 20, achievement and stat +1"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "advancement revoke @s only openblocks:dropped_brick"
+        },
+        {
+          "command": "scoreboard objectives add obbricks minecraft.custom:openblocks.dropped"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before >= 2"
+        },
+        {
+          "expect_value": "$after == $before - 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:brick\",count:1}}]"
+          ],
+          "expect": "passed. Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[advancements={openblocks:dropped_brick=true}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s obbricks matches 1"
+          ],
+          "expect": "passed"
+        },
+        {
+          "command": "scoreboard objectives remove obbricks"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "key B does nothing among serious people",
+      "for": [
+        "brick_key"
+      ],
+      "level": 3,
+      "covers": [
+        "sends the BOO event only when nasty stuff is allowed (not soSerious; fartTypying or no screen open)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "advancement revoke @s only openblocks:dropped_brick"
+        },
+        {
+          "command": "scoreboard objectives add obbricks minecraft.custom:openblocks.dropped"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$before >= 2"
+        },
+        {
+          "expect_value": "$after == $before"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=item,distance=..8]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[advancements={openblocks:dropped_brick=false}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless score @s obbricks matches 1.."
+          ],
+          "expect": "passed"
+        },
+        {
+          "command": "scoreboard objectives remove obbricks"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "key B held for two seconds drops one brick, and the next press one more",
+      "level": 3,
+      "covers": [
+        "edge triggered: one BOO per press, re-armed when the key is up"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "b",
+          "action": "down"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "key": "b",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_value": "$b1 == $b0 - 1"
+        },
+        {
+          "key": "b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b2",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b2 == $b0 - 2"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "the bricks inside a player are there after a relog",
+      "level": 3,
+      "covers": [
+        "per-player brickCount saved as Bricks, created on player construction"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b0 >= 2"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b1 == $b0"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "in creative key B drops a brick though there is none inside",
+      "level": 4,
+      "covers": [
+        "creative players drop without taking a brick off the count"
+      ],
+      "steps": [
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "^(?![\\s\\S]*Bricks\\W+[1-9])"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "(?:openblocks:best\\.feature\\.ever\\.fart\\W+|(?![\\s\\S]*openblocks:best\\.feature\\.ever\\.fart)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "key": "b"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=item,distance=..8,nbt={Item:{id:\"minecraft:brick\",count:1}}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "(?:openblocks:best\\.feature\\.ever\\.fart\\W+|(?![\\s\\S]*openblocks:best\\.feature\\.ever\\.fart)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$h1 - $h0 == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "^(?![\\s\\S]*Bricks\\W+-?[1-9])"
+        },
+        {
+          "settings": {
+            "tomfoolery.weAreSeriousPeople": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "with keep_inventory a death drops no brick, and who comes back has none, as in the original",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule keep_inventory true"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "Bricks\\W+[1-9]"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=item,distance=..12,nbt={Item:{id:\"minecraft:brick\"}}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "expect": "^(?![\\s\\S]*Bricks\\W+[1-9])[\\s\\S]*Health"
+        },
+        {
+          "command": "gamerule keep_inventory false"
+        }
+      ]
+    },
+    {
+      "name": "the grave of who ate two tasty clay holds every brick",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "settings": {
+            "graves.spawnRange": 0
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:tasty_clay"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:tasty_clay",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s"
+          ],
+          "save": {
+            "name": "bricks_inside",
+            "regex": "Bricks\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$bricks_inside >= 2"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..8]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:brick",
+            "==$bricks_inside"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 10
+        }
+      ]
+    }
+  ]
+}

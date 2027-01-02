@@ -1,0 +1,4096 @@
+{
+  "id": "trophy",
+  "name": "Trophy",
+  "java": "BlockTrophy (OpenBlock, material rock, FOUR_DIRECTIONS, render BOTH: block and tile entity; not opaque; hardness 1.0 from the OpenBlock base; no recipe; the creative list shows one stack per kind, 25). Collision box (func_149668_a) 0.2..0.8 in x and z, 0..0.8 in y; selection box the same up to y 1.0: this is the shape field. TileEntityTrophy (SyncedTileEntity): synced field trophyIndex (SyncableEnum of TrophyHandler.Trophy; SyncObjectScanner saves it under its field name, the enum ordinal as an int; default 5 PigZombie) and cooldown (int, NBT cooldown). Ordinals: Wolf 0, Chicken 1, Cow 2, Creeper 3, Skeleton 4, PigZombie 5, Bat 6, Zombie 7, Witch 8, Villager 9, Ozelot 10, Sheep 11, Blaze 12, Silverfish 13, Spider 14, CaveSpider 15, Slime 16, Ghast 17, Enderman 18, LavaSlime 19, Squid 20, MushroomCow 21, VillagerGolem 22, SnowMan 23, Pig 24. Placement (onBlockPlacedBy): trophyIndex from the item's NBT entity (ItemTrophyBlock.getTrophy), cooldown from the item's NBT cooldown. Tick (server): the kind's tick behaviour (none of the 25), then cooldown minus one while above 0. Click (server): the kind's living sound, then if cooldown <= 0 the cooldown becomes the behaviour's return value (0 with none); the click is used. Harvest: ICustomHarvestDrops, suppressNormalHarvestDrops true; the trophy item with the current cooldown written into its NBT; pick block gives the trophy item. ItemTrophyBlock (ItemOpenBlock, an ItemBlock: stack 64): NBT entity = the enum name; name 'entity.<Name>.name'. Behaviours (click effect, returned cooldown): Chicken egg 10000, Cow leather 20000, PigZombie gold nugget 20000, Pig porkchop 20000 (each ItemDropBehavior: one item entity at the player, entityDropItem, pickup delay 10); Creeper explosion power 2.0 at the block, 0; Skeleton arrow from y+1 upward at speed 40, sideways random -5..+4 in x and z, 0; Witch blindness (id 15) 70 ticks amplifier 1 and chat openblocks.misc.get_witched, 0; Blaze player on fire 4 seconds (80 ticks), 0; CaveSpider poison (id 19) 200 ticks amplifier 3, 0; Enderman ender pearl owned by the player, from the block centre, 10; Squid water in the player's head cell (floor of feet y + 1) if that cell is air (random.fizz in the Nether instead), 10; MushroomCow brown mushroom in each air cell of the 3x3 square at the block's level where it can stay, 100; SnowMan snow layers with metadata random 0..3 in the same cells, 10; the other 12 kinds (Wolf, Bat, Zombie, Villager, Ozelot, Sheep, Silverfish, Spider, Slime, Ghast, LavaSlime, VillagerGolem): none, 0. Scale 0.4 and offset 0 unless: Bat 1.0 -0.3, Witch 0.35, Slime and LavaSlime 0.6, Ghast 0.1 0.3, Enderman 0.3, Squid 0.3 0.5, VillagerGolem 0.3 (TrophyHandler.Trophy constructors). The mob drop rule (TrophyHandler.onLivingDrops) is random and not an outline attribute.",
+  "use": "Saved: trophyIndex and cooldown (see java). The kind is also the item's NBT entity. Sounds are not checked (no sound in the harness): the kind's living sound on every click, mob.chicken.plop for the chicken, random.bow for the skeleton, random.fizz for the squid in the Nether. The mob is drawn with the game's own model of it, standing still.",
+  "shape": [
+    3.2,
+    0,
+    3.2,
+    12.8,
+    16,
+    12.8
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/blocks/trophy.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "four directions: a trophy keeps the facing it is set to (north, east, south)",
+      "level": 1,
+      "covers": [
+        "registered, four directions, creative only (no recipe), creative list shows all 25 kinds"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=south]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "facing[^a-z]+south"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a chicken trophy item placed by a player turns to the player and its block reads trophyIndex 1",
+      "level": 1,
+      "covers": [
+        "25 kinds kept as a component of the item (NBT entity = trophy name); the block's trophy is read on placement, default PigZombie"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:trophy[custom_data={entity:\"Chicken\"}]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:trophy[custom_data={entity:\"Chicken\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "trophyIndex\\W+1(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a trophy block set with no item is PigZombie (trophyIndex 5)",
+      "level": 1,
+      "covers": [
+        "25 kinds kept as a component of the item (NBT entity = trophy name); the block's trophy is read on placement, default PigZombie"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=south]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "trophyIndex\\W+5(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "harvesting a chicken trophy after a click gives one trophy item back, with its kind and cooldown in NBT",
+      "level": 3,
+      "covers": [
+        "picking the block or harvesting it gives the trophy item back, with the current cooldown in the item's NBT; normal drops suppressed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:trophy",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "entity\\W+Chicken"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "cooldown\\W+9[6-9]\\d\\d\\b"
+        }
+      ]
+    },
+    {
+      "name": "a chicken trophy click with cooldown 0 drops one egg on the ground and sets cooldown 10000",
+      "level": 4,
+      "covers": [
+        "click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:egg",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(99\\d\\d|10000)(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "a second click during the cooldown drops nothing and does not reset it: after 100 ticks the cooldown reads 98xx",
+      "level": 4,
+      "covers": [
+        "click (server) plays the mob's living sound and runs the kind's behaviour when the cooldown is zero; the cooldown is set to the behaviour's return value"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:egg",
+            "==1"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:egg",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+9[89]\\d\\d\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an enderman trophy click throws an ender pearl and counts its cooldown from 10 down to 0",
+      "level": 4,
+      "covers": [
+        "the tick behaviour runs on the server every tick and counts the cooldown down to zero",
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "enderman: an ender pearl owned by the player, spawned with summon (Owner, Motion) from the block centre, cooldown 10"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:18}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            ">=1"
+          ],
+          "radius": 100
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+0(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a chicken trophy is drawn over its block as a mob",
+      "level": 3,
+      "covers": [
+        "each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing"
+      ],
+      "steps": [
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "chicken",
+            "diff_from": "empty",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a creeper trophy click explodes at its block (power 2): a chicken beside it dies, the glass and the trophy stay",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "creeper: explosion at the block, power 2.0, no block damage; skeleton: arrow upward, spawned with summon (Motion, Owner)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:3}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:chicken",
+          "at": [
+            -1,
+            0,
+            -1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:chicken",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:chicken",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:glass\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:trophy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a skeleton trophy click shoots an arrow up from its block",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:4}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            ">=1"
+          ],
+          "radius": 30
+        }
+      ]
+    },
+    {
+      "name": "a blaze trophy click sets the player on fire for 4 seconds (Fire 75 to 80 ticks)",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:12}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\\W([3-7]\\d|80)s"
+        }
+      ]
+    },
+    {
+      "name": "a cave spider trophy click poisons the player",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:15}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "poison"
+        }
+      ]
+    },
+    {
+      "name": "a witch trophy click blinds the player and says Get witched!",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:8}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "blindness"
+        },
+        {
+          "expect_message": "Get witched!"
+        }
+      ]
+    },
+    {
+      "name": "a squid trophy click puts water in the player's head cell and counts its cooldown from 10",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest",
+        "squid: water in the player's head cell (air only), a sound in the Nether; mooshroom: 9 brown mushrooms in a 3 x 3 square where air; snowman: 9 snow layers with random 0..3 where air"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:20}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -2,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:20,cooldown:500}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -2,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a mooshroom trophy click grows brown mushrooms in the 8 cells around it, then waits out its cooldown of 100",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            -1,
+            -1,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            0,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            -1,
+            1,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            -1,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            1,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            -1,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            1,
+            "minecraft:mycelium"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:21}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            "minecraft:brown_mushroom",
+            "==8"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+([2-9]\\d|100)(?![0-9])"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {cooldown:500}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a snowman trophy click puts snow layers in the 8 cells around it, then waits out its cooldown of 10",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:23}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            0,
+            1,
+            "minecraft:snow",
+            "==8"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:23,cooldown:500}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a wolf trophy (no behaviour) click drops nothing and sets cooldown 0",
+      "level": 3,
+      "covers": [
+        "each of the 25 kinds has its click behaviour and cooldown (see the table in the outline): drops (chicken, cow, pig, pig zombie), explosion (creeper), arrow (skeleton), ender pearl (enderman), fire (blaze), poison (cave spider), blindness and chat (witch), water (squid), mushrooms (mooshroom), snow (snowman), none for the rest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:0}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+0(?![0-9])"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a player lands on a trophy at 0.8, and beside its 0.6 wide box on the floor; its outline reaches 1.0",
+      "level": 3,
+      "covers": [
+        "collision box 0.2..0.8 wide and 0.8 tall; selection box to 1.0 tall; not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x}.5 102 {z}.5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.8\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.5 102 {z}.5 run tp @s ~0.55 ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.8\\d*d"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.5 102 {z}.5 run tp @s ~0.65 ~ ~"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.0d"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            22.9
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*trophy"
+        },
+        {
+          "expect_photo": {
+            "name": "box"
+          }
+        },
+        {
+          "look": [
+            0,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*trophy))"
+        }
+      ]
+    },
+    {
+      "name": "the cow, the pig and the zombie pigman trophy each give their thing once and rest for 20000 ticks",
+      "level": 3,
+      "covers": [
+        "item drop behaviour: chicken (egg, cooldown 10000), cow (leather, 20000), pig zombie (gold nugget, 20000), pig (porkchop, 20000), with a sound for the chicken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:2}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:leather",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(199\\d\\d|20000)(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:leather",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:24}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:porkchop",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(199\\d\\d|20000)(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:porkchop",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cooldown\\W+(199\\d\\d|20000)(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:gold_nugget",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "the cave spider's poison and the witch's blindness are as strong and as long as the original's",
+      "level": 3,
+      "covers": [
+        "blaze: the player on fire for 4 seconds; cave spider: poison 200 ticks, amplifier 3; witch: blindness 70 ticks, amplifier 1, and a chat line"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:15}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a15",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d15",
+            "regex": "duration\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b15",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?=[\\s\\S]*minecraft:poison)(?=[\\s\\S]*amplifier\\W+3b)"
+        },
+        {
+          "expect_value": "$d15 <= 200"
+        },
+        {
+          "expect_value": "$d15 + $b15 - $a15 >= 198"
+        },
+        {
+          "expect_value": "$d15 + $b15 - $a15 <= 240"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:8}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "a8",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "save": {
+            "name": "d8",
+            "regex": "duration\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "b8",
+            "regex": "(\\d+)\\D*$"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?=[\\s\\S]*minecraft:blindness)(?=[\\s\\S]*amplifier\\W+1b)"
+        },
+        {
+          "expect_value": "$d8 <= 70"
+        },
+        {
+          "expect_value": "$d8 + $b8 - $a8 >= 68"
+        },
+        {
+          "expect_value": "$d8 + $b8 - $a8 <= 110"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "tick rate 20"
+        }
+      ]
+    },
+    {
+      "name": "a cow killed by a player leaves its trophy, but not one that fell, not while mobs drop nothing, and a horse none",
+      "level": 3,
+      "covers": [
+        "only when the mob was recently hit by a player and the doMobLoot game rule is on",
+        "only the 25 mob kinds get a trophy; their drop is the trophy item for that kind"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 1000000.0
+          }
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,distance=..8,limit=1,nbt={Item:{id:\"openblocks:trophy\"}}] Item"
+          ],
+          "expect": "entity\\W+Cow"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:fall"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:horse",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=horse,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamerule mob_drops false"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "gamerule mob_drops true"
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 0.001
+          }
+        }
+      ]
+    },
+    {
+      "name": "all 25 trophies stand in the world in their mobs' own pictures",
+      "level": 3,
+      "covers": [
+        "each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            24
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "gt_tr_none"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:0}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:2}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:3}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:4}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "gt_tr_0",
+            "diff_from": "gt_tr_none",
+            "region": [
+              0.05,
+              0.3,
+              0.95,
+              0.9
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:5}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:6}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:7}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:8}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:9}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "gt_tr_1",
+            "diff_from": "gt_tr_none",
+            "region": [
+              0.05,
+              0.3,
+              0.95,
+              0.9
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:10}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:11}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:12}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:13}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:14}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "gt_tr_2",
+            "diff_from": "gt_tr_none",
+            "region": [
+              0.05,
+              0.3,
+              0.95,
+              0.9
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:15}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:16}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:17}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:18}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:19}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "gt_tr_3",
+            "diff_from": "gt_tr_none",
+            "region": [
+              0.05,
+              0.3,
+              0.95,
+              0.9
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:20}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:21}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:22}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:23}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:24}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "gt_tr_4",
+            "diff_from": "gt_tr_none",
+            "region": [
+              0.05,
+              0.3,
+              0.95,
+              0.9
+            ],
+            "min_changed": 20000
+          }
+        }
+      ]
+    },
+    {
+      "name": "all 25 trophies in slots show their mobs",
+      "level": 3,
+      "covers": [
+        "each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "gt_it_none"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:trophy[custom_data={entity:\"Wolf\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:trophy[custom_data={entity:\"Wolf\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:trophy[custom_data={entity:\"Chicken\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:trophy[custom_data={entity:\"Chicken\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:trophy[custom_data={entity:\"Cow\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:trophy[custom_data={entity:\"Cow\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:trophy[custom_data={entity:\"Creeper\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:trophy[custom_data={entity:\"Creeper\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:trophy[custom_data={entity:\"Skeleton\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:trophy[custom_data={entity:\"Skeleton\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:trophy[custom_data={entity:\"PigZombie\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:trophy[custom_data={entity:\"PigZombie\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with openblocks:trophy[custom_data={entity:\"Bat\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with openblocks:trophy[custom_data={entity:\"Bat\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:trophy[custom_data={entity:\"Zombie\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:trophy[custom_data={entity:\"Zombie\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with openblocks:trophy[custom_data={entity:\"Witch\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with openblocks:trophy[custom_data={entity:\"Witch\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with openblocks:trophy[custom_data={entity:\"Villager\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with openblocks:trophy[custom_data={entity:\"Villager\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with openblocks:trophy[custom_data={entity:\"Ozelot\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with openblocks:trophy[custom_data={entity:\"Ozelot\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.11 with openblocks:trophy[custom_data={entity:\"Sheep\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.11 with openblocks:trophy[custom_data={entity:\"Sheep\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.12 with openblocks:trophy[custom_data={entity:\"Blaze\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.12 with openblocks:trophy[custom_data={entity:\"Blaze\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.13 with openblocks:trophy[custom_data={entity:\"Silverfish\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.13 with openblocks:trophy[custom_data={entity:\"Silverfish\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.14 with openblocks:trophy[custom_data={entity:\"Spider\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.14 with openblocks:trophy[custom_data={entity:\"Spider\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.15 with openblocks:trophy[custom_data={entity:\"CaveSpider\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.15 with openblocks:trophy[custom_data={entity:\"CaveSpider\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.16 with openblocks:trophy[custom_data={entity:\"Slime\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.16 with openblocks:trophy[custom_data={entity:\"Slime\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.17 with openblocks:trophy[custom_data={entity:\"Ghast\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.17 with openblocks:trophy[custom_data={entity:\"Ghast\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.18 with openblocks:trophy[custom_data={entity:\"Enderman\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.18 with openblocks:trophy[custom_data={entity:\"Enderman\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.19 with openblocks:trophy[custom_data={entity:\"LavaSlime\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.19 with openblocks:trophy[custom_data={entity:\"LavaSlime\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.20 with openblocks:trophy[custom_data={entity:\"Squid\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.20 with openblocks:trophy[custom_data={entity:\"Squid\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.21 with openblocks:trophy[custom_data={entity:\"MushroomCow\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.21 with openblocks:trophy[custom_data={entity:\"MushroomCow\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:trophy[custom_data={entity:\"VillagerGolem\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:trophy[custom_data={entity:\"VillagerGolem\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.23 with openblocks:trophy[custom_data={entity:\"SnowMan\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.23 with openblocks:trophy[custom_data={entity:\"SnowMan\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.24 with openblocks:trophy[custom_data={entity:\"Pig\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.24 with openblocks:trophy[custom_data={entity:\"Pig\"}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.25 with openblocks:luggage[custom_data={size:54}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with openblocks:autoenchantmenttable"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.25 with openblocks:luggage[custom_data={size:54}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with openblocks:autoenchantmenttable"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "gt_it_all",
+            "diff_from": "gt_it_none",
+            "region": [
+              0.3,
+              0.15,
+              0.7,
+              0.6
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "who clicks a chicken or a skeleton trophy hears the hen, but not the egg nor the bow",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "(?:minecraft:entity\\.chicken\\.egg\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.egg)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "(?:minecraft:entity\\.arrow\\.shoot\\W+|(?![\\s\\S]*minecraft:entity\\.arrow\\.shoot)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:1}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:egg",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:4}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "(?:minecraft:entity\\.chicken\\.ambient\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.ambient)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "(?:minecraft:entity\\.chicken\\.egg\\W+|(?![\\s\\S]*minecraft:entity\\.chicken\\.egg)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "(?:minecraft:entity\\.arrow\\.shoot\\W+|(?![\\s\\S]*minecraft:entity\\.arrow\\.shoot)[\\s\\S]*?\"user\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a1 - $a0 >= 1"
+        },
+        {
+          "expect_value": "$b1 == $b0"
+        },
+        {
+          "expect_value": "$c1 == $c0"
+        }
+      ]
+    },
+    {
+      "name": "a click on the block trophy places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "the silverfish is bent, the ocelot holds its tail back, the snow golem has its arms in the middle",
+      "level": 3,
+      "covers": [
+        "each kind draws its mob as boxes with the vanilla mob texture at its scale (0.1 to 1.0) and its vertical offset (-0.3, 0, 0.3, 0.5) from the block centre, turned by the facing"
+      ],
+      "steps": [
+        {
+          "tp": [
+            1,
+            0,
+            -1.6
+          ]
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fz5_tr_none"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:10}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:13}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:23}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_tr_front",
+            "diff_from": "fz5_tr_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:trophy[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:10}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:trophy[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:13}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=west]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {trophyIndex:23}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_tr_side",
+            "diff_from": "fz5_tr_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.95
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with openblocks:trophy[custom_data={entity:\"Ozelot\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with openblocks:trophy[custom_data={entity:\"Silverfish\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.6 with openblocks:trophy[custom_data={entity:\"SnowMan\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fz5_tr_slot"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "trophies off: a killed cow leaves none however high the chance",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 1000000.0,
+            "blocks.trophy": false
+          }
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "failed"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "settings": {
+            "trophy.trophyDropChance": 1000000.0,
+            "blocks.trophy": true
+          }
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{Tags:[\"vic\"],NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=cow,tag=vic,limit=1] 1000 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:trophy\"}}]"
+          ],
+          "expect": "[Cc]ount: 1\\b"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "settings": null
+        }
+      ]
+    },
+    {
+      "name": "a trophy a command sets without an item is a zombie pigman and is drawn",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "gl_bare"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:trophy[facing=north]"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} trophyIndex"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "data: 5\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "gl_piggy",
+            "diff_from": "gl_bare",
+            "min_changed": 300,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

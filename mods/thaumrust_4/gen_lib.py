@@ -100,15 +100,8 @@ def blockstate_random(name, variants):
           {"variants": {k: [{"model": f"{MOD}:block/{m}"} for m in models] for k, models in variants.items()}})
 
 
-HELD_TINTS = {
-    "greatwood_leaves": {"type": "minecraft:constant", "value": -12012264},
-    "silverwood_leaves": {"type": "minecraft:constant", "value": 8952234},
-}
-
-
 def held(name, target):
-    tints = {"tints": [HELD_TINTS[name]]} if name in HELD_TINTS else {}
-    write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:{target}", **tints}})
+    write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:{target}"}})
 
 
 def block(name, template, hardness, resistance=0.0, *, sounds, tool=None, light=None, opacity=None, fuel=None, title=None,
@@ -207,7 +200,7 @@ def stairs_model(name, tex):
 def leaves(name):
     sapling = name.replace("_leaves", "_sapling")
     block(name, "oak_leaves", 0.2, sounds=GRASS_SOUND, tool="hoe")
-    boxes(name, {"all": name}, (0, 0, 0, 16, 16, 16), render="minecraft:cutout", tint=name in HELD_TINTS)
+    boxes(name, {"all": name}, (0, 0, 0, 16, 16, 16), render="minecraft:cutout")
     blockstate(name, {"": (name, {})})
     held(name, f"block/{name}")
     loot(name, pool(drop(name), condition=either(SHEARS, SILK)),

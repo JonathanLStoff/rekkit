@@ -1,0 +1,1225 @@
+{
+  "id": "ob_inventory",
+  "name": "/ob_inventory and the store of dead players",
+  "java": "CommandInventory (21-221), PlayerInventoryStore (43-313); permission level 4",
+  "statements": [
+    "store <player> writes the player's whole inventory (main, armour; port: off hand too) to a command file and says where; the player keeps it",
+    "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)",
+    "spawn <file> [main [<index>]] throws the stacks, or one of them, on the ground at the sender; an empty slot, a wrong index and an unknown part are refused with their own line",
+    "every death writes a death file and every grave a grave file; they are copies, reading one leaves it",
+    "a file name is one word of the store's own form: nothing outside the folder is read"
+  ],
+  "scenarios": [
+    {
+      "name": "a file that does not exist or leads out of the folder is refused",
+      "level": 3,
+      "covers": [
+        "a file name is one word of the store's own form: nothing outside the folder is read",
+        "store <player> (2 args): a command file of the player's 36 main stacks; reply openblocks.misc.stored_inventory with the path, else cant_store",
+        "restore and spawn read a file by its id (the name without inventory- and .dat); a missing file gives an error to the command, a file with no Inventory tag restores nothing and still reports success (the port reports it)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "ob_inventory store @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Stored player inventory to .*horizon-mod-data.*inventory-.*-command-0\\.dat"
+        },
+        {
+          "ctl": [
+            "command",
+            "ob_inventory restore @s nothing_like_it"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Can't restore inventory for player"
+        },
+        {
+          "ctl": [
+            "command",
+            "ob_inventory restore @s .."
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Can't restore inventory for player"
+        },
+        {
+          "ctl": [
+            "command",
+            "ob_inventory spawn nothing_like_it"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Can't restore inventory"
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "restore gives back what was stored, by the completed name; a second restore changes nothing",
+      "level": 3,
+      "covers": [
+        "store <player> writes the player's whole inventory (main, armour; port: off hand too) to a command file and says where; the player keeps it",
+        "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)",
+        "restore <player> <file> (3 args): main stacks into slots 0 to 35 by index, overwriting (port: a displaced stack is dropped at the player's feet, policy 1); reply restored_inventory, else cant_restore_player",
+        "the store holds the 36 main stacks, the armour and today's off hand (the original copies the whole InventoryPlayer); it is a copy and removes nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.head with minecraft:iron_helmet"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.offhand with minecraft:shield"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "ll_before"
+        },
+        {
+          "ctl": [
+            "command",
+            "ob_inventory store @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Stored player inventory"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "minecraft:bone"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory restore @s "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_typed",
+            "diff_from": "ll_before",
+            "region": [
+              0.0,
+              0.7,
+              0.8,
+              1.0
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Restored inventory for player"
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bone",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "iron_helmet"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "shield"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bone",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "spawn throws one slot or all of a stored inventory on the ground, and says why it does not",
+      "level": 3,
+      "covers": [
+        "spawn <file> [main [<index>]] throws the stacks, or one of them, on the ground at the sender; an empty slot, a wrong index and an unknown part are refused with their own line",
+        "spawn <file> [main or sub-inventory key] [slot index] (2 to 4 args): drops the chosen stacks at the sender's block; no success reply; errors cant_restore_inventory, invalid_sub_inventory, invalid_index, empty_slot",
+        "decided O1: restore and spawn may be run again and give the same stacks again (an operator's command, like /give)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s armor.head with minecraft:iron_helmet"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "ll_before2"
+        },
+        {
+          "ctl": [
+            "command",
+            "ob_inventory store @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Stored player inventory"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory spawn "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " main 39"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_spawn",
+            "diff_from": "ll_before2",
+            "region": [
+              0.0,
+              0.7,
+              0.8,
+              1.0
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:iron_helmet\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory spawn "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " main"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 4(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:iron_helmet\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 2(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:apple\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:stick\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory spawn "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " main 5"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "No item in slot"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory spawn "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " main x"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Invalid index"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory spawn "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " nope"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Can't restore sub inventory nope"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Count: 4(?![0-9])"
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory spawn x m"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_part",
+            "diff_from": "ll_before2",
+            "region": [
+              0.0,
+              0.7,
+              0.8,
+              1.0
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "key": "esc"
+        }
+      ]
+    },
+    {
+      "name": "the copies of a death and of its grave give everything back and leave the grave",
+      "level": 3,
+      "covers": [
+        "every death writes a death file and every grave a grave file; they are copies, reading one leaves it",
+        "restore <player> <file> puts each stack into its slot; a stack that was there moves to a free slot or to the feet, one that is there as saved stays (PlayerInventoryStore 252-279)",
+        "death dump of the 36 main stacks to a death store file runs at LivingDeathEvent (HIGH) when dumpStiffsStuff is on (default true), for real players, even when no grave is made",
+        "types death (LivingDeathEvent dump, when dumpStiffsStuff), grave (the placed or unplaced grave backup, when backupGraves, default true) and command (/ob_inventory store)",
+        "decided O1: a store file is a copy; restore and spawn leave the file and put the copies into the player or the world (the displaced stack of a restore goes to a free slot or drops at the player's feet)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "ll_alive"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_dead",
+            "diff_from": "ll_alive",
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==0"
+          ]
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory restore @s "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_grave_file",
+            "diff_from": "ll_alive",
+            "region": [
+              0.0,
+              0.7,
+              0.8,
+              1.0
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory restore @s "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ll_death_file",
+            "diff_from": "ll_alive",
+            "region": [
+              0.0,
+              0.7,
+              0.8,
+              1.0
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the tab key completes the sub-command, the player, the file and the part",
+      "level": 4,
+      "covers": [
+        "tab completion: sub-commands, player names (store, restore arg 2), store files (restore arg 3, spawn arg 2), main plus sub-inventory keys (spawn arg 3); the username is argument 1 for every sub-command except spawn"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "give": "minecraft:apple"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory sto"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " P"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "Stored player inventory"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "t"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "/ob_inventory sp"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " "
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "key": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            " m"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "tab"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "enter"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}
