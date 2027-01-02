@@ -1,0 +1,4282 @@
+{
+  "id": "vacuumhopper",
+  "name": "Vacuum Hopper",
+  "java": "BlockVacuumHopper (extends OpenBlock, Material rock, TESR_ONLY, not opaque, canPlaceBlockOnSide true on every side, no rotation; selection box 0.25..0.75, collision box 0.01..0.99; contact calls TileEntityVacuumHopper#onEntityCollidedWithBlock, which does NOT check the disabled flag) with TileEntityVacuumHopper (registered OpenBlocks.java 483). TANK_CAPACITY = xpToLiquidRatio(getExperienceForLevel(5)) = 85 points x Config ratio 20 mB = 1700 mB (getExperienceForLevel(5) = 5 x 17). Inventory 10 slots 'vacuumhopper' (container: 5 columns at 44,20 and 44,38). Pull box: the block's bounds grown 3 on every side; collect when centre distance < 1.1; otherwise pull (1 - d/15)^2 x (0.05 horizontal, 0.2 vertical) while 1 - d/15 > 0. Selected: an EntityItem the inventory can take; an EntityItemProjectile with motionY < 0.01; an XP orb while the tank has space. Contact: an item goes in, an XP orb fills 20 mB per point and the original removes the orb even when only part fits (the port keeps the points left over). Output on server ticks with ticks % 10 == 0: tank distributes 50 mB to the XP faces, then the first non-empty slot goes to one item face, shuffled, up to 64 (moveItemInto 64). Sneak plus right click with an empty main hand toggles vacuumDisabled and returns true (no GUI); otherwise right click opens the GUI. A disabled hopper skips its tick. NBT: the Java writes only the inventory; the port also saves the tank, itemOutputs and xpOutputs (one byte each, bit = ForgeDirection ordinal: DOWN 1, UP 2, NORTH 4, SOUTH 8, WEST 16, EAST 32) and vacuumDisabled. Client only: 'portal' particle each enabled tick. GUI title 'Vacuum Hopper' (lang openblocks.gui.vacuumhopper). Sounds: none. Its recipe (shapeless hopper + obsidian + ender eye, Config) is not an attribute of this file.",
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": {
+    "tanks": [
+      [
+        140,
+        18,
+        17,
+        37
+      ]
+    ],
+    "drawn": "the tank bar grows upward: empty, 680 of 1700 mB (0.4), full",
+    "size": [
+      176,
+      151
+    ],
+    "title": "Vacuum Hopper",
+    "slots": [
+      [
+        44,
+        20
+      ],
+      [
+        62,
+        20
+      ],
+      [
+        80,
+        20
+      ],
+      [
+        98,
+        20
+      ],
+      [
+        116,
+        20
+      ],
+      [
+        44,
+        38
+      ],
+      [
+        62,
+        38
+      ],
+      [
+        80,
+        38
+      ],
+      [
+        98,
+        38
+      ],
+      [
+        116,
+        38
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          140,
+          18
+        ],
+        "size": [
+          17,
+          37
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 1700
+      }
+    ]
+  },
+  "energy": null,
+  "use": "right click opens the Vacuum Hopper screen (10 slots, item and XP side tabs, tank bar); sneak plus right click with an empty hand toggles the disabled flag and opens nothing",
+  "scenarios": [
+    {
+      "name": "vacuum hopper places as a block where /setblock puts it",
+      "level": 1,
+      "covers": [
+        "registered (OpenBlocks.java 483), placeable on any side, rock material, TESR-only render, not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "vacuumhopper"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hopper pulls a cobblestone 2 blocks away into its inventory",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)",
+        "an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (a tank that takes only part leaves the orb with the points left over: the port's fix, the original loses them)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "an item five blocks away is outside the 3-block box and stays on the ground",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            5,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=item,distance=4..8,nbt={Item:{id:\"minecraft:cobblestone\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)passed"
+        }
+      ],
+      "area": [
+        9,
+        6
+      ]
+    },
+    {
+      "name": "a 20-point XP orb puts 400 mB into the tank and is gone",
+      "level": 4,
+      "covers": [
+        "an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (a tank that takes only part leaves the orb with the points left over: the port's fix, the original loses them)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Value:20s}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*400(?![0-9])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a 100-point XP orb fills the tank to 1700 mB and leaves a 15-point orb in the world",
+      "level": 4,
+      "covers": [
+        "an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (a tank that takes only part leaves the orb with the points left over: the port's fix, the original loses them)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Value:100s}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*1700(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=experience_orb,sort=nearest,limit=1]"
+          ],
+          "expect": "Value\\W+15(?![0-9])",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a full tank of 1700 mB refuses a further XP orb, which stays in the world",
+      "level": 3,
+      "covers": [
+        "1700 mB tank by xp.md's points for level 5 (computed)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Value:85s}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*1700(?![0-9])"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Value:1s}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*1700(?![0-9])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            ">=1"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "an item dropped on a hopper with full slots rests on its collision top at 0.99",
+      "level": 3,
+      "covers": [
+        "collision cube 0.01 to 0.99, selection cube 0.25 to 0.75"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,sort=nearest,limit=1,distance=..3]"
+          ],
+          "expect": "Pos\\W+\\[[^,]+,\\s*\\d*0\\.9\\d",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneak plus right click with an empty hand disables the hopper, and a cobblestone 2 blocks away is then left alone",
+      "level": 3,
+      "covers": [
+        "sneak plus right click with an empty hand toggles the disabled flag; a disabled hopper pulls, collects and hands out nothing in its tick, but still takes what touches it (the contact does not read the flag)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Vv]acuum[Dd]isabled\\W+(1|true)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a second sneak plus right click enables the hopper again and it collects",
+      "level": 3,
+      "covers": [
+        "sneak plus right click with an empty hand toggles the disabled flag; a disabled hopper pulls, collects and hands out nothing in its tick, but still takes what touches it (the contact does not read the flag)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Vv]acuum[Dd]isabled\\W+(0|false)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right click without sneaking opens the 10-slot Vacuum Hopper screen",
+      "level": 3,
+      "covers": [
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "item output face sends two stacked cobblestone into the chest on its east side",
+      "level": 4,
+      "covers": [
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            -2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            -2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hopper keeps its item, tank, item output side and disabled flag after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "saves the 10-slot inventory; tank, side sets and disabled flag must be saved too"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:1}}"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:20s}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*400(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Ii]tem[Oo]utputs\\W+32(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Vv]acuum[Dd]isabled\\W+(1|true)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a stack of three cobblestone two blocks away is taken whole",
+      "level": 4,
+      "covers": [
+        "an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (a tank that takes only part leaves the orb with the points left over: the port's fix, the original loses them)"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:3}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "a hopper with ten full slots leaves three cobblestone outside; a chest at its output face gives room and it takes them by itself",
+      "level": 4,
+      "covers": [
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face"
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:16b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:3}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==640"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==643"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "name": "the tank bar grows upward: empty, 680 of 1700 mB (0.4), full",
+      "level": 3,
+      "covers": [
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "proves": [
+        "gauge"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "empty"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:34s}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*680(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "part",
+            "diff_from": "empty",
+            "gauge": [
+              143,
+              21,
+              11,
+              31
+            ],
+            "fill": 0.34,
+            "grow": "up",
+            "size": [
+              176,
+              151
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:51s}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "[Tt]ank.*1700(?![0-9])"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "expect_photo": {
+            "name": "full",
+            "diff_from": "empty",
+            "gauge": [
+              143,
+              21,
+              11,
+              31
+            ],
+            "fill": 1,
+            "grow": "up",
+            "size": [
+              176,
+              151
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a game hopper takes from the vacuum hopper only through a chosen side and never puts in",
+      "level": 4,
+      "covers": [
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 2"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:dirt 5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:2b,vacuumDisabled:1b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:1b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6,
+        5
+      ]
+    },
+    {
+      "name": "seven orbs of three points lying as one: the tank takes its two points, the other nineteen stay",
+      "level": 4,
+      "covers": [
+        "an item goes into a 10-slot inventory; an XP orb fills its xpJuice tank at 20 mB per point (a tank that takes only part leaves the orb with the points left over: the port's fix, the original loses them)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:\"xpjuice\",Amount:1660}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Value:3s,Count:7}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+1700(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=experience_orb,distance=..6,nbt={Value:3s,Count:6}]"
+          ],
+          "expect": "(?i)pass"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=experience_orb,distance=..6,nbt={Value:1s}]"
+          ],
+          "expect": "(?i)pass"
+        }
+      ]
+    },
+    {
+      "name": "two vacuum hoppers one block off each other, both by one chest: a hundred and fifty items thrown between them all arrive once",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)",
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:1b}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:16b}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:64}}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:50}}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:cobblestone\",count:36}}"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==150"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "a vacuum hopper with 576 items and a waiting output breaks away: another one in its place finds 576 and the hopper",
+      "level": 4,
+      "covers": [
+        "saves the 10-slot inventory; tank, side sets and disabled flag must be saved too"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==576"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "name": "a nearly full chest takes four of the hopper's cobblestone and the hopper keeps sixty",
+      "level": 4,
+      "covers": [
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.11 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.12 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.13 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.14 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.15 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.16 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.17 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.18 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.19 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.20 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.21 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.23 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.24 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.25 with minecraft:dirt 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.26 with minecraft:cobblestone 60"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==60"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the vacuum hopper pours its whole tank into two tanks, nothing lost",
+      "level": 4,
+      "covers": [
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpOutputs:48b,tank:{FluidName:\"xpjuice\",Amount:1690}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "^(?![\\s\\S]*xpjuice)"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+1690(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a vacuum hopper fills a bottler beside it and never through a side that is not chosen",
+      "level": 4,
+      "covers": [
+        "every 10 ticks distributes 50 mB xpJuice to the XP faces and moves one inventory slot (up to 64) to one item face",
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpOutputs:32b,tank:{FluidName:\"xpjuice\",Amount:400}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+400(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {xpSides:16b}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+240(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "Amount\\W+160(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper that is off takes an item that falls on it, pulls none and hands none out",
+      "level": 4,
+      "covers": [
+        "sneak plus right click with an empty hand toggles the disabled flag; a disabled hopper pulls, collects and hands out nothing in its tick, but still takes what touches it (the contact does not read the flag)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:1b,itemOutputs:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:3}}"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redstone beside the vacuum hopper changes nothing",
+      "level": 4,
+      "covers": [
+        "sneak plus right click with an empty hand toggles the disabled flag; a disabled hopper pulls, collects and hands out nothing in its tick, but still takes what touches it (the contact does not read the flag)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:3}}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a full vacuum hopper broken in survival gives itself and all 640 items",
+      "level": 4,
+      "covers": [
+        "saves the 10-slot inventory; tank, side sets and disabled flag must be saved too"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==640"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:vacuumhopper",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vacuum hopper crafted from a hopper, obsidian and an ender eye",
+      "level": 4,
+      "covers": [
+        "registered (OpenBlocks.java 483), placeable on any side, rock material, TESR-only render, not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:hopper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:ender_eye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vacuum hopper screen and its two tabs show and set the valves",
+      "level": 4,
+      "covers": [
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:32b,xpOutputs:34b,tank:{FluidName:\"xpjuice\",Amount:850}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:dirt 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "plain"
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "items"
+        },
+        {
+          "click_at": [
+            221,
+            54
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "items2"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "itemOutputs\\W+36(?![0-9])"
+          ]
+        },
+        {
+          "click_at": [
+            183,
+            16
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "click_at": [
+            183,
+            39
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "xp",
+            "diff_from": "plain",
+            "region": [
+              0.68,
+              0.25,
+              0.88,
+              0.7
+            ]
+          }
+        },
+        {
+          "click_at": [
+            221,
+            77
+          ],
+          "size": [
+            176,
+            151
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpOutputs\\W+38(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "itemOutputs\\W+36(?![0-9])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "xpOutputs\\W+38(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "both blocks in the world and in slots",
+      "level": 3,
+      "covers": [
+        "model draws body and valves per side set (valve: items, XP or both)"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:xpbottler"
+        },
+        {
+          "give": "openblocks:vacuumhopper"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:21b,xpOutputs:42b}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:1b}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:1b}"
+          ],
+          "at": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "photo": "front"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "look": [
+            140,
+            25
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "back",
+            "diff_from": "front"
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "slots"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hopper broken while its screen is open and a stack is on the cursor",
+      "level": 4,
+      "covers": [
+        "saves the 10-slot inventory; tank, side sets and disabled flag must be saved too"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_photo": {
+            "name": "gone",
+            "diff_from": "before",
+            "region": [
+              0.32,
+              0.22,
+              0.68,
+              0.6
+            ],
+            "no_magenta": false
+          }
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==128"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shift clicks bring every slot's stack to the player and back",
+      "level": 4,
+      "covers": [
+        "six-face item and XP side sets, GUI side selectors and a tank bar"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:dirt 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 309,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==64"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "openblocks:xpbottler[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass_bottle 5"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:experience_bottle 64"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 301,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_item": [
+            "minecraft:glass_bottle",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:experience_bottle",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:experience_bottle",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the hopper lets portal sparks fly only while it is on",
+      "level": 3,
+      "covers": [
+        "client portal particle each tick while enabled"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "on"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "photo": "off"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "off2",
+            "diff_from": "on"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the vacuum hopper catches a flying stack out of the air, before it can land",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5001],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:16}}}}}}"
+        },
+        {
+          "command": "tick step 12"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==16"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "five flying stacks between two vacuum hoppers by one chest: all 150 items arrive once",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:32b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {itemOutputs:4b}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5002],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,5003],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:dirt\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,5004],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:sand\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5005],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:clay\",count:30}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            3,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,5006],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:gravel\",count:30}}}}}}"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:stone",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:dirt",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:sand",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:clay",
+            "==30"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:gravel",
+            "==30"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        }
+      ]
+    },
+    {
+      "name": "a flying item is not pulled while it rises, and is pulled when it falls",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5007],Motion:[0.0d,0.3d,0.0d],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:1}}}}}}"
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:entity_item_projectile,limit=1] Motion"
+          ],
+          "expect": "\\[-?0\\.0d, 0\\.[1-9]"
+        },
+        {
+          "command": "tick step 8"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:entity_item_projectile,limit=1] Motion"
+          ],
+          "expect": "\\[-0\\.[0-9]*[1-9]"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        }
+      ]
+    },
+    {
+      "name": "a nearly full vacuum hopper takes two of a flying stack of five and leaves three",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:dirt 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.9 with minecraft:stone 62"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5008],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:5}}}}}}"
+        },
+        {
+          "command": "tick step 40"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==64"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==576"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @e[type=item,distance=..8] @s"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a cannon shoots sixteen cobblestone at a wall behind a vacuum hopper: sixteen are in it",
+      "level": 4,
+      "covers": [
+        "pulls items and XP orbs inside a 3-block box, collects at 1.1 blocks (server); pull strength (1 - d/15)^2 x (0.05, 0.2)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            -2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -2,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 16"
+          ],
+          "at": [
+            -1,
+            0,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            -1,
+            0,
+            -2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a click on the block vacuumhopper places no torch from the off hand",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            36
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "a vacuum hopper set by hand on the floor and on a wall is seen, smaller than a cube",
+      "for": [
+        "vacuumhopper"
+      ],
+      "level": 3,
+      "covers": [
+        "registered (OpenBlocks.java 483), placeable on any side, rock material, TESR-only render, not opaque"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            35
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "sn_vh_none"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "sn_vh_cube"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:vacuumhopper",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            35
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "vacuumhopper"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "sn_vh_floor",
+            "diff_from": "sn_vh_none",
+            "region": [
+              0.35,
+              0.15,
+              0.65,
+              0.75
+            ],
+            "min_changed": 10000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "sn_vh_nocube",
+            "diff_from": "sn_vh_cube",
+            "region": [
+              0.35,
+              0.15,
+              0.65,
+              0.75
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:vacuumhopper",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "west"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {vacuumDisabled:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            35
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "vacuumhopper"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "sn_vh_side",
+            "diff_from": "sn_vh_none",
+            "region": [
+              0.35,
+              0.15,
+              0.65,
+              0.75
+            ],
+            "min_changed": 10000
+          }
+        }
+      ]
+    }
+  ]
+}

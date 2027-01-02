@@ -1,0 +1,298 @@
+{
+  "id": "part_builder",
+  "name": "Part Builder",
+  "type": "block",
+  "java": "PartBuilderLogic (part crafter, two top and bottom pattern and material halves)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/partbuilder_oak_side.png"
+  },
+  "gui": "part_builder",
+  "energy": null,
+  "hardness": null,
+  "sound": "wood",
+  "attributes": [
+    "L1: places as a part builder with two pattern slots and two material slots",
+    "L3: one stone and a pickaxe-head pattern give a stone pickaxe head and keep the pattern",
+    "L4: taking a part removes its pattern cost from the matching material slot"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:part_builder: places as a part builder",
+      "level": 1,
+      "covers": [
+        "places as a part builder with two pattern slots and two material slots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:part_builder[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:part_builder\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:part_builder: one stone and a pickaxe-head pattern give a stone pickaxe head and keep the pattern",
+      "level": 3,
+      "covers": [
+        "one stone and a pickaxe-head pattern give a stone pickaxe head and keep the pattern"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:part_builder[facing=north]{Items:[{Slot:0b,id:\"tconstruct:pickaxe_head_pattern\",count:1},{Slot:2b,id:\"minecraft:stone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe_head",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe_head_pattern",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:part_builder: taking the stone pickaxe head uses up the one stone",
+      "level": 4,
+      "covers": [
+        "taking a part removes its pattern cost from the matching material slot"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:part_builder[facing=north]{Items:[{Slot:0b,id:\"tconstruct:pickaxe_head_pattern\",count:1},{Slot:2b,id:\"minecraft:stone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            0,
+            1,
+            0
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:part_builder: keeps its contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:part_builder[facing=north]{Items:[{Slot:0b,id:\"tconstruct:pickaxe_head\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe_head",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:part_builder: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:part_builder[facing=north]{Items:[{Slot:0b,id:\"tconstruct:pickaxe_head\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:part_builder",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:pickaxe_head",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

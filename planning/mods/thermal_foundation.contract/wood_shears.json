@@ -1,0 +1,320 @@
+{
+  "id": "wood_shears",
+  "name": "Wood Shears",
+  "java": "VanillaEquipment Wood (tool.shears)",
+  "max_stack": 1,
+  "repair": "minecraft:oak_planks",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "wood_shears crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"minecraft:oak_planks\",count:1},{Slot:3b,id:\"minecraft:oak_planks\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:wood_shears",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "wood_shears shears a sheep (2)",
+      "level": 2,
+      "covers": [
+        "shears a sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:wood_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:wood_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..8,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "tf-sickle: wood_shears level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 59",
+        "attack speed 2.0",
+        "attack damage 0.0",
+        "enchantability 15",
+        "repaired with ore dictionary `plankWood`",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:wood_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:wood_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:wood_shears[minecraft:max_damage=59,minecraft:enchantable={value:15},minecraft:repairable={items:\"minecraft:oak_planks\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 2.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 0.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "wood_shears cuts leaves whole",
+      "level": 1,
+      "covers": [
+        "cuts leaves whole"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:wood_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:wood_shears"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:oak_leaves[persistent=true]"
+            ]
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_leaves",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "wood_shears repaired with its material",
+      "level": 1,
+      "covers": [
+        "repaired with its material"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:wood_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:wood_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:wood_shears[minecraft:repairable={items:\"minecraft:oak_planks\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "wood_shears is in the creative tab",
+      "level": 1,
+      "covers": [
+        "is in the creative tab"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:wood_shears",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:wood_shears",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_shears"
+      ],
+      "name": "wood_shears shears a sheep (1)",
+      "level": 1,
+      "covers": [
+        "shears a sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:wood_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:wood_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Color:0b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..5,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ],
+  "sprite": "thermalfoundation/textures/items/tool/wood/WoodShears.png"
+}

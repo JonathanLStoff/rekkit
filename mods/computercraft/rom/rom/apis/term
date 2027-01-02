@@ -1,0 +1,39 @@
+-- Every terminal call goes to the current redirect target, so a program can
+-- send its output to another object (a window, a monitor) and back again.
+
+local api = getfenv(1)
+local native = term.native or term
+local targets = { native }
+
+for name, value in pairs(native) do
+    if type(value) == "function" then
+        api[name] = function(...)
+            local target = targets[#targets]
+            return target[name](...)
+        end
+    end
+end
+api.native = native
+
+function redirect(target)
+    if type(target) ~= "table" then
+        error("Invalid redirect object", 2)
+    end
+    for name, value in pairs(native) do
+        if type(value) == "function" and target[name] == nil then
+            target[name] = function()
+                restore()
+                error("Redirect object is missing method " .. name .. ". Restoring.", 2)
+            end
+        end
+    end
+    local previous = targets[#targets]
+    table.insert(targets, target)
+    return previous
+end
+
+function restore()
+    if #targets > 1 then
+        table.remove(targets)
+    end
+end

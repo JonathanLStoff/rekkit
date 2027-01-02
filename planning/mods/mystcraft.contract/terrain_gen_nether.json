@@ -1,0 +1,120 @@
+{
+  "id": "terrain_gen_nether",
+  "name": "terrain gen nether",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "terrain_gen_nether: netherrack below, bedrock layer",
+      "level": 4,
+      "for": [
+        "terrain_gen_nether"
+      ],
+      "covers": [
+        "bedrock on the bottom layers",
+        "netherrack fills the ground",
+        "lava sea up to sea level 32 when the lava block symbol is in the age"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"block_lava\",\"terrain_gen_nether\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "forceload add -32 -32 31 31"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded -32 0 -32"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded 31 0 31"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 0 -16 15 4 15 minecraft:gold_block replace minecraft:bedrock"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 5 -16 15 10 15 minecraft:gold_block replace minecraft:netherrack"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 0 -16 15 31 15 minecraft:gold_block replace minecraft:lava"
+          ],
+          "expect": "filled [1-9][0-9]* block"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "the lava check needs the block_lava symbol: without it the nether sea is air"
+    }
+  ]
+}

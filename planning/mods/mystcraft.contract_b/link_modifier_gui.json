@@ -1,0 +1,86 @@
+{
+  "id": "link_modifier_gui",
+  "name": "Link Modifier (screen and link options)",
+  "block": "mystcraft:linkmodder",
+  "version": "0.10.1.00",
+  "gui": {
+    "size": [176, 166],
+    "title": "Link Modifier",
+    "slots": [[80, 35]],
+    "slot_order": "one filtered book slot (only books go in)",
+    "player_inventory": {"origin": [8, 84], "rows": 3, "cols": 9, "hotbar_y": 142}
+  },
+  "gauges": [],
+  "custom_data": {
+    "link_options": "booleans stored by option name on the modifier",
+    "dimension_uid": "the target dimension UID as text"
+  },
+  "attributes": [
+    "L3: a book placed in the book slot is held by the modifier and the link options show on screen",
+    "L3: toggling a link option changes it on the modifier and stays set",
+    "L3: the dimension UID typed in the text box is stored on the modifier",
+    "L5: the book and link options are kept when the chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "link modifier: a book placed in the book slot is held",
+      "level": 3,
+      "for": ["linkmodder", "link_modifier_gui"],
+      "covers": ["a book placed in the book slot is held by the modifier and the link options show on screen"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook 1"},
+        {"setblock": [0, 0, 0, "mystcraft:linkmodder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:linkbook", 1]},
+        {"wait": 5},
+        {"expect_slot": [300, "mystcraft:linkbook", "==1"]}
+      ]
+    },
+    {
+      "name": "link modifier: a non-book item is refused by the book slot",
+      "level": 3,
+      "for": ["linkmodder", "link_modifier_gui"],
+      "covers": ["a book placed in the book slot is held by the modifier and the link options show on screen"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s minecraft:stone 1"},
+        {"setblock": [0, 0, 0, "mystcraft:linkmodder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "minecraft:stone", 1]},
+        {"wait": 5},
+        {"expect_slot": [300, "minecraft:stone", "==0"]}
+      ]
+    },
+    {
+      "name": "link modifier: a link option toggled on the screen stays set",
+      "level": 3,
+      "for": ["linkmodder", "link_modifier_gui"],
+      "covers": ["toggling a link option changes it on the modifier and stays set"],
+      "steps": [
+        {"setblock": [0, 0, 0, "mystcraft:linkmodder"]},
+        {"interact": [0, 0, 0]},
+        {"click_slot": 300},
+        {"wait": 5},
+        {"expect_data": [0, 0, 0, "LinkOptions"]}
+      ]
+    },
+    {
+      "name": "link modifier: a book in the slot survives a chunk reload",
+      "level": 5,
+      "for": ["linkmodder", "link_modifier_gui"],
+      "covers": ["the book and link options are kept when the chunk reloads"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:linkbook 1"},
+        {"setblock": [0, 0, 0, "mystcraft:linkmodder"]},
+        {"interact": [0, 0, 0]},
+        {"insert": [0, 0, 0, "mystcraft:linkbook", 1]},
+        {"wait": 5},
+        {"reload_chunk": true},
+        {"interact": [0, 0, 0]},
+        {"expect_slot": [300, "mystcraft:linkbook", "==1"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+function slowWrite(text, rate)
+    rate = rate or 20
+    if rate < 0 then
+        error("rate must be positive", 2)
+    end
+    local delay = 1 / rate
+    local startX, startY = term.getCursorPos()
+    text = tostring(text)
+    for i = 1, #text do
+        term.setCursorPos(startX, startY)
+        sleep(delay)
+        write(text:sub(1, i))
+    end
+end
+
+function slowPrint(text, rate)
+    slowWrite(text, rate)
+    print()
+end
+
+function formatTime(time, twentyFourHour)
+    local hour = math.floor(time)
+    local minute = math.floor((time - hour) * 60)
+    if twentyFourHour then
+        return string.format("%d:%02d", hour, minute)
+    end
+    local suffix = "AM"
+    if time >= 12 then
+        suffix = "PM"
+    end
+    if time >= 13 then
+        hour = hour - 12
+    end
+    return string.format("%d:%02d %s", hour, minute, suffix)
+end
+
+-- Prints, pausing at the bottom of the screen once freeLines scrolls are used up.
+function pagedPrint(text, freeLines)
+    freeLines = freeLines or 0
+    local nativeScroll = term.scroll
+    local function pagedScroll(n)
+        for _ = 1, n do
+            -- The line that scrolls in is still empty: the prompt covers no text.
+            nativeScroll(1)
+            if freeLines > 0 then
+                freeLines = freeLines - 1
+            else
+                local _, height = term.getSize()
+                term.setCursorPos(1, height)
+                term.write("Press any key to continue")
+                os.pullEvent("key")
+                term.clearLine()
+                term.setCursorPos(1, height)
+            end
+        end
+    end
+
+    term.scroll = pagedScroll
+    local ok, count = pcall(function()
+        if text ~= nil then
+            return print(text)
+        end
+        return print()
+    end)
+    term.scroll = nativeScroll
+    if not ok then
+        error(count, 0)
+    end
+    return count
+end
+
+local function tabulateCommon(paged, ...)
+    local width, height = term.getSize()
+    local args = { ... }
+
+    local colWidth = width / 8
+    for _, arg in ipairs(args) do
+        if type(arg) == "table" then
+            for _, item in ipairs(arg) do
+                colWidth = math.max(#tostring(item) + 1, colWidth)
+            end
+        end
+    end
+    local cols = math.max(1, math.floor(width / colWidth))
+    local colStep = width / cols
+
+    local lines = 0
+    local function endRow()
+        lines = lines + 1
+        if paged and lines >= height - 3 then
+            pagedPrint()
+            lines = 0
+        else
+            print()
+        end
+    end
+
+    for _, arg in ipairs(args) do
+        if type(arg) == "number" then
+            term.setTextColour(arg)
+        elseif type(arg) == "table" then
+            local col = 1
+            for _, item in ipairs(arg) do
+                local _, y = term.getCursorPos()
+                term.setCursorPos(math.floor(1 + (col - 1) * colStep), y)
+                term.write(tostring(item))
+                col = col + 1
+                if col > cols then
+                    endRow()
+                    col = 1
+                end
+            end
+            if col ~= 1 then
+                endRow()
+            end
+        end
+    end
+end
+
+function tabulate(...)
+    tabulateCommon(false, ...)
+end
+
+function pagedTabulate(...)
+    tabulateCommon(true, ...)
+end
+
+local function serializeValue(value, seen)
+    local valueType = type(value)
+    if valueType == "table" then
+        if seen[value] then
+            error("Cannot serialize table with recursive entries", 0)
+        end
+        seen[value] = true
+        local parts = {}
+        for k, v in pairs(value) do
+            parts[#parts + 1] = "[" .. serializeValue(k, seen) .. "]=" .. serializeValue(v, seen) .. ","
+        end
+        seen[value] = nil
+        return "{" .. table.concat(parts) .. "}"
+    elseif valueType == "string" then
+        return string.format("%q", value)
+    elseif valueType == "number" or valueType == "boolean" or valueType == "nil" then
+        return tostring(value)
+    end
+    error("Cannot serialize type " .. valueType, 0)
+end
+
+function serialize(value)
+    return serializeValue(value, {})
+end
+
+function unserialize(text)
+    local fn = loadstring("return " .. text)
+    if not fn then
+        return text
+    end
+    setfenv(fn, {})
+    return fn()
+end
+
+function urlEncode(text)
+    if text == nil then
+        return nil
+    end
+    text = string.gsub(text, "\n", "\r\n")
+    text = string.gsub(text, "([^%w ])", function(c)
+        return string.format("%%%02X", string.byte(c))
+    end)
+    return (string.gsub(text, " ", "+"))
+end

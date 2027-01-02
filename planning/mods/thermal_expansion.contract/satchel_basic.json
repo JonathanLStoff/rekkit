@@ -1,0 +1,244 @@
+{
+  "id": "satchel_basic",
+  "name": "Basic Satchel",
+  "java": "ItemSatchel meta 1",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/satchel/SatchelBasic.png",
+  "scenarios": [
+    {
+      "for": [
+        "satchel_basic"
+      ],
+      "name": "hand craft: satchel_basic, crafted from tin ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from tin ingots, cloth blocks and string"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"minecraft:string\",count:1},{Slot:3b,id:\"thermal_expansion:tin_ingot\",count:1},{Slot:4b,id:\"minecraft:white_wool\",count:1},{Slot:5b,id:\"thermal_expansion:tin_ingot\",count:1},{Slot:6b,id:\"minecraft:string\",count:1},{Slot:8b,id:\"minecraft:string\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:satchel_basic",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_basic"
+      ],
+      "name": "satchel_basic opens its inventory with its saved contents (2)",
+      "level": 2,
+      "covers": [
+        "right-click opens its inventory; an unsecured satchel opens for anyone"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]"
+        },
+        {
+          "use": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:coal",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_basic"
+      ],
+      "name": "satchel_basic refuses another player (2)",
+      "level": 2,
+      "covers": [
+        "can be secured to its owner; a secured satchel refuses other players"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\",owner:\"1\",owner_name:\"Bob\"}]"
+        },
+        {
+          "use": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\",owner:\"1\",owner_name:\"Bob\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "belongs to Bob"
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "^(?!.*minecraft:coal)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_basic"
+      ],
+      "name": "satchel_basic is secured and opens for its owner (2)",
+      "level": 2,
+      "covers": [
+        "can be secured to its owner; a secured satchel refuses other players"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "secured to you"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "owner_name"
+        },
+        {
+          "use": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:coal",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_basic"
+      ],
+      "name": "satchel_basic glints and cannot be repaired (2)",
+      "level": 2,
+      "covers": [
+        "no repair; shows the enchanted glint"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:satchel_basic"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_expansion:satchel_basic[minecraft:enchantment_glint_override=true,!minecraft:max_damage]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "satchel_basic"
+      ],
+      "name": "satchel_basic holds more with holding (2)",
+      "level": 2,
+      "covers": [
+        "inventory grows with the holding enchantment"
+      ],
+      "steps": [
+        {
+          "hold": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[null,null,null,null,null,null,null,null,null,{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"},enchantments={\"thermal_expansion:holding\":1}]"
+        },
+        {
+          "use": "thermal_expansion:satchel_basic[custom_data={\"thermal_expansion:satchel\":\"[null,null,null,null,null,null,null,null,null,{\\\"item\\\":\\\"minecraft:coal\\\",\\\"count\\\":1,\\\"damage\\\":0}]\"},enchantments={\"thermal_expansion:holding\":1}]",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "expect_slot": [
+            309,
+            "minecraft:coal",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

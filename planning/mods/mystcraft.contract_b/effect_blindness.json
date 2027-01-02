@@ -1,0 +1,45 @@
+{
+  "id": "effect_blindness",
+  "name": "Blindness (instability effect)",
+  "java": "EffectBlindness (ProviderBlindness)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: at instability 375 or more, blindness is picked and a random living entity in an unstable age's loaded chunk gets blindness for 200 ticks",
+    "L3: the blindness it applies is level I (amplifier 0), with no sky test"
+  ],
+  "custom_data": {
+    "provider": "blindness: stabilization 250, minimum instability 375, max level 1, weight 1",
+    "setup": "age instability enabled, score pushed to 375 or more; a chunk tick picks a random entity from a random section"
+  },
+  "scenarios": [
+    {
+      "name": "blindness: a player in an unstable age is blinded at level I within a few chunk ticks",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "at instability 375 or more, blindness is picked and a random living entity in an unstable age's loaded chunk gets blindness for 200 ticks"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "effect clear @s"},
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "400"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_effect": {"entity": "@s", "effect": "minecraft:blindness", "amplifier": 0, "duration_max": 200}}
+      ]
+    },
+    {
+      "name": "blindness: the applied blindness is level I, not stronger",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "the blindness it applies is level I (amplifier 0), with no sky test"
+      ],
+      "steps": [
+        {"command": "effect clear @s"},
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "400"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_effect": {"entity": "@s", "effect": "minecraft:blindness", "amplifier": 0}}
+      ]
+    }
+  ]
+}

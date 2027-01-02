@@ -1,0 +1,1021 @@
+{
+  "id": "tool_station",
+  "name": "Tool Station",
+  "type": "block",
+  "java": "ToolStationLogic (output slot 0, base tool slot 1, part slots 2 and 3)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/toolstation_side.png"
+  },
+  "gui": "tool_station",
+  "energy": null,
+  "hardness": null,
+  "sound": "wood",
+  "attributes": [
+    "L1: places as a tool station with a result slot, a base tool slot and two part slots",
+    "L4: a stone pickaxe head, a wood rod and a binding build a pickaxe with 131 durability",
+    "L4: redstone applied to a tool adds the redstone modifier to its result",
+    "L3: a hammer is not built at the tool station"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:tool_station: places as a tool station",
+      "level": 1,
+      "covers": [
+        "places as a tool station with a result slot, a base tool slot and two part slots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_station[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:tool_station\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:tool_station: a stone pickaxe head, a wood rod and a binding build a pickaxe with 131 durability",
+      "level": 4,
+      "covers": [
+        "a stone pickaxe head, a wood rod and a binding build a pickaxe with 131 durability"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:2b,id:\"tconstruct:pickaxe_head\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"stone\"}}},{Slot:3b,id:\"tconstruct:rod\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"wood\"}}},{Slot:4b,id:\"tconstruct:binding\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"slime\"}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "TotalDurability\\W+131\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_station: redstone applied to a pickaxe adds the redstone modifier",
+      "level": 4,
+      "covers": [
+        "redstone applied to a tool adds the redstone modifier to its result"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:pickaxe\",count:1,components:{\"minecraft:tool\":{rules:[{blocks:'#minecraft:incorrect_for_iron_tool',speed:1.0f,correct_for_drops:0b},{blocks:'#minecraft:mineable/pickaxe',speed:6.0f,correct_for_drops:1b}],default_mining_speed:1.0f},\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[],\"free_modifiers\":3,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"minecraft:redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:redstone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "mod",
+            "regex": "modifiers\\W+\\[\\[\\W+(redstone)"
+          }
+        },
+        {
+          "expect_value": "$mod == redstone"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_station: a hammer is refused, the result slot stays empty",
+      "level": 3,
+      "covers": [
+        "a hammer is not built at the tool station"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:2b,id:\"tconstruct:hammer_head\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"stone\"}}},{Slot:3b,id:\"tconstruct:rod\",count:1,components:{\"minecraft:custom_data\":{tconstruct_material:\"wood\"}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:hammer",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_station: keeps its contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:0b,id:\"tconstruct:pickaxe\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:tool_station: a pickaxe at the luck maximum breaks eight coal ore with fortune and drops at least one coal per block",
+      "level": 4,
+      "covers": [
+        "lapis at its maximum with stored level 3 adds fortune III to a tool, so a coal ore dig can drop 2 to 4 coal"
+      ],
+      "for": [
+        "tconstruct:pickaxe"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:pickaxe[minecraft:tool={rules:[{blocks:'#minecraft:incorrect_for_iron_tool',speed:1.0f,correct_for_drops:0b},{blocks:'#minecraft:mineable/pickaxe',speed:6.0f,correct_for_drops:1b}],default_mining_speed:1.0f},minecraft:custom_data={tconstruct_tool:'{\"kind\":\"pickaxe\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[[\"luck\",450]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "hold": "tconstruct:pickaxe"
+        },
+        {
+          "look": [
+            0,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:coal_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:coal",
+            ">=8"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "fortune III drops 1 coal in 2 of 5 digs (2 to 4 in the rest), so the check fails only if all 8 digs drop 1: 0.4^8, about 7 in 10000 runs; a rerun clears it"
+    },
+    {
+      "name": "tconstruct:tool_station: a shovel at the luck counter maximum with no stored level records a level on its first dig",
+      "level": 4,
+      "covers": [
+        "a tool saved before the luck level field existed gets its level from the counter on the next dig"
+      ],
+      "for": [
+        "tconstruct:shovel"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:shovel[minecraft:tool={rules:[{blocks:'#minecraft:incorrect_for_iron_tool',speed:1.0f,correct_for_drops:0b},{blocks:'#minecraft:mineable/shovel',speed:6.0f,correct_for_drops:1b}],default_mining_speed:1.0f},minecraft:custom_data={tconstruct_tool:'{\"kind\":\"shovel\",\"materials\":[\"iron\",\"wood\"],\"modifiers\":[[\"luck\",450]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "hold": "tconstruct:shovel"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:enchantments\".levels.\"minecraft:fortune\""
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f == 3"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "the counter is at its maximum, so the level roll is certain (chance 1 in 1); the random part is only the 1 in 50 counter growth, which this check does not need"
+    },
+    {
+      "name": "tconstruct:tool_station: a smite broadsword hits an undead mob harder than a plain one",
+      "level": 4,
+      "covers": [
+        "smite adds damage to undead mobs, with a random term"
+      ],
+      "for": [
+        "tconstruct:broadsword"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"smite_a\"],attributes:[{id:\"minecraft:max_health\",base:60.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:broadsword[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"broadsword\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[[\"smite\",36]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "hold": "tconstruct:broadsword"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=smite_a,limit=1]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "kill @e[tag=smite_a]"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"plain_b\"],attributes:[{id:\"minecraft:max_health\",base:60.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:broadsword[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"broadsword\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "hold": "tconstruct:broadsword"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=plain_b,limit=1]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b - $a >= 3"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "the same broadsword (three parts) is used for each mob and both hits wait 20 ticks for a full charge; the modifier's random term makes the gap at least 3 but not exact"
+    },
+    {
+      "name": "tconstruct:tool_station: an anti-spider broadsword hits a spider harder than a plain one",
+      "level": 4,
+      "covers": [
+        "anti-spider adds damage to spiders, with a random term"
+      ],
+      "for": [
+        "tconstruct:broadsword"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:spider",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"spider_a\"],attributes:[{id:\"minecraft:max_health\",base:60.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:broadsword[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"broadsword\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[[\"anti_spider\",4]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "hold": "tconstruct:broadsword"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:spider"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=spider_a,limit=1]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "command": "kill @e[tag=spider_a]"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "summon": "minecraft:spider",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"spider_b\"],attributes:[{id:\"minecraft:max_health\",base:60.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s hotbar.0 with tconstruct:broadsword[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"broadsword\",\"materials\":[\"iron\",\"wood\",\"wood\"],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+          ]
+        },
+        {
+          "hold": "tconstruct:broadsword"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:spider"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=spider_b,limit=1]",
+            "path": "Health"
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b - $a >= 3"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "the same broadsword (three parts) is used for each mob and both hits wait 20 ticks for a full charge; the modifier's random term makes the gap at least 3 but not exact"
+    },
+    {
+      "name": "tconstruct:tool_station: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:0b,id:\"tconstruct:pickaxe\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:tool_station",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:pickaxe",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

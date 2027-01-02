@@ -1,0 +1,125 @@
+{
+  "blocks": [],
+  "items": [
+    {
+      "id": "hangglider",
+      "name": "Hang Glider",
+      "original": "hangglider",
+      "java": "ItemHangGlider",
+      "group": "glider",
+      "attributes": [
+        "L1: registered as hangglider, creative tab tabOpenBlocks, no durability, no tool class; max stack size not set in the Java (item class default, not checked)",
+        "L2: recipe (Config.java 650): shaped, 1 hangglider from `openblocks:gliderwing`, `c:rods/wooden`, `openblocks:gliderwing` in one row (pattern 'wsw')",
+        "L3: right click on the server toggles the glider: spawns one for the player when none is out, removes it when one is; the stack is never used up",
+        "L3: while a glider of the holder is out, the item is not drawn in the hand (hand_item)",
+        "L3: the glider is valid only while this item is the held item (main hand) and the player is in the same dimension",
+        "L5: no save: the glider is not written to the world, a reload leaves none out"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "hang_glider",
+      "name": "Hang Glider",
+      "original": "Hang Glider",
+      "java": "EntityHangGlider",
+      "group": "glider",
+      "attributes": [
+        "L1: registered entity 'Hang Glider', id 701, tracking range 64, update frequency 1, velocity updates sent (OpenBlocks.java 343)",
+        "L3: follows its player every tick: server places it at the player's position plus 1.2 blocks up and copies the player's body yaw and pitch; the owner's client copies the position without the 1.2 each drawn frame",
+        "L3: deployed (flying) when the player is off the ground, not in water and not sleeping; the deployed flag reaches every client (synced flag, default 1 before the first tick)",
+        "L3: removed when invalid (not held, other dimension, player dead, toggled off by the item, or entity dead); the player's record is cleared on removal",
+        "L3: no collision and not pickable: the Java sets neither (engine general-entity default off, not checked against 1.7.10)",
+        "L4: the flight (feature glider_flight) moves the player: vertical and forward numbers on the owner's client and the server copy",
+        "L5: not saved (the save check returns false, the NBT methods are empty): gone after a reload"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "glider_flight",
+      "name": "Glider flight",
+      "java": "EntityHangGlider#func_70071_h_",
+      "group": "glider",
+      "attributes": [
+        "L3: deployed and falling faster than the glider's last target: vertical speed set to the target, the target applied on both sides (owner client moves the player, server mirrors it)",
+        "L3: normal target: max(-0.052 + noise*coef, -0.32) blocks a tick; sneaking: max(-0.176 + noise*coef, -0.32); coef 0.4 when noise >= 0, else 0.32",
+        "L3: forward push added to the player's horizontal motion each such tick: 0.03 blocks a tick normal, 0.1 sneaking, along the head yaw plus 90 degrees (cos and sin)",
+        "L3: the player's fall distance is set to 0 on each such tick (no fall damage while gliding)",
+        "L3: the gate is the player's own vertical motion below the glider's last target (lastMotionY starts at 0), not a timer",
+        "L4: runs in the player's movement on the owner's client alone (not a packet); the server moves the glider after its player and clears the fall distance",
+        "L4: horizontal motion is not capped in the Java: the air drag alone holds it at about 0.3 blocks a tick, 1.0 sneaking; the port adds no cap"
+      ]
+    },
+    {
+      "id": "thermal_lift",
+      "name": "Thermal lift",
+      "java": "EntityHangGlider#getNoise",
+      "group": "glider",
+      "attributes": [
+        "L2: the setting hanggliderEnableThermal (category hangglider, key enableThermal, default true, on-line modifiable): off makes the noise 0 every tick, so the flight numbers are the no-lift ones",
+        "L3: noise = 2-octave perlin sampled at (posX/20, posZ/20) divided by 4 (perlin algorithm not checked: vanilla 1.7.10 class, not in the jar)",
+        "L3: strong when the divided value is above 0.7: the height top grows by 100 (bonus)",
+        "L3: height envelope: multiply by min(max(y - 70, 0)/40, 1), then by min(max(136 + bonus - y, 0)/(26 + bonus/4), 1): zero below 70, full at 110, zero from 136 (strong: full to 185, zero from 236)",
+        "L3: day envelope on worldTime = time % 24000: multiply by min(t/1000, 1) and min(max(12000 - t, 0)/1000, 1): zero at 0, full 1000 to 11000, zero from 12000",
+        "L3: overworld only (player dimension 0); in any other dimension the noise is 0",
+        "L3: rain (not strong): noise is -0.5 where the biome rains, 0 elsewhere (replaces the value)",
+        "L4: the noise is read on the owner's client alone, by the flight and the variometer"
+      ]
+    },
+    {
+      "id": "variometer_sound",
+      "name": "Variometer sound",
+      "java": "Vario, BeepGenerator, EntityHangGlider#updateVario",
+      "group": "glider",
+      "attributes": [
+        "L1: client only: one Vario singleton, one controller per local glider (acquired when the spawn data names the local player)",
+        "L3: starts disabled; the switch key toggles it; disabled means silent, and the watchdog thread stops it within about 0.55 s",
+        "L3: every fifth flying tick the average vertical speed is sent: the five-tick sum is divided by 4.0 (kept from the Java)",
+        "L3: sink (average <= 0): clamped at -0.32, tone 300 Hz at -0.32 up to 600 Hz at 0, beep rate 0 (continuous tone)",
+        "L3: lift (average > 0): clamped at 0.4, tone 600 Hz at 0 up to 2000 Hz at 0.4, beep rate 4 to 24 (the gate is rate/2 per second, half on and half off)",
+        "L3: output 44100 Hz, 16-bit signed mono big-endian; each 5512-sample buffer (0.125 s), tone gliding at most 50 Hz per buffer, phase kept across buffers",
+        "L3: amplitude max(volume * master sound, 2): volume varioVolume << 8 from the start (varioVolume starts at 8, so 2048; steps 2, range 2 to 20); master 0 is silent",
+        "L3: no beeping thread when the audio line cannot open: a warning only, no crash"
+      ]
+    },
+    {
+      "id": "variometer_keys",
+      "name": "Variometer keys",
+      "java": "KeyInputHandler#setup, KeyInputHandler#onKeyInput",
+      "group": "glider",
+      "attributes": [
+        "L1: three key mappings, registered at client start only when hanggliderEnableThermal is on: openblocks.keybind.vario_switch (code 47), vario_vol_up (code 0, unbound), vario_vol_down (code 0, unbound), category openblocks.keybind.category",
+        "L3: switch key: each press (edge, not held) toggles the variometer on or off",
+        "L3: volume up: +2 on press, to 20 at most; volume down: -2, to 2 at least; each sets the beeper volume at once",
+        "L4: the keys do nothing to the glider itself; the sound follows them while a glider is out"
+      ]
+    },
+    {
+      "id": "glider_pose",
+      "name": "Glider pose",
+      "java": "GliderPlayerRenderHandler#onPlayerBodyRender",
+      "group": "glider",
+      "attributes": [
+        "L3: while a player's glider is deployed, that player's body is drawn tilted 75 degrees about the x axis (glRotatef 75 with axis -1,0,0), for every player, the local one included",
+        "L3: the same draw zeroes three player body fields (field_70754_ba, field_70722_aY, field_70721_aZ; names not in names.md: not checked)",
+        "L2: client only: nothing on the server; the event is PlayerBodyRenderEvent (OpenMods, fired by the body draw)"
+      ]
+    },
+    {
+      "id": "hang_glider_render",
+      "name": "Hang glider render",
+      "java": "EntityHangGliderRenderer#func_76986_a, ItemRendererHangGlider#renderItem",
+      "group": "glider",
+      "attributes": [
+        "L2: a double-sided quad in the horizontal plane, half-size 2.4 (4.8 blocks square), white, texture openblocks:textures/models/hangglider.png, UV (1,1),(0,1),(0,0),(1,0)",
+        "L3: yaw = interpolated body yaw of the glider (previous to current by the partial tick, wrapped at 180), drawn as rotate 180 - yaw about y",
+        "L3: offsets for the owner in first person when deployed (0, 0.2, 0); owner in third person deployed (0, -0.8, -1.0); owner not deployed (0, -0.2, 0.3); others not deployed (0, 0.2, 0.3); others deployed (0, -0.5, -1.0)",
+        "L3: not deployed: rotate 90 about x and scale x and z by 0.4 (folded on the back)",
+        "L3: the owner in first person sees the quad only while deployed",
+        "L3: hand: the hang glider item icon is drawn in equipped hands only while no glider is out for the holder (translate 0, -0.3, 0; scale 1.5; rotate 50 about y and 335 about z; translate -0.9375, -0.0625, 0; thickness 0.0625)"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

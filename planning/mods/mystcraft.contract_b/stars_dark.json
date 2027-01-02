@@ -1,0 +1,47 @@
+{
+  "id": "stars_dark",
+  "name": "stars dark",
+  "java": "symbol_StarsDark, SymbolData",
+  "scenarios": [
+    {
+      "name": "stars dark: at night looking up, the age shows no star field where the stars normal age does",
+      "level": 3,
+      "covers": [
+        "the age shows no stars"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"stars_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"look": [0, -45]},
+        {"wait": 40},
+        {"expect_photo": {"name": "stars_night"}},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"stars_dark\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 18000"},
+        {"look": [0, -45]},
+        {"wait": 40},
+        {"expect_photo": {"name": "dark_night", "diff_from": "stars_night", "min_changed": 50}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the star field is missing against the stars normal age at the same spot and time; the photo does not prove the sky is fully dark. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "the age draws no stars at all": "the absence is seen only in the photo, no command reports the star count"
+  }
+}

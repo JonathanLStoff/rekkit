@@ -1,0 +1,195 @@
+{
+  "type": "item",
+  "id": "minotaur_axe",
+  "durability": 1561,
+  "sprite": "twilightforest/items.png#160",
+  "max_stack": 1,
+  "scenarios": [
+    {
+      "name": "minotaur_axe has durability 1561",
+      "level": 2,
+      "covers": [
+        "durability 1561"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:minotaur_axe",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:minotaur_axe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:minotaur_axe"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 1561"
+        }
+      ]
+    },
+    {
+      "name": "minotaur_axe uses diamond-tier durability",
+      "level": 2,
+      "covers": [
+        "diamond-tier numbers (open)"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1b: minotaur_axe uses the diamond tier uses, 1561 (durability only is checked here).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:minotaur_axe",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:minotaur_axe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:minotaur_axe[minecraft:max_damage=1561]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "minotaur axe hits 6 more than a bare hand",
+      "level": 2,
+      "covers": [
+        "attack 7"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1b: minotaur axe attack 7 total, bare hand 1; difference 6.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "attack": "minecraft:zombie",
+          "save": "bare"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:minotaur_axe",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:minotaur_axe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,attributes:[{id:\"minecraft:armor\",base:0d}]}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "attack": "minecraft:zombie",
+          "save": "axe"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_value": "$axe - $bare == 6"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+-- The shell: start-up, the prompt loop, and the `shell` object that programs get.
+
+local shell = {}
+local currentDir = ""
+local searchPath = ".:/rom/programs"
+local aliasTable = {}
+local runningStack = {}
+local history = {}
+local exiting = false
+
+local function setPromptColour()
+    if term.isColour() then
+        term.setTextColour(colours.yellow)
+    else
+        term.setTextColour(colours.white)
+    end
+end
+
+local function isAbsolute(path)
+    local first = string.sub(path, 1, 1)
+    return first == "/" or first == "\\"
+end
+
+local function resolve(path)
+    if isAbsolute(path) then
+        return path
+    end
+    return fs.combine(currentDir, path)
+end
+
+local function splitWords(line)
+    local words = {}
+    for word in string.gmatch(line, "[^ \t]+") do
+        table.insert(words, word)
+    end
+    return words
+end
+
+local function resolveProgram(command)
+    command = aliasTable[command] or command
+    if isAbsolute(command) then
+        if fs.exists(command) and not fs.isDir(command) then
+            return command
+        end
+        return nil
+    end
+    for entry in string.gmatch(searchPath, "[^:]+") do
+        local path = fs.combine(resolve(entry), command)
+        if fs.exists(path) and not fs.isDir(path) then
+            return path
+        end
+    end
+    return nil
+end
+
+local function runWords(words)
+    local path = resolveProgram(words[1])
+    if not path then
+        printError("No such program")
+        return false
+    end
+    local args = {}
+    for i = 2, #words do
+        table.insert(args, words[i])
+    end
+    table.insert(runningStack, path)
+    local ok = os.run({ shell = shell }, path, unpack(args))
+    table.remove(runningStack)
+    return ok
+end
+
+function shell.run(...)
+    local words = splitWords(table.concat({ ... }, " "))
+    if #words == 0 then
+        return false
+    end
+    return runWords(words)
+end
+
+function shell.exit()
+    exiting = true
+end
+
+function shell.dir()
+    return currentDir
+end
+
+function shell.setDir(dir)
+    currentDir = dir
+end
+
+function shell.path()
+    return searchPath
+end
+
+function shell.setPath(path)
+    searchPath = path
+end
+
+function shell.resolve(path)
+    return resolve(path)
+end
+
+function shell.resolveProgram(command)
+    return resolveProgram(command)
+end
+
+function shell.programs(showHidden)
+    local seen, list = {}, {}
+    for entry in string.gmatch(searchPath, "[^:]+") do
+        local dir = resolve(entry)
+        if fs.isDir(dir) then
+            for _, name in ipairs(fs.list(dir)) do
+                local hidden = string.sub(name, 1, 1) == "."
+                local file = fs.combine(dir, name)
+                if (showHidden or not hidden) and not seen[name] and not fs.isDir(file) then
+                    seen[name] = true
+                    table.insert(list, name)
+                end
+            end
+        end
+    end
+    table.sort(list)
+    return list
+end
+
+function shell.getRunningProgram()
+    return runningStack[#runningStack]
+end
+
+function shell.setAlias(name, program)
+    aliasTable[name] = program
+end
+
+function shell.clearAlias(name)
+    aliasTable[name] = nil
+end
+
+function shell.aliases()
+    local copy = {}
+    for name, program in pairs(aliasTable) do
+        copy[name] = program
+    end
+    return copy
+end
+
+-- Start-up, in the order the computer runs it.
+term.setBackgroundColour(colours.black)
+setPromptColour()
+print(os.version())
+term.setTextColour(colours.white)
+
+if resolveProgram("/rom/startup") then
+    runWords({ "/rom/startup" })
+end
+
+-- A disk's startup overrides the root one, as the first disk found does.
+local startupPath = nil
+if resolveProgram("/startup") then
+    startupPath = "/startup"
+end
+for _, side in ipairs(rs.getSides()) do
+    if disk.isPresent(side) and disk.hasData(side) then
+        local mount = disk.getMountPath(side)
+        if mount and fs.exists(fs.combine(mount, "startup")) then
+            startupPath = "/" .. fs.combine(mount, "startup")
+            break
+        end
+    end
+end
+if startupPath then
+    runWords({ startupPath })
+end
+
+local startArgs = { ... }
+if #startArgs > 0 then
+    runWords(startArgs)
+end
+
+while not exiting do
+    setPromptColour()
+    write(currentDir .. "> ")
+    term.setTextColour(colours.white)
+    local line = read(nil, history)
+    table.insert(history, line)
+    local words = splitWords(line)
+    if #words > 0 then
+        runWords(words)
+    end
+end
+
+if resolveProgram("shutdown") then
+    runWords({ "shutdown" })
+end
+os.shutdown()

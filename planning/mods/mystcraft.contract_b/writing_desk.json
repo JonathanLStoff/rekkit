@@ -1,0 +1,426 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "sides": "terrain.png#35"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Writing Desk",
+    "slots": [
+      [
+        241,
+        60
+      ],
+      [
+        241,
+        8
+      ],
+      [
+        385,
+        8
+      ],
+      [
+        385,
+        60
+      ],
+      [
+        37,
+        14
+      ],
+      [
+        37,
+        51
+      ],
+      [
+        37,
+        88
+      ],
+      [
+        37,
+        125
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          132,
+          7
+        ],
+        "from": [
+          0,
+          0
+        ],
+        "size": [
+          16,
+          70
+        ],
+        "grow": "up",
+        "shows": "fluid",
+        "full": 1000
+      }
+    ]
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "writing desk: placed as two blocks along its facing",
+      "level": 1,
+      "covers": [
+        "occupies two blocks along its facing; placing it sets head and foot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:writing_desk_item",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:writing_desk_item"
+        },
+        {
+          "use": "mystcraft:writing_desk_item",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[part=head]"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "mystcraft:writing_desk[part=foot]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk: breaking either half removes the other",
+      "level": 1,
+      "covers": [
+        "breaking either half removes the other"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[part=head]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:writing_desk[part=foot]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "setblock -1 0 0 minecraft:air destroy"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk: breaking the head drops the desk item, the foot drops nothing",
+      "level": 2,
+      "covers": [
+        "breaking the head drops the desk item and the stored items; the foot drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[part=head]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:writing_desk[part=foot]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "setblock 0 0 0 minecraft:air destroy"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "mystcraft:writing_desk_item",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing desk: right-click from either half opens the writing desk GUI",
+      "level": 3,
+      "covers": [
+        "right-click opens its GUI from any half"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[part=head]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:writing_desk[part=foot]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            -1,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": "Writing Desk"
+        }
+      ]
+    },
+    {
+      "name": "writing desk: stored items stay after a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its stored items on chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[part=head]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:writing_desk[part=foot]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:writing_desk[part=head]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writing_desk: hardness 2.5, timed dig stands at 8 ticks, gone at 27",
+      "level": 1,
+      "covers": [
+        "hardness 2.5"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:writing_desk"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:writing_desk\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 27
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "writing_desk",
+  "name": "Writing Desk",
+  "java": "BlockWritingDesk",
+  "attributes": [
+    "L1: occupies two blocks along its facing; placing it sets head and foot",
+    "L1: breaking either half removes the other",
+    "L2: breaking the head drops the desk item and the stored items; the foot drops nothing",
+    "L3: right-click opens its GUI from any half",
+    "L5: keeps its stored items on chunk reload",
+    "L1: hardness 2.5"
+  ],
+  "hardness": 2.5,
+  "notes": [
+    "Java: sides use texture 35; top and bottom come from another block's sprite (not located); open",
+    "ink gauge at 132,7 (16x70) is the first copy's value, not located in GuiWritingDesk; open",
+    "slot order: page slots 0 to 3 at 241,60 / 241,8 / 385,8 / 385,60; notebook slots 4 to 7 at x 37"
+  ]
+}

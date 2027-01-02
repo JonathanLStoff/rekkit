@@ -1,0 +1,1295 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/Capacitor.png#0",
+    "side": "chb/mods/mrfs/sprites/Capacitor.png#1",
+    "top": "chb/mods/mrfs/sprites/Capacitor.png#2",
+    "bottom": "chb/mods/mrfs/sprites/Capacitor.png#2"
+  },
+  "gui": {
+    "size": [
+      176,
+      207
+    ],
+    "title": "Force Energy Capacitor",
+    "texture": "chb/mods/mrfs/sprites/GuiCapacitor.png",
+    "slots": [
+      [
+        154,
+        47
+      ],
+      [
+        154,
+        67
+      ],
+      [
+        87,
+        76
+      ],
+      [
+        154,
+        88
+      ]
+    ],
+    "texts": [
+      {
+        "at": [
+          8,
+          8
+        ],
+        "text": "device name"
+      },
+      {
+        "at": [
+          8,
+          25
+        ],
+        "text": "Force Energy Capacitor"
+      },
+      {
+        "at": [
+          8,
+          43
+        ],
+        "text": "linked device:"
+      },
+      {
+        "at": [
+          8,
+          60
+        ],
+        "text": "transmit range:"
+      },
+      {
+        "at": [
+          8,
+          80
+        ],
+        "text": "Power Uplink:"
+      },
+      {
+        "at": [
+          8,
+          100
+        ],
+        "text": "FE:"
+      }
+    ],
+    "gauges": [
+      {
+        "at": [
+          8,
+          112
+        ],
+        "from": [
+          176,
+          0
+        ],
+        "size": [
+          79,
+          5
+        ],
+        "grow": "right",
+        "shows": "energy",
+        "full": 10000000
+      }
+    ]
+  },
+  "energy": {
+    "role": "storage",
+    "in": [
+      "all"
+    ],
+    "out": [
+      "all"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "capacitor: placed facing the player, wrench turns it for 1000 FE",
+      "level": 1,
+      "covers": [
+        "placed facing the player and inactive until its switch is on; a wrench turns it to any side for 1000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=up"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: an active capacitor still turns with the wrench",
+      "level": 3,
+      "covers": [
+        "placed facing the player and inactive until its switch is on; a wrench turns it to any side for 1000 FE"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=up"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: stores 10,000,000 FE and grows by 2,000,000 per capacity upgrade",
+      "level": 3,
+      "covers": [
+        "stores up to 10,000,000 FE, plus 2,000,000 per capacity upgrade (max 9 upgrades)",
+        "keeps stored FE, capacity, range, mode and link through reload_chunk"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"9999999\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:capacitor_capacity_upgrade 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:capacitor"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "capacity\\D+14000000"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: reaches a linked projector in range 8 and more with range upgrades",
+      "level": 3,
+      "covers": [
+        "reaches linked devices in range 8 blocks, plus 8 x (level + 1) per range upgrade"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "mrfs:projector"
+          ]
+        },
+        {
+          "give": "mrfs:power_link_card",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "range\\D+8\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:capacitor_range_upgrade 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "range\\D+16\\b"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "capacitor: mode 0 pushes its FE to a linked power item",
+      "level": 3,
+      "covers": [
+        "pushes, balances or fills its power item from storage in power link modes 0 to 2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"9500000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\",\"mrfs:mode\":\"0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:power_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "stored\\D+[1-9]\\d*"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "capacitor: mode 3 fills a force power crystal",
+      "level": 3,
+      "covers": [
+        "charges or drains a force power item in slot 2 in modes 3 and 4"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\",\"mrfs:mode\":\"3\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "give": "mrfs:force_power_crystal",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:force_power_crystal 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:stored"
+          ],
+          "save": "s0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "mrfs:force_power_crystal",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:stored"
+          ],
+          "save": "s1"
+        },
+        {
+          "expect_value": "$s0 - $s1 >= 1"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: gui shows stored FE, percent, link mode and linked projector",
+      "level": 3,
+      "covers": [
+        "GUI shows stored FE, storage percent, power link mode and linked projector"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"5000000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"FE\"|\"50\"|%"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: front face shows capacity, range and linked device rows",
+      "level": 3,
+      "covers": [
+        "front face shows 'capacity', 'range' and 'linked device' rows"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:capacitor"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "capacitor_front_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"5000000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "capacitor_front_rows",
+            "diff_from": "capacitor_front_empty",
+            "min_changed": 60,
+            "region": [
+              0.25,
+              0.2,
+              0.75,
+              0.8
+            ]
+          }
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: an unlinked capacitor opens for a stranger (no station link, so no owner check)",
+      "level": 3,
+      "covers": [
+        "converter, capacitor, extractor allowed when unlinked"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "FE"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: a stranger's wrench is refused until the linked station grants Edit MFFS Block",
+      "level": 3,
+      "covers": [
+        "refuses a non-owner unless the security station grants Edit MFFS Block"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mrfs:blank_card",
+          "count": 1
+        },
+        {
+          "give": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "give": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mrfs:security_station[active=true]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"1\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"1\",mffs_rights:\"0\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "hold": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]"
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=north"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"1000000\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]"
+        },
+        {
+          "use": "mrfs:personal_id_writer[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s container.0"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "give @s mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"1\",mffs_validity:\"100000\",mffs_rights:\"2\"}]"
+        },
+        {
+          "hold": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]"
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=up"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: stored FE, capacity, range, mode and link survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps stored FE, capacity, range, mode and link through reload_chunk"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"4000000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\D+4000000"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: switch mode follows redstone",
+      "level": 3,
+      "covers": [
+        "on/off follows redstone in switch mode 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor\\[.*active=true"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor\\[.*active=false"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "capacitor: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "capacitor: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

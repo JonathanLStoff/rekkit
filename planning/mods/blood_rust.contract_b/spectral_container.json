@@ -1,0 +1,135 @@
+{
+  "id": "spectral_container",
+  "name": "Spectral Container",
+  "java": "BlockSpectralContainer (registry spectralContainer); TESpectralContainer",
+  "meta": 0,
+  "hardness": null,
+  "resistance": null,
+  "material": "cloth",
+  "drops": "none",
+  "shape": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/BlockBloodLight.png"
+  },
+  "gui": null,
+  "energy": null,
+  "tile_entity": "TESpectralContainer",
+  "attributes": [
+    "L1: invisible and non-solid; placed by a block item",
+    "L3: holds one item and times out after its duration (ticksRemaining)"
+  ],
+  "scenarios": [
+    {
+      "name": "Spectral Container: L1 placed by a block item",
+      "level": 1,
+      "covers": [
+        "L1: invisible and non-solid; placed by a block item"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spectral_container"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_rust:spectral_container"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectral Container: L3 holds a block item and returns it as a block",
+      "level": 3,
+      "covers": [
+        "L3: holds one item and times out after its duration (ticksRemaining)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spectral_container"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Spectral Container: L3 a non-block item is not returned (quirk)",
+      "level": 3,
+      "covers": [
+        "L3: holds one item and times out after its duration (ticksRemaining)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spectral_container"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_rust:spectral_container"
+          ]
+        }
+      ]
+    }
+  ],
+  "untested": [],
+  "notes": "Java: TESpectralContainer.returnContainedBlock (:92-105): a held ItemBlock is placed as its block (meta kept, flag 6); a non-block item leaves the container in place, so a diamond stays and the block is never freed (doubtful: original quirk, kept). Times out at ticksRemaining 0 (func_145845_h :49-55)."
+}

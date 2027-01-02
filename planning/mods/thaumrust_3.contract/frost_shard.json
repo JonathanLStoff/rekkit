@@ -1,0 +1,1237 @@
+{
+  "id": "frost_shard",
+  "notes": "Not a living entity: no health or armour. Saved keys (EntityFrostShard#b:351-359) the scenarios summon it with: damage (double, 1 unless set). Damage dealt = ceil(speed x damage); against a blaze and a Firebat int(damage x 2) replaces the speed.",
+  "scenarios": [
+    {
+      "name": "frost shard of damage 1 hurts for its speed, rounded up, and a blaze for 2 at any speed",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "java": "EntityFrostShard#j_:205-210, 241-243 (ceil(1.5 x 1) = 2, ceil(1.5 x 3) = 5; blaze int(3 x 2) x 3 = 18; spent on the hit), :20 (damage 1)",
+      "area": [
+        12,
+        8
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            1,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"fs_a\"]}"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            5,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"fs_b\"]}"
+        },
+        {
+          "summon": "minecraft:blaze",
+          "at": [
+            9,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"fs_c\"]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_a,limit=1]",
+            "path": "Health"
+          },
+          "save": "a0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_b,limit=1]",
+            "path": "Health"
+          },
+          "save": "b0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_c,limit=1]",
+            "path": "Health"
+          },
+          "save": "c0"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.5d],damage:1.0d}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            5,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,2.5d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            9,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,2.5d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_a,limit=1]",
+            "path": "Health"
+          },
+          "save": "a1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_b,limit=1]",
+            "path": "Health"
+          },
+          "save": "b1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_c,limit=1]",
+            "path": "Health"
+          },
+          "save": "c1"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=fs_a]"
+        },
+        {
+          "command": "kill @e[tag=fs_b]"
+        },
+        {
+          "command": "kill @e[tag=fs_c]"
+        },
+        {
+          "expect_value": "$a0 - $a1 == 2"
+        },
+        {
+          "expect_value": "$b0 - $b1 == 3"
+        },
+        {
+          "expect_value": "$c0 - $c1 == 2"
+        }
+      ]
+    },
+    {
+      "name": "frost shard falling into still water turns that block to ice and is spent",
+      "level": 4,
+      "covers": [
+        "freezes still water to ice"
+      ],
+      "java": "EntityFrostShard#j_:337-348 (still water where it was: ice, then removed)",
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            2,
+            3,
+            3
+          ],
+          "nbt": "{Motion:[0.0d,-0.5d,0.0d]}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            3,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ]
+    },
+    {
+      "name": "frost shard breaks the glass or leaves it hits and nothing behind, not wool or stone",
+      "level": 4,
+      "covers": [
+        "breaks glass and other weak blocks"
+      ],
+      "java": "EntityFrostShard#j_:252-289 (hardness above -1 and at most 0.33: glass 0.3, leaves 0.2; wool 0.8 and stone 1.5 stay; it bounces back off the wall)",
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            5,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            6,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            5,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            6,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            5,
+            "minecraft:white_wool"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            6,
+            "minecraft:white_wool"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "blocks": [
+            1,
+            1,
+            5,
+            1,
+            1,
+            6,
+            "minecraft:glass"
+          ],
+          "save": "g0"
+        },
+        {
+          "blocks": [
+            3,
+            1,
+            5,
+            3,
+            1,
+            6,
+            "minecraft:oak_leaves"
+          ],
+          "save": "l0"
+        },
+        {
+          "blocks": [
+            5,
+            1,
+            5,
+            5,
+            1,
+            6,
+            "minecraft:white_wool"
+          ],
+          "save": "w0"
+        },
+        {
+          "blocks": [
+            7,
+            1,
+            5,
+            7,
+            1,
+            6,
+            "minecraft:stone"
+          ],
+          "save": "s0"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.1d,1.5d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.1d,1.5d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            5,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.1d,1.5d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            7,
+            1,
+            2
+          ],
+          "nbt": "{Motion:[0.0d,0.1d,1.5d]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "blocks": [
+            1,
+            1,
+            5,
+            1,
+            1,
+            6,
+            "minecraft:glass"
+          ],
+          "save": "g1"
+        },
+        {
+          "blocks": [
+            3,
+            1,
+            5,
+            3,
+            1,
+            6,
+            "minecraft:oak_leaves"
+          ],
+          "save": "l1"
+        },
+        {
+          "blocks": [
+            5,
+            1,
+            5,
+            5,
+            1,
+            6,
+            "minecraft:white_wool"
+          ],
+          "save": "w1"
+        },
+        {
+          "blocks": [
+            7,
+            1,
+            5,
+            7,
+            1,
+            6,
+            "minecraft:stone"
+          ],
+          "save": "s1"
+        },
+        {
+          "expect_value": "$g0 - $g1 == 1"
+        },
+        {
+          "expect_value": "$l0 - $l1 == 1"
+        },
+        {
+          "expect_value": "$w0 - $w1 == 0"
+        },
+        {
+          "expect_value": "$s0 - $s1 == 0"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            6,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            6,
+            "minecraft:oak_leaves"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            5,
+            "minecraft:white_wool"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:frost_shard]"
+        }
+      ]
+    },
+    {
+      "name": "frost_shard at speed 1.5 takes 2 health and is spent [b]",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"fs_fast\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_fast,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.5d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_fast,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 == 2"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=fs_fast]"
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "frost_shard at speed 0.8 takes 1 health [b]",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"fs_slow\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_slow,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,0.8d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_slow,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 == 1"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=fs_slow]"
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "frost_shard at speed 0.8 takes 2 health from a blaze [b]",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "summon": "minecraft:blaze",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"fs_blaze\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_blaze,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,0.8d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_blaze,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 == 2"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=fs_blaze]"
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "frost_shard at speed 0.8 takes 2 health from a Firebat [b]",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "summon": "thaumrust_3:firebat",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"fs_bat\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_bat,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            0.6,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,0.8d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=fs_bat,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 == 2"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=fs_bat]"
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "frost_shard turns the one water block it falls in to ice and is spent [b]",
+      "level": 4,
+      "covers": [
+        "freezes still water to ice"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSS",
+                "S.S",
+                "S.S",
+                "SSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              -1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            3,
+            "minecraft:water",
+            "==2"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            1.5,
+            2
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "frost_shard breaks glass and leaves, not dirt or stone [b]",
+      "level": 4,
+      "covers": [
+        "breaks glass and other weak blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -4,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            2,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            -4,
+            1.4,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            -2,
+            1.4,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            2,
+            1.4,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            4,
+            1.4,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.0d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            -4,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            -2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "frost_shard lies on the floor and is gone after 200 ticks [b]",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            1.5,
+            2
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:frost_shard",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "a frost shard at rest is whole at first, fainter near its end and leaves nothing behind",
+      "level": 1,
+      "real_time": true,
+      "java": "RenderFrostShard:27, 34 (whole to 50 ticks, then fades to 200)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            45
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "photo": "shard_none"
+        },
+        {
+          "summon": "thaumrust_3:frost_shard",
+          "at": [
+            0,
+            0.6,
+            1.6
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_photo": {
+            "name": "shard_whole",
+            "diff_from": "shard_none",
+            "min_changed": 60,
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.85
+            ]
+          }
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_photo": {
+            "name": "shard_faint",
+            "diff_from": "shard_whole",
+            "min_changed": 40,
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.85
+            ]
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_photo": {
+            "name": "shard_gone",
+            "diff_from": "shard_none",
+            "max_changed": 40,
+            "region": [
+              0.3,
+              0.25,
+              0.7,
+              0.85
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    }
+  ],
+  "java": "EntityFrostShard",
+  "attributes_values": {}
+}

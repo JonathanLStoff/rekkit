@@ -1,0 +1,1946 @@
+{
+  "needs_mod": "it works on the reactor of InRustrialCraft 2",
+  "not_shared": "IC2 reactor heat control, not the IC2 nuclear reactor itself; needs inrustrialcraft_2 present",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "content/assets/mrfs/textures/block/reactor_cooler_bottom.png",
+    "top": "content/assets/mrfs/textures/block/reactor_cooler_top.png",
+    "side": "content/assets/mrfs/textures/block/reactor_cooler_side.png",
+    "front": "content/assets/mrfs/textures/block/reactor_cooler_front.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      223
+    ],
+    "title": "Reactor Cooler",
+    "texture": "content/assets/mrfs/textures/gui/reactor_cooler.png",
+    "slots": [
+      [
+        8,
+        113
+      ],
+      [
+        26,
+        113
+      ],
+      [
+        44,
+        113
+      ],
+      [
+        62,
+        113
+      ],
+      [
+        80,
+        113
+      ],
+      [
+        98,
+        113
+      ],
+      [
+        116,
+        113
+      ],
+      [
+        134,
+        113
+      ],
+      [
+        152,
+        113
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": {
+    "role": "none"
+  },
+  "scenarios": [
+    {
+      "name": "reactor_cooler: placed only when inrustrialcraft_2 is loaded",
+      "level": 2,
+      "covers": [
+        "placed facing the player; without IC2 the block is not in the creative tab"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:reactor_cooler[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: water cell then ice remove 50 and 100 heat and are used up",
+      "level": 3,
+      "covers": [
+        "a water cell removes 50 heat and is used up; an ice item removes 100 heat and is used up; a lava cell adds 100 heat and is used up"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:water_cell 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":2000,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+1850"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "inrustrialcraft_2:water_cell",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"2\",\"mrfs:rc_target\":\"2000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:lava_cell 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+1950\\b"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "inrustrialcraft_2:lava_cell",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: lava cell in heat mode adds 100 heat and is used up",
+      "level": 3,
+      "covers": [
+        "a lava cell adds 100 heat and is used up"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"2\",\"mrfs:rc_target\":\"500\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:lava_cell 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+100\\b"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "inrustrialcraft_2:lava_cell",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: takes one ice item per 20 ticks",
+      "level": 3,
+      "covers": [
+        "takes at most one coolant item per second (20 ticks)"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":2000,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "tick step 19"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: mode 0 leaves coolant untouched",
+      "level": 3,
+      "covers": [
+        "mode 0 off does nothing"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: mode buttons 3 to 6 set off, cool, heat, balance",
+      "level": 3,
+      "covers": [
+        "modes 0 off, 1 cool, 2 heat, 3 balance, set by buttons 3 to 6"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            63,
+            43
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_mode\\D+1\\b"
+          ]
+        },
+        {
+          "click_at": [
+            101,
+            43
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_mode\\D+2\\b"
+          ]
+        },
+        {
+          "click_at": [
+            139,
+            43
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_mode\\D+3\\b"
+          ]
+        },
+        {
+          "click_at": [
+            25,
+            43
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_mode\\D+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: buttons 1 and 2 move the target heat by 100, clamped",
+      "level": 3,
+      "covers": [
+        "buttons 1 and 2 raise and lower target heat by 100, clamped to 0 and max heat"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_target\":\"500\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            130,
+            71
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_target\\D*400\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: target and mode survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps mode, target heat and coolant through reload_chunk"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"3\",\"mrfs:rc_target\":\"500\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_mode\\D+3\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: the wrench rotates it to up",
+      "level": 3,
+      "covers": [
+        "rotated by the wrench for 1000 FE"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=up"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: cools only above target + 50",
+      "level": 3,
+      "covers": [
+        "cools when reactor heat is above target + 50"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\",\"mrfs:rc_target\":\"1000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":2000,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+1900\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: does nothing at target + 50 or below",
+      "level": 3,
+      "covers": [
+        "does not cool when reactor heat is at or below target + 50"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\",\"mrfs:rc_target\":\"1000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":1020,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+1020\\b"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: cools with no power source placed",
+      "level": 3,
+      "covers": [
+        "works with no energy source; no energy used"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\",\"mrfs:rc_target\":\"0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":2000,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+1900\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: placed facing the player and rotated by the wrench",
+      "level": 1,
+      "covers": [
+        "stage 2, needs IC2 present; placed facing the player and rotated by the wrench"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mrfs:wrench[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing=up"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:wrench[custom_data~{mffs_fe:\"999000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: cool, heat and balance follow the target band",
+      "level": 3,
+      "covers": [
+        "cool when reactor heat is above target + 50; heat when below target - 50; balance cools above target + 100 and heats below target - 100"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\", \"mrfs:rc_target\":\"1000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":1200,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+(\\d{1,3}|1[01]\\d\\d)\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"2\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:lava_cell 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":900,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+(9(0[1-9]|[1-9]\\d)|[1-9]\\d{3,})\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"3\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:ice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":1200,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+(\\d{1,3}|1[01]\\d\\d)\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with inrustrialcraft_2:lava_cell 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":800,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+(8(0[1-9]|[1-9]\\d)|9\\d\\d|[1-9]\\d{3,})\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: nine coolant slots lay out in the window with no player inventory",
+      "level": 1,
+      "covers": [],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:ice",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sand",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:glass",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:bricks",
+            1
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            304,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            305,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            306,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            307,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            308,
+            ".+",
+            "==1"
+          ]
+        },
+        {
+          "photo": "reactor_cooler_layout"
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: buttons 1 and 2 raise and lower target heat by 100, clamped to 0 and max heat",
+      "level": 3,
+      "covers": [
+        "buttons 1 and 2 raise and lower the target heat by 100, clamped to 0 and the reactor max heat"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":9950,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_target\":\"9950\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            48,
+            71
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_target\\D*10000\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_target\":\"50\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            130,
+            71
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rc_target\\D*0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: no coolant leaves the heat unchanged",
+      "level": 3,
+      "covers": [
+        "with no coolant it does nothing; it uses no energy"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":5000,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rc_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+5000\\b"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "heat\\D+5000\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?=.*mrfs:rc_mode)(?!.*[Ee]nergy)"
+        }
+      ]
+    },
+    {
+      "name": "reactor_cooler: layout is 9 coolant slots, the player inventory and hotbar in a 176 x 223 window",
+      "level": 1,
+      "covers": [
+        "9 coolant slots at (8+18i, 113) and a 27-slot player inventory plus hotbar; window 176 x 223"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "reactor_cooler_layout"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "(?i)reactor cooler"
+        }
+      ]
+    },
+    {
+      "name": "reactor cooler: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "reactor cooler: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_cooler"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

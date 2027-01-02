@@ -1,0 +1,1042 @@
+{
+  "id": "soul_collection",
+  "java": "HandlerForgeEvents#livingDeath, CommonProxy#livingDeath, CommonProxy#processShard",
+  "scenarios": [
+    {
+      "name": "a pig struck dead by the player's fist moves a pig shard from 24 to 25 souls",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "a kill by hand or by arrow adds 1 soul to a shard of that mob"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.8 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Health:1.0f}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.8 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a cow shot dead with the player's bow moves a cow shard from 24 to 25 souls",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "a kill by hand or by arrow adds 1 soul to a shard of that mob"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "hold": "minecraft:bow"
+        },
+        {
+          "command": "item replace entity @s container.7 with minecraft:arrow 4"
+        },
+        {
+          "command": "item replace entity @s container.8 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:cow\"}] 1"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:1.0f}"
+        },
+        {
+          "look": [
+            0,
+            15
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": 1.3
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:cow",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.8 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:cow\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "arrow damage caused by the player counts as the player's kill",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "a kill by hand or by arrow adds 1 soul to a shard of that mob"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:enderman\"}] 1"
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            3,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_40\"],NoGravity:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:enderman",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_41\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_41,limit=1] 1000 minecraft:arrow by @e[tag=b_kill_40,limit=1] from @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:enderman\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a shard in slot 0, 8 or 9 gains, one in slot 10, 35 or the off hand does not",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "only slots 0 to 9 count, and the first fitting one is used"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_42\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_42,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.8 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_43\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_43,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.8 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.9 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_44\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_44,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.9 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.10 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_45\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_45,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.10 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.35 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_46\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_46,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.35 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_47\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_47,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.offhand oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "of four shards a pig counts on the first pig shard, a sheep on the untyped one",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "only slots 0 to 9 count, and the first fitting one is used"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:cow\"}] 1"
+        },
+        {
+          "command": "item replace entity @s container.1 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "command": "item replace entity @s container.2 with oxidized_shards:soul_shard[damage=1000] 1"
+        },
+        {
+          "command": "item replace entity @s container.3 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_48\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_48,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:cow\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.1 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.2 oxidized_shards:soul_shard[damage=1000,!custom_data]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.3 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_49\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_49,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.2 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:sheep\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.1 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a blank shard before a pig shard turns into a second shard of one soul",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "only slots 0 to 9 count, and the first fitting one is used"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:blank_soul_shard 2"
+        },
+        {
+          "command": "item replace entity @s container.1 with oxidized_shards:soul_shard[damage=500,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_50\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_50,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.1 oxidized_shards:soul_shard[damage=500,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=1023,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:blank_soul_shard 1"
+        },
+        {
+          "summon": "minecraft:wither_skeleton",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_51\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_51,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* oxidized_shards:soul_shard[damage=1023,custom_data~{mobtype:\"minecraft:skeleton\"},custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "an untyped shard becomes a sheep shard, ignores a cow and counts the next sheep",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "an untyped shard takes the type of the first kill"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:soul_shard[damage=1000] 1"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_52\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_52,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:sheep\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_53\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_53,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:sheep\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_54\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_54,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=998,custom_data~{mobtype:\"minecraft:sheep\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "a shard of 1023 souls fills up, stays full and keeps the kill from the next shard",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "a shard stops at 1024 souls"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:soul_shard[damage=1,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "command": "item replace entity @s container.1 with oxidized_shards:soul_shard[damage=500,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_55\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_55,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=0,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_56\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_56,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=0,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.1 oxidized_shards:soul_shard[damage=500,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "deaths by command, by plain damage and by a zombie give nothing, the player's kill does",
+      "for": [
+        "soul_collection"
+      ],
+      "level": 4,
+      "covers": [
+        "a mob no player killed gives no souls"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..16]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s container.0 with oxidized_shards:soul_shard[damage=1000,custom_data={mobtype:\"minecraft:pig\"}] 1"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_57\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_58\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=b_kill_58]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_59\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_59,limit=1] 1000 minecraft:generic"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_60\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_60,limit=1] 1000 minecraft:mob_attack by @e[tag=b_kill_57,limit=1]"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=1000,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"b_kill_61\"]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=b_kill_61,limit=1] 1000 minecraft:player_attack by @s"
+          ],
+          "expect": "Applied 1000"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.0 oxidized_shards:soul_shard[damage=999,custom_data~{mobtype:\"minecraft:pig\"},!custom_data~{specialmob:1b}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

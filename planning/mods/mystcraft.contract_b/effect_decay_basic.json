@@ -1,0 +1,50 @@
+{
+  "id": "effect_decay_basic",
+  "name": "Basic decay (red, blue, purple, white; instability effect)",
+  "java": "EffectDecayBasic (ProviderDecayRed, ProviderDecayBlue, ProviderDecayPurple, ProviderDecayWhite)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: each basic decay kind places one decay block per populated chunk with a chance that rises with instability (roll of 1000 below the score)",
+    "L3: the decay block is placed at a random height between its minimum and the surface of the column (the world height where the surface is 1 or less)",
+    "L3: red decay is metadata 1 from height 25, blue metadata 3 from 25, purple metadata 4 from 25 to 54, white metadata 6 from 20"
+  ],
+  "custom_data": {
+    "red": "stabilization 300, minimum instability 400, max level 1, metadata 1, minimum height 25, no maximum",
+    "blue": "stabilization 300, minimum instability 400, max level 1, metadata 3, minimum height 25, no maximum",
+    "purple": "stabilization 300, minimum instability 400, max level 1, metadata 4, minimum height 25, maximum height 54",
+    "white": "stabilization 750, minimum instability 1000, max level 1, metadata 6, minimum height 20, no maximum; also extra random ticks on the decay block"
+  },
+  "scenarios": [
+    {
+      "name": "basic decay: a populated chunk in an unstable age gets a red decay block above the minimum height",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "each basic decay kind places one decay block per populated chunk with a chance that rises with instability (roll of 1000 below the score)"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "700"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "enable", "{x} {y} {z}", "effect", "decay_red"], "at": [0, 0, 0]},
+        {"reload_chunk": true},
+        {"wait": 200},
+        {"expect_blocks": {"from": [0, 25, 0], "to": [15, 255, 15], "block": "mystcraft:decay", "min": 1}}
+      ]
+    },
+    {
+      "name": "basic decay: white decay blocks are metadata 6 and start at height 20",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "white decay is metadata 6 from height 20"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "1000"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "enable", "{x} {y} {z}", "effect", "decay_white"], "at": [0, 0, 0]},
+        {"reload_chunk": true},
+        {"wait": 200},
+        {"expect_blocks": {"from": [0, 0, 0], "to": [15, 19, 15], "block": "mystcraft:decay", "count": 0}},
+        {"expect_blocks": {"from": [0, 20, 0], "to": [15, 255, 15], "block": "mystcraft:decay", "meta": 6, "min": 1}}
+      ]
+    }
+  ]
+}

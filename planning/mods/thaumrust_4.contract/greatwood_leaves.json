@@ -1,0 +1,160 @@
+{
+  "id": "greatwood_leaves",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "block/greatwood_leaves.png",
+    "bottom": "block/greatwood_leaves.png",
+    "front": "block/greatwood_leaves.png",
+    "back": "block/greatwood_leaves.png",
+    "left": "block/greatwood_leaves.png",
+    "right": "block/greatwood_leaves.png",
+    "particle": "block/greatwood_leaves.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Greatwood Leaves: shears give the block",
+      "for": [
+        "greatwood_leaves"
+      ],
+      "level": 1,
+      "covers": [
+        "shears give the leaf block"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:greatwood_leaves"
+          ]
+        },
+        {
+          "give": "minecraft:shears",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:shears"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_4:greatwood_leaves",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greatwood Leaves: decays when no log is near",
+      "for": [
+        "greatwood_leaves"
+      ],
+      "level": 3,
+      "covers": [
+        "random tick: decays when no log is near"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 100"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:greatwood_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            2,
+            1,
+            "thaumrust_4:greatwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    }
+  ]
+}

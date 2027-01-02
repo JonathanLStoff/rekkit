@@ -1,0 +1,396 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#21",
+  "scenarios": [
+    {
+      "name": "power card: a capacitor moves 1,000,000 FE into it a pass",
+      "level": 3,
+      "covers": [
+        "stores up to 10,000,000 FE and moves up to 1,000,000 FE per pass"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"9000000\",\"mrfs:mode\":\"3\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:power_card[custom_data={mffs_fe:\"100000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 mrfs:power_card[custom_data~{mffs_fe:\"1100000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "power card: it takes no more than 10,000,000 FE",
+      "level": 3,
+      "covers": [
+        "stores up to 10,000,000 FE and moves up to 1,000,000 FE per pass"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"9000000\",\"mrfs:mode\":\"3\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:power_card[custom_data={mffs_fe:\"9900000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 mrfs:power_card[custom_data~{mffs_fe:\"10000000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "power card: a capacitor in drain mode takes up to 1,000,000 FE back out of it a pass",
+      "level": 3,
+      "covers": [
+        "energy goes down with a capacitor in drain mode"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"0\",\"mrfs:mode\":\"4\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with mrfs:power_card[custom_data={mffs_fe:\"9900000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 mrfs:power_card[custom_data~{mffs_fe:\"8900000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "power card tooltip shows stored FE / maximum, a higher stored amount reads differently",
+      "level": 3,
+      "covers": [
+        "tooltip shows 'FE / maximum'"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:paper[item_name=\"Power Card\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with mrfs:power_card[custom_data={mffs_fe:\"250000\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "power_low"
+        },
+        {
+          "expect_photo": {
+            "name": "power_low_lines",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with mrfs:power_card[custom_data={mffs_fe:\"750000\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "power_high"
+        },
+        {
+          "expect_photo": {
+            "name": "power_high_lines",
+            "diff_from": "power_low",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 40
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "id": "demon_hoard",
+  "name": "Demon hoard",
+  "java": "DemonHoardPacket, DemonPacketRegistry, DemonPacketMinorGrunt, TEDemonPortal#createRandomDemonHoard",
+  "attributes": [
+    "L3: a portal whose hoard cooldown is spent sends one grunt of its own kind onto a road space of its village, or that kind's guardian while the portal is locked down (1000 ticks after its hoard was attacked)",
+    "L4: each grunt sent costs 40 cooldown points and a guardian 120, so the next one waits; no more come while the hoard is over 100",
+    "L4: a player breaking the portal removes every demon of its hoard and leaves other demons alone"
+  ],
+  "notes": "The portal gets a saved village as in demon_roads: already started, with a spent hoard cooldown, one road space next to the portal, and road and house cooldowns too long to build. demon_type 1 is fire.",
+  "scenarios": [
+    {
+      "name": "demon_hoard: L3: a village sends one fire grunt",
+      "level": 3,
+      "area": [
+        16,
+        8
+      ],
+      "covers": [
+        "a portal whose hoard cooldown is spent sends one grunt of its own kind onto a road space of its village, or that kind's guardian while the portal is locked down (1000 ticks after its hoard was attacked)"
+      ],
+      "for": "demon_hoard",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~12 ~-1 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_rust:demon_portal{Village:[B;123B,34B,100B,101B,108B,97B,121B,34B,58B,48B,44B,34B,114B,111B,97B,100B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,104B,111B,117B,115B,101B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,100B,101B,109B,111B,110B,95B,116B,121B,112B,101B,34B,58B,49B,125B],Grid:[I;0,0,1,{y},1,0,3,{y}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_fire",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "demon_hoard: L3: a locked down village sends a guardian",
+      "level": 3,
+      "area": [
+        16,
+        8
+      ],
+      "covers": [
+        "a portal whose hoard cooldown is spent sends one grunt of its own kind onto a road space of its village, or that kind's guardian while the portal is locked down (1000 ticks after its hoard was attacked)"
+      ],
+      "for": "demon_hoard",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~12 ~-1 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_rust:demon_portal{Village:[B;123B,34B,100B,101B,108B,97B,121B,34B,58B,48B,44B,34B,114B,111B,97B,100B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,104B,111B,117B,115B,101B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,100B,101B,109B,111B,110B,95B,116B,121B,112B,101B,34B,58B,49B,44B,34B,108B,111B,99B,107B,100B,111B,119B,110B,34B,58B,49B,48B,48B,48B,125B],Grid:[I;0,0,1,{y},1,0,3,{y}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_guardian_fire",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "demon_hoard: L4: the next grunt waits for the cooldown",
+      "level": 4,
+      "area": [
+        16,
+        8
+      ],
+      "covers": [
+        "each grunt sent costs 40 cooldown points and a guardian 120, so the next one waits; no more come while the hoard is over 100"
+      ],
+      "for": "demon_hoard",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~12 ~-1 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_rust:demon_portal{Village:[B;123B,34B,100B,101B,108B,97B,121B,34B,58B,48B,44B,34B,114B,111B,97B,100B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,104B,111B,117B,115B,101B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,100B,101B,109B,111B,110B,95B,116B,121B,112B,101B,34B,58B,50B,125B],Grid:[I;0,0,1,{y},1,0,3,{y}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_ice",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "demon_hoard: L4: breaking the portal removes its hoard only",
+      "level": 4,
+      "area": [
+        16,
+        8
+      ],
+      "covers": [
+        "a player breaking the portal removes every demon of its hoard and leaves other demons alone"
+      ],
+      "for": "demon_hoard",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~-1 ~-3 ~12 ~-1 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} blood_rust:demon_portal{Village:[B;123B,34B,100B,101B,108B,97B,121B,34B,58B,48B,44B,34B,114B,111B,97B,100B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,104B,111B,117B,115B,101B,95B,99B,111B,111B,108B,100B,111B,119B,110B,34B,58B,57B,57B,57B,57B,57B,57B,44B,34B,100B,101B,109B,111B,110B,95B,116B,121B,112B,101B,34B,58B,49B,125B],Grid:[I;0,0,1,{y},1,0,3,{y}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "blood_rust:minor_demon_grunt_ice",
+          "at": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_fire",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_fire",
+            "==0"
+          ],
+          "radius": 24
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_ice",
+            "==1"
+          ],
+          "radius": 24
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..60]"
+        }
+      ]
+    }
+  ]
+}

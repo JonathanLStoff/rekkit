@@ -1,0 +1,73 @@
+{
+  "id": "cartographer",
+  "name": "Cartographer",
+  "java": "ItemCartographer (openblocks/common/item/ItemCartographer.java): max stack 1 (setMaxStackSize 1, :22), no durability (:19), subtypes on, tab tabOpenBlocks (:21); one creative stack (AssistantType.VALUES, meta = ordinal 0); icon openblocks:assistant_cartographer (type.iconName, base's texture); use (func_77659_a, :44-58): a creative player keeps the stack, else count minus 1; on the server only, a new EntityCartographer(world, player, stack) is spawned. Entity EntityCartographer (extends EntityAssistant): entity id 705, name Cartographer, tracking range 64, update frequency 8, velocity updates on (OpenBlocks.java:347); size 0.2 x 0.2 (func_70105_a, :63 and :69); collidable (func_70067_L true); no health; spawn position (EntityAssistant.setSpawnPosition, :118): owner.x + 1.0, owner.y + owner.eyeHeight, owner.z; attacked (EntityAssistant.func_70097_a, :80-87): server only, not already dead, drops toItemStack() 0.5 blocks up (writeOwnDataToNBT: MapItem and Dimension when a map is held), then dies, returns true; interact (EntityCartographer.func_130002_c, :155-184): server player, sneaking, within 3.0 blocks; empty hand with a map gives it back to slot 0; held empty map or height map gives one (count 1), upgrades an empty map (ItemEmptyMap.upgradeToMap), starts mapping at the chunk corner; else false. Mapping (EntityCartographer.java:102-104, MapDataBuilder): one chunk job each 6 ticks (countdown starts at 5), a scale 0 map has 16 chunk jobs, so about 96 ticks to finish.",
+  "sprite": "openblocks/textures/items/assistant_cartographer.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click in the air: spawns an EntityCartographer on the server (creative keeps the stack, else one is taken); the cartographer's NBT is the stack's tag (MapItem, Dimension). Sound: none in the original's use.",
+  "entity_id": 705,
+  "tracking_range": 64,
+  "size": [0.2, 0.2],
+  "attributes": [
+    "L1: registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer",
+    "L3: use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)",
+    "L4: recipe: assistant_base plus minecraft:ender_eye, shapeless, result one cartographer",
+    "L1: entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable",
+    "L1: spawn position: the player's x + 1.0, the player's eye height, z",
+    "L3: any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health",
+    "L3: interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+    "L5: renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+  ],
+  "scenarios": [
+    {
+      "name": "two cartographers given at once are two stacks of 1: max stack 1",
+      "level": 1,
+      "covers": ["registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer"],
+      "steps": [
+        {"command": "give @s openblocks:cartographer 2"},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+1\\b"}
+      ]
+    },
+    {
+      "name": "a cartographer used in the air in survival is spawned as an entity and the one item is taken",
+      "level": 3,
+      "covers": ["use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"],
+      "steps": [
+        {"command": "gamemode survival"},
+        {"hold": "openblocks:cartographer"},
+        {"use_item": true}, {"wait": 10},
+        {"expect_entity": ["openblocks:cartographer", "==1"], "radius": 6},
+        {"expect_item": ["openblocks:cartographer", "==0"]},
+        {"command": "gamemode creative"},
+        {"command": "kill @e[type=openblocks:cartographer]"}
+      ]
+    },
+    {
+      "name": "a cartographer used in the air in creative is spawned and the stack is kept",
+      "level": 3,
+      "covers": ["use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"],
+      "steps": [
+        {"command": "gamemode creative"},
+        {"hold": "openblocks:cartographer"},
+        {"use_item": true}, {"wait": 10},
+        {"expect_entity": ["openblocks:cartographer", ">=1"], "radius": 6},
+        {"expect_item": ["openblocks:cartographer", "==1"]},
+        {"command": "kill @e[type=openblocks:cartographer]"}
+      ]
+    },
+    {
+      "name": "a hit on the cartographer kills it and drops one cartographer item at its place",
+      "level": 2,
+      "covers": ["any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"],
+      "steps": [
+        {"summon": "openblocks:cartographer", "at": [0, 1, 0]}, {"wait": 5},
+        {"attack": "openblocks:cartographer"}, {"wait": 10},
+        {"expect_entity": ["openblocks:cartographer", "==0"], "radius": 6},
+        {"expect_entity": ["minecraft:item", ">=1"], "radius": 6},
+        {"ctl": ["command", "data get entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}},limit=1]"], "expect": "openblocks:cartographer"},
+        {"command": "kill @e[type=item,distance=..6]"}
+      ]
+    }
+  ]
+}

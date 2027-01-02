@@ -1,0 +1,170 @@
+{
+  "id": "empty_socket",
+  "name": "Empty Socket",
+  "java": "EmptySocket (registry \"emptySocket\")",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/blocks/EmptySocket.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L2: not opaque (renderAsNormalBlock false)",
+    "L4: an Armour Forge paradigm refuses an empty socket (EmptySocket has no tile entity, so isParadigmValid does not count it)"
+  ],
+  "notes": "Features text says an Armour Forge counts it as a socket slot; the Java says no: EmptySocket has no tile entity, so isParadigmValid refuses it. The scenario asserts the Java. The see-through scenario needs a drawn game: only the block behind changes, so an opaque socket fails it.",
+  "scenarios": [
+    {
+      "name": "a bright block behind an empty socket shows through it",
+      "level": 2,
+      "covers": [
+        "not opaque (renderAsNormalBlock false)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "blood_rust:empty_socket"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 3"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "socket_stone"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "socket_glow",
+            "diff_from": "socket_stone",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.58
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "forge refuses empty sockets",
+      "level": 4,
+      "covers": [
+        "an Armour Forge paradigm refuses an empty socket (EmptySocket has no tile entity, so isParadigmValid does not count it)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "blood_rust:sigil_of_sight",
+          "count": 5
+        },
+        {
+          "hold": "blood_rust:sigil_of_sight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSS",
+                "SFS"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:empty_socket",
+              "F": "blood_rust:soul_armour_forge"
+            },
+            "at": [
+              -1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            1,
+            1,
+            0,
+            2,
+            "blood_rust:empty_socket",
+            "==5"
+          ]
+        }
+      ]
+    }
+  ]
+}

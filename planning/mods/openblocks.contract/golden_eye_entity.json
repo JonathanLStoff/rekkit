@@ -1,0 +1,3058 @@
+{
+  "id": "golden_eye_entity",
+  "name": "Golden eye",
+  "java": "EntityGoldenEye (extends EntitySmoothMove), registered GoldenEye, id 707 (OpenBlocks.java 349: range 64, update every 8 ticks); in the port openblocks:golden_eye, as the item. Size 0.02 x 0.02. Start (targetStructure): 0.75 in front of the owner by yaw, at owner y + 1.62 - yOffset. Target: under 16 blocks horizontally from the structure the owner's x and z, start height - 4, pitch 90; otherwise the owner's x and z + 6 blocks toward the structure at the start height, yaw = degrees(atan2(dx, dz)). Tick (func_70071_h_, server): timeToLive (60) is counted down; on the 62nd tick the eye is removed and drops its stack as one item, before that MoveSmoother.update moves it by half of the way left, that way cut to 5 blocks (so at most 2.5 a tick); under 0.01 or over 128 blocks it is set on the target. The motion fields stay 0: no speed builds up. Saved: SpawningItem (the stack) only; read back, timeToLive is 0 and the target is its own place, so it drops on its second tick. Client: one portal particle a tick; smoother 0.25, 1.0, 8.0, 0.01. Drawn as the item's sprite, 1/6 of a block. One item at every other end (kill, dimension change, server stop) is the port's rule.",
+  "attributes_values": {},
+  "scenarios": [
+    {
+      "name": "a flying eye is drawn: with time frozen a summoned eye shows in front of the player",
+      "for": [
+        "golden_eye_entity",
+        "golden_eye"
+      ],
+      "level": 1,
+      "covers": [
+        "declared general entity of the mod, entity id 707, size 0.02, extends the smoothed mover",
+        "texture golden_eye (the item's sprite, shared with the flying entity)"
+      ],
+      "steps": [
+        {
+          "look": [
+            0,
+            17
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "without_eye"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:golden_eye",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4214],\"horizon:attachments\":{openblocks:{golden_eye:{sync:1b,value:{SpawningItem:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":37,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}}}}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_photo": {
+            "name": "with_eye",
+            "diff_from": "without_eye",
+            "region": [
+              0.46,
+              0.44,
+              0.54,
+              0.56
+            ],
+            "min_changed": 1500
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 10
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: a thrown eye flies through 61 ticks and is gone on the 62nd, leaving one item with its damage and Structure",
+      "area": [
+        20,
+        20
+      ],
+      "level": 3,
+      "covers": [
+        "time: 60 ticks to live (not saved), removed on the 62nd tick, and it drops one item holding its stack at that end"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 61"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..8,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks but not within 16 blocks: the eye starts 0.75 in front of the eyes, moves half of the way left each tick (at most 2.5) and stops 6 blocks toward the village",
+      "area": [
+        20,
+        20
+      ],
+      "level": 3,
+      "covers": [
+        "spawn point 0.75 blocks in front of the owner at owner y + 1.62 minus yOffset",
+        "target: horizontal distance to the structure under 16 blocks gives the owner's x and z, y minus 4, pitch 90; otherwise 6 blocks toward the structure, yaw toward it; y is the start height in both cases (minus 4 when near)",
+        "motion: the smoother (damp 0.5, cutoff 5.0, snap above 128.0, minimal 0.01), no drag, no velocity cap; the speed is bounded by the cutoff and the snap"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "state": "position.1",
+          "save": "py"
+        },
+        {
+          "state": "position.2",
+          "save": "pz"
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=0,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ay"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "expect_value": "abs($ax - $px) < 0.05"
+        },
+        {
+          "expect_value": "abs($ay - $py - 1.62) < 0.05"
+        },
+        {
+          "expect_value": "abs($az - $pz - 0.75) < 0.05"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "by"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs(sqrt(($bx - $ax) * ($bx - $ax) + ($by - $ay) * ($by - $ay) + ($bz - $az) * ($bz - $az)) - 2.5) < 0.05"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "abs(sqrt(($cx - $bx) * ($cx - $bx) + ($cy - $by) * ($cy - $by) + ($cz - $bz) * ($cz - $bz)) - 0.5 * sqrt((($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) - $bx) * (($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) - $bx) + (($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) - $bz) * (($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) - $bz))) < 0.1"
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ex"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ey"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:golden_eye,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "ez"
+        },
+        {
+          "expect_value": "abs($ex - ($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) < 0.1"
+        },
+        {
+          "expect_value": "abs($ez - ($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) < 0.1"
+        },
+        {
+          "expect_value": "abs($ey - $py - 1.62) < 0.05"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 80
+        }
+      ]
+    },
+    {
+      "name": "an eye read from its saved data has its stack but no time left and no target: it drops that one stack where it is within 5 ticks [b]",
+      "level": 2,
+      "covers": [
+        "saves its stack only (SpawningItem); its target is not saved"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:golden_eye",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4215],\"horizon:attachments\":{openblocks:{golden_eye:{sync:1b,value:{SpawningItem:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":37,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}}}}}"
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:golden_eye,limit=1,sort=nearest] \"horizon:attachments\".openblocks.golden_eye.value.SpawningItem"
+          ],
+          "expect": "damage[^0-9]+37(?![0-9])"
+        },
+        {
+          "command": "tick step 5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..5,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":37,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: the chunk unloads while an eye is in it: afterwards there is exactly one item with its damage and Structure and no eye [b]",
+      "area": [
+        20,
+        20
+      ],
+      "level": 3,
+      "covers": [
+        "every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 25
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..25,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: a thrown eye with damage 4 comes back to the player's hand with damage 5 [b]",
+      "level": 4,
+      "covers": [
+        "a flight starts from a throw and ends in a drop that the player can pick up (item_picked_up is the pickup's own hook)"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "command",
+            "teleport @s @e[type=item,distance=..12,limit=1,sort=nearest,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: a learned eye leaves the hand, drops 6 blocks toward the village and is picked up with damage 1 and its Structure [b]",
+      "for": [
+        "golden_eye_entity",
+        "golden_eye"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "level": 5,
+      "covers": [
+        "a used-up eye (damage 100; shaped: 8 gold nuggets around one ender eye) crafts in the game, and a learned eye flies to its structure and drops back",
+        "in the game the eye leaves the hand, flies to the structure's side in the right place and drops at its end",
+        "a flight starts from a throw and ends in a drop that the player can pick up (item_picked_up is the pickup's own hook)"
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.0",
+          "save": "px"
+        },
+        {
+          "state": "position.1",
+          "save": "py"
+        },
+        {
+          "state": "position.2",
+          "save": "pz"
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "settings": {
+            "golden_eye.structures": [
+              "#minecraft:village"
+            ]
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ix"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "iy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=item,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "iz"
+        },
+        {
+          "expect_value": "sqrt(($ix - ($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) * ($ix - ($px + 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) + ($iz - ($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)))) * ($iz - ($pz + 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))))) < 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "teleport @s @e[type=item,distance=..12,limit=1,sort=nearest,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        }
+      ]
+    },
+    {
+      "name": "an eye that is killed leaves exactly one item with its damage and Structure",
+      "level": 3,
+      "covers": [
+        "every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=openblocks:golden_eye]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "its player is in the Nether when the flight ends: exactly one item lies there when he comes back",
+      "level": 3,
+      "covers": [
+        "every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0 100 0"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "its player dies while it flies: exactly one item lies there afterwards",
+      "level": 3,
+      "covers": [
+        "every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "tp": [
+            8,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "its player leaves the game while it flies: exactly one item lies there when he comes back",
+      "level": 3,
+      "covers": [
+        "every end drops exactly one item with its damage and Structure: time, chunk unload, dimension change, server stop, a removal; after a reload it drops at once"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "with a full inventory the eye stays on the ground until a slot is free",
+      "level": 4,
+      "covers": [
+        "a flight starts from a throw and ends in a drop that the player can pick up (item_picked_up is the pickup's own hook)",
+        "the stack the entity keeps is the item the player gets back when the flight ends (see golden_eye entity)"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.0 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.1 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.2 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.3 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.4 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.5 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.6 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.7 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.8 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.9 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.10 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.11 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.12 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.13 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.14 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.15 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.16 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.17 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.18 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.19 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.20 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.21 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.22 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.23 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.24 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.25 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.26 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.27 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.28 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.29 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.30 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.31 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.32 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.33 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.34 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.35 with minecraft:dirt 64"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_entity": [
+            "openblocks:golden_eye",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "teleport @s @e[type=item,distance=..12,limit=1,sort=nearest,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\",count:1,components:{\"minecraft:damage\":5,\"minecraft:custom_data\":{Structure:\"#minecraft:village\"}}}}]"
+          ],
+          "expect": "Count: 1(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s container.20 with minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "openblocks:golden_eye",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?<!max_)damage[^0-9]+5(?![0-9])"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Structure[^a-z#]+#minecraft:village"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..40,nbt={Item:{id:\"openblocks:golden_eye\"}}]"
+          ],
+          "expect": "Test failed|\"chat\": \\[\\]"
+        }
+      ]
+    },
+    {
+      "name": "needs a village within 100 chunks: a thrown eye beside an ender eye, seen from three sides, and nothing is left of it at its end",
+      "level": 1,
+      "covers": [
+        "declared general entity of the mod, entity id 707, size 0.02, extends the smoothed mover"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "command": "locate structure #minecraft:village",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "tp": [
+            8,
+            0,
+            8
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "tp": [
+            8,
+            20,
+            8
+          ]
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"#minecraft:village\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:golden_eye,limit=1,distance=..20] run summon minecraft:marker ~ ~ ~ {Tags:[\"ee3\"]}"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:golden_eye,limit=1,distance=..20] run summon minecraft:eye_of_ender ~-0.4 ~ ~-0.4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:golden_eye,limit=1,distance=..40] run teleport @s ~ ~-1.62 ~-1.2 0 0"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "ee3_thrown_s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:golden_eye,limit=1,distance=..40] run teleport @s ~1.2 ~-1.62 ~ 90 0"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "ee3_thrown_w"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=openblocks:golden_eye,limit=1,distance=..40] run teleport @s ~ ~-1.62 ~1.2 180 0"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "ee3_thrown_n"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "kill @e[type=eye_of_ender]"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=marker,tag=ee3,limit=1] run teleport @s ~ ~-1.62 ~1.2 180 0"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "ee3_thrown_gone",
+            "diff_from": "ee3_thrown_n",
+            "region": [
+              0.4,
+              0.35,
+              0.6,
+              0.65
+            ],
+            "min_changed": 2000,
+            "no_magenta": false
+          }
+        },
+        {
+          "command": "kill @e[type=marker,tag=ee3]"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        }
+      ]
+    },
+    {
+      "name": "needs a stronghold: north-west, south-west, south-east and north-east of its owner: the eye starts where he looks, stops 6 blocks toward the stronghold and is turned there",
+      "level": 3,
+      "covers": [
+        "target: horizontal distance to the structure under 16 blocks gives the owner's x and z, y minus 4, pitch 90; otherwise 6 blocks toward the structure, yaw toward it; y is the start height in both cases (minus 4 when near)"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "teleport @s ~ 200 ~"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "rotate @s facing entity @e[type=openblocks:golden_eye,limit=1,distance=..20]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~ ~ ~ ~ 0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "scoreboard objectives add eye_way dummy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score @s eye_way run locate structure minecraft:stronghold"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8192.. at @s run teleport @s ^ ^ ^8192"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8192.. run scoreboard players remove @s eye_way 8192"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4096.. at @s run teleport @s ^ ^ ^4096"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4096.. run scoreboard players remove @s eye_way 4096"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2048.. at @s run teleport @s ^ ^ ^2048"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2048.. run scoreboard players remove @s eye_way 2048"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1024.. at @s run teleport @s ^ ^ ^1024"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1024.. run scoreboard players remove @s eye_way 1024"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 512.. at @s run teleport @s ^ ^ ^512"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 512.. run scoreboard players remove @s eye_way 512"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 256.. at @s run teleport @s ^ ^ ^256"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 256.. run scoreboard players remove @s eye_way 256"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 128.. at @s run teleport @s ^ ^ ^128"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 128.. run scoreboard players remove @s eye_way 128"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 64.. at @s run teleport @s ^ ^ ^64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 64.. run scoreboard players remove @s eye_way 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 32.. at @s run teleport @s ^ ^ ^32"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 32.. run scoreboard players remove @s eye_way 32"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 16.. at @s run teleport @s ^ ^ ^16"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 16.. run scoreboard players remove @s eye_way 16"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8.. at @s run teleport @s ^ ^ ^8"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8.. run scoreboard players remove @s eye_way 8"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4.. at @s run teleport @s ^ ^ ^4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4.. run scoreboard players remove @s eye_way 4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2.. at @s run teleport @s ^ ^ ^2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2.. run scoreboard players remove @s eye_way 2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1.. at @s run teleport @s ^ ^ ^1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1.. run scoreboard players remove @s eye_way 1"
+          ]
+        },
+        {
+          "command": "scoreboard objectives remove eye_way"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~60 200 ~60 90 0"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[0]"
+          ],
+          "save": {
+            "name": "px",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "save": {
+            "name": "py",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[2]"
+          ],
+          "save": {
+            "name": "pz",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ax",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "az",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "abs($ax - $px + 0.75) < 0.05"
+        },
+        {
+          "expect_value": "abs($az - $pz) < 0.05"
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ex",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[1]"
+          ],
+          "save": {
+            "name": "ey",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "ez",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[0]"
+          ],
+          "save": {
+            "name": "yaw",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[1]"
+          ],
+          "save": {
+            "name": "pitch",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "expect_value": "-1 * ($sx - $px) > 20"
+        },
+        {
+          "expect_value": "-1 * ($sz - $pz) > 20"
+        },
+        {
+          "expect_value": "abs($ex - $px - 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ez - $pz - 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ey - $py - 1.62) < 0.02"
+        },
+        {
+          "expect_value": "abs($yaw - (-135)) < 12"
+        },
+        {
+          "expect_value": "abs($pitch) < 0.1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~0 200 ~-120 90 0"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[0]"
+          ],
+          "save": {
+            "name": "px",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "save": {
+            "name": "py",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[2]"
+          ],
+          "save": {
+            "name": "pz",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ax",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "az",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "abs($ax - $px + 0.75) < 0.05"
+        },
+        {
+          "expect_value": "abs($az - $pz) < 0.05"
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ex",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[1]"
+          ],
+          "save": {
+            "name": "ey",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "ez",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[0]"
+          ],
+          "save": {
+            "name": "yaw",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[1]"
+          ],
+          "save": {
+            "name": "pitch",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "expect_value": "-1 * ($sx - $px) > 20"
+        },
+        {
+          "expect_value": "1 * ($sz - $pz) > 20"
+        },
+        {
+          "expect_value": "abs($ex - $px - 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ez - $pz - 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ey - $py - 1.62) < 0.02"
+        },
+        {
+          "expect_value": "abs($yaw - (-45)) < 12"
+        },
+        {
+          "expect_value": "abs($pitch) < 0.1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~-120 200 ~0 90 0"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[0]"
+          ],
+          "save": {
+            "name": "px",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "save": {
+            "name": "py",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[2]"
+          ],
+          "save": {
+            "name": "pz",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ax",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "az",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "abs($ax - $px + 0.75) < 0.05"
+        },
+        {
+          "expect_value": "abs($az - $pz) < 0.05"
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ex",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[1]"
+          ],
+          "save": {
+            "name": "ey",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "ez",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[0]"
+          ],
+          "save": {
+            "name": "yaw",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[1]"
+          ],
+          "save": {
+            "name": "pitch",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "expect_value": "1 * ($sx - $px) > 20"
+        },
+        {
+          "expect_value": "1 * ($sz - $pz) > 20"
+        },
+        {
+          "expect_value": "abs($ex - $px - 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ez - $pz - 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ey - $py - 1.62) < 0.02"
+        },
+        {
+          "expect_value": "abs($yaw - (45)) < 12"
+        },
+        {
+          "expect_value": "abs($pitch) < 0.1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~0 200 ~120 90 0"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[0]"
+          ],
+          "save": {
+            "name": "px",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "save": {
+            "name": "py",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[2]"
+          ],
+          "save": {
+            "name": "pz",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ax",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "az",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "abs($ax - $px + 0.75) < 0.05"
+        },
+        {
+          "expect_value": "abs($az - $pz) < 0.05"
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ex",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[1]"
+          ],
+          "save": {
+            "name": "ey",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "ez",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[0]"
+          ],
+          "save": {
+            "name": "yaw",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[1]"
+          ],
+          "save": {
+            "name": "pitch",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) >= 16"
+        },
+        {
+          "expect_value": "1 * ($sx - $px) > 20"
+        },
+        {
+          "expect_value": "-1 * ($sz - $pz) > 20"
+        },
+        {
+          "expect_value": "abs($ex - $px - 6 * ($sx - $px) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ez - $pz - 6 * ($sz - $pz) / sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz))) < 0.05"
+        },
+        {
+          "expect_value": "abs($ey - $py - 1.62) < 0.02"
+        },
+        {
+          "expect_value": "abs($yaw - (135)) < 12"
+        },
+        {
+          "expect_value": "abs($pitch) < 0.1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        }
+      ]
+    },
+    {
+      "name": "needs a stronghold: less than 16 blocks beside it the eye dives 4 blocks at the place of its owner, with pitch 90",
+      "level": 3,
+      "covers": [
+        "target: horizontal distance to the structure under 16 blocks gives the owner's x and z, y minus 4, pitch 90; otherwise 6 blocks toward the structure, yaw toward it; y is the start height in both cases (minus 4 when near)"
+      ],
+      "steps": [
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "teleport @s ~ 200 ~"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "rotate @s facing entity @e[type=openblocks:golden_eye,limit=1,distance=..20]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~ ~ ~ ~ 0"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "scoreboard objectives add eye_way dummy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute store result score @s eye_way run locate structure minecraft:stronghold"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8192.. at @s run teleport @s ^ ^ ^8192"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8192.. run scoreboard players remove @s eye_way 8192"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4096.. at @s run teleport @s ^ ^ ^4096"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4096.. run scoreboard players remove @s eye_way 4096"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2048.. at @s run teleport @s ^ ^ ^2048"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2048.. run scoreboard players remove @s eye_way 2048"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1024.. at @s run teleport @s ^ ^ ^1024"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1024.. run scoreboard players remove @s eye_way 1024"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 512.. at @s run teleport @s ^ ^ ^512"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 512.. run scoreboard players remove @s eye_way 512"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 256.. at @s run teleport @s ^ ^ ^256"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 256.. run scoreboard players remove @s eye_way 256"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 128.. at @s run teleport @s ^ ^ ^128"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 128.. run scoreboard players remove @s eye_way 128"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 64.. at @s run teleport @s ^ ^ ^64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 64.. run scoreboard players remove @s eye_way 64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 32.. at @s run teleport @s ^ ^ ^32"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 32.. run scoreboard players remove @s eye_way 32"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 16.. at @s run teleport @s ^ ^ ^16"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 16.. run scoreboard players remove @s eye_way 16"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8.. at @s run teleport @s ^ ^ ^8"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 8.. run scoreboard players remove @s eye_way 8"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4.. at @s run teleport @s ^ ^ ^4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 4.. run scoreboard players remove @s eye_way 4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2.. at @s run teleport @s ^ ^ ^2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 2.. run scoreboard players remove @s eye_way 2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1.. at @s run teleport @s ^ ^ ^1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if score @s eye_way matches 1.. run scoreboard players remove @s eye_way 1"
+          ]
+        },
+        {
+          "command": "scoreboard objectives remove eye_way"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run teleport @s ~5 200 ~5 90 0"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sx",
+            "regex": "\\[(-?\\d+), ~"
+          }
+        },
+        {
+          "command": "locate structure minecraft:stronghold",
+          "save": {
+            "name": "sz",
+            "regex": "~, (-?\\d+)\\]"
+          }
+        },
+        {
+          "hold": "openblocks:golden_eye[damage=4,custom_data={Structure:\"minecraft:stronghold\"}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[0]"
+          ],
+          "save": {
+            "name": "px",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[1]"
+          ],
+          "save": {
+            "name": "py",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos[2]"
+          ],
+          "save": {
+            "name": "pz",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ax",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "az",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "abs($ax - $px + 0.75) < 0.05"
+        },
+        {
+          "expect_value": "abs($az - $pz) < 0.05"
+        },
+        {
+          "command": "tick step 25"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[0]"
+          ],
+          "save": {
+            "name": "ex",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[1]"
+          ],
+          "save": {
+            "name": "ey",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Pos[2]"
+          ],
+          "save": {
+            "name": "ez",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[0]"
+          ],
+          "save": {
+            "name": "yaw",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:golden_eye,limit=1,distance=..20] Rotation[1]"
+          ],
+          "save": {
+            "name": "pitch",
+            "regex": "data: (-?[0-9.]+(?:E-?[0-9]+)?)"
+          }
+        },
+        {
+          "expect_value": "sqrt(($sx - $px) * ($sx - $px) + ($sz - $pz) * ($sz - $pz)) < 16"
+        },
+        {
+          "expect_value": "abs($ex - $px) < 0.05"
+        },
+        {
+          "expect_value": "abs($ez - $pz) < 0.05"
+        },
+        {
+          "expect_value": "abs($ey - $py + 2.38) < 0.02"
+        },
+        {
+          "expect_value": "abs($pitch - 90) < 0.1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 70
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        }
+      ]
+    }
+  ]
+}

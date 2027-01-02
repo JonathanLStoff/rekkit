@@ -1,0 +1,1778 @@
+{
+  "id": "ritual_crusher",
+  "name": "Ritual of the Crusher",
+  "for": [
+    "master_ritual_stone"
+  ],
+  "java": "RitualEffectCrushing.java:32-176",
+  "key": "AW010Crusher",
+  "crystal": 1,
+  "activation_lp": 2500,
+  "refresh_lp": 7,
+  "layout": [
+    [
+      0,
+      0,
+      1,
+      3
+    ],
+    [
+      1,
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      0,
+      -1,
+      3
+    ],
+    [
+      -1,
+      0,
+      0,
+      3
+    ],
+    [
+      2,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      2,
+      2
+    ],
+    [
+      -2,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      -2,
+      2
+    ],
+    [
+      2,
+      0,
+      2,
+      5
+    ],
+    [
+      2,
+      0,
+      -2,
+      5
+    ],
+    [
+      -2,
+      0,
+      2,
+      5
+    ],
+    [
+      -2,
+      0,
+      -2,
+      5
+    ],
+    [
+      2,
+      1,
+      0,
+      4
+    ],
+    [
+      -2,
+      1,
+      0,
+      4
+    ],
+    [
+      0,
+      1,
+      2,
+      4
+    ],
+    [
+      0,
+      1,
+      -2,
+      4
+    ]
+  ],
+  "notes": "Runs on world time %10 == 5 with an inventory with a free slot at y+1 (:36-53). Mines one block per cycle, lowest layer first, x then z, from the 3x3 at y-3..y-1; skips unbreakable, air, ritual/master stones, fluids (:76-86); 7 LP (:133). crystallos 10: silk touch (:87-97). orbisTerrae/potentia/virtus: +1 fortune each (:61-71). incendium 10: cobblestone or stone drops become netherrack (:104-108,160-176); drained for every cobble/stone drop even when the amount check failed (:108). isSilkTouch/getFortuneLevel (:178-220, gold/emerald block rings) are never called by performEffect. Stone raised to y=3, player on the floor 3 north.",
+  "attributes": [
+    "L2: starts from its 16-stone layout for 2500 LP with a level 1 activation crystal",
+    "L3: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block."
+  ],
+  "scenarios": [
+    {
+      "name": "ritual_crusher: starts for exactly 2500 LP",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_crusher: starts from its 16-stone layout for 2500 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2500"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            1,
+            3,
+            1,
+            "Active:\\s*1b"
+          ]
+        },
+        {
+          "expect_value": "$before == 2500"
+        },
+        {
+          "expect_value": "$after == 0"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: one LP short is refused",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_crusher: starts from its 16-stone layout for 2500 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2499"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            1,
+            3,
+            1,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: one stone missing is refused",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_crusher: starts from its 16-stone layout for 2500 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2500"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            1,
+            3,
+            1,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: mines stone below into the chest as cobblestone for 7 LP",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_crusher: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block."
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2600"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            4,
+            1,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 93"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: crystallos silk touches",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_crusher: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block."
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone{reagentTanks:[{Reagent:\"crystallos\",amount:1000,capacity:16000}]}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2600"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            4,
+            1,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 93"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: incendium turns the drop into netherrack",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_crusher: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block."
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone{reagentTanks:[{Reagent:\"incendium\",amount:1000,capacity:16000}]}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2600"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            4,
+            1,
+            "minecraft:netherrack",
+            "==1"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 93"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: takes the lowest block first, one per payment",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_crusher: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block."
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2507"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 0"
+        }
+      ]
+    },
+    {
+      "name": "ritual_crusher: does nothing without an inventory above",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_crusher: Needs an inventory on y+1 with a free slot; mines one block per cycle from the 3x3 column at y-3..y-1 into it (silk touch with crystallos, fortune from orbis terrae/potentia/virtus, incendium smelts drops); refresh per block."
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              3,
+              2,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              3,
+              0,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              -1,
+              3,
+              1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=2]"
+            ],
+            [
+              3,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              3,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              -1,
+              3,
+              -1,
+              "blood_rust:ritual_stone[meta=5]"
+            ],
+            [
+              3,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              -1,
+              4,
+              1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              3,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              4,
+              -1,
+              "blood_rust:ritual_stone[meta=4]"
+            ],
+            [
+              1,
+              3,
+              1,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 2600"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 100"
+        }
+      ]
+    }
+  ],
+  "untested": {
+    "fortune from orbisTerrae, potentia, virtus": "drop counts are random"
+  }
+}

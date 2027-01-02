@@ -1,0 +1,327 @@
+{
+  "id": "fan",
+  "name": "Fan",
+  "java": "BlockFan extends OpenBlock, registry openblocks:fan, default block item (no itemBlock), material circuits, not opaque, render mode TESR_ONLY (no block model: TileEntityFanRenderer draws the stand, base, outline and the ModelFan blade from openblocks/textures/models/fan.png). canPlaceBlockOnSide = isOnTopOfSolidBlock. BlockFan has no block state: the direction is the tile entity's angle. Box from setBlockBounds 0.2, 0, 0.2 to 0.8, 1, 0.8 blocks (3.2 to 12.8 on x and z, 0 to 16 on y), the same as collision and selection. TileEntityFan: angle (SyncableFloat, placer.rotationYawHead on placement, default 0); power (SyncableByte: 15 when Config.redstoneActivatedFan is false, else the redstone power input of the fan's cell, read on neighbour change and when added). Blade: bladeRotation += power/15 each tick. Push each tick: maxForce = fanForce (0.05) * power/15; the cone apex is the cell centre minus cos(a) and sin(a) times 1.1, the axis runs to the centre at fanRange (10) along a = angle - 90 degrees; entities (non-player, or player not creative) inside the cone half aperture 0.6 get force (1 - d/fanRange) * maxForce added to motionX and motionZ only, no cap.",
+  "tile_entity": "TileEntityFan",
+  "shape": [
+    3.2,
+    0,
+    3.2,
+    12.8,
+    16,
+    12.8
+  ],
+  "faces": {
+    "all": "openblocks/textures/models/fan.png"
+  },
+  "gui": null,
+  "energy": null,
+  "facing": "none",
+  "scenarios": [
+    {
+      "name": "non-player entity 3.5 blocks east in the cone is pushed east (its x velocity turns positive)",
+      "level": 4,
+      "covers": [
+        "each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only"
+      ],
+      "steps": [
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1] Motion"
+          ],
+          "expect": "\\[0\\.0[1-9]\\d*d"
+        }
+      ]
+    },
+    {
+      "name": "with power 0 (no redstone) the same entity 3.5 blocks east gets no push: its x velocity stays 0",
+      "level": 4,
+      "covers": [
+        "power 0 pushes nothing; creative players are skipped"
+      ],
+      "steps": [
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1] Motion"
+          ],
+          "expect": "\\[0\\.0d, -?[0-9.]+d, 0\\.0d\\]"
+        }
+      ]
+    },
+    {
+      "name": "an entity 11 blocks away, past fanRange 10, is not pushed: its x velocity stays 0",
+      "level": 4,
+      "covers": [
+        "each server tick pushes every non-player entity in the cone (half aperture 0.6 rad) up to fanRange (10), force (1 - d/range) * fanForce (0.05) * power/15, on x and z only"
+      ],
+      "steps": [
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            11,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:armor_stand,limit=1] Motion"
+          ],
+          "expect": "\\[0\\.0d, -?[0-9.]+d, 0\\.0d\\]"
+        }
+      ]
+    },
+    {
+      "name": "a creative player 3.5 blocks east in the cone is not pushed: x and z velocity stay 0",
+      "level": 4,
+      "covers": [
+        "power 0 pushes nothing; creative players are skipped"
+      ],
+      "steps": [
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Motion"
+          ],
+          "expect": "\\[0\\.0d, -?[0-9.]+d, 0\\.0d\\]"
+        }
+      ]
+    },
+    {
+      "name": "a survival player 3.5 blocks east in the cone is pushed east by the client's own push (x goes past 3.6)",
+      "level": 4,
+      "covers": [
+        "each client tick pushes its own local player with the same cone and force (push_player); players are never pushed by the server"
+      ],
+      "steps": [
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "look": [
+            90,
+            0
+          ]
+        },
+        {
+          "hold": "openblocks:fan"
+        },
+        {
+          "use": "openblocks:fan",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "x1"
+        },
+        {
+          "expect_value": "($x1 - $sx + 0.5) >= 3.6"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "with the redstone setting off the fan has power 15 and no redstone is needed",
+      "level": 3,
+      "covers": [
+        "power 0-15 from neighbour redstone (level_best_neighbor_signal) when redstoneActivatedFan is true, else 15"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "fan.isRedstoneActivated": false
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:fan"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "power[^a-z]+15[^0-9]"
+          ]
+        }
+      ]
+    }
+  ]
+}

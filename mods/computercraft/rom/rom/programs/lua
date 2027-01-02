@@ -1,0 +1,58 @@
+-- Interactive Lua prompt. Expressions print their results; statements run silently.
+
+local args = { ... }
+if #args > 0 then
+    print("This is an interactive Lua prompt.")
+    print("To run a lua program, just type its name.")
+    return
+end
+
+if term.isColour() then
+    term.setTextColour(colours.yellow)
+end
+print("Interactive Lua prompt.")
+print("Call exit() to exit.")
+term.setTextColour(colours.white)
+
+local running = true
+local env = setmetatable({}, { __index = _G })
+env.exit = function()
+    running = false
+end
+
+local function evaluate(fn, showResults)
+    local function report(ok, ...)
+        if not ok then
+            printError((...))
+            return
+        end
+        if showResults then
+            for i = 1, select("#", ...) do
+                print(tostring((select(i, ...))))
+            end
+        end
+    end
+    setfenv(fn, env)
+    report(pcall(fn))
+end
+
+local history = {}
+while running do
+    term.setTextColour(colours.white)
+    write("lua> ")
+    local line = read(nil, history)
+    table.insert(history, line)
+
+    local fn = loadstring("return " .. line)
+    if fn then
+        evaluate(fn, true)
+    else
+        local err
+        fn, err = loadstring(line)
+        if fn then
+            evaluate(fn, false)
+        else
+            printError(err)
+        end
+    end
+end

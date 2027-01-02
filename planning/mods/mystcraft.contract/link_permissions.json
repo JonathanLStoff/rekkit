@@ -1,0 +1,337 @@
+{
+  "id": "link_permissions",
+  "name": "Link permissions: depart and enter lists per player",
+  "java": "LinkListenerPermissions",
+  "attributes": [
+    "L4: a restricted player cannot enter the restricted dimension",
+    "L5: permission lists survive a server restart"
+  ],
+  "scenarios": [
+    {
+      "name": "link permissions: a player restricted from entering a dimension is refused with its chat line and stays",
+      "level": 4,
+      "covers": [
+        "a restricted player cannot enter the restricted dimension"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "myst-permissions @s restrict entry minecraft:the_nether"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:the_nether\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ 0 0"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "w",
+          "action": "down"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "key": "w",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_message": "You may not enter that dimension\\."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if dimension minecraft:overworld"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "myst-permissions @s permit entry minecraft:the_nether"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "link permissions: a restricted entry list is saved as a player's world rule",
+      "level": 5,
+      "covers": [
+        "permission lists survive a server restart"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "myst-permissions @s restrict entry minecraft:the_nether"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:the_nether\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ 0 0"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "w",
+          "action": "down"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "key": "w",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if dimension minecraft:overworld"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "myst-permissions @s permit entry minecraft:the_nether"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "a server restart cannot run inside a scenario; this proves only that the restricted list is set and enforced, not that it is saved"
+    }
+  ]
+}

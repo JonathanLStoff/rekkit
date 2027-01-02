@@ -1,0 +1,59 @@
+{
+  "id": "cmd_create_dim",
+  "name": "Command myst-create: create a Mystcraft age",
+  "java": "CommandCreateDim",
+  "version": "0.10.1.00",
+  "command": "myst-create",
+  "usage": "/myst-create <slot> [seed]",
+  "permission_level": 2,
+  "arguments": [
+    {"name": "slot", "type": "age number", "optional": false, "default": null},
+    {"name": "seed", "type": "number", "optional": true, "default": "a fresh random seed"}
+  ],
+  "attributes": [
+    "requires the age number; without it the command reports an error and creates nothing",
+    "creates a new Mystcraft age for that number, with the given seed when one is given",
+    "an age number that already exists is refused",
+    "the sender is told the age was created"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-create: a new age number creates an age the agebook command can bind",
+      "level": 3,
+      "for": ["cmd_create_dim"],
+      "covers": [
+        "creates a new Mystcraft age for that number, with the given seed when one is given",
+        "the sender is told the age was created"
+      ],
+      "steps": [
+        {"command": "myst-create 6 1234"},
+        {"wait": 10},
+        {"command": "clear @s"},
+        {"command": "myst-agebook mystcraft:age_6"},
+        {"wait": 5},
+        {
+          "ctl": ["command", "execute if items entity @s container.* mystcraft:agebook[minecraft:custom_data~{mystcraft_age:6}]"],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "myst-create: an age number that already exists is refused",
+      "level": 3,
+      "for": ["cmd_create_dim"],
+      "covers": [
+        "an age number that already exists is refused"
+      ],
+      "steps": [
+        {"command": "myst-create 6 1234"},
+        {"wait": 10},
+        {"command": "myst-create 6 99"},
+        {"wait": 10},
+        {
+          "ctl": ["command", "execute if items entity @s container.* mystcraft:agebook"],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "no_sea",
+  "name": "no sea",
+  "java": "ModifierNoSea, SymbolData",
+  "scenarios": [
+    {
+      "name": "no_sea: the sea band has no water where the normal control age has it",
+      "level": 4,
+      "covers": [
+        "the age has no sea: the sea fill block is air"
+      ],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"ctl": ["command", "fill -16 40 -16 15 71 15 minecraft:gold_block replace minecraft:water"], "expect": "Successfully filled"},
+        {"command": "tick rate 60"}
+      ],
+      "proves": ["command_output"],
+      "partial": "the control age has water in the sea band, so the fill replaces some of it; the no_sea age is checked by the scenario below."
+    },
+    {
+      "name": "no_sea: with the no sea symbol the same sea band has no water to replace",
+      "level": 4,
+      "covers": [
+        "pushes the air block with the SEA tag; the sea fill is air"
+      ],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"no_sea\", \"terrain_gen_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"ctl": ["command", "execute at @s run fill -16 40 -16 15 71 15 minecraft:gold_block replace minecraft:water"], "expect": "No blocks were filled"},
+        {"command": "tick rate 60"}
+      ],
+      "proves": ["command_output"],
+      "partial": "the fill reports nothing replaced in the sea band; the water-free look is not read off the screen."
+    }
+  ],
+  "not_observable": {
+    "rarity 0.96": "the rarity is not printed by any command"
+  }
+}

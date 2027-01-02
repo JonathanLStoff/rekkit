@@ -1,0 +1,305 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#71",
+  "max_stack": 1,
+  "durability": 84,
+  "max_charge": 4,
+  "scenarios": [
+    {
+      "for": [
+        "red_katar"
+      ],
+      "name": "red_katar hits for 23 (2)",
+      "level": 2,
+      "covers": [
+        "hits for 23 damage, and a sheep or mooshroom takes 1 damage and is sheared"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:red_katar",
+          "count": 1
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:100f,active_effects:[{id:'minecraft:fire_resistance',duration:-1}],attributes:[{id:'minecraft:max_health',base:100.0},{id:'minecraft:armor',base:0.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "whole"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($whole - $left - 23) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_katar"
+      ],
+      "name": "red_katar collects leaves (2)",
+      "level": 2,
+      "covers": [
+        "right click on leaves, vines, cobweb, grass or dead bush at charge above 0 collects a cube of radius charge+2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "give": "equivalent_rust_2:klein_star_ein[custom_data={points:'50000'}]",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:red_katar[custom_data={charged:'{\"charge\":1}'}]",
+          "count": 1
+        },
+        {
+          "use": "equivalent_rust_2:red_katar[custom_data={charged:'{\"charge\":1}'}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "minecraft:oak_leaves",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_katar"
+      ],
+      "name": "red_katar tills dirt (2)",
+      "level": 2,
+      "covers": [
+        "right click on dirt or grass tills it, on wood it chops the tree area, as the red hoe and axe do"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "hold": "equivalent_rust_2:red_katar",
+          "count": 1
+        },
+        {
+          "use": "equivalent_rust_2:red_katar",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:farmland",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_katar"
+      ],
+      "name": "red_katar release hits mobs in box (2)",
+      "level": 2,
+      "covers": [
+        "release pays 16 fuel per charge level and hits mobs in its box for 23 + 2 x charge damage"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "give": "equivalent_rust_2:klein_star_ein[custom_data={points:'50000'}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "fuel_before",
+            "regex": "points\\D+(\\d+)"
+          }
+        },
+        {
+          "hold": "equivalent_rust_2:red_katar[custom_data={charged:'{\"charge\":1}'}]",
+          "count": 1
+        },
+        {
+          "key": "r",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "fuel_after",
+            "regex": "points\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_value": "$fuel_before - $fuel_after == 128"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_katar"
+      ],
+      "name": "red_katar charge stops at 4 (2)",
+      "level": 2,
+      "covers": [
+        "its toggle key does nothing, and its maximum charge is 4"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:red_katar[custom_data={charged:'{\"charge\":4}'}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "key": "v",
+          "seconds": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after <= 4"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_katar"
+      ],
+      "name": "red_katar sword mode message (2)",
+      "level": 2,
+      "covers": [
+        "the extra key toggles sword mode (chat 'Sword Slay-All mode.' or 'Sword Slay-Aggro mode.')"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:red_katar",
+          "count": 1
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Sword Slay-(All|Aggro) mode"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "weaponry_book",
+  "name": "Weaponry Book",
+  "type": "item",
+  "shape": "item",
+  "sprite": "tinkerbook_green.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:weaponry_book: crafted shapeless from one smeltery book, the item is in the game",
+      "level": 3,
+      "covers": [
+        "crafted shapeless from the smeltery book, the item is in the game"
+      ],
+      "partial": "the recipe is checked by its data file; this checks the item is registered and given.",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:weaponry_book 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "tconstruct:weaponry_book"
+        }
+      ]
+    },
+    {
+      "for": [
+        "weaponry_book"
+      ],
+      "name": "tconstruct:weaponry_book: using it opens the book on its first page, and the next button turns the page",
+      "level": 3,
+      "covers": [
+        "using it opens the book on its first page, and the next button turns the page"
+      ],
+      "partial": "the screen's text is drawn by the hook; this checks the menu opens after use and that the next button turns the page",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:weaponry_book 1"
+        },
+        {
+          "hold": "tconstruct:weaponry_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\"\\s*:\\s*\"(?!playing\")[^\"]+\""
+        },
+        {
+          "photo": "page1"
+        },
+        {
+          "click_at": [
+            222,
+            166
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "page2",
+            "diff_from": "page1"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "id": "wireless_access_terminal",
+  "name": "ME Wireless Access Terminal",
+  "java": "ItemWirelessTerminal",
+  "sprite": "appeng/gfx/item.png#5",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click opens the linked network's terminal when its controller is in range, else says 'No Signal'",
+  "attributes": [
+    "L2: opens the network it was linked to, near an access point",
+    "L2: has no signal before it is linked"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "wireless_access_terminal"
+      ],
+      "name": "wireless_access_terminal: opens the network it was linked to, near an access point (2)",
+      "level": 2,
+      "covers": [
+        "opens the network it was linked to, near an access point"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":3}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "applied_energistics:wireless_access_point"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "give": "applied_energistics:wireless_access_terminal"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "applied_energistics:wireless_access_terminal",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 301,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "select",
+            "applied_energistics:wireless_access_terminal"
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "minecraft:diamond"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "wireless_access_terminal"
+      ],
+      "name": "wireless_access_terminal: has no signal before it is linked (2)",
+      "level": 2,
+      "covers": [
+        "has no signal before it is linked"
+      ],
+      "steps": [
+        {
+          "hold": "applied_energistics:wireless_access_terminal"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Wireless Access Terminal - No Signal"
+        }
+      ]
+    }
+  ]
+}

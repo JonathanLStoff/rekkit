@@ -1,0 +1,1190 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/ControlSystem.png#0",
+    "side": "chb/mods/mrfs/sprites/ControlSystem.png#1",
+    "top": "chb/mods/mrfs/sprites/ControlSystem.png#2",
+    "bottom": "chb/mods/mrfs/sprites/ControlSystem.png#2"
+  },
+  "gui": {
+    "size": [
+      256,
+      216
+    ],
+    "title": "MFFS Control System",
+    "texture": "chb/mods/mrfs/sprites/GuiControlSystem.png",
+    "slots": [
+      [
+        236,
+        4
+      ],
+      [
+        203,
+        30
+      ],
+      null,
+      null,
+      [
+        120,
+        50
+      ],
+      [
+        138,
+        50
+      ],
+      [
+        156,
+        50
+      ],
+      [
+        174,
+        50
+      ],
+      [
+        192,
+        50
+      ],
+      [
+        210,
+        50
+      ],
+      [
+        228,
+        50
+      ],
+      [
+        120,
+        68
+      ],
+      [
+        138,
+        68
+      ],
+      [
+        156,
+        68
+      ],
+      [
+        174,
+        68
+      ],
+      [
+        192,
+        68
+      ],
+      [
+        210,
+        68
+      ],
+      [
+        228,
+        68
+      ],
+      [
+        120,
+        86
+      ],
+      [
+        138,
+        86
+      ],
+      [
+        156,
+        86
+      ],
+      [
+        174,
+        86
+      ],
+      [
+        192,
+        86
+      ],
+      [
+        210,
+        86
+      ],
+      [
+        228,
+        86
+      ],
+      [
+        120,
+        104
+      ],
+      [
+        138,
+        104
+      ],
+      [
+        156,
+        104
+      ],
+      [
+        174,
+        104
+      ],
+      [
+        192,
+        104
+      ],
+      [
+        210,
+        104
+      ],
+      [
+        228,
+        104
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "control system: its window is 256 x 216 with the slots where the original puts them",
+      "level": 1,
+      "covers": [
+        "256 x 216 window; link slot 1 at (203,30), card slot 0 at (236,4), 7 by 4 grid (7 columns, 4 rows) from slot 4 at (120,50)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "control_system",
+            "no_magenta": true
+          }
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: its status lines show the linked capacitor's name, in range, security link state and power percent",
+      "level": 3,
+      "covers": [
+        "shows the linked remote name and type, the security link state, power percent and in or out of range"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"5\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\",\"mrfs:stored\":\"500000\",\"mrfs:capacity\":\"1000000\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"5\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:control_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "give @s mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"5\",mffs_validity:\"100000\",mffs_rights:\"128\"}] 1"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\"\\s*:\\s*\"(?!playing\")[^\"]+\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Name: capacitor"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Status: In range"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Security: linked"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Power left: 50 %"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: its link slot takes a data link card and it reads the remote machine's status",
+      "level": 3,
+      "covers": [
+        "its link slot takes a data link card and it reads the remote machine's status"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:data_link_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 mrfs:data_link_card"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: a stranger is refused and a holder of Use Control System opens it",
+      "level": 3,
+      "covers": [
+        "opens for players with Use Control System; other clicks are ignored"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"5\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"5\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\"\\s*:\\s*\"playing\""
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"5\",mffs_validity:\"100000\",mffs_rights:\"128\"}] 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\"\\s*:\\s*\"(?!playing\")[^\"]+\""
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: its link slot takes a data link card",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:data_link_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 mrfs:data_link_card"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: a data link card to a capacitor shows its name, range and power percent",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\",\"mrfs:stored\":\"500000\",\"mrfs:capacity\":\"1000000\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\"\\s*:\\s*\"(?!playing\")[^\"]+\""
+        },
+        {
+          "expect_photo": {
+            "name": "control_linked_capacitor"
+          }
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: its link and inventory survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its link and inventory through reload_chunk"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:data_link_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mrfs:blank_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 mrfs:data_link_card"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.4 mrfs:blank_card"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "command": "give @s mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "command": "give @s mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "control system: a linked capacitor beyond its 8 block range shows out of range with the same lines",
+      "level": 3,
+      "covers": [
+        "shows the linked remote name and type, the security link state, power percent and in or out of range"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"5\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\",\"mrfs:stored\":\"500000\",\"mrfs:capacity\":\"1000000\"}"
+          ],
+          "at": [
+            9,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:control_system[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:security_link_card[custom_data={mffs_card:\"link\",mffs_link:\"5\",mffs_rights:\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:data_link_card[custom_data={\"mrfs:target\":\"7\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:control_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "command": "give @s mrfs:access_card[custom_data={mffs_card:\"access\",mffs_link:\"5\",mffs_validity:\"100000\",mffs_rights:\"128\"}] 1"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\"\\s*:\\s*\"(?!playing\")[^\"]+\""
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Name: capacitor"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Status: Out of range"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Security: linked"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Power left: 50 %"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

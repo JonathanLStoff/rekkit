@@ -1,0 +1,434 @@
+{
+  "id": "interface",
+  "name": "ME Interface",
+  "java": "BlockInterface (TileInterface)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "appeng/gfx/block.png#14"
+  },
+  "gui": {
+    "size": [
+      176,
+      196
+    ],
+    "title": "ME Interface",
+    "slots": [
+      [
+        98,
+        35
+      ],
+      [
+        116,
+        35
+      ],
+      [
+        134,
+        35
+      ],
+      [
+        152,
+        35
+      ],
+      [
+        98,
+        53
+      ],
+      [
+        116,
+        53
+      ],
+      [
+        134,
+        53
+      ],
+      [
+        152,
+        53
+      ],
+      [
+        8,
+        84
+      ],
+      [
+        26,
+        84
+      ],
+      [
+        44,
+        84
+      ],
+      [
+        62,
+        84
+      ],
+      [
+        80,
+        84
+      ],
+      [
+        98,
+        84
+      ],
+      [
+        116,
+        84
+      ],
+      [
+        134,
+        84
+      ],
+      [
+        152,
+        84
+      ],
+      [
+        8,
+        35
+      ],
+      [
+        26,
+        35
+      ],
+      [
+        44,
+        35
+      ],
+      [
+        62,
+        35
+      ],
+      [
+        8,
+        53
+      ],
+      [
+        26,
+        53
+      ],
+      [
+        44,
+        53
+      ],
+      [
+        62,
+        53
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: keeps the items it is set to in stock",
+    "L6: takes what is piped into it to the network",
+    "L5: keeps its settings and stock"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "interface"
+      ],
+      "name": "interface: keeps the items it is set to in stock (3)",
+      "level": 3,
+      "covers": [
+        "keeps the items it is set to in stock"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":9}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:interface{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":2}]}'}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:diamond",
+            "2"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            0,
+            "diamond.*count\\W+7"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "interface"
+      ],
+      "name": "interface: takes what is piped into it to the network (6)",
+      "level": 6,
+      "covers": [
+        "takes what is piped into it to the network"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "applied_energistics:interface"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond 2"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            0,
+            "diamond.*count\\W+2"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "interface"
+      ],
+      "name": "interface: keeps its settings and stock (5)",
+      "level": 5,
+      "covers": [
+        "keeps its settings and stock"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k[custom_data={cell:'{\"i\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":9}]}'}] 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:interface{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":2}]}'}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:diamond",
+            "2"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:diamond",
+            "2"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

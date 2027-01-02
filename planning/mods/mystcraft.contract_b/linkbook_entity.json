@@ -1,0 +1,190 @@
+{
+  "id": "linkbook_entity",
+  "name": "Linkbook (dropped book entity)",
+  "java": "EntityLinkbook",
+  "type": "mystcraft:linkbook_entity",
+  "attributes_values": {
+    "minecraft:max_health": null
+  },
+  "attributes": [
+    "holds one book, its health from the book (10 at a fresh drop)",
+    "right-click opens its book screen",
+    "sneak right-click takes the book into the player's hand, or drops it at the spot if the hand has no room, and the entity is gone",
+    "falls to the ground at 0.2 blocks per tick",
+    "takes 1 damage every 10000 ticks",
+    "takes 0.05 damage per tick while in water (1 damage every 20 ticks)",
+    "at 0 health drops the book as an item at its spot and is gone",
+    "saves and loads its book, health and decay timer as attachment data",
+    "is pickable by the crosshair"
+  ],
+  "state": {
+    "store": "attachment mystcraft:linkbook_entity_stored (save-on-entity), NBT compound with book (ItemStack nbt), health (f32 bits as Int), timer (Int)",
+    "look": "attachment mystcraft:linkbook_entity_shown (synced), item id string, read by the client renderer"
+  },
+  "drop": "a linking book that travels without following is dropped at the holder's feet as this entity; if the entity cannot be spawned or saved, the book is dropped as an item instead",
+  "scenarios": [
+    {
+      "name": "linkbook_entity: a dropped book is an entity holding that book, not an item",
+      "level": 3,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "holds one book, its health from the book (10 at a fresh drop)",
+        "saves and loads its book, health and decay timer as attachment data"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"tp": [0, 0, 0]},
+        {"give": "mystcraft:linkbook", "count": 1},
+        {"wait": 10},
+        {"expect_entity": ["mystcraft:linkbook_entity", ">=1"], "radius": 3}
+      ],
+      "partial": "the drop comes from a linking book travelling without following; the harness has no step for that, so this reads the entity after a travel, and the book's own state is read through the stored attachment, not the summon NBT"
+    },
+    {
+      "name": "linkbook_entity: right-click opens its book screen",
+      "level": 3,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "right-click opens its book screen"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"tp": [0, 0, 0]},
+        {"give": "mystcraft:linkbook", "count": 1},
+        {"wait": 10},
+        {"interact_entity": "mystcraft:linkbook_entity"},
+        {"wait": 5},
+        {"expect_screen": "mystcraft:book"}
+      ],
+      "partial": "needs a dropped entity in place first; the drop step is the same travel as the scenario above"
+    },
+    {
+      "name": "linkbook_entity: opening and closing its screen leaves one entity and no book in the inventory",
+      "level": 3,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "right-click opens its book screen"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"tp": [0, 0, 0]},
+        {"wait": 10},
+        {"interact_entity": "mystcraft:linkbook_entity"},
+        {"wait": 5},
+        {"expect_screen": "mystcraft:book"},
+        {"key": "escape", "action": "press"},
+        {"wait": 5},
+        {"expect_entity": ["mystcraft:linkbook_entity", "==1"], "radius": 3},
+        {"expect_item": ["mystcraft:linkbook", "==0"]}
+      ],
+      "partial": "needs a dropped entity in place first (the travel drop from the scenario above); the inventory is cleared first, so a count of 0 means no copy was given back by opening or closing the screen"
+    },
+    {
+      "name": "linkbook_entity: sneak right-click takes the book into the hand and the entity is gone",
+      "level": 3,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "sneak right-click takes the book into the player's hand, or drops it at the spot if the hand has no room, and the entity is gone"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"tp": [0, 0, 0]},
+        {"key": "shift", "action": "down"},
+        {"interact_entity": "mystcraft:linkbook_entity"},
+        {"key": "shift", "action": "up"},
+        {"wait": 5},
+        {"expect_item": ["mystcraft:linkbook", "==1"]},
+        {"expect_entity": ["mystcraft:linkbook_entity", "==0"], "radius": 3}
+      ],
+      "partial": "needs a dropped entity in place first; the sneak is the shift key held around the click"
+    },
+    {
+      "name": "linkbook_entity: standing in water costs it health",
+      "level": 4,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "takes 0.05 damage per tick while in water (1 damage every 20 ticks)"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "minecraft:water"]},
+        {"tp": [0, 0, -1.5]},
+        {"wait": 5},
+        {"expect_entity": ["mystcraft:linkbook_entity", ">=1"], "radius": 3},
+        {"wait": 100},
+        {"expect_entity": ["mystcraft:linkbook_entity", ">=1"], "radius": 3}
+      ],
+      "partial": "the entity comes from a drop; the health loss is read through the attachment, not through an NBT Health tag, so the step checks presence only"
+    },
+    {
+      "name": "linkbook_entity: the book is kept after leaving and rejoining",
+      "level": 4,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "saves and loads its book, health and decay timer as attachment data"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"tp": [0, 0, 0]},
+        {"relog": true},
+        {"wait": 40},
+        {"expect_entity": ["mystcraft:linkbook_entity", ">=1"], "radius": 3}
+      ],
+      "partial": "needs a dropped entity before the relog; the harness notes an entity may not come back after a relog, so a miss is read with the entity's presence before the step"
+    }
+,
+    {
+      "name": "linkbook_entity: linking from a placed book uses that book, not the one in hand",
+      "level": 3,
+      "for": [
+        "linkbook_entity"
+      ],
+      "covers": [
+        "right-click opens its book screen",
+        "holds one book, its health from the book (10 at a fresh drop)"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "gamemode survival"},
+        {"setblock": [0, -1, 0, "minecraft:stone"]},
+        {"tp": [0, 0, 0]},
+        {"give": "minecraft:book", "count": 1},
+        {"interact_entity": "mystcraft:linkbook_entity"},
+        {"wait": 10},
+        {"expect_item": ["minecraft:book", ">=1"]},
+        {"expect_entity": ["mystcraft:linkbook_entity", ">=1"], "radius": 3}
+      ],
+      "partial": "the placed book must exist first from an earlier travel without following, which the harness has no step for; the travel press in the screen is also not a step here, so this checks that the hand still holds the other book and the entity stays after the open"
+    }
+  ],
+  "not_observable": {
+    "drops the book item when its health reaches 0": "the drop happens in the entity tick once health is 0 or below; no harness step can wear the entity down to 0 by hand",
+    "fire damage counts double against it": "not implemented: the entity takes no fire-damage hook, so the factor is not applied",
+    "takes 1 damage every 10000 ticks": "at tick rate 10000 the 10000-tick timer runs in one wait of 10100 ticks; kept here until a tick-rate check is seen in game",
+    "the taken-out book opens through the screen and removes the entity": "not built: the book screen reads the book from the player's hand, not from this entity, so taking it out through the screen does not yet remove the entity; the sneak take removes it"
+  }
+}

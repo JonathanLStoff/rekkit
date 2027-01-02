@@ -1,0 +1,655 @@
+{
+  "id": "xpdrain",
+  "name": "XP Drain",
+  "java": "BlockXPDrain (TileEntityXPDrain)",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    1,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/blocks/xpdrain.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: placed as a 1/16 tall plate at the bottom of its cell, facing by player",
+    "L4: finds the first fluid tank below it (scan every 100 ticks; any block without a block entity stops it, also glass, and so does an opaque one with a block entity; a chest does not)",
+    "L4: an orb in its bottom 0.3 block is taken into the tank when the whole value fits (20 mB per point)",
+    "L4: a player standing in its cell loses up to 4 XP points per tick into the tank",
+    "L5: holds no state of its own"
+  ],
+  "scenarios": [
+    {
+      "name": "xp drain placed by setblock faces south, and by a player faces north [b]",
+      "level": 1,
+      "covers": [
+        "placed as a 1/16 tall plate at the bottom of its cell, facing by player"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "hold": "openblocks:xpdrain"
+        },
+        {
+          "use": "openblocks:xpdrain",
+          "on": [
+            2,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "openblocks:xpdrain[facing=east]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            0,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:xpdrain[facing=west]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "facing[^a-z]+west"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "openblocks:xpdrain[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -2,
+            0,
+            1,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "xp drain drains a player standing in its cell into the tank below, 4 points a tick [b]",
+      "level": 4,
+      "covers": [
+        "finds the first fluid tank below it (scan every 100 ticks; any block without a block entity stops it, also glass, and so does an opaque one with a block entity; a chest does not)",
+        "a player standing in its cell loses up to 4 XP points per tick into the tank"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:minecraft:entity\\.experience_orb\\.pickup\\W+|(?![\\s\\S]*minecraft:entity\\.experience_orb\\.pickup)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "xp set @s 30 levels"
+        },
+        {
+          "command": "xp set @s 100 points"
+        },
+        {
+          "save": {
+            "name": "xpS",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "save": {
+            "name": "xp0",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "save": {
+            "name": "xp1",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "expect_value": "$xp0 - $xp1 == 40"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$a == 20 * ($xpS - $xp1)"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:minecraft:entity\\.experience_orb\\.pickup\\W+|(?![\\s\\S]*minecraft:entity\\.experience_orb\\.pickup)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "xp drain finds no tank through an opaque stone block [b]",
+      "level": 4,
+      "covers": [
+        "finds the first fluid tank below it (scan every 100 ticks; any block without a block entity stops it, also glass, and so does an opaque one with a block entity; a chest does not)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "xp set @s 30 levels"
+        },
+        {
+          "command": "xp set @s 100 points"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "save": {
+            "name": "xp0",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "save": {
+            "name": "xp1",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "expect_value": "$xp0 - $xp1 == 0"
+        }
+      ]
+    },
+    {
+      "name": "xp orb over the drain is taken into an empty-enough tank at 20 mB per point [b]",
+      "level": 4,
+      "covers": [
+        "an orb in its bottom 0.3 block is taken into the tank when the whole value fits (20 mB per point)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Value:10s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 200"
+        }
+      ]
+    },
+    {
+      "name": "xp orb stays when the tank has less room than its whole value [b]",
+      "level": 4,
+      "covers": [
+        "an orb in its bottom 0.3 block is taken into the tank when the whole value fits (20 mB per point)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:15900,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "summon": "minecraft:experience_orb",
+          "at": [
+            0,
+            1.4,
+            0
+          ],
+          "nbt": "{Value:10s}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 15900"
+        }
+      ]
+    },
+    {
+      "name": "xp taken from a player equals the xp juice the tank accepts, no more [b]",
+      "level": 4,
+      "covers": [
+        "a player standing in its cell loses up to 4 XP points per tick into the tank"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:15900,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "xp set @s 30 levels"
+        },
+        {
+          "command": "xp set @s 100 points"
+        },
+        {
+          "save": {
+            "name": "xp0",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "save": {
+            "name": "xp1",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 16000"
+        },
+        {
+          "expect_value": "$xp0 - $xp1 == 5"
+        }
+      ]
+    },
+    {
+      "name": "xp drain holds no state: it still drains after its chunk reloads twice [b]",
+      "level": 5,
+      "covers": [
+        "holds no state of its own"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:tank"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {tank:{FluidName:xpjuice,Amount:8000,Capacity:16000}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:xpdrain[facing=south]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 110
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 110
+        },
+        {
+          "command": "xp set @s 30 levels"
+        },
+        {
+          "command": "xp set @s 100 points"
+        },
+        {
+          "save": {
+            "name": "xpS",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "save": {
+            "name": "xp0",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "command": "tick step 10"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "save": {
+            "name": "xp1",
+            "regex": "has (\\d+)"
+          },
+          "command": "xp query @s points"
+        },
+        {
+          "expect_value": "$xp0 - $xp1 == 40"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "tank.Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$a == 8000 + 20 * ($xpS - $xp1)"
+        }
+      ]
+    }
+  ]
+}

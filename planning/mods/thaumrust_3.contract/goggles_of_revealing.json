@@ -1,0 +1,2530 @@
+{
+  "id": "goggles_of_revealing",
+  "sprite": "thaumcraft/resources/ss_core.png#144",
+  "max_stack": 1,
+  "durability": 350,
+  "armor": 1,
+  "armor_slot": "head",
+  "notes": "Rare; enchantability 25; worn layer goggles.png; no repair material (the special armour material has none): unit tests on the item's data. The original broke armour one use past its maximum; here max_damage with the engine's rule. The tag floats 0.6 blocks from a jar's centre towards the face looked at, and 1.5 above the foot of an alembic or crucible (drawTagOnJar at scale 0.3): the photo regions follow from that at 4 blocks and 70 degrees of view. The amount's digits, the tint and the rows of five: unit tests. The discount is measured on the 100 vis infernal furnace: on small costs it rounds away.",
+  "scenarios": [
+    {
+      "name": "goggles_of_revealing gives 1 armour point only while worn, and its last use of 350 breaks it",
+      "level": 2,
+      "covers": [
+        "gives 1 armour point when worn"
+      ],
+      "java": "ThaumcraftApi:25 (armorMatSpecial: factor 25, points 1/3/2/1), ItemGoggles:10-14 (350 uses)",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare"
+        },
+        {
+          "hold": "thaumrust_3:goggles_of_revealing"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "held"
+        },
+        {
+          "expect_value": "$held == $bare"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing[damage=348]",
+          "slot": "head"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn - $bare == 1"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:cactus",
+          "save": "hit1"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "wear",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wear == 349"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:cactus",
+          "save": "hit2"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:goggles_of_revealing",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "gone"
+        },
+        {
+          "expect_value": "$gone == $bare"
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing show the closer of two nodes, and only while worn",
+      "level": 4,
+      "covers": [
+        "shows the closest aura node while worn"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "java": "GUITicker#renderGogglesHUD (spec 'Goggles HUD': closest node of this dimension, gauge 48 x level / (2 x base))",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            6,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            16,
+            -1
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s inventory.0 with thaumrust_3:goggles_of_revealing"
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 25 100 normal"
+          ],
+          "at": [
+            0,
+            16,
+            -1
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "goga_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "goga_far",
+            "diff_from": "goga_bare",
+            "region": [
+              0.0117,
+              0.7458,
+              0.0351,
+              0.9792
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "goga_fart",
+            "diff_from": "goga_bare",
+            "region": [
+              0.0422,
+              0.8833,
+              0.1756,
+              0.9167
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 100 normal"
+          ],
+          "at": [
+            0,
+            6,
+            -1
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "goga_near",
+            "diff_from": "goga_far",
+            "region": [
+              0.0164,
+              0.7667,
+              0.0304,
+              0.8417
+            ],
+            "min_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            6,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 25 100 normal"
+          ],
+          "at": [
+            0,
+            16,
+            -1
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "goga_back",
+            "diff_from": "goga_far",
+            "region": [
+              0.0164,
+              0.7667,
+              0.0304,
+              0.8417
+            ],
+            "max_changed": 90
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "goga_off",
+            "diff_from": "goga_bare",
+            "region": [
+              0.0047,
+              0.7333,
+              0.1991,
+              0.9792
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            16,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "goggles_of_revealing show what the jar looked at holds, nothing for an empty one or once taken off",
+      "level": 4,
+      "covers": [
+        "shows the aspects in the jar, alembic or crucible looked at"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "java": "RenderEventHandler#blockHighlight:45-56, #drawTagOnJar:82-137",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~ ~ ~3 ~5 ~ minecraft:black_concrete"
+          ],
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 37"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "goga_jar_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_jar_on",
+            "diff_from": "goga_jar_bare",
+            "region": [
+              0.43,
+              0.42,
+              0.57,
+              0.65
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_jar_off",
+            "diff_from": "goga_jar_on",
+            "region": [
+              0.0,
+              0.84,
+              0.2,
+              1.0
+            ],
+            "min_changed": 700
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 0"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "goga_jar_empty"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_jar_none",
+            "diff_from": "goga_jar_empty",
+            "region": [
+              0.43,
+              0.42,
+              0.57,
+              0.65
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "goggles_of_revealing show what the alembic looked at holds, nothing for an empty one or once taken off",
+      "level": 4,
+      "covers": [
+        "shows the aspects in the jar, alembic or crucible looked at"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "java": "RenderEventHandler#blockHighlight:57-70, #drawTagOnJar:82-137",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~ ~ ~3 ~5 ~ minecraft:black_concrete"
+          ],
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 12"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "goga_ale_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_ale_on",
+            "diff_from": "goga_ale_bare",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_ale_off",
+            "diff_from": "goga_ale_bare",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 0"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "goga_ale_empty"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_ale_none",
+            "diff_from": "goga_ale_empty",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing show what the crucible looked at holds, nothing for an empty one or once taken off",
+      "level": 4,
+      "covers": [
+        "shows the aspects in the jar, alembic or crucible looked at"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "java": "RenderEventHandler#blockHighlight:71-77, #drawTagOnJar:82-137 (every aspect, side by side)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 ~ ~ ~3 ~5 ~ minecraft:black_concrete"
+          ],
+          "at": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 20"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "goga_cru_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_cru_on",
+            "diff_from": "goga_cru_bare",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 7"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "goga_cru_two",
+            "diff_from": "goga_cru_on",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 0"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_cru_off",
+            "diff_from": "goga_cru_bare",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 0"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "goga_cru_empty"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "goga_cru_none",
+            "diff_from": "goga_cru_empty",
+            "region": [
+              0.43,
+              0.22,
+              0.57,
+              0.42
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing takes 5 of the infernal furnace's 100 vis off when worn, nothing when carried",
+      "level": 4,
+      "covers": [
+        "lowers vis costs by 5%"
+      ],
+      "java": "ItemGoggles#getVisDiscount:39-42, WandManager#getTotalVisDiscount:13-23 (the four armour slots only), #spendCharge:25-54, #createArcaneFurnace:148-165",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "BOB",
+                "OOO",
+                "BOB"
+              ],
+              [
+                "BIB",
+                "OLO",
+                "BOB"
+              ],
+              [
+                "BOB",
+                "O O",
+                "BOB"
+              ]
+            ],
+            "key": {
+              "B": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "I": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "item replace entity @s inventory.0 with thaumrust_3:goggles_of_revealing"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 95"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "carried",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$carried == 95"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 94"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "short",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$short == 94"
+        },
+        {
+          "command": "thaumrust_3 vis @s 200"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "paid",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "200 - $paid == 95"
+        },
+        {
+          "command": "fill ~-1 ~ ~1 ~3 ~3 ~4 minecraft:air"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: worn with Repair I it mends 1 for 1 vis every 40 ticks, carried with Repair II every 20, without it or without vis nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "java": "EventHandler#livingTick:222-241, #doRepair:194-211 (60 - 20 x level ticks), ItemGoggles#doRepair:32-37",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with thaumrust_3:goggles_of_revealing[damage=100,enchantments={\"thaumrust_3:repair\":1}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.7 with thaumrust_3:goggles_of_revealing[damage=100,enchantments={\"thaumrust_3:repair\":2}]"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with thaumrust_3:goggles_of_revealing[damage=100]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "wdry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:7b}]"
+          ],
+          "save": {
+            "name": "cdry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$wdry == 100"
+        },
+        {
+          "expect_value": "$cdry == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60 normal"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "w0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:7b}]"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "n0"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "save": {
+            "name": "w1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:7b}]"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{Slot:8b}]"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "abs(($w0 - $w1) - 10) <= 1"
+        },
+        {
+          "expect_value": "abs(($c0 - $c1) - 20) <= 2"
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "expect_value": "abs(($w0 - $w1) + ($c0 - $c1) - ($n0 - $n1)) <= 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: gives 1 armour when worn, none when only carried [b]",
+      "level": 2,
+      "covers": [
+        "gives 1 armour point when worn"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "save": "bare"
+        },
+        {
+          "give": "thaumrust_3:goggles_of_revealing",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "save": "carried"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$carried == $bare"
+        },
+        {
+          "expect_value": "$worn - $bare == 1"
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: take 5% off a wand's 25 vis, so 24 is enough [b]",
+      "level": 4,
+      "covers": [
+        "lowers vis costs by 5%"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "command": "thaumrust_3 vis @s 23"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: the HUD shows a node only when worn, and follows its level [b]",
+      "level": 4,
+      "covers": [
+        "shows the closest aura node while worn"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~2 ~-6 80 80 normal"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_bare"
+        },
+        {
+          "give": "thaumrust_3:goggles_of_revealing",
+          "count": 1
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_carried",
+            "diff_from": "gog_bare",
+            "region": [
+              0.0,
+              0.84,
+              0.2,
+              1.0
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_worn",
+            "diff_from": "gog_bare",
+            "region": [
+              0.0,
+              0.84,
+              0.2,
+              1.0
+            ]
+          }
+        },
+        {
+          "command": "thaumrust_3 node drain ~ ~2 ~-6 40"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_drained",
+            "diff_from": "gog_worn",
+            "region": [
+              0.0,
+              0.84,
+              0.2,
+              1.0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_off",
+            "diff_from": "gog_bare",
+            "region": [
+              0.0,
+              0.84,
+              0.2,
+              1.0
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "goggles_of_revealing: of two nodes the HUD shows the closer one [b]",
+      "level": 4,
+      "covers": [
+        "shows the closest aura node while worn"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~2 ~-14 100 100 normal"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_far"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~2 ~-4 40 60 normal"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_near",
+            "diff_from": "gog_far",
+            "region": [
+              0.0,
+              0.84,
+              0.2,
+              1.0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: show the aspect in the warded_jar looked at, only when worn and only when it holds one [b]",
+      "level": 4,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "shows the aspects in the jar, alembic or crucible looked at"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} anchored eyes run tp @s ~ ~ ~-3.5 facing ~ ~0.5 ~"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_jar_empty"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_jar_empty_worn",
+            "diff_from": "gog_jar_empty",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.58
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 8"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_jar_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_jar_worn",
+            "diff_from": "gog_jar_bare",
+            "region": [
+              0.42,
+              0.42,
+              0.58,
+              0.58
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: show the aspect in the arcane_alembic looked at, only when worn and only when it holds one [b]",
+      "level": 4,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "shows the aspects in the jar, alembic or crucible looked at"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} anchored eyes run tp @s ~ ~ ~-3.5 facing ~ ~0.5 ~"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_alembic_empty"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_alembic_empty_worn",
+            "diff_from": "gog_alembic_empty",
+            "region": [
+              0.4,
+              0.18,
+              0.6,
+              0.37
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 8"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_alembic_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_alembic_worn",
+            "diff_from": "gog_alembic_bare",
+            "region": [
+              0.4,
+              0.18,
+              0.6,
+              0.37
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 32"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_alembic_more",
+            "diff_from": "gog_alembic_worn",
+            "region": [
+              0.4,
+              0.18,
+              0.6,
+              0.37
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: show the aspect in the crucible looked at, only when worn and only when it holds one [b]",
+      "level": 4,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "shows the aspects in the jar, alembic or crucible looked at"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} anchored eyes run tp @s ~ ~ ~-3.5 facing ~ ~0.7 ~"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_crucible_empty"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_crucible_empty_worn",
+            "diff_from": "gog_crucible_empty",
+            "region": [
+              0.4,
+              0.2,
+              0.6,
+              0.41
+            ],
+            "max_changed": 20
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 8"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "gog_crucible_bare"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_crucible_worn",
+            "diff_from": "gog_crucible_bare",
+            "region": [
+              0.4,
+              0.2,
+              0.6,
+              0.41
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 32"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_photo": {
+            "name": "gog_crucible_more",
+            "diff_from": "gog_crucible_worn",
+            "region": [
+              0.4,
+              0.2,
+              0.6,
+              0.41
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} magic 0"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: Repair I mends 1 wear for 1 vis every 40 ticks, and nothing without a node [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing[damage=60,enchantments={\"thaumrust_3:repair\":1}]",
+          "slot": "head"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 60"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$a - $b >= 9"
+        },
+        {
+          "expect_value": "$a - $b <= 12"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - ($a - $b)) <= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: Repair II mends every 20 ticks, also unworn [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:goggles_of_revealing[damage=60,enchantments={\"thaumrust_3:repair\":2}]",
+          "count": 1
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$a - $b >= 18"
+        },
+        {
+          "expect_value": "$a - $b <= 23"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - ($a - $b)) <= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "goggles_of_revealing: without Repair it does not mend and takes no vis [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing[damage=60]",
+          "slot": "head"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.head.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$b == 60"
+        },
+        {
+          "expect_value": "$n1 >= $n0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    }
+  ],
+  "name": "Goggles of Revealing",
+  "java": "ItemGoggles (Config:564)",
+  "use": "right-click puts it on, as any armour"
+}

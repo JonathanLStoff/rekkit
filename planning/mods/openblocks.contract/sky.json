@@ -1,0 +1,1898 @@
+{
+  "id": "sky",
+  "name": "Sky Block",
+  "java": "BlockSky (OpenBlock: Material iron (field_151573_f); OpenBlock sets hardness 1.0 and no sound of its own, so the Block default stone sound applies, decision 13; TileEntitySky, no tick). Meta bit 1 inverted (BlockSky.isInverted), bit 2 powered (updateTick writes powered | inverted with flags 3). active = powered XOR inverted (BlockSky.isActive). The selection outline (func_149633_g, getSelectedBoundingBoxFromPool, client) is empty while active; the collision box (func_149668_a, not overridden) and the crosshair's ray stay the full cube. Drops meta & 1 (damageDropped). The sheet sky_inactive.png is animated (frametime 8): the check compares frame 0. Map colour is the client's fog colour (func_149635_D), not checked in the engine.",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/sky_inactive.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 1.0,
+  "items": [
+    {
+      "id": "sky",
+      "name": "Sky Block",
+      "java": "ItemSkyBlock (ItemBlock, setHasSubtypes, getMetadata = damage); both variants are named 'Sky Block'; the inverted one's tooltip adds 'Inverted' (openblocks.misc.inverted)",
+      "sprite": "openblocks/textures/blocks/sky_inactive.png",
+      "max_stack": 64,
+      "durability": null,
+      "use": "right-click places the block (ItemBlock). Two variants: normal, and inverted (item data inverted:1 in the port; metadata 1 in the original). The creative list shows both (ItemSkyBlock.getSubItems). No own icon: drawn as the block's cube."
+    }
+  ],
+  "attributes": [
+    "L1: registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)",
+    "L3: active = powered XOR inverted; an active block draws no model and no selection outline but stays a solid cube that the crosshair hits; an inactive one is an ordinary cube with texture sky_inactive",
+    "L4: a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
+    "L3: recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg",
+    "L3: recipe: normal and inverted flip with a redstone torch (shapeless, both ways)",
+    "L3: material iron; inverted items show the tooltip for inverted",
+    "L3: the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)"
+  ],
+  "scenarios": [
+    {
+      "name": "normal sky with no signal is an inactive cube: a player stands on it (sum: feet at y 2)",
+      "level": 3,
+      "covers": [
+        "active = powered XOR inverted; an active block draws no model and no selection outline but stays a solid cube that the crosshair hits; an inactive one is an ordinary cube with texture sky_inactive"
+      ],
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "sy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:sky[inverted=false,powered=false]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "inverted[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "data get entity @p Pos[1]",
+          "save": "player_y"
+        },
+        {
+          "expect_value": "($player_y - $sy) > 1.9"
+        }
+      ]
+    },
+    {
+      "name": "inverted sky with no signal is active and still solid: a player stands on it (feet at y 2)",
+      "level": 3,
+      "covers": [
+        "active = powered XOR inverted; an active block draws no model and no selection outline but stays a solid cube that the crosshair hits; an inactive one is an ordinary cube with texture sky_inactive"
+      ],
+      "steps": [
+        {
+          "state": "position.1",
+          "save": "sy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:sky[inverted=true,powered=false]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "inverted[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "data get entity @p Pos[1]",
+          "save": "player_y"
+        },
+        {
+          "expect_value": "($player_y - $sy) > 1.9"
+        }
+      ]
+    },
+    {
+      "name": "a redstone block flips an inverted sky to the inactive cube (inverted and powered stays set)",
+      "level": 4,
+      "covers": [
+        "a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:sky[inverted=true,powered=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "inverted[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "powered and inverted bits survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "active = powered XOR inverted; an active block draws no model and no selection outline but stays a solid cube that the crosshair hits; an inactive one is an ordinary cube with texture sky_inactive"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:sky[inverted=true,powered=false]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "inverted[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "six normal sky from glass, ender eye and end stone in the shape geg / gsg / geg",
+      "level": 3,
+      "covers": [
+        "recipe: 6 normal from glass, ender eye and end stone in the shape geg / gsg / geg"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:glass 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:ender_eye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:glass 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:glass 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:end_stone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:glass 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:glass 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:ender_eye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:glass 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sky",
+            "==6"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an active sky shows the world's sky through it: a photo of the block's place matches the photo of open air taken before",
+      "level": 3,
+      "covers": [
+        "the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)",
+        "a mod pipeline with writes_depth() and nothing visible (alpha 0), drawn at RenderLevelStage::AfterSky: the world behind the active sky fails the depth test and the sky shows through"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            3,
+            -3
+          ]
+        },
+        {
+          "photo": "sky_open_air"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "openblocks:sky[inverted=true,powered=false]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": "sky_open_air"
+        }
+      ]
+    },
+    {
+      "name": "normal and inverted sky items place their variant (normal: inverted false; item data inverted:1: inverted true) [b]",
+      "level": 1,
+      "covers": [
+        "registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:sky"
+        },
+        {
+          "use": "openblocks:sky",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "inverted[^a-z]+false"
+          ]
+        },
+        {
+          "hold": "openblocks:sky[custom_data={inverted:1}]"
+        },
+        {
+          "use": "openblocks:sky[custom_data={inverted:1}]",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "inverted[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a redstone block turns a normal sky active after a tick, and off again [b]",
+      "level": 4,
+      "covers": [
+        "a redstone signal to the block flips it: a neighbour update schedules a tick one tick later, the tick writes the powered bit; the state follows the signal",
+        "an inactive sky is an ordinary cube with texture sky_inactive; the active sky's quads are drawn by the pipeline"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sky[inverted=false,powered=false]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flip recipe: normal sky and a redstone torch make an inverted sky [b]",
+      "level": 3,
+      "covers": [
+        "recipe: normal and inverted flip with a redstone torch (shapeless, both ways)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone_torch 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sky[custom_data={inverted:1}]",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flip recipe: inverted sky and a redstone torch make a normal sky [b]",
+      "level": 3,
+      "covers": [
+        "recipe: normal and inverted flip with a redstone torch (shapeless, both ways)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky[custom_data={inverted:1}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone_torch 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sky",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inverted sky in hand shows the Inverted tooltip [b]",
+      "level": 3,
+      "covers": [
+        "material iron; inverted items show the tooltip for inverted"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:sky"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:sky"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "photo": "xx_tip_plain"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:sky[custom_data={inverted:1}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:sky[custom_data={inverted:1}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "xx_tip_inverted",
+            "diff_from": "xx_tip_plain",
+            "region": [
+              0.3,
+              0.2,
+              0.8,
+              0.8
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the creative tab lists the normal and the inverted sky, and the inverted one says so",
+      "level": 1,
+      "covers": [
+        "registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)"
+      ],
+      "steps": [
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            10,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -11
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:drawingtable\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sky\"(?:(?!\"item\")[\\s\\S])*inverted:1(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sky\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:xpshower\""
+        },
+        {
+          "photo": "tb6_sky_before"
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            231,
+            129,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_sky",
+            "diff_from": "tb6_sky_before",
+            "region": [
+              0.5021,
+              0.4259,
+              0.6062,
+              0.5074
+            ],
+            "min_changed": 2000,
+            "no_magenta": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "the item of both sky blocks has the colour of the fog, by day and by night",
+      "level": 3,
+      "covers": [
+        "registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)"
+      ],
+      "steps": [
+        {
+          "command": "time set 6000"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:sky[custom_data={inverted:1}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:sky[custom_data={inverted:1}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "gt_sky_day"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "gt_sky_night",
+            "diff_from": "gt_sky_day",
+            "region": [
+              0.335,
+              0.155,
+              0.365,
+              0.215
+            ],
+            "min_changed": 1000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "gt_sky_night_inv",
+            "diff_from": "gt_sky_day",
+            "region": [
+              0.372,
+              0.155,
+              0.402,
+              0.215
+            ],
+            "min_changed": 1000
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "wait": 40
+        }
+      ]
+    },
+    {
+      "name": "an inverted sky block from crafting, from a broken one and from /give are one stack, and the normal one too",
+      "level": 3,
+      "covers": [
+        "recipe: normal and inverted flip with a redstone torch (shapeless, both ways)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky[custom_data={inverted:1b}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone_torch 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot: 1b)(?=[\\s\\S]*inverted: 1b)(?=[\\s\\S]*count: 2)"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sky[custom_data={inverted:1b}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:redstone_torch 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot: 1b)(?![\\s\\S]*inverted)(?=[\\s\\S]*count: 2)"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "loot give @s mine {x} {y} {z} minecraft:diamond_pickaxe"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s openblocks:sky[custom_data={inverted:1b}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "^(?=[\\s\\S]*inverted: 1b)(?=[\\s\\S]*count: 2)(?![\\s\\S]*Slot: 1b)"
+        }
+      ]
+    },
+    {
+      "name": "the inverted sky block of the creative tab is the one from crafting",
+      "level": 1,
+      "covers": [
+        "registered, creative tab with normal and inverted items (metadata 0 normal, 1 inverted)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            10,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -11
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            89,
+            62
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            17,
+            120
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_tab",
+            "min_colors": 8
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "^(?=[\\s\\S]*openblocks:sky)(?=[\\s\\S]*inverted: 1b)"
+        }
+      ]
+    },
+    {
+      "name": "a ceiling of 64 x 64 active sky blocks under stone shows the sky to its far edge",
+      "level": 3,
+      "covers": [
+        "the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            62,
+            0
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "setblock ~ ~-1 ~ minecraft:barrier"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            30,
+            -25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "fx8_open64"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~10 ~-32 ~-1 ~10 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~10 ~0 ~-1 ~10 ~31 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~-32 ~31 ~10 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~0 ~31 ~10 ~31 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~9 ~-32 ~-1 ~9 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~9 ~0 ~-1 ~9 ~31 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~-32 ~31 ~9 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~0 ~31 ~9 ~31 minecraft:stone"
+          ]
+        },
+        {
+          "look": [
+            30,
+            -25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_stone64",
+            "diff_from": "fx8_open64",
+            "region": [
+              0.05,
+              0.05,
+              0.95,
+              0.4
+            ],
+            "min_changed": 100000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~9 ~-32 ~-1 ~9 ~-1 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~9 ~0 ~-1 ~9 ~31 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~-32 ~31 ~9 ~-1 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~0 ~31 ~9 ~31 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "look": [
+            30,
+            -25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "status"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_ceiling64",
+            "same_as": "fx8_open64",
+            "region": [
+              0.36,
+              0.32,
+              0.64,
+              0.66
+            ],
+            "max_changed": 3000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~9 ~-32 ~-1 ~9 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~9 ~0 ~-1 ~9 ~31 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~-32 ~31 ~9 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~0 ~31 ~9 ~31 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~10 ~-32 ~-1 ~10 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-32 ~10 ~0 ~-1 ~10 ~31 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~-32 ~31 ~10 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~0 ~31 ~10 ~31 minecraft:air"
+          ]
+        },
+        {
+          "command": "setblock ~ ~-1 ~ minecraft:air"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a ceiling of 200 x 200 active sky blocks under stone shows the sky to its far edge",
+      "level": 3,
+      "covers": [
+        "the active sky shows the world's sky through it: a mod pipeline writes depth at RenderLevelStage::AfterSky with alpha 0 (no engine gap)"
+      ],
+      "steps": [
+        {
+          "tp": [
+            0,
+            12,
+            0
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "setblock ~ ~-1 ~ minecraft:barrier"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            30,
+            -25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "fx8_open200"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~10 ~-100 ~-1 ~10 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~10 ~0 ~-1 ~10 ~99 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~-100 ~99 ~10 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~0 ~99 ~10 ~99 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~9 ~-100 ~-1 ~9 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~9 ~0 ~-1 ~9 ~99 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~-100 ~99 ~9 ~-1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~0 ~99 ~9 ~99 minecraft:stone"
+          ]
+        },
+        {
+          "look": [
+            30,
+            -25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_stone200",
+            "diff_from": "fx8_open200",
+            "region": [
+              0.05,
+              0.05,
+              0.95,
+              0.4
+            ],
+            "min_changed": 100000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~9 ~-100 ~-1 ~9 ~-1 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~9 ~0 ~-1 ~9 ~99 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~-100 ~99 ~9 ~-1 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~0 ~99 ~9 ~99 openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "look": [
+            30,
+            -25
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "status"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "fx8_ceiling200",
+            "same_as": "fx8_open200",
+            "region": [
+              0.36,
+              0.32,
+              0.64,
+              0.66
+            ],
+            "max_changed": 3000
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~9 ~-100 ~-1 ~9 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~9 ~0 ~-1 ~9 ~99 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~-100 ~99 ~9 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~9 ~0 ~99 ~9 ~99 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~10 ~-100 ~-1 ~10 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-100 ~10 ~0 ~-1 ~10 ~99 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~-100 ~99 ~10 ~-1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~0 ~10 ~0 ~99 ~10 ~99 minecraft:air"
+          ]
+        },
+        {
+          "command": "setblock ~ ~-1 ~ minecraft:air"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an active sky block sunk in the ground shows the sky, not the ground beside it",
+      "for": [
+        "sky"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "tp": [
+            0,
+            3,
+            -3
+          ]
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "lk_ground"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "openblocks:sky[inverted=true,powered=false,active=true]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "lk_sunk2",
+            "diff_from": "lk_ground",
+            "region": [
+              0.44,
+              0.01,
+              0.56,
+              0.12
+            ],
+            "min_changed": 15000,
+            "min_colors": 1,
+            "mean": {
+              "r": [
+                150,
+                205
+              ],
+              "g": [
+                180,
+                230
+              ],
+              "b": [
+                225,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    }
+  ],
+  "hides_ground": "an active one shows the sky in its place, as the original did: the hole covers every face beside it, so drawing them would change no picture"
+}

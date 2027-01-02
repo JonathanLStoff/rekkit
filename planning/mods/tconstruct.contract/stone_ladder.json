@@ -1,0 +1,402 @@
+{
+  "id": "stone_ladder",
+  "name": "Stone Ladder",
+  "type": "block",
+  "java": "StoneLadder",
+  "shape": [
+    0,
+    0,
+    15,
+    16,
+    16,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/ladder_stone.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.4,
+  "sound": "minecraft:stone",
+  "attributes": [
+    "L1: a plate on the wall it hangs on, four facings; sprite stone_ladder on every face",
+    "L1: hardness 0.4, resistance 0.4 (ladder base, inherited default), stone sound",
+    "L1: recipe: eight cobblestone in a ring with a centre gap gives three ladders (no stone rod item in the port; cobblestone chosen as the rod substitute)",
+    "L1: creative tab: decoration; climbing is the vanilla ladder rule",
+    "L1: places on a wall in four facings",
+    "L3: climbs like a ladder"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:stone_ladder: places on a wall in four facings",
+      "level": 1,
+      "covers": [
+        "places on a wall in four facings",
+        "a plate on the wall it hangs on, four facings; sprite stone_ladder on every face"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stone_ladder[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:stone_ladder\\[.*facing=south.*\\]"
+          ]
+        }
+      ],
+      "partial": "checks one facing; the other three use the same rule"
+    },
+    {
+      "name": "tconstruct:stone_ladder: hardness, timed dig with a wooden pickaxe",
+      "level": 1,
+      "covers": [
+        "hardness 0.4, resistance 0.4 (ladder base, inherited default), stone sound"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:wooden_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stone_ladder"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:stone_ladder: recipe: eight cobblestone in a ring gives three ladders",
+      "level": 1,
+      "covers": [
+        "recipe: eight cobblestone in a ring with a centre gap gives three ladders (no stone rod item in the port; cobblestone chosen as the rod substitute)"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s minecraft:cobblestone 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "recipe give @s tconstruct:stone_ladder"
+          ],
+          "expect": "(?i)recipe"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafting_table"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 301,
+          "right": true
+        },
+        {
+          "click_slot": 302,
+          "right": true
+        },
+        {
+          "click_slot": 303,
+          "right": true
+        },
+        {
+          "click_slot": 304,
+          "right": true
+        },
+        {
+          "click_slot": 306,
+          "right": true
+        },
+        {
+          "click_slot": 307,
+          "right": true
+        },
+        {
+          "click_slot": 308,
+          "right": true
+        },
+        {
+          "click_slot": 309,
+          "right": true
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"tconstruct:stone_ladder\": 3"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:stone_ladder: creative tab: decoration",
+      "level": 1,
+      "covers": [
+        "creative tab: decoration; climbing is the vanilla ladder rule"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stone_ladder[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:stone_ladder\\b.*"
+          ]
+        }
+      ],
+      "partial": "creative tab membership is not read by a block check; this checks placement only"
+    },
+    {
+      "name": "tconstruct:stone_ladder: climbs like a ladder",
+      "level": 3,
+      "covers": [
+        "climbs like a ladder"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:stone_ladder[facing=south]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "jump",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "key",
+            "jump",
+            "up"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Pos.*\\b(1\\.[5-9]|[2-9])\\d*"
+        }
+      ]
+    }
+  ]
+}

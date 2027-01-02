@@ -1,0 +1,1876 @@
+{
+  "shape_by_facing": {
+    "x": [
+      7,
+      0,
+      0,
+      9,
+      16,
+      16
+    ],
+    "y": [
+      0,
+      7,
+      0,
+      16,
+      9,
+      16
+    ],
+    "z": [
+      0,
+      0,
+      7,
+      16,
+      16,
+      9
+    ]
+  },
+  "facing": "none",
+  "faces": {
+    "all": "myst/blocks.png#15"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "linkportal: removes itself when no book is linked",
+      "level": 4,
+      "covers": [
+        "removes itself when the frame has no valid tension or no book is linked"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "linkportal: colour comes from the linked book, default 0x3333FF",
+      "level": 3,
+      "covers": [
+        "its colour comes from the linked book, default 0x3333FF"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:linkportal"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "colour.*3355647"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "linkportal: unbreakable and drops nothing",
+      "level": 1,
+      "covers": [
+        "unbreakable (hardness -1)",
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "setblock": [
+            4,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:linkportal"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "linkportal: drops nothing when destroyed",
+      "level": 2,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} mystcraft:linkportal"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "linkportal: no collision, an item falls through it to the floor",
+      "level": 1,
+      "covers": [
+        "has no collision box of its own; its visible box grows toward neighbouring portal blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:linkportal"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~-0.5 ~ if entity @e[type=minecraft:item,dx=1,dy=1.2,dz=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "the frame is built ground level around the opening before the portal goes in; the item rests on the stone under it"
+    },
+    {
+      "name": "collision control: a solid stone block holds the same item on top",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~0.5 ~ if entity @e[type=minecraft:item,dx=1,dy=1.2,dz=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "linkportal: a linked book in a smallest frame opens the one-cell portal",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the book goes in by a right click on the receptacle (interact step), not a container replace"
+    },
+    {
+      "level": 4,
+      "covers": [],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "name": "probe linkportal: frame and receptacle are in place before a book goes in",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:receptacle[facing=west]"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:crystal"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "probe: block presence only, no book"
+    },
+    {
+      "level": 4,
+      "covers": [],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "name": "probe linkportal: the receptacle holds the book right after the click",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "probe: stored-book data after the click; the portal check is the scenario above"
+    },
+    {
+      "name": "linkportal: a 3x3 opening fills every cell and closes when one crystal goes",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            2,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            3,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            3,
+            2,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            3,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the 3x3 frame is a 5x5 ring in the z=0 plane; removing the top crystal is assumed to close the whole opening"
+    },
+    {
+      "name": "linkportal: walking into an open portal moves the player to the book's target and keeps the book",
+      "level": 4,
+      "covers": [
+        "an entity that walks into it is sent through the receptacle's book, without a platform"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            2,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            3,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            3,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            4,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            3,
+            2,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            1,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ 0 0"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "w",
+          "action": "down"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "key": "w",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~0.5 ~ ~0.5 if entity @s[distance=..1.5]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if data block {x} {y} {z} Held"
+          ],
+          "expect": "Test passed",
+          "at": [
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the walk is a held w key from the cell before the opening; keeping momentum is not asserted here"
+    },
+    {
+      "name": "linkportal: an entity keeps its momentum through a Maintain Momentum book",
+      "level": 4,
+      "covers": [
+        "an entity that walks into it is sent through the receptacle's book, keeping momentum and without a platform"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":true,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},Motion:[0.0d,0.0d,0.5d]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~-4 ~1 if entity @e[type=minecraft:item,dx=1,dy=10,dz=6]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "a stone item is summoned in the portal with Motion along +z; the 0.2 hop and drag are not asserted"
+    },
+    {
+      "name": "linkportal: without Maintain Momentum the same item lies still at the target",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},Motion:[0.0d,0.0d,0.5d]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~-4 ~ if entity @e[type=minecraft:item,dx=1,dy=10,dz=1]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~-4 ~1 unless entity @e[type=minecraft:item,dx=1,dy=10,dz=6]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    }
+  ],
+  "id": "linkportal",
+  "name": "Link Portal",
+  "java": "BlockLinkPortal",
+  "attributes": [
+    "L1: has no collision box of its own; its visible box grows toward neighbouring portal blocks",
+    "L4: an entity that walks into it is sent through the receptacle's book, keeping momentum and without a platform",
+    "L4: removes itself when the frame has no valid tension or no book is linked",
+    "L3: its colour comes from the linked book, default 0x3333FF",
+    "L2: drops nothing",
+    "L1: unbreakable (hardness -1)"
+  ],
+  "collision": null,
+  "hardness": -1,
+  "notes": [
+    "Java: no collision (getCollision returns null); unbreakable (hardness -1)"
+  ]
+}

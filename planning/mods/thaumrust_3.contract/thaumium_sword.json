@@ -1,0 +1,1592 @@
+{
+  "id": "thaumium_sword",
+  "name": "Thaumium Sword",
+  "java": "ItemThaumiumSword",
+  "sprite": "thaumcraft/resources/ss_core.png#149",
+  "max_stack": 1,
+  "durability": 400,
+  "held": {
+    "minecraft:attack_damage": 6
+  },
+  "notes": "toolMatThaumium (ThaumcraftApi:22): harvest level 3, 400 uses, speed 7, damage +2; enchantability 22; uncommon. Attack damage is the original's total (4 + 2). 1.4.7 broke a tool one use past its maximum; here max_damage 400 with the engine's rule. Rarity, enchantability and the recipe: unit tests. The outline's 'hits harder than an iron sword' is not in the Java: its damage +2 is iron's, so both hit for 6, and the scenario that covers it checks that. Blocking with right-click was every 1.4.7 sword's.",
+  "scenarios": [
+    {
+      "name": "thaumium_sword: hits for 6, the same as an iron sword and 1 more than a stone sword",
+      "level": 2,
+      "covers": [
+        "hits as hard as an iron sword"
+      ],
+      "java": "ThaumcraftApi:22 (toolMatThaumium damage +2, the same as iron's); the 1.4.7 ItemSword it extends: 4 + 2 = 6",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": "thaumium"
+        },
+        {
+          "command": "kill @e[type=iron_golem,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": "iron"
+        },
+        {
+          "command": "kill @e[type=iron_golem,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "hold": "minecraft:stone_sword"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:iron_golem",
+          "save": "stone"
+        },
+        {
+          "command": "kill @e[type=iron_golem,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "expect_value": "abs($thaumium - 6) <= 0.1"
+        },
+        {
+          "expect_value": "abs($thaumium - $iron) <= 0.1"
+        },
+        {
+          "expect_value": "$thaumium - $stone >= 0.9"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: wears 1 a hit and 2 a block, and breaks at 400",
+      "level": 2,
+      "covers": [
+        "has 400 uses and wears in use"
+      ],
+      "java": "ThaumcraftApi:22 (400 uses); the 1.4.7 ItemSword it extends takes 1 a hit and 2 a block mined",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "attack": "minecraft:iron_golem"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "kill @e[type=iron_golem,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "hit",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$hit == 1"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "dug",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dug == 3"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword[damage=398]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "attack": "minecraft:iron_golem"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "kill @e[type=iron_golem,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "last",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$last == 399"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_sword",
+            "==1"
+          ]
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "attack": "minecraft:iron_golem"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "kill @e[type=iron_golem,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_sword",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: one thaumium ingot mends 100 of 400 on an anvil, an iron ingot nothing",
+      "for": [
+        "thaumium_sword",
+        "thaumium_ingot"
+      ],
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "java": "ItemThaumiumSword#a(ur,ur) (getIsRepairable: itemResource meta 2); a quarter of the 400 uses an ingot: 350 - 100 = 250",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "thaumrust_3:thaumium_sword[damage=350]"
+        },
+        {
+          "give": "minecraft:iron_ingot"
+        },
+        {
+          "give": "thaumrust_3:thaumium_ingot"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:thaumium_sword",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 2,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:thaumium_sword",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_sword",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\D+250\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: Repair I mends 1 for 1 vis every 40 ticks, Repair II every 20, without it or without vis nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "java": "EventHandler#livingTick:222-231, #doRepair:194-211 (every 60 - 20 x level ticks), ItemThaumiumSword#doRepair (decreaseClosestAura 1, then 1 wear back; no wear changes in creative, so survival)",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword[damage=100,enchantments={\"thaumrust_3:repair\":1}]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "dry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dry == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 160 160 normal"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "v0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "v1"
+        },
+        {
+          "expect_value": "$a0 - $a1 >= 4"
+        },
+        {
+          "expect_value": "$a0 - $a1 <= 7"
+        },
+        {
+          "expect_value": "abs(($a0 - $a1) - ($v0 - $v1)) <= 2"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword[damage=100,enchantments={\"thaumrust_3:repair\":2}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "w0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "w1"
+        },
+        {
+          "expect_value": "$b0 - $b1 >= 9"
+        },
+        {
+          "expect_value": "$b0 - $b1 <= 13"
+        },
+        {
+          "expect_value": "abs(($b0 - $b1) - ($w0 - $w1)) <= 2"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword[damage=100]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: takes 6 health from a cow, as much as an iron sword and 1 more than a stone one [b]",
+      "level": 2,
+      "covers": [
+        "hits as hard as an iron sword"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_thaumium\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_thaumium,limit=1]",
+            "path": "Health"
+          },
+          "save": "thaumium"
+        },
+        {
+          "command": "kill @e[tag=tc3_thaumium]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_iron\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+        },
+        {
+          "hold": "minecraft:iron_sword"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_iron,limit=1]",
+            "path": "Health"
+          },
+          "save": "iron"
+        },
+        {
+          "command": "kill @e[tag=tc3_iron]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_stone\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+        },
+        {
+          "hold": "minecraft:stone_sword"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_stone,limit=1]",
+            "path": "Health"
+          },
+          "save": "stone"
+        },
+        {
+          "command": "kill @e[tag=tc3_stone]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_value": "abs(200 - $thaumium - 6) < 0.01"
+        },
+        {
+          "expect_value": "$thaumium == $iron"
+        },
+        {
+          "expect_value": "$stone - $thaumium >= 0.99"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: 2 wear for a block mined, 1 for a hit [b]",
+      "level": 2,
+      "covers": [
+        "has 400 uses and wears in use"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "dug"
+        },
+        {
+          "expect_value": "$dug == 102"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_wear\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_wear,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "hit"
+        },
+        {
+          "command": "kill @e[tag=tc3_wear]"
+        },
+        {
+          "expect_value": "$hp < 200"
+        },
+        {
+          "expect_value": "$hit - $dug == 1"
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: still whole at 399 wear, gone two blocks later [b]",
+      "level": 2,
+      "covers": [
+        "has 400 uses and wears in use"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:thaumium_sword[damage=397]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_sword",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "last"
+        },
+        {
+          "expect_value": "$last == 399"
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_sword",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: on an anvil one thaumium ingot takes 300 wear to 200, two to 100, an iron ingot does nothing [b]",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "experience add @s 60 levels"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:thaumium_sword[damage=300]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "iron"
+        },
+        {
+          "expect_value": "$iron == 300"
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:thaumium_sword[damage=300]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "one"
+        },
+        {
+          "expect_value": "$one == 200"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:thaumium_sword[damage=300]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "two"
+        },
+        {
+          "expect_value": "$two == 100"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: carried, not held, Repair I mends 5 in 200 ticks and Repair II 10, and the node loses as much vis [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_sword[enchantments={\"thaumrust_3:repair\":1},damage=300]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "v1"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "b1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "u1"
+        },
+        {
+          "expect_value": "$a1 - $b1 >= 4"
+        },
+        {
+          "expect_value": "$a1 - $b1 <= 6"
+        },
+        {
+          "expect_value": "abs(($v1 - $u1) - ($a1 - $b1)) <= 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_sword[enchantments={\"thaumrust_3:repair\":2},damage=300]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "a2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "v2"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "b2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "u2"
+        },
+        {
+          "expect_value": "$a2 - $b2 >= 9"
+        },
+        {
+          "expect_value": "$a2 - $b2 <= 11"
+        },
+        {
+          "expect_value": "abs(($v2 - $u2) - ($a2 - $b2)) <= 1"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thaumium_sword: Repair II mends nothing without a node and 3 from a node of 3 vis; without Repair a full node mends nothing [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_sword[enchantments={\"thaumrust_3:repair\":2},damage=300]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 300"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 3 16"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_sword[enchantments={\"thaumrust_3:repair\":2},damage=300]"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "three"
+        },
+        {
+          "expect_value": "abs($three - 296.5) < 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with thaumrust_3:thaumium_sword[damage=300]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:thaumium_sword\"}].components.\"minecraft:damage\""
+          },
+          "save": "plain"
+        },
+        {
+          "expect_value": "$plain == 300"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

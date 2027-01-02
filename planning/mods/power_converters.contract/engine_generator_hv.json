@@ -1,0 +1,398 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "bottom": "PowerConverterSprites/terrain_0.png#18",
+    "top": "PowerConverterSprites/terrain_0.png#19",
+    "front": "PowerConverterSprites/terrain_0.png#20",
+    "back": "PowerConverterSprites/terrain_0.png#21",
+    "left": "PowerConverterSprites/terrain_0.png#22",
+    "right": "PowerConverterSprites/terrain_0.png#23"
+  },
+  "gui": null,
+  "hardness": 1.0,
+  "energy": {
+    "role": "producer",
+    "in": [],
+    "out": [
+      "all"
+    ]
+  },
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "HV engine: sends 510 EU a tick into a storage",
+      "level": 3,
+      "covers": [
+        "makes 510 EU a tick from its MJ, into a neighbour that takes it, by any side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:engine_generator_hv{mj:5000.0d}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 10000"
+        },
+        {
+          "expect_value": "$e <= 12500"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mj"
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "abs($m + $e / 2.375 - 5000.0) <= 500.0"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "HV engine: spends no MJ with no neighbour taking the EU",
+      "level": 3,
+      "covers": [
+        "spends no MJ when no neighbour takes the EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:engine_generator_hv{mj:5000.0d}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mj"
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "abs($m - 5000.0) < 0.5"
+        }
+      ]
+    },
+    {
+      "name": "HV engine: keeps its MJ through a reload and goes on",
+      "level": 5,
+      "covers": [
+        "keeps its MJ when its chunk reloads, and goes on making EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:engine_generator_hv{mj:5000.0d}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 160
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 10000"
+        },
+        {
+          "expect_value": "$e <= 12500"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "HV engine: runs on BC MJ from a buildrust engine",
+      "level": 4,
+      "covers": [
+        "takes BuildCraft MJ from an engine beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:engine_stone[facing=east]"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:coal",
+            4
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:engine_generator_hv"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:mfsu{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 100"
+        },
+        {
+          "expect_value": "$e <= 2600"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "HV engine: crafted in a crafting table",
+      "level": 2,
+      "covers": [
+        "is crafted in a crafting table from 4 gold ingots, a BC engine, an IC2 HV transformer, 2 redstone and a BC diamond gear"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "minecraft:gold_ingot",
+          "count": 4
+        },
+        {
+          "give": "buildrust:engine_iron",
+          "count": 1
+        },
+        {
+          "give": "minecraft:redstone",
+          "count": 2
+        },
+        {
+          "give": "inrustrialcraft_2:hv_transformer",
+          "count": 1
+        },
+        {
+          "give": "buildrust:diamond_gear",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "click_slot": 108,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 105,
+          "right": true
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "click_slot": 107,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "power_converters:engine_generator_hv",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

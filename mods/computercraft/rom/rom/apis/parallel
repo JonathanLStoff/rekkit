@@ -1,0 +1,47 @@
+-- Runs several functions at once, each as a coroutine that gets the events it waits for.
+
+local function create(...)
+    local routines = {}
+    for i, fn in ipairs({ ... }) do
+        routines[i] = coroutine.create(fn)
+    end
+    return routines
+end
+
+-- Runs until at most `limit` routines are still alive; returns the index of the last one to finish.
+local function runUntilLimit(routines, limit)
+    local living = #routines
+    local filters = {}
+    local event = {}
+    while true do
+        for i = 1, #routines do
+            local routine = routines[i]
+            if routine and (filters[i] == nil or filters[i] == event[1] or event[1] == "terminate") then
+                local ok, filter = coroutine.resume(routine, unpack(event))
+                if not ok then
+                    error(filter, 0)
+                end
+                if coroutine.status(routine) == "dead" then
+                    routines[i] = false
+                    living = living - 1
+                    if living <= limit then
+                        return i
+                    end
+                else
+                    filters[i] = filter
+                end
+            end
+        end
+        event = { os.pullEventRaw() }
+    end
+end
+
+function waitForAny(...)
+    local routines = create(...)
+    return runUntilLimit(routines, #routines - 1)
+end
+
+function waitForAll(...)
+    local routines = create(...)
+    runUntilLimit(routines, 0)
+end

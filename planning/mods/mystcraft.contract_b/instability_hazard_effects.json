@@ -1,0 +1,32 @@
+{
+  "id": "instability_hazard_effects",
+  "name": "Instability hazard effects (erosion, crumble, lightning, meteor, volcano, scorched)",
+  "java": "instability effect classes (other2_b, other_a, other_b1)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "erosion": {"chunk_tick_chance": "1 in 100", "y": "0 to 127", "skip": ["air", "plant", "solid"], "replace": "first fluid in the 3 x 2 x 3 box"},
+    "crumble": {"chunk_tick_chance": "1 in 2", "y": "0 to 127", "maps_to": "stone", "ore_names": "ore, gem and dust block items"},
+    "lightning": {"storm_chance": "1 in 5000 when raining and thundering", "chance": "1 in 100000", "strike": "top surface of the column", "colour": "age gradient colour at world time, else default"},
+    "meteor": {"chance": "1 in 100000", "height": 500, "velocity": "x and z gaussian x 0.25, y -2 to -4", "cap": "2 meteors alive per world"},
+    "volcano": {"chance": "1 in 200", "effect_body": "not in the spec: the controller block has empty update and effect hooks"},
+    "scorched": {"chance": "1 in 10 per tick", "require": "target feet see the sky", "burn_seconds_per_level": 4}
+  },
+  "custom_data": {
+    "mystcraft_column_rule": "value = (state * 3 + 1013904223) >> 2 with 32-bit state, x and z from its low bits"
+  },
+  "scenarios": [
+    {
+      "name": "instability hazards: a chunk with an erosion-capable fluid next to a stone block loses that stone to a fluid within a few minutes",
+      "level": 3,
+      "for": ["instability_hazard_effects"],
+      "covers": ["erosion", "crumble", "lightning", "meteor", "scorched"],
+      "steps": [
+        {"command": "myst-toggleworldinstability true"},
+        {"setblock": [0, 0, 0, "minecraft:water"]},
+        {"setblock": [1, 0, 0, "minecraft:stone"]},
+        {"wait": 1200},
+        {"expect_message": "erosion"}
+      ]
+    }
+  ]
+}

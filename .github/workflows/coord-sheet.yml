@@ -1,0 +1,85 @@
+name: Sync Mod Coordination Sheet
+
+# Keeps the atomic `claims/<mod>` leases and the public Google Sheet in sync:
+#   - On push to `main`: releases `claims/<mod>` for any mod landed in `mods/<id>/`,
+#     prunes expired (>24h) claims, and updates the public Google Sheet with the
+#     new `main` commit hash.
+#   - On push/delete of `claims/**`: updates the Google Sheet immediately so
+#     everyone sees which mods are claimed vs available.
+#   - Every 6 hours: prunes expired claims and refreshes the Sheet.
+#
+# One-time GitHub repo settings to enable live Google Sheet updates:
+#   - Variable `COORD_SHEET_ID`: the Google Sheet ID (from docs.google.com/spreadsheets/d/<ID>/edit)
+#   - Secret   `GOOGLE_SERVICE_ACCOUNT_JSON`: JSON key for a Google Service Account shared as Editor on the sheet
+
+on:
+  push:
+    branches:
+      - main
+      - 'claims/**'
+  delete:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coord-sheet
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.event_name != 'delete' ||
+      startsWith(github.event.ref, 'claims/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Release claims for mods landed on main & prune expired claims
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python scripts/mod_claim.py release-merged \
+            --before "${{ github.event.before }}" \
+            --after "${{ github.sha }}" \
+            --prune-expired
+
+      - name: Prune expired claims (scheduled / manual)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          python scripts/mod_claim.py release-merged --before HEAD --after HEAD --prune-expired
+
+      - name: Sync public Google Sheet & job summary
+        env:
+          COORD_SHEET_ID: ${{ vars.COORD_SHEET_ID }}
+          COORD_SHEET_TAB: ${{ vars.COORD_SHEET_TAB || 'Mods' }}
+          COORD_SHEET_WEBHOOK_URL: ${{ secrets.COORD_SHEET_WEBHOOK_URL }}
+          COORD_SHEET_WEBHOOK_TOKEN: ${{ secrets.COORD_SHEET_WEBHOOK_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/sync_coord_sheet.py --csv-out target/coordination.csv
+          {
+            echo "### Rekkit Mod Coordination Snapshot"
+            echo ""
+            echo "| Mod | Status | Claimed By | Last Main Commit |"
+            echo "|---|---|---|---|"
+            python - <<'PY'
+          import csv
+          with open("target/coordination.csv", encoding="utf-8") as f:
+              r = csv.reader(f)
+              next(r, None)
+              for row in r:
+                  sha = f"[`{row[6]}`]({row[13]})" if row[6] else "—"
+                  print(f"| {row[0]} | {row[2]} | {row[3] or '—'} | {sha} |")
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"

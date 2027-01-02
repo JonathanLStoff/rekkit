@@ -1,0 +1,103 @@
+{
+  "id": "sigil_of_haste",
+  "name": "Sigil of Haste",
+  "java": "SigilOfHaste (reg sigilOfHaste)",
+  "reg": "sigilOfHaste",
+  "sprite": "textures/items/HasteSigil_deactivated.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "active/passive toggle; LP sigilHasteCost; getEnergyForTenSeconds 150",
+  "attributes": [
+    "L2: sprites HasteSigil_deactivated, HasteSigil_activated",
+    "L3: active toggle, draws LP (sigilHasteCost not read)"
+  ],
+  "scenarios": [
+    {
+      "name": "Sigil of Haste: L2: max stack 1",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:sigil_of_haste",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:sigil_of_haste",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigil of Haste: sprite L2: sprites HasteSigil_deactivated, HasteSigil_activated",
+      "level": 2,
+      "covers": [
+        "L2: sprites HasteSigil_deactivated, HasteSigil_activated"
+      ],
+      "steps": [
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_haste"
+        },
+        {
+          "hold": "blood_rust:sigil_of_haste"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "held"
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sigil of Haste: active toggle photo",
+      "level": 3,
+      "covers": [
+        "L3: active toggle, draws LP (sigilHasteCost not read)"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:sigil_of_haste"
+        },
+        {
+          "hold": "blood_rust:sigil_of_haste"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "off"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "on",
+            "diff_from": "off"
+          }
+        }
+      ]
+    }
+  ],
+  "untested": [],
+  "notes": "Java: SigilOfHaste.func_77663_a (:88-106): while isActive, applies the custom Boost potion for 3 ticks at level 2 (amplifier 1); every 200 world ticks at worldTimeDelay it turns off when the syphon fails."
+}

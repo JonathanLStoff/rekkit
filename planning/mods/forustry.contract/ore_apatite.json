@@ -1,0 +1,228 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "forustry/textures/blocks/ores/apatite.png"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "ore_apatite"
+      ],
+      "name": "ore_apatite is a full block (1)",
+      "level": 1,
+      "covers": [
+        "full cube, hardness 3.0, pickaxe harvest level 1"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:ore_apatite"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:torch"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:torch",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "ore_apatite"
+      ],
+      "name": "a mined ore gives 1 to 4 experience (3)",
+      "level": 3,
+      "covers": [
+        "gives 1 to 4 experience when broken"
+      ],
+      "steps": [
+        {
+          "command": "experience set @s 0 points"
+        },
+        {
+          "command": "experience set @s 0 levels"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "forustry:ore_apatite"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "experience query @s points"
+        },
+        {
+          "expect_message": "has [1-4] experience points"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "for": [
+        "ore_apatite"
+      ],
+      "name": "a mined ore gives apatite (4)",
+      "level": 4,
+      "covers": [
+        "drops 2 to 6 apatite, fortune raises the count, 1 to 4 xp"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "forustry:ore_apatite"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "forustry:apatite",
+            ">=2"
+          ]
+        },
+        {
+          "expect_item": [
+            "forustry:apatite",
+            "<=6"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "for": [
+        "ore_apatite"
+      ],
+      "name": "apatite ore generates in stone (1)",
+      "level": 1,
+      "covers": [
+        "generated in stone, 80% of chunks, 36-block veins at y 56 and up (OreDict oreApatite)"
+      ],
+      "steps": [
+        {
+          "command": "fill ~ ~ ~2 ~12 ~8 ~14 minecraft:stone"
+        },
+        {
+          "place": "feature",
+          "id": "forustry:ore_apatite",
+          "at": [
+            6,
+            4,
+            8
+          ]
+        },
+        {
+          "place": "feature",
+          "id": "forustry:ore_apatite",
+          "at": [
+            6,
+            4,
+            8
+          ]
+        },
+        {
+          "place": "feature",
+          "id": "forustry:ore_apatite",
+          "at": [
+            6,
+            4,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~ ~ ~2 ~12 ~8 ~14 minecraft:gold_block replace forustry:ore_apatite"
+          ],
+          "expect": "Successfully filled [1-9]"
+        }
+      ]
+    }
+  ]
+}

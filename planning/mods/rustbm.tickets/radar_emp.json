@@ -1,0 +1,285 @@
+{
+ "tickets": [
+  {
+   "key": "radar_emp-radar-logic",
+   "title": "Radar station: scan, missile alarm, tick",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "radar_station",
+    "radar_missile_alarm"
+   ],
+   "files": [
+    "mods/icbm/src/radar.rs"
+   ],
+   "spec": [
+    "radar_emp: radar station",
+    "radar_emp: radar tick (g)",
+    "radar_emp: radar scan (doScan)",
+    "radar_emp: missile alarm (isWeiXianDaoDan)"
+   ],
+   "java": [
+    "TLeiDaTai#g",
+    "TLeiDaTai#doScan",
+    "TLeiDaTai#isWeiXianDaoDan"
+   ],
+   "after": [
+    "contracts-radar-a",
+    "contracts-radar-b"
+   ],
+   "description": "Build the radar's pure logic in src/radar.rs: 15 W per tick while powered, spin 0.05 per tick, the scan of entities, players (hidden while holding a designator), and tiles within 500 blocks, and the missile alarm (alarm 100, safety 50, strict less-than). Done: contract-check clean for radar_station; its level 3 scenarios pass."
+  },
+  {
+   "key": "radar_emp-radar-block",
+   "title": "Radar station: redstone, placement, NBT, activation",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "radar_station"
+   ],
+   "files": [
+    "mods/icbm/src/radar.rs",
+    "mods/icbm/hooks/src/glue/radar.rs"
+   ],
+   "spec": [
+    "radar_emp: radar redstone (isPoweringTo / isIndirectlyPoweringTo)",
+    "radar_emp: radar block placement and removal",
+    "radar_emp: radar activation",
+    "radar_emp: radar NBT"
+   ],
+   "java": [
+    "TLeiDaTai#isPoweringTo",
+    "TLeiDaTai#onCreate",
+    "TLeiDaTai#onDestroy",
+    "TLeiDaTai#onActivated"
+   ],
+   "after": [
+    "radar_emp-radar-logic",
+    "contracts-radar-a",
+    "contracts-radar-b",
+    "base-multiblock-filler",
+    "base-electric"
+   ],
+   "description": "Add the radar's redstone (emit away from the nearest threat, or all sides in emit-all mode), the 3x3 fake-cell layer placed on create and cleared on break, the wrench toggle and GUI 3 on right-click, and NBT for safety, alarm and emitAll. Done: contract-check clean for radar_station; its level 3, 5 and 6 scenarios pass."
+  },
+  {
+   "key": "radar_emp-radar-screen",
+   "title": "Radar screen: map, dots, ranges, status",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "radar_station"
+   ],
+   "files": [
+    "mods/icbm/hooks/src/glue/radar.rs"
+   ],
+   "spec": [
+    "radar_emp: radar screen (GLeiDaTai)"
+   ],
+   "java": [
+    "GLeiDaTai#A_",
+    "GLeiDaTai#drawBackgroundLayer",
+    "GLeiDaTai#drawForegroundLayer",
+    "GLeiDaTai#a",
+    "GLeiDaTai#c",
+    "GLeiDaTai#b"
+   ],
+   "after": [
+    "radar_emp-radar-block"
+   ],
+   "description": "Build the radar GUI in the hooks glue: map with red, yellow and white dots at 500/71 blocks per pixel, hover names and coordinates, safety and alarm fields clamped 0..500, watts and status lines. Done: contract-check clean for radar_station's GUI; its level 4 scenarios pass."
+  },
+  {
+   "key": "radar_emp-emp-tower",
+   "title": "EMP tower: charge, mode, discharge",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "emp_tower"
+   ],
+   "files": [
+    "mods/icbm/src/emp.rs",
+    "mods/icbm/hooks/src/glue/emp.rs"
+   ],
+   "spec": [
+    "radar_emp: EMP tower"
+   ],
+   "java": [
+    "TDianCiQi#g",
+    "TDianCiQi#onPowerOn",
+    "TDianCiQi#getMaxJoules",
+    "TDianCiQi#onActivated",
+    "TDianCiQi#a",
+    "TDianCiQi#handlePacketData"
+   ],
+   "after": [
+    "contracts-radar-a",
+    "contracts-radar-b",
+    "blasts_waves-glue-b",
+    "base-electric"
+   ],
+   "description": "Build the EMP tower in src/emp.rs and its hooks glue: max = max(2000000 * radius/150, 1000000) J at 240 V, the hum and rotation rule, discharge only when full on a rising redstone edge (mode 0 both, 1 signal, 2 wave), joules then set to 0, and NBT for banJing and muoShi. Done: contract-check clean for emp_tower; its level 3, 5 and 7 scenarios pass."
+  },
+  {
+   "key": "radar_emp-emp-screen",
+   "title": "EMP screen: mode buttons, radius, status",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "emp_tower"
+   ],
+   "files": [
+    "mods/icbm/hooks/src/glue/emp.rs"
+   ],
+   "spec": [
+    "radar_emp: EMP screen (GDianCiQi)"
+   ],
+   "java": [
+    "GDianCiQi#A_",
+    "GDianCiQi#a",
+    "GDianCiQi#drawForegroundLayer",
+    "GDianCiQi#drawBackgroundLayer",
+    "GDianCiQi#c"
+   ],
+   "after": [
+    "radar_emp-emp-tower",
+    "blasts_waves-glue-b"
+   ],
+   "description": "Build the EMP GUI in the hooks glue: buttons Missiles (0,-77,50x20), Electricity (-25,65x20), Both (+43,35x20), radius field at (72,28) clamped 10..150, mode, status, voltage and joules lines. Done: contract-check clean for emp_tower's GUI; its level 4 scenarios pass."
+  },
+  {
+   "key": "radar_emp-hand-radar",
+   "title": "Radar gun and tracker: scan, aim, needle",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "radar_gun",
+    "tracker"
+   ],
+   "files": [
+    "mods/icbm/src/radar.rs",
+    "mods/icbm/hooks/src/glue/radar.rs"
+   ],
+   "spec": [
+    "radar_emp: radar gun",
+    "radar_emp: tracker"
+   ],
+   "java": [
+    "ItLeiDaQiang#a",
+    "ItLeiDaQiang#getSavedCoord",
+    "ItGenZongQi#a",
+    "ItGenZongQi#onLeftClickEntity",
+    "FXGenZhongQi#a",
+    "FXGenZhongQi#setup"
+   ],
+   "after": [
+    "radar_emp-radar-block",
+    "radar_emp-radar-screen",
+    "contracts-radar-a",
+    "contracts-radar-b"
+   ],
+   "description": "Build the radar gun (1000 J scan threshold, 1000-block range, saved coordinate and launcher targeting) and the tracker (0.05 J per tick drain while held, left-click tracking, session-id target, needle icon with spring damping) in src/radar.rs and the hooks glue. Done: contract-check clean for radar_gun and tracker; their level 2, 3 and 5 scenarios pass."
+  },
+  {
+   "key": "radar_emp-laser-designator",
+   "title": "Laser designator: frequency and air strike",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "laser_designator",
+    "air_strike_call"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "radar_emp: laser designator"
+   ],
+   "java": [
+    "ItLeiSheZhiBiao#a",
+    "ItLeiSheZhiBiao#getFrequency",
+    "ItLeiSheZhiBiao#setFrequency"
+   ],
+   "after": [
+    "contracts-radar-a",
+    "contracts-radar-b",
+    "contraption-disrupter-logic",
+    "launchers-registry",
+    "launchers-control-panel",
+    "launchers-cruise",
+    "launchers-screens"
+   ],
+   "description": "Add the designator's frequency (NBT), the launcher pick-up, the 400-block air-strike call (5000 J threshold, 200-block launcher box, same-frequency launchers, cruise targets on the hit block) and the strike timer (20-tick messages, one launch every 40 ticks). Reads frequency.rs, does not edit it. Done: contract-check clean for laser_designator; its level 2 and 3 scenarios pass."
+  },
+  {
+   "key": "radar_emp-detonators",
+   "title": "Remote detonator and defuser",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "remote_detonator",
+    "defuser"
+   ],
+   "files": [
+    "mods/icbm/src/explosive.rs"
+   ],
+   "spec": [
+    "radar_emp: remote detonator",
+    "radar_emp: defuser"
+   ],
+   "java": [
+    "ItYaoKong#a",
+    "ItYaoKong#nengZha",
+    "ItJieJa#onLeftClickEntity"
+   ],
+   "after": [
+    "contracts-radar-a",
+    "contracts-radar-b",
+    "carriers-registry",
+    "blasts_basic-explosive-core",
+    "carriers-minecarts"
+   ],
+   "description": "Add the remote detonator (sneak-lock 1500 J on yaSuo or tuPuo, fire 1500 J) and the defuser (2000 J per use, drops the explosive item, removes the entity, cuts a cart fuse) in src/explosive.rs. Done: contract-check clean for remote_detonator and defuser; their level 2 and 4 scenarios pass."
+  },
+  {
+   "key": "radar_emp-missile-coordinator",
+   "title": "Missile coordinator: facing and model",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 80,
+   "covers": [
+    "missile_coordinator"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "radar_emp: missile coordinator"
+   ],
+   "java": [
+    "TYinDaoQi#a",
+    "TYinDaoQi#b",
+    "TYinDaoQi#setDirection",
+    "RYinDaoQi#renderModelAt"
+   ],
+   "after": [
+    "contracts-radar-a",
+    "contracts-radar-b",
+    "radar_emp-laser-designator",
+    "launchers-registry",
+    "launchers-screens"
+   ],
+   "description": "Build the missile coordinator block: six facings stored as a byte (default NORTH), saved in NBT, on/off model textures. No tick and no GUI, as in the Java. Done: contract-check clean for missile_coordinator; its level 1, 5 and 6 scenarios pass."
+  }
+ ]
+}

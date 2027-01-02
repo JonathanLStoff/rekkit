@@ -1,0 +1,234 @@
+{
+  "id": "copper_leggings",
+  "name": "Copper Leggings",
+  "java": "Equipment Copper (armor.legs)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/copper/CopperLegs.png",
+  "durability": 90,
+  "armor": 3,
+  "armor_slot": "legs",
+  "toughness": 0,
+  "enchantability": 6,
+  "repair": "#c:ingots/copper",
+  "slot": "legs",
+  "scenarios": [
+    {
+      "for": [
+        "copper_leggings"
+      ],
+      "name": "copper_leggings has 90 durability",
+      "level": 2,
+      "covers": [
+        "durability 90"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_leggings",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 90\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_leggings"
+      ],
+      "name": "copper_leggings has enchantability 6",
+      "level": 2,
+      "covers": [
+        "enchantability 6"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_leggings",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_leggings",
+          "slot": "legs"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs thermal_foundation:copper_leggings[minecraft:enchantable={value:6}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_leggings"
+      ],
+      "name": "copper_leggings crafted from its recipe",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:copper_ingot\",count:1},{Slot:1b,id:\"minecraft:copper_ingot\",count:1},{Slot:2b,id:\"minecraft:copper_ingot\",count:1},{Slot:3b,id:\"minecraft:copper_ingot\",count:1},{Slot:5b,id:\"minecraft:copper_ingot\",count:1},{Slot:6b,id:\"minecraft:copper_ingot\",count:1},{Slot:8b,id:\"minecraft:copper_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:copper_leggings",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_leggings"
+      ],
+      "name": "copper_leggings gives 3 armour when worn",
+      "level": 2,
+      "covers": [
+        "worn armour 3"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_leggings",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_leggings",
+          "slot": "legs"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 3"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_leggings"
+      ],
+      "name": "tf-cover: copper_leggings level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 90",
+        "enchantability 6",
+        "repaired with ore dictionary ingotCopper",
+        "toughness 0",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "bare_tough"
+        },
+        {
+          "give": "thermal_foundation:copper_leggings",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_leggings",
+          "slot": "legs"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.legs thermal_foundation:copper_leggings[minecraft:max_damage=90,minecraft:enchantable={value:6},minecraft:repairable={items:\"#c:ingots/copper\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "worn_tough"
+        },
+        {
+          "expect_value": "abs($worn_tough - $bare_tough - 0.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_leggings"
+      ],
+      "name": "tf-cover: copper_leggings level 2 attributes",
+      "level": 2,
+      "covers": [
+        "defence 3"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare_defence"
+        },
+        {
+          "give": "thermal_foundation:copper_leggings",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:copper_leggings",
+          "slot": "legs"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn_defence"
+        },
+        {
+          "expect_value": "abs($worn_defence - $bare_defence - 3) < 0.01"
+        }
+      ]
+    }
+  ]
+}

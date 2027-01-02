@@ -1,0 +1,497 @@
+{
+  "id": "spell_holy_blast",
+  "name": "Holy Blast",
+  "java": "SpellHolyBlast",
+  "for": [
+    "spell_table"
+  ],
+  "notes": "cost checked on ranged use only; the other paradigms need a sneak cycle step that the contract vocabulary does not have (UNTESTED)",
+  "scenarios": [
+    {
+      "name": "spell_holy_blast ranged: effect and LP cost 200",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_holy_blast: energy use 100 / 300 / 500 / 400"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,limit=1,nbt={item:{components:{\"minecraft:item_model\":\"blood_rust:projectile_holy\"}}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 200"
+        }
+      ],
+      "notes": "Energy 2x: the spell draws once (spell_holy_blast castSpell), TEHomHeart.castSpell returns the same energy for the caller (TEHomHeart.java:34-54); the second draw is the caller's, not read. Projectile count from the Java's ranged method."
+    },
+    {
+      "name": "spell_holy_blast melee: LP cost 600 (cost only; effect open)",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_holy_blast: energy use 100 / 300 / 500 / 400"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wither_skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 600"
+        }
+      ],
+      "notes": "Melee effect not read in the Java this pass: cost only, its effect stays open."
+    },
+    {
+      "name": "spell_holy_blast defensive: effect and LP cost 1000",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_holy_blast: energy use 100 / 300 / 500 / 400",
+        "spell_holy_blast: defensive use fires twenty holy projectiles in a ring; environmental deals 5 damage (15 to undead) to living entities within 3 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:zombie_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            -2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            4,
+            -2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..12]"
+        },
+        {
+          "command": "summon minecraft:iron_golem ~ ~ ~3 {NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "data get entity @e[type=minecraft:iron_golem,distance=..12,limit=1] Health",
+          "save": {
+            "name": "hp",
+            "regex": "data: (-?[0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$hp == 92"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..12]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1000"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "name": "spell_holy_blast environmental: effect and LP cost 800",
+      "for": [
+        "spell_table"
+      ],
+      "level": 3,
+      "covers": [
+        "spell_holy_blast: energy use 100 / 300 / 500 / 400"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:creeper_head"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..16]"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1,
+            0,
+            -2
+          ],
+          "nbt": "{NoAI:1b,Health:100f,attributes:[{id:\"minecraft:max_health\",base:100}]}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:pig,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp0 - $hp1 >= 5"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 800"
+        }
+      ],
+      "notes": " Cost only: the effect is not checked this pass."
+    }
+  ]
+}

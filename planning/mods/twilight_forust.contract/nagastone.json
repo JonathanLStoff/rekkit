@@ -1,0 +1,631 @@
+{
+  "type": "block",
+  "id": "nagastone",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#67"
+  },
+  "java": "BlockTFNagastone: full cube in all 16 states; joining is an attribute (metadata = piece type | orientation, see planning/mods/twilight_forust.partA2.md 'Nagastone joins'); sprites 64-79 mapped to nagastone_* files in gen_blocks.py; rotation per face not modelled",
+  "scenarios": [
+    {
+      "name": "nagastone places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a tnt blast beside it breaks it, as stone does (blast resistance 6)",
+      "level": 1,
+      "covers": [
+        "blast 6"
+      ],
+      "text": "planning/mods/twilight_forust.md nagastone: setHardness 1.5, setResistance 10 gives blast resistance 6.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: hardness 1.5, timed dig stands at 90 ticks, gone at 205",
+      "level": 1,
+      "covers": [
+        "hardness 1.5"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 205
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a single block placed alone takes a head facing from the player yaw",
+      "level": 1,
+      "covers": [
+        "placed alone",
+        "head placement and facing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=[0-3]\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a block placed beside a head joins it",
+      "level": 1,
+      "covers": [
+        "head join first"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "\\[shape=3\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=2\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a head stacked on a head does not join (only a vertical link is no head link)",
+      "level": 1,
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "\\[shape=[0-3]\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=[0-3]\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a head with blocks on two sides of different axes does not join",
+      "level": 1,
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=[0-3]\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: breaking one of a joined pair leaves the other block's shape unchanged",
+      "level": 1,
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=2\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a lower body gains its east neighbour's link and its below link (shape 7)",
+      "level": 3,
+      "covers": [
+        "body join from below"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone[shape=4]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=7\\]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=7\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: an upper body gains its east neighbour's link and its above link (shape 11)",
+      "level": 3,
+      "covers": [
+        "body join from above"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone[shape=8]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=11\\]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=11\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nagastone: a middle body with a head on each side stays connected (shape 12), and keeps it when one side breaks",
+      "level": 1,
+      "covers": [
+        "connected both sides"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:nagastone[shape=12]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:nagastone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=12\\]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[shape=12\\]"
+          ]
+        }
+      ]
+    }
+  ]
+}

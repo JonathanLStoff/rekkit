@@ -1,0 +1,983 @@
+{
+  "not_shared": "MFFS's own FE machine (buffer, forcicium fuel and cell), not IC2's EU extractor or BuildCraft's item extractor",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/Extractor.png#0",
+    "side": "chb/mods/mrfs/sprites/Extractor.png#1",
+    "top": "chb/mods/mrfs/sprites/Extractor.png#2",
+    "bottom": "chb/mods/mrfs/sprites/Extractor.png#2"
+  },
+  "gui": {
+    "size": [
+      176,
+      186
+    ],
+    "title": "Extractor",
+    "texture": "chb/mods/mrfs/sprites/GuiExtractor.png",
+    "slots": [
+      [
+        82,
+        26
+      ],
+      [
+        145,
+        40
+      ],
+      [
+        20,
+        66
+      ],
+      [
+        39,
+        66
+      ],
+      [
+        112,
+        26
+      ]
+    ],
+    "gauges": [
+      {
+        "at": [
+          49,
+          89
+        ],
+        "from": [
+          176,
+          0
+        ],
+        "size": [
+          79,
+          6
+        ],
+        "grow": "right",
+        "shows": "progress",
+        "full": 100
+      },
+      {
+        "at": [
+          73,
+          50
+        ],
+        "from": [
+          179,
+          81
+        ],
+        "size": [
+          32,
+          32
+        ],
+        "grow": "right",
+        "shows": "fuel",
+        "full": 230
+      },
+      {
+        "at": [
+          137,
+          60
+        ],
+        "from": [
+          219,
+          80
+        ],
+        "size": [
+          32,
+          24
+        ],
+        "grow": "up",
+        "shows": "energy",
+        "full": 1000000
+      }
+    ]
+  },
+  "energy": {
+    "role": "storage",
+    "in": [
+      "all"
+    ],
+    "out": [
+      "all"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "extractor: placed facing the player",
+      "level": 1,
+      "covers": [
+        "placed facing the player; a text display on one face shows 'WE:', 'WC left:' and 'FE Cap:' rows"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:extractor[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "extractor_front_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"500000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "extractor_front_rows",
+            "diff_from": "extractor_front_empty",
+            "min_changed": 60,
+            "region": [
+              0.25,
+              0.2,
+              0.75,
+              0.8
+            ]
+          }
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: a forcicium stack burns for 250 work cycles",
+      "level": 3,
+      "covers": [
+        "burns one forcicium per 250 work cycles, or one charge per 230 cycles from a forcicium cell"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:forcicium 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\",\"mrfs:ex_cycles\":\"245\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 260
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium",
+            "==1"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c < 100"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: each finished pass adds 12,000 FE to its buffer",
+      "level": 3,
+      "covers": [
+        "each finished pass adds 12,000 FE to its buffer (buffer 1,000,000 FE plus 100,000 per capacity upgrade)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:forcicium 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_buffer"
+          ],
+          "save": "b"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c >= 1"
+        },
+        {
+          "expect_value": "$b == 12000 * $c"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: a booster upgrade shortens the work cycle one tick per level",
+      "level": 3,
+      "covers": [
+        "a booster upgrade shortens the work cycle by one tick per level (20 ticks minus level)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:forcicium 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:forcicium 1"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "give": "mrfs:extractor_booster_upgrade",
+          "count": 5
+        },
+        {
+          "insert": [
+            2,
+            0,
+            0,
+            "mrfs:extractor_booster_upgrade",
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "p"
+        },
+        {
+          "data": [
+            2,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$p >= 10"
+        },
+        {
+          "expect_value": "$b * 4 >= $p * 5"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: a forcicium cell in slot 4 fills to 1000 charges",
+      "level": 3,
+      "covers": [
+        "with a forcicium cell in slot 4 it fills the cell (max 1000 charges) instead of burning fuel, with a 200,000 work buffer"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"energy\":200000,\"mrfs:active\":\"true\",\"mrfs:ex_mode\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mrfs:forcicium_cell[custom_data={mffs_charge:\"999\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "mrfs:forcicium_cell",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.4 mrfs:forcicium_cell[custom_data~{mffs_charge:\"1000\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: takes MJ as work energy, requesting (max minus work) / 2.5",
+      "level": 3,
+      "covers": [
+        "takes MJ as work energy, requesting (max minus work) / 2.5 per pass"
+      ],
+      "with": [
+        "buildrust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "request\\D+\\d+"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: pushes buffered FE to a linked power item",
+      "level": 3,
+      "covers": [
+        "pushes buffered FE to the linked power item or device each pass"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:link\":\"7\",\"energy\":200000,\"mrfs:active\":\"true\",\"mrfs:ex_buffer\":\"500000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "stored\\D+[1-9]\\d*"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: gui shows progress, fuel icon and buffer bar",
+      "level": 3,
+      "covers": [
+        "GUI shows work progress (79 px), fuel-cycle icon (32 px) and FE buffer bar (24 px high)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slots"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: buffer, work progress and cell charge survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps buffer, work progress and cell charge through reload_chunk"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"300000\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored\\D+300000"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "extractor: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "extractor: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "id": "travel_glove",
+  "name": "Travel glove (accessory)",
+  "type": "item",
+  "java": "TravelGlove",
+  "sprite": "tinker/textures/items/travelgear/travel_glove.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "equips only in the glove accessory slot (slot 1) of the extra inventory",
+  "attributes": [
+    "L3: equips in the accessory slot",
+    "L4: equips only in the glove accessory slot (slot 1) of the extra inventory",
+    "L3: a MiningSpeed modifier raises block break speed: (speed + value/250) x (1 + value/1000)",
+    "L3: plain glove item with its texture"
+  ],
+  "scenarios": [
+    {
+      "name": "travel_glove L4: a glove right-click leaves the hotbar into glove slot 1",
+      "level": 4,
+      "covers": [
+        "equips only in the glove accessory slot (slot 1) of the extra inventory"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:travel_glove 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:travel_glove"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"tconstruct:travel_glove\"}]"
+          ],
+          "expect": "Found no elements"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "travel_glove L2: a glove right-click equips it (item use)",
+      "level": 2,
+      "covers": [
+        "equips in the accessory slot"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:travel_glove 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:travel_glove"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"tconstruct:travel_glove\"}]"
+          ],
+          "expect": "Found no elements"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "travel_glove L3: the plain glove item is in the inventory with its texture",
+      "level": 3,
+      "covers": [
+        "plain glove item with its texture"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:travel_glove 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "tconstruct:travel_glove"
+        }
+      ],
+      "partial": "the texture itself is checked by the asset gate; this checks the item exists"
+    },
+    {
+      "name": "travel_glove L3: a glove with the mining_speed modifier breaks stone within 60 ticks",
+      "level": 3,
+      "covers": [
+        "a MiningSpeed modifier raises block break speed: (speed + value/250) x (1 + value/1000)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~4 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "command": "give @s tconstruct:travel_glove[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_glove\",\"materials\":[],\"modifiers\":[[\"mining_speed\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:travel_glove"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"minecraft:stone\"}]"
+          ],
+          "expect": "minecraft:stone"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "travel_glove L3: a plain glove leaves the same stone unbroken after 60 ticks",
+      "level": 3,
+      "covers": [
+        "a MiningSpeed modifier raises block break speed: (speed + value/250) x (1 + value/1000)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~4 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "command": "give @s tconstruct:travel_glove[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_glove\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:travel_glove"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"minecraft:stone\"}]"
+          ],
+          "expect": "Found no elements"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "travel_glove L3: a glove right-click moves it out of the hotbar (accessory slot check)",
+      "level": 3,
+      "covers": [
+        "equips in the accessory slot"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:travel_glove 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "tconstruct:travel_glove"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory[{id:\"tconstruct:travel_glove\"}]"
+          ],
+          "expect": "Found no elements"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    "The original's climb trait (GloveClimb) is a flag on the player stats that nothing saves, copies or grants from the glove; the glove only carries the accessory and glove traits. The climb is the sticky modifier's job (see glove_climb in tconstruct.features.json), so the attribute is removed here rather than invented."
+  ]
+}

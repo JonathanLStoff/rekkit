@@ -1,0 +1,221 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "bottom": "eloraam/machine/machine1.png#84",
+    "top": "eloraam/machine/machine1.png#83",
+    "front": "eloraam/machine/machine1.png#81",
+    "side": "eloraam/machine/machine1.png#80"
+  },
+  "scenarios": [
+    {
+      "name": "smelts vanilla recipes at double speed consuming blutricity",
+      "for": [
+        "blulectric_furnace"
+      ],
+      "level": 3,
+      "covers": [
+        "smelts vanilla recipes at double speed consuming blutricity"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:battery_box"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~ ~2 {charge:\"400.0\",stored:\"6000\"}"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~2 {Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:1}]}"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "keeps its items and progress when its chunk reloads",
+      "for": [
+        "blulectric_furnace"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps its items and progress when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:coal",
+            16
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:coal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "accepts input from top and extracts from sides",
+      "for": [
+        "blulectric_furnace"
+      ],
+      "level": 6,
+      "covers": [
+        "accepts input from top and extracts from sides"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "command": "data merge block ~0 ~1 ~2 {Items:[{Slot:2b,id:\"minecraft:gold_ingot\",count:3}]}"
+        },
+        {
+          "command": "data merge block ~0 ~2 ~2 {Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:2}]}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "minecraft:gold_ingot",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:raw_iron",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "smelts vanilla recipes at double speed consuming blutricity",
+      "for": [
+        "blulectric_furnace"
+      ],
+      "level": 1,
+      "covers": [
+        "smelts vanilla recipes at double speed consuming blutricity"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:blulectric_furnace"
+          ]
+        }
+      ]
+    }
+  ],
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Blulectric Furnace",
+    "slots": [
+      [
+        62,
+        35
+      ],
+      [
+        126,
+        35
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  }
+}

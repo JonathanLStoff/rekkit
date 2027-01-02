@@ -1,0 +1,1144 @@
+{
+  "id": "blockbreaker",
+  "name": "Block Breaker",
+  "java": "BlockBlockBreaker (SIX_DIRECTIONS, ENTITY_ANGLE) + TileEntityBlockBreaker. UP shows openblocks/textures/blocks/blockBreaker_active.png while activated (getUnrotatedTexture). Hardness 1.0 and stone sound from OpenBlock (decision 13). One-slot inventory refuses every stack (isItemValidForSlot false). Break: canBreakBlock = not air, not bedrock, hardness > -1, read at (z, y, z) (TileEntityBlockBreaker line 72). Piston sound tile.piston.in 0.5, pitch 0.6-0.75.",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "top": "openblocks/textures/blocks/blockBreaker.png",
+    "bottom": "openblocks/textures/blocks/blockBreaker_bottom.png",
+    "side": "openblocks/textures/blocks/blockBreaker_side.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "block breaker is placed facing north and has its tile entity",
+      "level": 1,
+      "covers": [
+        "registered, tile entity attached, placed with its facing (OpenBlock rotation), the mod's creative tab"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:blockbreaker[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "blockbreaker[^a-z]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            2,
+            0,
+            "y[^a-z]+2(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block breaker shaped recipe",
+      "level": 1,
+      "covers": [
+        "recipe shaped iron ingot, cobblestone, redstone dust, diamond_pickaxe: 'icc', 'src', 'icc'"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:diamond_pickaxe 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:blockbreaker",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rising edge breaks the stone below; falling edge does nothing",
+      "level": 3,
+      "covers": [
+        "every neighbour update while it has a redstone signal (neighbor_changed, server; no edge check) breaks the target once, so a breaker that stays powered breaks each block put before it; losing the signal does nothing; the active texture shows for 5 ticks after a trigger"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone[^a-z]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone[^a-z]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rising edge breaks the target once and again on the next rising edge",
+      "level": 3,
+      "proves": [
+        "repeat"
+      ],
+      "covers": [
+        "every neighbour update while it has a redstone signal (neighbor_changed, server; no edge check) breaks the target once, so a breaker that stays powered breaks each block put before it; losing the signal does nothing; the active texture shows for 5 ticks after a trigger"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            3,
+            1,
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            3,
+            1,
+            "minecraft:stone",
+            "==4"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            3,
+            1,
+            "minecraft:stone",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block breaker breaks the block its facing points to (north)",
+      "level": 3,
+      "covers": [
+        "target block is the one on the side `getOrientation().up()` points to; nothing happens when that cell is not loaded"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "air[^a-z]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "stone[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block breaker active texture shows five ticks after a rising edge",
+      "level": 3,
+      "covers": [
+        "textures: UP blockBreaker, UP while activated blockBreaker_active, DOWN blockBreaker_bottom, EAST/WEST/NORTH/SOUTH blockBreaker_side (faces are the unrotated ones, then rotated by facing)",
+        "every neighbour update while it has a redstone signal (neighbor_changed, server; no edge check) breaks the target once, so a breaker that stays powered breaks each block put before it; losing the signal does nothing; the active texture shows for 5 ticks after a trigger"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -10
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "idle"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "photo": "active"
+        },
+        {
+          "expect_photo": {
+            "name": "active",
+            "diff_from": "idle",
+            "region": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "min_changed": 10
+          }
+        },
+        {
+          "wait": 12
+        },
+        {
+          "photo": "late"
+        },
+        {
+          "expect_photo": {
+            "name": "late",
+            "diff_from": "active",
+            "region": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "min_changed": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "drops go into the chest on the side opposite the target",
+      "level": 4,
+      "covers": [
+        "drops go into the inventory on the side opposite the target (one neighbour inventory); what does not fit stays in the world as item entities"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            -1,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "drops that do not fit stay in the world as item entities",
+      "level": 4,
+      "covers": [
+        "drops go into the inventory on the side opposite the target (one neighbour inventory); what does not fit stays in the world as item entities"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            2,
+            0,
+            "minecraft:dirt",
+            1728
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{id:\"minecraft:cobblestone\"}}]"
+          ],
+          "expect": "cobblestone"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one-slot inventory refuses a stack from a hopper",
+      "level": 3,
+      "covers": [
+        "the one-slot inventory refuses every stack: nothing can be put in by hand or by a pipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            3,
+            0,
+            "minecraft:dirt",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:dirt",
+            ">=1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:dirt",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one-slot inventory refuses an item put in by command",
+      "level": 3,
+      "covers": [
+        "the one-slot inventory refuses every stack: nothing can be put in by hand or by a pipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right-click opens no screen",
+      "level": 3,
+      "covers": [
+        "no energy, no fluid, no GUI, no sound of its own beyond the piston sound on each break (tile.piston.in, 0.5 volume, pitch 0.6 to 0.75)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+playing\\b"
+        }
+      ]
+    },
+    {
+      "name": "bedrock below is not broken by a rising edge",
+      "level": 3,
+      "covers": [
+        "refuses air, bedrock (field_150357_h) and blocks with hardness -1 (unbreakable)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "bedrock[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "barrier below (hardness -1) is not broken by a rising edge",
+      "level": 3,
+      "covers": [
+        "refuses air, bedrock (field_150357_h) and blocks with hardness -1 (unbreakable)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:barrier"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "barrier[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "air at the target breaks nothing and drops nothing",
+      "level": 3,
+      "covers": [
+        "refuses air, bedrock (field_150357_h) and blocks with hardness -1 (unbreakable)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "diamond pickaxe harvests obsidian for the chest",
+      "level": 4,
+      "covers": [
+        "breaks as a player does with a diamond pickaxe in its hand (field_151046_w): the break event (a cancel breaks nothing), harvest by that pickaxe gives the drops, the break sound and event"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:obsidian",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air[^a-z]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a breaker that stays powered breaks each new block put before it",
+      "for": [
+        "blockbreaker"
+      ],
+      "level": 3,
+      "covers": [
+        "every neighbour update while it has a redstone signal (neighbor_changed, server; no edge check) breaks the target once, so a breaker that stays powered breaks each block put before it; losing the signal does nothing; the active texture shows for 5 ticks after a trigger"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:blockbreaker[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air[^a-z]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air[^a-z]"
+          ]
+        }
+      ]
+    }
+  ]
+}

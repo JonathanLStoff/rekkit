@@ -1,0 +1,131 @@
+{
+  "blocks": [],
+  "items": [
+    {
+      "id": "tool_glass_arrows",
+      "name": "Glass Arrows",
+      "java": "GlassArrows (ArrowAmmo)",
+      "attributes": [
+        "L2: arrow ammo with a glass head, same rules as arrows"
+      ]
+    },
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "java": "BowBase (crossbow body and limb parts)",
+      "attributes": [
+        "L2: fires bolts from the inventory with the part-set draw time (behaviour not read)"
+      ]
+    },
+    {
+      "id": "longbow",
+      "name": "Longbow",
+      "java": "LongBow",
+      "attributes": [
+        "L2: accuracy starts at 7.5 and tightens to 3.33 at full draw",
+        "L2: zoom 1.7 while drawn"
+      ]
+    },
+    {
+      "id": "shortbow",
+      "name": "Shortbow",
+      "java": "Shortbow (tools) / ShortBow (weaponry)",
+      "attributes": [
+        "L2: draws for the limb draw time, fires arrows and bolts from the inventory",
+        "L2: accuracy stays at 1.0 while drawn, zoom 1.2",
+        "L2: a shot at full draw flags the arrow critical"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "arrow",
+      "name": "Arrow",
+      "java": "ArrowEntity",
+      "attributes": [
+        "L3: flies at the launch speed, sticks in blocks",
+        "L2: ammo count cap = ceil(total durability x 1.0), at least 1; a shot takes 1 from the count",
+        "L2: same ammo rules as arrows"
+      ]
+    },
+    {
+      "id": "bolt",
+      "name": "Bolt",
+      "java": "BoltEntity",
+      "attributes": [
+        "L3: hitbox 0.3, armour penetration 1.5x, bow hit sound",
+        "L2: bolt hits pierce armour at 1.5x"
+      ]
+    },
+    {
+      "id": "javelin",
+      "name": "Javelin",
+      "java": "JavelinEntity",
+      "attributes": [
+        "L3: flies as a thrown javelin, renders with the shared projectile model",
+        "L2: windup 17 ticks, accuracy 2.5 to 0.5, speed 2.0, zoom 1.5",
+        "L2: ammo cap modifier 0.2",
+        "L3: throw spends one javelin and lands as an entity"
+      ]
+    },
+    {
+      "id": "shuriken",
+      "name": "Shuriken",
+      "java": "ShurikenEntity",
+      "attributes": [
+        "L3: flies as a thrown shuriken",
+        "L2: instant windup, accuracy 0, speed 1.9, damage x1.2",
+        "L2: wears on handle, accessory and extra parts"
+      ]
+    },
+    {
+      "id": "throwing_knife",
+      "name": "Throwing Knife",
+      "java": "ThrowingKnifeEntity",
+      "attributes": [
+        "L3: flies as a thrown knife",
+        "L2: windup 15 ticks, minimum windup 0.6, accuracy 10.0 to 1.0, speed 2.2"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "weapon_draw_and_accuracy",
+      "name": "Ranged weapon draw, accuracy and speed",
+      "java": "ProjectileWeapon, AmmoWeapon",
+      "attributes": [
+        "L3: releasing before minimum windup spends no ammo and no durability",
+        "L3: durability loss chance 1 - Unbreaking/10 per shot",
+        "L3: accuracy = min - (min - max) x draw progress"
+      ]
+    },
+    {
+      "id": "ammo_refill_and_search",
+      "name": "Ammo search and count",
+      "java": "BowBaseAmmo#searchForAmmo, AmmoItem#addAmmo",
+      "attributes": [
+        "L3: search order: Tinker ammo in hotbar, vanilla arrows in hotbar, Tinker ammo then vanilla arrows in the rest",
+        "L3: Infinity or creative fires without ammo",
+        "L3: ammo stack stays at count 0 after the last shot"
+      ]
+    },
+    {
+      "id": "ammo_hotbar_overlay",
+      "name": "Ammo hotbar highlight",
+      "java": "AmmoSlotHandler#onRenderOverlay",
+      "attributes": [
+        "L2: a 16x16 translucent box marks the first hotbar slot holding ammo for the held ranged weapon"
+      ]
+    },
+    {
+      "id": "crosshair_styles",
+      "name": "Crosshair styles",
+      "java": "CrosshairHandler, CrosshairType",
+      "attributes": [
+        "L2: each ranged weapon shows one of four crosshair styles, spread by accuracy"
+      ]
+    }
+  ],
+  "subsystems": [],
+  "multiblocks": []
+}

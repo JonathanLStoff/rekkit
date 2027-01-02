@@ -1,0 +1,164 @@
+{
+  "id": "mod_noon",
+  "name": "Noon modifier",
+  "java": "ModifierNoon, SymbolData",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "mod_noon changes the sun's direction or time against its control age",
+      "level": 4,
+      "covers": [
+        "L4: pushes phase 0.5 averaged with the popped phase"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"sun_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "noon_control"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_noon\", \"sun_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "noon_mod",
+            "diff_from": "noon_control",
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "at midnight the sun is drawn overhead only with the noon modifier; the drawn shape is not compared"
+    }
+  ],
+  "decisions": [
+    "L4 pushes phase 0.5 averaged with the popped phase: proven by sun_normal.json and moon_normal.json scenarios 'bodies sky differs from the flat base age' via mod_phase.json"
+  ],
+  "not_observable": {
+    "L3: registers an age symbol with rarity 0.96": "tried: book round trip in age_saved_data form stores any page string, so registration is not visible; code in mods/mystcraft/src/symbols/modifiers*.rs mod_noon",
+    "L3 registration": "tried: book round trip; stores any page string. Code: mods/mystcraft/src/symbols/modifiers.rs mod_noon"
+  }
+}

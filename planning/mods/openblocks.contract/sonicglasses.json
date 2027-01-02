@@ -1,0 +1,3403 @@
+{
+  "id": "sonicglasses",
+  "name": "Sonic Glasses",
+  "java": "ItemSonicGlasses (extends ItemArmor: super(ArmorMaterial.IRON, 2, 0): IRON material, render index 2, armour type 0 = helmet; isValidArmor only for type 0; creative tab OpenBlocks via func_77637_a(tabOpenBlocks)). Armour 2 and toughness 0 are the iron helmet's points; durability 165 = iron's factor 15 x helmet factor 11. Max stack 1 as every ItemArmor (ItemArmor's own constructor, not the item's). getArmorModel gives ModelSonicGlasses for slot 0 only; getArmorTexture returns openblocks/textures/models/glasses.png (the armour texture, not the icon). Icon openblocks/textures/items/sonicglasses.png. Recipe (Config.java, ShapedOreRecipe): rows ihi / oso / blank with ingotIron, Items iron_helmet, Blocks obsidian, stickWood. Loot (Config.java): only when Config.sonicGlassesLoot is on (default false): WeightedRandomChestContent(stack, 1, 1, 2) in the dungeonChest pool. The worn glasses draw the first-person world dimmed every frame (SoundEventsManager#renderEvents: first person only, dimWorld with sonicGlassesOpacity 0.95; sonicGlassesUseTexture on draws textures/misc/glasses_obsidian.png, off draws a flat black).",
+  "sprite": "openblocks/textures/items/sonicglasses.png",
+  "max_stack": 1,
+  "durability": 165,
+  "armor": 2,
+  "toughness": 0,
+  "armor_slot": "head",
+  "worn": {
+    "minecraft:armor": 2,
+    "minecraft:armor_toughness": 0
+  },
+  "use": "Worn in the helmet slot only (no other slot accepts it). Creative tab OpenBlocks. Worn, it draws the glasses model (ModelSonicGlasses, the head part) with the armour texture openblocks/textures/models/glasses.png. While worn in first person, the world is dimmed: sonicGlassesOpacity 0.95 by default, with the texture openblocks/textures/misc/glasses_obsidian.png when sonicGlassesUseTexture is on (the default). Each sound heard also draws a sound icon: the sound events (sound_events feature) are a person's check in game, the harness has no sound. Loot: with sonicGlassesLoot on (default off) it is one of the dungeon chest's entries (min 1, max 1, weight 2). Not testable here: the dungeon loot (random: the chance needs the dungeon pool's total weight, which the mod does not hold; and the setting is off by default), the sound icons, and the helmet-only rule for other slots (no step says a slot is refused).",
+  "scenarios": [
+    {
+      "name": "sonic glasses are registered and can be given",
+      "level": 1,
+      "covers": [
+        "registered, armour in the helmet slot only, iron material, render index 2, creative tab OpenBlocks"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:sonicglasses"
+        },
+        {
+          "expect_item": [
+            "openblocks:sonicglasses",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:sonicglasses"
+        }
+      ]
+    },
+    {
+      "name": "worn sonic glasses give two armour points, sit in the helmet slot and take wear",
+      "level": 2,
+      "covers": [
+        "worn, it takes wear as an iron helmet (165 uses) and gives 2 armour points"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "openblocks:sonicglasses"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_damage[^a-z]+165\\b"
+        },
+        {
+          "save": "bare_armor",
+          "attribute": "minecraft:armor"
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "save": "worn_armor",
+          "attribute": "minecraft:armor"
+        },
+        {
+          "expect_value": "$worn_armor == $bare_armor + 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "expect": "sonicglasses"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:mob_attack"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.head"
+          ],
+          "expect": "damage[^0-9]+1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "worn sonic glasses draw the glasses model on the player seen from behind",
+      "level": 3,
+      "covers": [
+        "registered, armour in the helmet slot only, iron material, render index 2, creative tab OpenBlocks",
+        "worn helmet draws the glasses model with texture glasses.png"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "sn_glass_bare"
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "sn_glass_worn",
+            "diff_from": "sn_glass_bare",
+            "min_changed": 100,
+            "region": [
+              0.46,
+              0.42,
+              0.54,
+              0.56
+            ]
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        }
+      ]
+    },
+    {
+      "name": "worn sonic glasses dim the first-person world",
+      "level": 4,
+      "covers": [
+        "worn glasses drive the sound events (sound_events feature)"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "worn",
+            "diff_from": "bare",
+            "min_changed": 2000,
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a crafter over a chest makes sonic glasses from two iron, a helmet, two obsidian and a stick",
+      "level": 5,
+      "covers": [
+        "recipe ihi / oso / blank with ingotIron, iron_helmet, obsidian and wooden stick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_helmet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sonicglasses",
+            "==1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sonicglasses",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the same crafter without the stick makes no sonic glasses",
+      "level": 5,
+      "covers": [
+        "recipe ihi / oso / blank with ingotIron, iron_helmet, obsidian and wooden stick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_helmet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sonicglasses",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the same crafter without the obsidian at the middle row's right makes no sonic glasses",
+      "level": 5,
+      "covers": [
+        "recipe ihi / oso / blank with ingotIron, iron_helmet, obsidian and wooden stick"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_helmet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:obsidian 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sonicglasses",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dungeon chests hold sonic glasses when loot.sonicGlasses is on",
+      "level": 3,
+      "covers": [
+        "loot into the dungeon chest when sonicGlassesLoot is on (weight 2)",
+        "config loot.sonicGlasses (default off) adds them to dungeon chests"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "loot.sonicGlasses": true
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "loot spawn {x} {y} {z} loot minecraft:chests/simple_dungeon"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..12,nbt={Item:{id:\"openblocks:sonicglasses\"}}]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "settings": {
+            "loot.sonicGlasses": false
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a sound before the eyes shows its icon to who wears the glasses, for a while",
+      "level": 3,
+      "covers": [
+        "worn in the helmet slot, sounds started are recorded with an icon from SoundIconRegistry",
+        "each recorded sound is drawn as an icon at its position and removed when it dies"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~16 ~10 ~0 minecraft:black_concrete"
+          ],
+          "at": [
+            -8,
+            0,
+            6
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "quiet"
+        },
+        {
+          "ctl": [
+            "command",
+            "playsound minecraft:entity.pig.ambient neutral @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "bare",
+            "diff_from": "quiet",
+            "region": [
+              0.43,
+              0.56,
+              0.57,
+              0.72
+            ],
+            "max_changed": 40
+          }
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "silent"
+        },
+        {
+          "ctl": [
+            "command",
+            "playsound minecraft:entity.pig.ambient neutral @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "icon",
+            "diff_from": "silent",
+            "region": [
+              0.43,
+              0.56,
+              0.57,
+              0.72
+            ],
+            "min_changed": 80
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "gone",
+            "diff_from": "silent",
+            "region": [
+              0.43,
+              0.56,
+              0.57,
+              0.72
+            ],
+            "max_changed": 40
+          }
+        }
+      ],
+      "area": [
+        20,
+        20
+      ]
+    },
+    {
+      "name": "seen from outside the world is not dimmed by the sonic glasses",
+      "level": 3,
+      "covers": [
+        "first person only; world dimmed by sonicGlassesOpacity or the glasses texture"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~20 ~10 ~0 minecraft:white_concrete"
+          ],
+          "at": [
+            -10,
+            0,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~20 ~0 ~10 minecraft:white_concrete"
+          ],
+          "at": [
+            -10,
+            -1,
+            -7
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "out"
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "worn",
+            "diff_from": "out",
+            "region": [
+              0.02,
+              0.5,
+              0.3,
+              0.9
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "in"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_photo": {
+            "name": "eyes",
+            "diff_from": "in",
+            "region": [
+              0.02,
+              0.5,
+              0.3,
+              0.9
+            ],
+            "min_changed": 1000
+          }
+        }
+      ],
+      "area": [
+        24,
+        24
+      ]
+    },
+    {
+      "name": "worn sonic glasses stand off the head on every side, also with the head turned up and down",
+      "level": 3,
+      "covers": [
+        "worn helmet draws the glasses model with texture glasses.png"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fz5_sg_bare"
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_sg_front",
+            "diff_from": "fz5_sg_bare",
+            "region": [
+              0.4,
+              0.2,
+              0.6,
+              0.7
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "look": [
+            0,
+            -40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fz5_sg_up"
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fz5_sg_down"
+        },
+        {
+          "key": "f5"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "fz5_zg_none"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90.000000f,0.000000f],equipment:{head:{id:\"openblocks:sonicglasses\",count:1}}}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_zg_side",
+            "diff_from": "fz5_zg_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180.000000f,0.000000f],equipment:{head:{id:\"openblocks:sonicglasses\",count:1}}}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_zg_front",
+            "diff_from": "fz5_zg_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90.000000f,-35.000000f],equipment:{head:{id:\"openblocks:sonicglasses\",count:1}}}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_zg_sup",
+            "diff_from": "fz5_zg_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90.000000f,35.000000f],equipment:{head:{id:\"openblocks:sonicglasses\",count:1}}}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_zg_sdown",
+            "diff_from": "fz5_zg_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[0.000000f,0.000000f],equipment:{head:{id:\"openblocks:sonicglasses\",count:1}}}"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_photo": {
+            "name": "fz5_zg_back",
+            "diff_from": "fz5_zg_none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    },
+    {
+      "name": "a sound 60 blocks away has an icon, one 68 blocks away has none",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "equip": "openblocks:sonicglasses",
+          "slot": "head"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "gl_quiet"
+        },
+        {
+          "ctl": [
+            "command",
+            "playsound minecraft:entity.pig.ambient neutral @s {x} {y} {z} 10"
+          ],
+          "at": [
+            0,
+            1,
+            68
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_68",
+            "diff_from": "gl_quiet",
+            "region": [
+              0.47,
+              0.46,
+              0.53,
+              0.56
+            ],
+            "max_changed": 5
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "playsound minecraft:entity.pig.ambient neutral @s {x} {y} {z} 10"
+          ],
+          "at": [
+            0,
+            1,
+            60
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "gl_60",
+            "diff_from": "gl_quiet",
+            "region": [
+              0.47,
+              0.46,
+              0.53,
+              0.56
+            ],
+            "min_changed": 200
+          }
+        }
+      ]
+    }
+  ]
+}

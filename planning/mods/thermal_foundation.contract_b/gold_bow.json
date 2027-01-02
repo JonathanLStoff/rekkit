@@ -1,0 +1,154 @@
+{
+  "id": "gold_bow",
+  "name": "Gold Bow",
+  "type": "item",
+  "java": "Equipment Gold (tool.bow)",
+  "shape": "item",
+  "faces": {
+    "all": "thermalfoundation/textures/items/tool/gold/GoldBow.png"
+  },
+  "stack_size": 1,
+  "max_stack": 1,
+  "durability": null,
+  "attributes": [
+    "L2: draws for the draw time, fires one arrow per shot",
+    "L2: a shot damages the target",
+    "L2: loses 1 durability per shot"
+  ],
+  "scenarios": [
+    {
+      "name": "gold_bow: one arrow per shot, the shot damages the target and loses 1 durability",
+      "level": 2,
+      "covers": [
+        "draws for the draw time, fires one arrow per shot",
+        "a shot damages the target",
+        "loses 1 durability per shot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 0 ~-6 ~3 0 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "equip": "minecraft:iron_helmet",
+          "slot": "head"
+        },
+        {
+          "give": "thermal_foundation:gold_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 4
+        },
+        {
+          "hold": "thermal_foundation:gold_bow"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+          "save": "hp0"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:arrow",
+            "==3"
+          ]
+        },
+        {
+          "state": "health",
+          "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 < $hp0"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 - $d0 == 1"
+        }
+      ],
+      "for": [
+        "gold_bow"
+      ]
+    }
+  ]
+}

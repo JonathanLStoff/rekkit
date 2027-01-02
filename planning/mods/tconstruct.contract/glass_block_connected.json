@@ -1,0 +1,163 @@
+{
+  "id": "glass_block_connected",
+  "name": "Connected Clear Glass Block",
+  "type": "block",
+  "java": "BlockGlassConnected (connected textures)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/glass/glass_clear.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.3,
+  "sound": "glass",
+  "attributes": [
+    "L1: places as a full clear glass block, hardness 0.3",
+    "L1: the sprite joins across adjoining glass blocks of the same kind"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:glass_block_connected: places as a full clear glass block, hardness 0.3",
+      "level": 1,
+      "covers": [
+        "places as a full clear glass block, hardness 0.3"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block_connected"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block_connected\\b.*"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks the timed window and the drop-free state only, not exact tick counts or the other tool tiers"
+    },
+    {
+      "name": "tconstruct:glass_block_connected: the sprite joins across adjoining glass blocks of the same kind",
+      "level": 1,
+      "covers": [
+        "the sprite joins across adjoining glass blocks of the same kind"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block_connected"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "tconstruct:glass_block_connected"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:glass_block_connected\\b.*"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "tconstruct:glass_block_connected\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "checks both blocks stand side by side, not the sprite or colour join"
+    }
+  ],
+  "creative_only": "creative_only: no survival recipe, drop or worldgen source was found for it in the spec, so it is given by the creative tab only"
+}

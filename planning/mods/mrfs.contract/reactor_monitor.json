@@ -1,0 +1,1023 @@
+{
+  "needs_mod": "it works on the reactor of InRustrialCraft 2",
+  "not_shared": "reactor read-out block of IC2 reactor heat control, not an IC2 block",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "content/assets/mrfs/textures/block/reactor_monitor_bottom.png",
+    "top": "content/assets/mrfs/textures/block/reactor_monitor_top.png",
+    "side": "content/assets/mrfs/textures/block/reactor_monitor_side.png",
+    "front": "content/assets/mrfs/textures/block/reactor_monitor_front.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      223
+    ],
+    "title": "Reactor Monitor",
+    "texture": "content/assets/mrfs/textures/gui/reactor_monitor.png",
+    "slots": [
+      [
+        97,
+        120
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": {
+    "role": "none"
+  },
+  "scenarios": [
+    {
+      "name": "reactor_monitor: placed only when inrustrialcraft_2 is loaded",
+      "level": 2,
+      "covers": [
+        "placed facing the player"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:reactor_monitor[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: placed facing the player",
+      "level": 1,
+      "covers": [
+        "stage 2, needs IC2 present; placed facing the player"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:reactor_monitor[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: channel 0 is on while an adjacent reactor is active",
+      "level": 3,
+      "covers": [
+        "channel 0 is on while the linked reactor is active"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":5000,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_channels\\D+(true|1b)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: with no reactor linked all six channels are off",
+      "level": 3,
+      "covers": [
+        "with no reactor linked all six channels are off"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_channels\\D+false,false,false,false,false,false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: thresholds and link survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps thresholds, name and reactor link through reload_chunk"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rm_thresholds\":\"[100,200,300,400,500]\",\"mrfs:id\":\"1\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "thresholds\\D+100\\D+200\\D+300\\D+400\\D+500"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: channels 1 to 5 follow heat against thresholds 0 to 4",
+      "level": 3,
+      "covers": [
+        "channels 1 to 5 are on while reactor heat is above thresholds 0 to 4; off below"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rm_thresholds\":\"[100,200,300,400,500]\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":350,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_channels\\D+false,true,true,true,false,false"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":650,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_channels\\D+false,true,true,true,true,true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":50,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_channels\\D+false,false,false,false,false,false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: one card slot lays out in the window with no player inventory",
+      "level": 1,
+      "covers": [
+        "one card slot at (97,120) and 9 hotbar slots; window 176 x 223 with the full player inventory"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "mrfs:data_link_card",
+            1
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "mrfs:data_link_card",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "(?i)reactor monitor"
+        },
+        {
+          "photo": "reactor_monitor_layout"
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: thresholds step by 100 and clamp to 0 and the reactor max heat",
+      "level": 3,
+      "covers": [
+        "five thresholds changed by buttons 0 to 9 in steps of 100, clamped to 0 and the reactor max heat"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":9950,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:rm_thresholds\":\"[50,2000,3000,4000,9950]\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            73,
+            38
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_thresholds\\D+0L\\D+2000L\\D+3000L\\D+4000L\\D+9950L"
+          ]
+        },
+        {
+          "click_at": [
+            123,
+            98
+          ],
+          "size": [
+            176,
+            223
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "rm_thresholds\\D+0L\\D+2000L\\D+3000L\\D+4000L\\D+10000L"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: default name Monitor@n is stored on the block",
+      "level": 3,
+      "covers": [],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Monitor@7"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: redstone lamps on five faces light with all channels on and go dark when off",
+      "level": 3,
+      "covers": [],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":5500,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp\\[lit=true\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_lamp\\[lit=true\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "minecraft:redstone_lamp\\[lit=true\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_lamp\\[lit=true\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_lamp\\[lit=true\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":50,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp\\[lit=false\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_lamp\\[lit=false\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "minecraft:redstone_lamp\\[lit=false\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_lamp\\[lit=false\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "minecraft:redstone_lamp\\[lit=false\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_monitor: redstone lamps follow the channels and the default name is Monitor@7",
+      "level": 3,
+      "covers": [
+        "redstone output follows the channels; default name 'Monitor@<n>' and a monitor id in the link grid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "inrustrialcraft_2:nuclear_reactor"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"7\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"heat\":5500,\"output\":0}'}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Monitor@7"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_lamp\\[lit=true\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor monitor: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "reactor monitor: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_monitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

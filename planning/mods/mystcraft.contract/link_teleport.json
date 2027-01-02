@@ -1,0 +1,824 @@
+{
+  "id": "link_teleport",
+  "name": "Link teleport: mounts, players, non-players, arrival placement",
+  "java": "LinkController#travelEntity, LinkController#teleportEntity, LinkController#getCollidingWorldGeometry",
+  "attributes": [
+    "L4: players get a dimension change and age data; other entities are recreated in the target",
+    "L4: the arrival point is lifted until it is clear of blocks, and stays at the recorded height when it is already clear",
+    "L4: with Generate Platform set and nothing solid under the arrival, a platform is built there; with it unset, none is",
+    "L5: a rider arrives mounted again"
+  ],
+  "scenarios": [
+    {
+      "name": "link teleport: a non-player item goes to the book's other dimension",
+      "level": 4,
+      "covers": [
+        "players get a dimension change and age data; other entities are recreated in the target"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:the_nether\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z} {x} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z} {x} {z}"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} positioned ~ ~-4 ~ if entity @e[type=minecraft:item,dx=1,dy=60,dz=1]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "players' dimension change and age data are not covered; only the non-player item"
+    },
+    {
+      "name": "link teleport: the arrival point is lifted past blocks in the target",
+      "level": 4,
+      "covers": [
+        "the arrival point is lifted until it is clear of blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~2 ~ if entity @e[type=minecraft:item,dx=1,dy=2.5,dz=1]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "link teleport: open air beside a floor keeps the recorded height",
+      "level": 4,
+      "covers": [
+        "the arrival point is lifted until it is clear of blocks, and stays at the recorded height when it is already clear"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~-0.5 ~ if entity @e[type=minecraft:item,dx=1,dy=1.5,dz=1]"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "link teleport: Generate Platform builds a floor under an arrival with nothing solid below",
+      "level": 4,
+      "covers": [
+        "with Generate Platform set and nothing solid under the arrival, a platform is built there"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:the_nether\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":true,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z} {x} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z} {x} {z}"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} if block ~ ~-1 ~ minecraft:stone"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    },
+    {
+      "name": "link teleport: without Generate Platform no floor is built under the arrival",
+      "level": 4,
+      "covers": [
+        "with it unset, none is"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "mystcraft:crystal"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mystcraft:receptacle[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:the_nether\",\"name\":\"Test\",\"pos\":[{x},{y},{z}],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":true,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true,
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:linkportal"
+          ],
+          "expect": "Test passed",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z} {x} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run forceload add {x} {z} {x} {z}"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether positioned {x} {y} {z} unless block ~ ~-1 ~ minecraft:stone"
+          ],
+          "expect": "Test passed",
+          "at": [
+            5,
+            1,
+            0
+          ]
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ]
+    }
+  ]
+}

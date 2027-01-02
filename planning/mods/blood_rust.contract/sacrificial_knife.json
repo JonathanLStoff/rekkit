@@ -1,0 +1,1262 @@
+{
+  "id": "sacrificial_knife",
+  "name": "Sacrificial Knife",
+  "java": "SacrificialDagger (field sacrificialDagger)",
+  "sprite": "textures/items/SacrificialDagger.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "",
+  "attributes": [
+    "L3: right-click deals 2 HP to the player (not in creative) and fills the altar with 200 LP, or 20 LP while soul fray is active",
+    "L3: a knife flagged for sacrifice is held, and on finish takes (health - max/10) HP as LP (x100, x incense modifier) and sets health to max/10",
+    "L3: sacrifice needs an altar within 2 blocks sideways and 2 below to 1 above the player, else nothing happens",
+    "L2: max stack 1",
+    "L3: sacrifice dagger (use not read)"
+  ],
+  "scenarios": [
+    {
+      "name": "knife costs 2 HP and fills the altar with 200 LP",
+      "level": 3,
+      "covers": [
+        "right-click deals 2 HP to the player (not in creative) and fills the altar with 200 LP, or 20 LP while soul fray is active"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "le"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "le_out"
+        },
+        {
+          "expect_value": "$h1 - $h2 >= 1.5"
+        },
+        {
+          "expect_value": "($le + $le_out) >= 200"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "sacrificial_knife does not stack: 2 in 2 slots",
+      "level": 2,
+      "covers": [
+        "max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:sacrificial_knife",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_rust:sacrificial_knife",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flagged knife on an altar: health to max/10, LP x100 from the lost health",
+      "level": 3,
+      "covers": [
+        "a knife flagged for sacrifice is held, and on finish takes (health - max/10) HP as LP (x100, x incense modifier) and sets health to max/10"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "data remove entity @s NeoForgeData.\"BM:CurrentIncense\""
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_rust:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "give @s blood_rust:sacrificial_knife[custom_data={sacrifice:1b}] 1"
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hp1 == 2"
+        },
+        {
+          "expect_value": "(($l1+$o1)-($l0+$o0)) >= ($hp0 - 2) * 100"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-8 ~-1 ~-2 ~8 ~4 ~16 minecraft:air replace blood_rust:incense_crucible"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ]
+    },
+    {
+      "name": "flagged knife with no altar in range: nothing happens",
+      "level": 3,
+      "covers": [
+        "sacrifice needs an altar within 2 blocks sideways and 2 below to 1 above the player, else nothing happens"
+      ],
+      "steps": [
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "data remove entity @s NeoForgeData.\"BM:CurrentIncense\""
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_rust:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i0"
+        },
+        {
+          "expect_value": "$i0 > 0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i1"
+        },
+        {
+          "expect_value": "$hp1 == $hp0"
+        },
+        {
+          "expect_value": "$i1 == $i0"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-8 ~-1 ~-2 ~8 ~4 ~16 minecraft:air replace blood_rust:incense_crucible"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ],
+      "notes": "The original clears the knife's flag each tick its holder has no incense (SacrificialDagger.func_77663_a), so the crucible raises the player first. With no altar neither the health nor the incense is spent."
+    },
+    {
+      "name": "sacrifice dagger in creative: no HP lost, altar gets 200 LP",
+      "level": 3,
+      "covers": [
+        "sacrifice dagger (use not read)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hp1 == $hp0"
+        },
+        {
+          "expect_value": "(($l1+$o1)-($l0+$o0)) == 200"
+        },
+        {
+          "command": "gamemode survival"
+        }
+      ]
+    },
+    {
+      "name": "sacrificial_knife: max stack 1 is in the kept scenario",
+      "level": 2,
+      "covers": [
+        "max stack 1"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:sacrificial_knife",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "blood_rust:sacrificial_knife",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "self-sacrifice at 200 incense: 120 LP per HP, the incense is spent, and Soul Fray refuses the next one",
+      "level": 3,
+      "covers": [
+        "a knife flagged for sacrifice is held, and on finish takes (health - max/10) HP as LP (x100, x incense modifier) and sets health to max/10"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "data remove entity @s NeoForgeData.\"BM:CurrentIncense\""
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_rust:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "expect_value": "$hp0 > 2"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i1"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hp1 == 2"
+        },
+        {
+          "expect_value": "$i1 == 0"
+        },
+        {
+          "expect_value": "abs(($l1+$o1)-($l0+$o0)-($hp0-2)*120) <= 1"
+        },
+        {
+          "expect_effect": "(?i)soul.?fray"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 3"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:incense_crucible"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            3,
+            0,
+            3,
+            "blood_rust:wood_ash",
+            1
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp2"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i2"
+        },
+        {
+          "expect_value": "$hp2 > 2"
+        },
+        {
+          "expect_value": "$i2 > 0"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp3"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "NeoForgeData.\"BM:CurrentIncense\""
+          },
+          "save": "i3"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l2"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o2"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "$hp3 == $hp2"
+        },
+        {
+          "expect_value": "$i3 == $i2"
+        },
+        {
+          "expect_value": "($l2+$o2) == ($l1+$o1)"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-8 ~-1 ~-2 ~8 ~4 ~16 minecraft:air replace blood_rust:incense_crucible"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        }
+      ],
+      "notes": "PlayerSacrificeHandler: LP = (health - max/10) x 100 x (1 + 200 x 0.001); health = max/10, incense = 0, Soul Fray for 400 ticks. The second use is inside those 400 ticks: nothing is taken."
+    },
+    {
+      "name": "knife at 2 HP kills the player and the altar still gets 200 LP",
+      "for": [
+        "sacrificial_knife"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click deals 2 HP to the player (not in creative) and fills the altar with 200 LP, or 20 LP while soul fray is active"
+      ],
+      "notes": "The altar is filled before the death is dealt.",
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 18 minecraft:generic"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "expect_value": "$h0 == 2"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "ctl": [
+            "respawn"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "expect_value": "$h1 <= 0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "(($l1+$o1)-($l0+$o0)) == 200"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "knife under Soul Fray costs 2 HP and gives 20 LP",
+      "for": [
+        "sacrificial_knife"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click deals 2 HP to the player (not in creative) and fills the altar with 200 LP, or 20 LP while soul fray is active"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "blood_rust:sacrificial_knife",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "blood_rust:sacrificial_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "effect give @s blood_rust:soul_fray 60 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l0"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o0"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "LifeEssence"
+          ],
+          "save": "l1"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "OutputLP"
+          ],
+          "save": "o1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "($h0 - $h1) == 2"
+        },
+        {
+          "expect_value": "(($l1+$o1)-($l0+$o0)) == 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "id": "creative_modifier",
+  "name": "Creative Modifier",
+  "type": "item",
+  "java": "CreativeModifier",
+  "shape": "item",
+  "faces": {
+    "all": "tconstruct:item/creative_modifier"
+  },
+  "stack_size": 64,
+  "durability": null,
+  "attributes": [
+    "L4: a creative modifier with a target lock applies only to a tool of that kind; an unlocked one applies to every tool",
+    "L4: a fitting tool gains one free modifier and one creative modifier is used up"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:creative_modifier: an unlocked creative modifier on a pickaxe gives it one free modifier",
+      "level": 4,
+      "covers": [
+        "an unlocked creative modifier applies to every tool",
+        "a fitting tool gains one free modifier and one creative modifier is used up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:pickaxe\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:\"{\\\"kind\\\":\\\"pickaxe\\\",\\\"materials\\\":[\\\"iron\\\",\\\"iron\\\",\\\"iron\\\"],\\\"modifiers\\\":[],\\\"luck_level\\\":0,\\\"free_modifiers\\\":0,\\\"damage\\\":0,\\\"broken\\\":false,\\\"repairs\\\":0,\\\"name\\\":null}\"}}},{Slot:2b,id:\"tconstruct:creative_modifier\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "free_modifiers\\W+1\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:creative_modifier: a creative modifier locked to pickaxe applies to a pickaxe",
+      "level": 4,
+      "covers": [
+        "a creative modifier with a target lock applies only to a tool of that kind"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:pickaxe\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:\"{\\\"kind\\\":\\\"pickaxe\\\",\\\"materials\\\":[\\\"iron\\\",\\\"iron\\\",\\\"iron\\\"],\\\"modifiers\\\":[],\\\"luck_level\\\":0,\\\"free_modifiers\\\":0,\\\"damage\\\":0,\\\"broken\\\":false,\\\"repairs\\\":0,\\\"name\\\":null}\"}}},{Slot:2b,id:\"tconstruct:creative_modifier\",count:1,components:{\"minecraft:custom_data\":{tconstruct_target:\"pickaxe\"}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "free_modifiers\\W+1\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:creative_modifier: a creative modifier locked to shovel is refused by a pickaxe and kept",
+      "level": 4,
+      "covers": [
+        "a creative modifier with a target lock applies only to a tool of that kind; an unlocked one applies to every tool",
+        "a creative modifier with a target lock applies only to a tool of that kind"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:pickaxe\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:\"{\\\"kind\\\":\\\"pickaxe\\\",\\\"materials\\\":[\\\"iron\\\",\\\"iron\\\",\\\"iron\\\"],\\\"modifiers\\\":[],\\\"luck_level\\\":0,\\\"free_modifiers\\\":0,\\\"damage\\\":0,\\\"broken\\\":false,\\\"repairs\\\":0,\\\"name\\\":null}\"}}},{Slot:2b,id:\"tconstruct:creative_modifier\",count:1,components:{\"minecraft:custom_data\":{tconstruct_target:\"shovel\"}}}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:pickaxe",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "tconstruct:creative_modifier",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:creative_modifier: tooltip names the locked tool",
+      "level": 4,
+      "covers": [
+        "a creative modifier with a target lock applies only to a tool of that kind"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"tconstruct:creative_modifier\",count:1,components:{\"minecraft:custom_data\":{tconstruct_target:\"pickaxe\"}}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 300,
+            "lines": 2,
+            "text": [
+              "Target Lock: pickaxe"
+            ]
+          }
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "partial": "the line text is read off a chest slot; nothing was run in game, so the tooltip is changed, not seen in game"
+    }
+  ],
+  "max_stack": 64,
+  "sprite": "tinker/textures/items/skull_char_gold.png"
+}

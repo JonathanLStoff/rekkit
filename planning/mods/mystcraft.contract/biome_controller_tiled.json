@@ -1,0 +1,102 @@
+{
+  "id": "biome_controller_tiled",
+  "name": "biome controller tiled",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "biome_controller_tiled: two biomes in 16-block squares",
+      "level": 4,
+      "for": [
+        "biome_controller_tiled"
+      ],
+      "covers": [
+        "two biomes alternate in 16-block squares"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"biome_desert\",\"biome_plains\",\"biocon_tiled\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned 8 64 8 if biome ~ ~ ~ minecraft:desert"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned 24 64 8 if biome ~ ~ ~ minecraft:plains"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned 40 64 8 if biome ~ ~ ~ minecraft:desert"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned 8 64 24 if biome ~ ~ ~ minecraft:plains"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        }
+      ],
+      "partial": "tests the centres of the 16-block squares at absolute places; the check fails if the phase is the other way"
+    }
+  ]
+}

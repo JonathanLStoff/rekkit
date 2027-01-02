@@ -1,0 +1,254 @@
+{
+  "id": "pattern_chest",
+  "name": "Pattern Chest",
+  "type": "block",
+  "java": "PatternChestLogic (container for pattern items only)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "blocks/patternchest_side.png"
+  },
+  "gui": "pattern_chest",
+  "energy": null,
+  "hardness": null,
+  "sound": "wood",
+  "attributes": [
+    "L1: places as a pattern chest",
+    "L3: accepts pattern items and refuses any other item such as stone"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:pattern_chest: places as a pattern chest",
+      "level": 1,
+      "covers": [
+        "places as a pattern chest"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:pattern_chest[facing=north]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:pattern_chest\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:pattern_chest: a hopper above pushes a stone and the chest refuses it",
+      "level": 3,
+      "covers": [
+        "accepts pattern items and refuses any other item such as stone"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:pattern_chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper{Items:[{Slot:0b,id:\"minecraft:stone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            2,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:pattern_chest: keeps its contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:pattern_chest[facing=north]{Items:[{Slot:0b,id:\"minecraft:stone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:pattern_chest: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:pattern_chest[facing=north]{Items:[{Slot:0b,id:\"minecraft:stone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:pattern_chest",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

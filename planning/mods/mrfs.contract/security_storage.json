@@ -1,0 +1,696 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "chb/mods/mrfs/sprites/SecStorage.png#0",
+    "side": "chb/mods/mrfs/sprites/SecStorage.png#1",
+    "top": "chb/mods/mrfs/sprites/SecStorage.png#2",
+    "bottom": "chb/mods/mrfs/sprites/SecStorage.png#2"
+  },
+  "gui": {
+    "size": [
+      185,
+      238
+    ],
+    "title": "Secure Storage",
+    "texture": "chb/mods/mrfs/sprites/GuiSecStorage.png",
+    "slots": [
+      [
+        12,
+        24
+      ],
+      [
+        12,
+        43
+      ],
+      [
+        30,
+        43
+      ],
+      [
+        48,
+        43
+      ],
+      [
+        66,
+        43
+      ],
+      [
+        84,
+        43
+      ],
+      [
+        102,
+        43
+      ],
+      [
+        120,
+        43
+      ],
+      [
+        138,
+        43
+      ],
+      [
+        12,
+        61
+      ],
+      [
+        30,
+        61
+      ],
+      [
+        48,
+        61
+      ],
+      [
+        66,
+        61
+      ],
+      [
+        84,
+        61
+      ],
+      [
+        102,
+        61
+      ],
+      [
+        120,
+        61
+      ],
+      [
+        138,
+        61
+      ],
+      [
+        12,
+        79
+      ],
+      [
+        30,
+        79
+      ],
+      [
+        48,
+        79
+      ],
+      [
+        66,
+        79
+      ],
+      [
+        84,
+        79
+      ],
+      [
+        102,
+        79
+      ],
+      [
+        120,
+        79
+      ],
+      [
+        138,
+        79
+      ],
+      [
+        12,
+        97
+      ],
+      [
+        30,
+        97
+      ],
+      [
+        48,
+        97
+      ],
+      [
+        66,
+        97
+      ],
+      [
+        84,
+        97
+      ],
+      [
+        102,
+        97
+      ],
+      [
+        120,
+        97
+      ],
+      [
+        138,
+        97
+      ],
+      [
+        12,
+        115
+      ],
+      [
+        30,
+        115
+      ],
+      [
+        48,
+        115
+      ],
+      [
+        66,
+        115
+      ],
+      [
+        84,
+        115
+      ],
+      [
+        102,
+        115
+      ],
+      [
+        120,
+        115
+      ],
+      [
+        138,
+        115
+      ],
+      [
+        12,
+        133
+      ],
+      [
+        30,
+        133
+      ],
+      [
+        48,
+        133
+      ],
+      [
+        66,
+        133
+      ],
+      [
+        84,
+        133
+      ],
+      [
+        102,
+        133
+      ],
+      [
+        120,
+        133
+      ],
+      [
+        138,
+        133
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "secure storage: placed facing the player, 54-slot chest GUI with a card slot",
+      "level": 1,
+      "covers": [
+        "placed facing the player; a 9 by 6 chest GUI (54 slots) with one card slot at (12,24), 185 x 238 window"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_storage[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slots\"\\s*:\\s*54"
+        },
+        {
+          "expect_photo": {
+            "name": "security_storage",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "secure storage: a stranger without Open Secure Storage is refused",
+      "level": 3,
+      "covers": [
+        "opens for players with Open Secure Storage granted by the linked station; other clicks are ignored"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_storage"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "mrfs:security_station"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:id\":\"5\",\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:security_link_card[custom_data={\"mffs_card\":\"link\",\"mffs_link\":\"5\",\"mffs_rights\":\"0\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "state"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "secure storage: contents and link survive reload_chunk",
+      "level": 5,
+      "covers": [
+        "keeps contents and link through reload_chunk"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_storage"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==7"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "security storage: broken by a player drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_storage"
+          ]
+        },
+        {
+          "command": "give @s mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tp @s ~ ~ ~6"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)teleported"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "security storage: blown up by TNT beside it drops each slot's item once",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "scoreboard objectives add mffs_drop dummy"
+        },
+        {
+          "command": "scoreboard players set emerald mffs_drop 0"
+        },
+        {
+          "command": "scoreboard players set amethyst mffs_drop 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:security_storage"
+          ]
+        },
+        {
+          "command": "give @s mrfs:personal_id_card[custom_data={mffs_card:\"id\",mffs_owner:\"1\",mffs_name:\"Tester\",mffs_rights:\"0\"}] 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mffs_owner\":\"\\\"1\\\"\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:amethyst_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:tnt ~1.5 ~0.5 ~0.5 {fuse:1}"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute store result score emerald mffs_drop run clear @s minecraft:emerald 0"
+        },
+        {
+          "command": "execute store result score amethyst mffs_drop run clear @s minecraft:amethyst_shard 0"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:emerald\"}}] run scoreboard players add emerald mffs_drop 1"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,nbt={Item:{id:\"minecraft:amethyst_shard\"}}] run scoreboard players add amethyst mffs_drop 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get emerald mffs_drop"
+          ],
+          "save": {
+            "name": "emeraldn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$emeraldn == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get amethyst mffs_drop"
+          ],
+          "save": {
+            "name": "amethystn",
+            "regex": "has (-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amethystn == 1"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

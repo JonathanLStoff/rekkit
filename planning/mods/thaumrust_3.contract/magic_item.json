@@ -1,0 +1,657 @@
+{
+  "id": "magic_item",
+  "notes": "Saved keys (EntitySpecialItem#b:119-127), which the scenarios summon it with: Item (a stack), Health (5), Age, Lifespan (6000), gravity (0.04). Health is the item entity's own hit points, not an attribute: no attributes_values.",
+  "scenarios": [
+    {
+      "name": "magic item hangs where it is, waits for room, then is picked up whole",
+      "level": 4,
+      "covers": [
+        "is picked up by a player as its item"
+      ],
+      "java": "EntitySpecialItem#c_:145-182 (the stack into the inventory, if it takes it), #j_:58-60 (gravity slows a rise only: at rest it hangs)",
+      "area": [
+        7,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            3,
+            1,
+            4
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},Health:5s,Age:0s,Lifespan:6000,gravity:0.04d,Tags:[\"mi_a\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=mi_a,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[tag=mi_a,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "abs($y0 - $y1) <= 0.05"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "command": "give @s minecraft:stone 2304"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s minecraft:stone"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "a wand's Thaumonomicon is a magic item: it outlives a reload and is picked up",
+      "level": 5,
+      "covers": [
+        "keeps its item when its chunk reloads",
+        "is picked up by a player as its item"
+      ],
+      "java": "WandManager#createThaumonomicon:226-240 (gravity 0, no motion), EntitySpecialItem#b:119-127, #a(bq):129-143",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            1,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "tp": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "magic item keeps its stack and age through a reload",
+      "level": 5,
+      "covers": [
+        "keeps its item when its chunk reloads"
+      ],
+      "java": "EntitySpecialItem#b:119-127, #a(bq):129-143",
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:magic_item]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            1,
+            1,
+            6
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},Tags:[\"mi_c\"]}"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=mi_c]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=mi_c,limit=1]",
+            "path": "Item.count"
+          },
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 1"
+        },
+        {
+          "wait": 2300
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=mi_c]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            1,
+            1,
+            6
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},Tags:[\"mi_c\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            1,
+            0,
+            6
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        8
+      ]
+    },
+    {
+      "name": "magic item is gone at the end of its 6000 ticks",
+      "level": 4,
+      "covers": [],
+      "java": "EntitySpecialItem#j_:91-94 (age reaches lifespan)",
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:magic_item]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            1,
+            1,
+            6
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},Tags:[\"mi_c\"]}"
+        },
+        {
+          "wait": 5400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=mi_c]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=mi_c]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        8
+      ]
+    },
+    {
+      "name": "magic_item gives a player its whole stack [b]",
+      "level": 4,
+      "covers": [
+        "is picked up by a player as its item"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},Health:5s,Age:0s,Lifespan:6000,gravity:0.04d}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "magic_item from a wand on a bookshelf is a Thaumonomicon to pick up [b]",
+      "level": 4,
+      "covers": [
+        "is picked up by a player as its item"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "magic_item keeps its worn sword through a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "keeps its item when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:damage\":7}},Health:5s,Age:0s,Lifespan:6000,gravity:0.04d}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond_sword",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* minecraft:diamond_sword[minecraft:damage=7]"
+          ],
+          "expect": "passed"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:magic_item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "magic_item is gone at 6000 ticks of age [b]",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:magic_item]"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "summon": "thaumrust_3:magic_item",
+          "at": [
+            1,
+            1,
+            6
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},Tags:[\"mi_c\"]}"
+        },
+        {
+          "wait": 5400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=mi_c]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=mi_c]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        8
+      ]
+    }
+  ],
+  "java": "EntitySpecialItem",
+  "attributes_values": {}
+}

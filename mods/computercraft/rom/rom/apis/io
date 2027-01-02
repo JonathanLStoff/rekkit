@@ -1,0 +1,81 @@
+-- The io API: plain read and write, and file handles built on fs.
+
+function read(fmt)
+    if fmt and fmt ~= "*l" then
+        error("Unsupported format", 2)
+    end
+    return _G.read()
+end
+
+function write(text)
+    return _G.write(text)
+end
+
+function type(h)
+    if _G.type(h) == "table" and h.bFileHandle == true then
+        if h.bClosed then
+            return "closed file"
+        end
+        return "file"
+    end
+    return nil
+end
+
+function open(path, mode)
+    mode = mode or "r"
+    local file = fs.open(path, mode)
+    if not file then
+        return nil
+    end
+
+    local handle = { bFileHandle = true, bClosed = false }
+    handle.close = function()
+        if not handle.bClosed then
+            file.close()
+            handle.bClosed = true
+        end
+    end
+
+    if mode == "r" then
+        handle.read = function(fmt)
+            if fmt == "*l" then
+                return file.readLine()
+            elseif fmt == "*a" then
+                return file.readAll()
+            end
+            error("Unsupported format", 2)
+        end
+        handle.lines = function()
+            return function()
+                local line = file.readLine()
+                if line == nil then
+                    handle.close()
+                end
+                return line
+            end
+        end
+    elseif mode == "w" or mode == "a" then
+        handle.write = function(text)
+            file.write(text)
+        end
+        handle.flush = function()
+            file.flush()
+        end
+    elseif mode == "rb" then
+        handle.read = function()
+            return file.read()
+        end
+    elseif mode == "wb" or mode == "ab" then
+        handle.write = function(byte)
+            file.write(byte)
+        end
+        handle.flush = function()
+            file.flush()
+        end
+    else
+        handle.close()
+        error("Unsupported mode", 2)
+    end
+
+    return handle
+end

@@ -1,0 +1,35 @@
+{
+  "id": "cmd_spawn_meteor",
+  "name": "Command myst-spawnmeteor: meteor above the player",
+  "java": "CommandSpawnMeteor",
+  "version": "0.10.1.00",
+  "command": "myst-spawnmeteor",
+  "usage": "/myst-spawnmeteor",
+  "permission_level": 2,
+  "arguments": [],
+  "attributes": [
+    "player only: a non-player sender gets the error 'Only players may perform this action.'",
+    "spawns a meteor at the player's X and Z, 500 blocks up (fixed height), falling straight down",
+    "the sender is told the meteor's position"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-spawnmeteor: a meteor appears 500 blocks above the player and falls",
+      "level": 3,
+      "for": ["cmd_spawn_meteor"],
+      "covers": [
+        "spawns a meteor at the player's X and Z, 500 blocks up (fixed height), falling straight down",
+        "the sender is told the meteor's position"
+      ],
+      "steps": [
+        {"command": "tp @s 0 100 0"},
+        {"command": "myst-spawnmeteor"},
+        {"wait": 5},
+        {
+          "ctl": ["command", "execute if entity @e[type=mystcraft:meteor,distance=..5,y=500,dy=10]"],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

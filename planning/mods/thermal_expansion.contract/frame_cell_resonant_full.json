@@ -1,0 +1,121 @@
+{
+  "id": "frame_cell_resonant_full",
+  "name": "Resonant Cell Frame",
+  "java": "BlockFrame meta 9",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/cell/Cell_Resonant.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "frame_cell_resonant_full"
+      ],
+      "name": "frame_cell_resonant_full: a transposer fills the empty resonant frame with 4000 mB of  (3)",
+      "level": 3,
+      "covers": [
+        "a transposer fills the empty resonant frame with 4000 mB of redstone fluid at 16000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_expansion:transposer{fluids:[{Fluid:\"thermal_expansion:redstone\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_expansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_expansion:frame_cell_resonant_empty\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 thermal_expansion:frame_cell_resonant_full"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a - $b == 16000"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\D{0,20}1000\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

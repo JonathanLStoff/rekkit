@@ -1,0 +1,578 @@
+{
+  "id": "networking",
+  "name": "Packets",
+  "java": "PacketHandler",
+  "facts": {
+    "a": {
+      "messages": [
+        {
+          "id": 13,
+          "message": "bore dig",
+          "fields": [
+            [
+              "x",
+              "int"
+            ],
+            [
+              "y",
+              "int"
+            ],
+            [
+              "z",
+              "int"
+            ],
+            [
+              "dig_x",
+              "byte"
+            ],
+            [
+              "dig_y",
+              "byte"
+            ],
+            [
+              "dig_z",
+              "byte"
+            ]
+          ],
+          "note": "the dig position is relative to the bore",
+          "to": "within 96 blocks",
+          "java": "TileArcaneBore#handleDigPacket:700-725"
+        },
+        {
+          "id": 20,
+          "message": "aura node",
+          "fields": [
+            [
+              "key",
+              "int"
+            ],
+            [
+              "x",
+              "float"
+            ],
+            [
+              "y",
+              "float"
+            ],
+            [
+              "z",
+              "float"
+            ],
+            [
+              "level",
+              "short"
+            ],
+            [
+              "base",
+              "short"
+            ],
+            [
+              "flux",
+              "short"
+            ],
+            [
+              "lock",
+              "bool"
+            ],
+            [
+              "type",
+              "byte"
+            ]
+          ],
+          "to": "within the greater of 32 and base / 4 blocks of the node",
+          "java": "PacketHandler#handleAuraPacket:572-595, AuraManager:447-455"
+        },
+        {
+          "id": 21,
+          "message": "aura transfer",
+          "fields": [
+            [
+              "x",
+              "float"
+            ],
+            [
+              "y",
+              "float"
+            ],
+            [
+              "z",
+              "float"
+            ],
+            [
+              "x2",
+              "float"
+            ],
+            [
+              "y2",
+              "float"
+            ],
+            [
+              "z2",
+              "float"
+            ]
+          ],
+          "note": "drawn only with the Goggles of Revealing on",
+          "to": "within the nodes' distance + 32 blocks of the middle between them",
+          "java": "PacketHandler#handleAuraTransferFXPacket:627-647, AuraManager:457-466"
+        },
+        {
+          "id": 22,
+          "message": "aura node gone",
+          "fields": [
+            [
+              "key",
+              "int"
+            ]
+          ],
+          "java": "PacketHandler#handleAuraDeletePacket:526-530"
+        },
+        {
+          "id": 41,
+          "message": "wisp zap",
+          "fields": [
+            [
+              "source",
+              "int, entity id"
+            ],
+            [
+              "target",
+              "int, entity id"
+            ]
+          ],
+          "note": "nothing is drawn when either entity is unknown",
+          "to": "within 64 blocks of the wisp",
+          "java": "PacketHandler:474-504"
+        },
+        {
+          "id": 60,
+          "message": "block sparkle",
+          "fields": [
+            [
+              "x",
+              "int"
+            ],
+            [
+              "y",
+              "int"
+            ],
+            [
+              "z",
+              "int"
+            ],
+            [
+              "color",
+              "byte: 0 wand, 3 trade wand"
+            ]
+          ],
+          "to": "within 64 blocks of the player who did it",
+          "java": "PacketHandler:253-281, WandManager:235, WorldTicker:137"
+        },
+        {
+          "id": 61,
+          "message": "block bubbles",
+          "fields": [
+            [
+              "x",
+              "int"
+            ],
+            [
+              "y",
+              "int"
+            ],
+            [
+              "z",
+              "int"
+            ],
+            [
+              "r",
+              "float"
+            ],
+            [
+              "g",
+              "float"
+            ],
+            [
+              "b",
+              "float"
+            ]
+          ],
+          "note": "the Axe of the Stream sends 0.33 0.33 1.0; one bubble on each of the four sides for each of particleCount(1)",
+          "to": "within 64 blocks of the player who did it",
+          "java": "PacketHandler:283-321, ItemElementalAxe:118-119"
+        },
+        {
+          "id": 100,
+          "message": "research finished",
+          "fields": [
+            [
+              "key",
+              "string"
+            ]
+          ],
+          "note": "the client learns it and queues the popup",
+          "to": "that player",
+          "java": "PacketHandler#handleResearchCompletePacket:393-404"
+        },
+        {
+          "id": 101,
+          "message": "all finished research",
+          "to": "that player at login",
+          "java": "PacketHandler#playerLoggedIn:708"
+        },
+        {
+          "id": 110,
+          "message": "server config",
+          "fields": [
+            [
+              "allow_cheat_sheet",
+              "bool"
+            ],
+            [
+              "allow_warded_stone",
+              "bool"
+            ],
+            [
+              "base_safe_chance",
+              "byte"
+            ],
+            [
+              "base_safe_loss",
+              "byte"
+            ],
+            [
+              "base_thorough_chance",
+              "byte"
+            ],
+            [
+              "base_thorough_loss",
+              "byte"
+            ],
+            [
+              "base_exp_chance",
+              "byte"
+            ]
+          ],
+          "to": "that player at login, after 101",
+          "java": "PacketHandler:712-745"
+        }
+      ],
+      "block_entity_sync": "0-12 and 14-16: the engine's block entity sync",
+      "deferred": "30 space bar, 40 carpet mount",
+      "client_config": "the seven values of message 110 replace the client's own while connected; on disconnect its own file's values are back (PacketHandler#connectionClosed:669-677)"
+    },
+    "b": {
+      "messages": {
+        "13 bore dig": {
+          "to": "within 96 of the bore's centre"
+        },
+        "20 node": {
+          "fields": [
+            "int key",
+            "float x",
+            "float y",
+            "float z",
+            "short level",
+            "short base",
+            "short flux, the sum of all its aspects",
+            "bool locked",
+            "byte type ordinal"
+          ]
+        },
+        "21 transfer": {
+          "fields": [
+            "float x",
+            "float y",
+            "float z",
+            "float target x",
+            "float target y",
+            "float target z"
+          ],
+          "drawn": "only with the goggles in the head slot"
+        },
+        "22 deletion": {
+          "fields": [
+            "int key"
+          ]
+        },
+        "41 wisp zap": {
+          "fields": [
+            "int source entity",
+            "int target entity"
+          ],
+          "to": "within 64 of the source",
+          "drawn": "only when the client knows both entities"
+        },
+        "60 block sparkle": {
+          "fields": [
+            "int x",
+            "int y",
+            "int z",
+            "byte colour"
+          ],
+          "to": "within 64 of the acting player",
+          "count": 5
+        },
+        "61 block bubbles": {
+          "fields": [
+            "int x",
+            "int y",
+            "int z",
+            "float r",
+            "float g",
+            "float b"
+          ],
+          "to": "within 64 of the acting player",
+          "axe_of_the_stream_rgb": [
+            0.33,
+            0.33,
+            1.0
+          ]
+        },
+        "100 research finished": {
+          "fields": [
+            "string key"
+          ],
+          "to": "that player",
+          "effect": "completes it on the client and queues the popup"
+        },
+        "101 all finished": {
+          "fields": [
+            "short count",
+            "that many string keys"
+          ],
+          "to": "that player, at login and each time the Thaumonomicon is used",
+          "sent": "only with at least one finished",
+          "effect": "no popup"
+        },
+        "110 server config": {
+          "fields": [
+            "bool allow_cheat_sheet",
+            "bool allow_warded_stone",
+            "byte base_safe_chance",
+            "byte base_safe_loss",
+            "byte base_thorough_chance",
+            "byte base_thorough_loss",
+            "byte base_exp_chance"
+          ],
+          "to": "that player at login"
+        }
+      },
+      "sparkle_colours": {
+        "wand structures": 0,
+        "trade wand": 3
+      },
+      "range": {
+        "blocks": 64,
+        "measured_from": "the acting player, not the block",
+        "same_dimension": true
+      },
+      "server_config_defaults": {
+        "allow_cheat_sheet": false,
+        "allow_warded_stone": true,
+        "base_safe_chance": 15,
+        "base_safe_loss": 25,
+        "base_thorough_chance": 55,
+        "base_thorough_loss": 75,
+        "base_exp_chance": 33
+      },
+      "after_disconnect": "all seven are the client's own values again (PacketHandler:659-679)",
+      "unknown_id": "ignored (PacketHandler:216)"
+    }
+  },
+  "notes": [
+    "Java: PacketHandler:79-745, CommonProxy:267-279, ranges TileArcaneBore:697 and PacketHandler:271, 303, 490.",
+    "Unit tests must show: each message of our own written and read back equal; each cut short at every length refused without a panic; an unknown id ignored; the server's seven values in use after 110 and the client's own again after a disconnect; a receiver chosen at 63 blocks and not at 65, nor in another dimension. The original does not refuse a short packet, its reader throws: refusing is the outline's.",
+    "In play one client on its own server cannot tell the two configs apart, nor stand 64 blocks from itself. The scenarios show only that the messages arrive or that the default holds.",
+    "COMMAND NEEDED: a second client whose config file differs from the server's, for the server config.",
+    "COMMAND NEEDED: a second player at 63 and at 65 blocks, for the sparkle's range."
+  ],
+  "scenarios": [
+    {
+      "name": "networking: research given on the server is in the client's Thaumonomicon",
+      "level": 1,
+      "covers": [
+        "every message survives writing and reading, and a broken one is refused"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "hold": "thaumrust_3:thaumonomicon"
+        },
+        {
+          "wait": 260
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "book_none"
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 research @s give all"
+        },
+        {
+          "wait": 260
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "book_all",
+            "diff_from": "book_none",
+            "no_magenta": true
+          }
+        },
+        {
+          "key": "escape"
+        }
+      ]
+    },
+    {
+      "name": "networking: with the server's allow_warded_stone on, a survival player does not mine warded stone, also after a reload",
+      "level": 5,
+      "covers": [
+        "the client uses the server's config while connected"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "white_warded_stone"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:white_warded_stone",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "networking: the wand on a bookshelf sparkles for the player who did it, and the sparkle ends",
+      "level": 5,
+      "covers": [
+        "a sparkle is seen by players within 64 blocks"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 250"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:magic_item,distance=..8]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "sparkle"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_photo": {
+            "name": "no_sparkle",
+            "diff_from": "sparkle",
+            "no_magenta": true
+          }
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        }
+      ]
+    }
+  ]
+}

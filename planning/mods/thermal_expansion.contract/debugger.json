@@ -1,0 +1,115 @@
+{
+  "id": "debugger",
+  "name": "Debugger",
+  "java": "ItemMultimeter meta 1",
+  "note": "ItemMultimeter#doItemUse calls IBlockDebug#debugBlock and returns true when sneaking; BlockCoFHBase#debugBlock (CoFHCore), which every block of the mod has, is empty.",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/tool/Debugger.png",
+  "scenarios": [
+    {
+      "for": [
+        "debugger"
+      ],
+      "name": "debugger prints a cell's readings to chat (2)",
+      "level": 2,
+      "covers": [
+        "right-click prints verbose readings to chat (no recipe in the facts)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_basic"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:debugger"
+        },
+        {
+          "use": "thermal_expansion:debugger",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "-Server-"
+        },
+        {
+          "expect_message": "\\d+ / \\d+ RF"
+        }
+      ]
+    },
+    {
+      "for": [
+        "debugger"
+      ],
+      "name": "debugger prints nothing with sneak right-click (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click on a block of the mod uses up the click and prints nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:cell_basic"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:debugger"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_expansion:debugger",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "(?s)^(?!.*-Server-)"
+        },
+        {
+          "use": "thermal_expansion:debugger",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "-Server-"
+        }
+      ]
+    }
+  ]
+}

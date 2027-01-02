@@ -1,0 +1,200 @@
+{
+  "shape": [
+    4,
+    4,
+    4,
+    12,
+    12,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "buildrust/blocks/blocks.png#34"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "frame"
+      ],
+      "name": "reaches to what it joins (2)",
+      "level": 2,
+      "covers": [
+        "not a cube; collision 0.25..0.75 widens to the face of a frame or pipe neighbour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildrust:frame"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:frame"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildrust:frame.*east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildrust:frame.*west[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "frame"
+      ],
+      "name": "a loose one decays (3)",
+      "level": 3,
+      "covers": [
+        "meta 1 decays on a random tick with 40 percent chance"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildrust:frame[decaying=true]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildrust:frame"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "buildrust:frame",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "frame"
+      ],
+      "name": "joins frames, not machines (4)",
+      "level": 4,
+      "covers": [
+        "pipes connect to frames only"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "buildrust:frame"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "buildrust:frame"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:mining_well"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildrust:frame.*south[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildrust:frame.*east[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "buildrust:frame.*west[^a-z]+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

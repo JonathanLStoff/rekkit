@@ -1,0 +1,287 @@
+{
+  "id": "quartz_grindstone",
+  "name": "Quartz Grind Stone",
+  "java": "tech1.BlockGrinder (TileGrinder)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "top": "appeng/gfx/block.png#49",
+    "bottom": "appeng/gfx/block.png#65",
+    "front": "appeng/gfx/block.png#64",
+    "side": "appeng/gfx/block.png#48"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Quartz Grind Stone",
+    "slots": [
+      [
+        12,
+        17
+      ],
+      [
+        30,
+        17
+      ],
+      [
+        48,
+        17
+      ],
+      [
+        112,
+        53
+      ],
+      [
+        130,
+        53
+      ],
+      [
+        148,
+        53
+      ],
+      [
+        79,
+        35
+      ]
+    ]
+  },
+  "energy": null,
+  "attributes": [
+    "L3: grinds what is in it as its crank turns",
+    "L5: keeps what is in it",
+    "L6: takes in what is put in from below only, as the original"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "quartz_grindstone"
+      ],
+      "name": "quartz_grindstone: grinds what is in it as its crank turns (3)",
+      "level": 3,
+      "covers": [
+        "grinds what is in it as its crank turns"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "applied_energistics:quartz_grindstone[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "applied_energistics:crank_top"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:gravel 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:flint",
+            "1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "quartz_grindstone"
+      ],
+      "name": "quartz_grindstone: keeps what is in it (5)",
+      "level": 5,
+      "covers": [
+        "keeps what is in it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "applied_energistics:quartz_grindstone[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:gravel 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            "2"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:gravel",
+            "2"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "quartz_grindstone"
+      ],
+      "name": "quartz_grindstone: takes in what is put in from below only, as the original (6)",
+      "level": 6,
+      "covers": [
+        "takes in what is put in from below only, as the original"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dropper[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "applied_energistics:quartz_grindstone[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:gravel 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:sand 1"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:gravel",
+            "1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:sand",
+            "0"
+          ]
+        }
+      ]
+    }
+  ]
+}

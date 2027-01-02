@@ -1,0 +1,90 @@
+{
+  "id": "instability_decay_effects",
+  "name": "instability decay effects",
+  "java": "ProviderDecayBlack, ProviderDecayBlue, ProviderDecayPurple, ProviderDecayRed, ProviderDecayWhite, DecayHandler",
+  "scenarios": [
+    {
+      "name": "instability_decay_effects: unstable blocks spread into neighbouring stone on random ticks",
+      "level": 3,
+      "covers": [
+        "decay spreads from its block and converts neighbours"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]', mystcraft_seed:'3'}] 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 minecraft:stone"
+          ],
+          "expect": "filled 51 block"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-2 ~ ~-2 ~2 ~ ~2 mystcraft:unstable"
+          ],
+          "expect": "filled 25 block"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule random_tick_speed 1000"
+          ],
+          "expect": "updated to 1000"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-4 ~-1 ~-4 ~4 ~3 ~4 minecraft:sponge replace mystcraft:unstable"
+          ],
+          "expect": "filled (2[6-9]|[3-9][0-9]|[1-9][0-9]{2,}) block"
+        },
+        {
+          "ctl": [
+            "command",
+            "gamerule random_tick_speed 3"
+          ]
+        }
+      ],
+      "partial": "the spread needs the decay effects active for this age's score and random ticks on the stone; a missing spread leaves exactly 25 blocks and fails the check. The count runs after the 200-tick wait."
+    }
+  ],
+  "not_observable": {}
+}

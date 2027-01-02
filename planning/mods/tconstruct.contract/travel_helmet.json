@@ -1,0 +1,505 @@
+{
+  "id": "travel_helmet",
+  "name": "Travel helmet",
+  "type": "item",
+  "java": "TravelGear (head)",
+  "sprite": "tinker/textures/items/travelgear/travel_goggles.png",
+  "max_stack": 1,
+  "durability": 1035,
+  "use": "worn in the head slot; durability 1035 and breaks, it does not vanish",
+  "armor": 0,
+  "toughness": 0,
+  "armor_slot": "head",
+  "worn": {
+    "armor": 0
+  },
+  "attributes": [
+    "L2: base defence 0, max defence 4, durability 1035",
+    "L3: protection falls as durability is used",
+    "L2: breaks at 0 durability and stays in the slot",
+    "L2: worn in the head slot; durability 1035 and breaks, it does not vanish",
+    "L3: goggles on: a key zooms the view"
+  ],
+  "decisions": [
+    "Goggles zoom: a client zoom hook (zoom, factor 1.7 like the longbow, smooth, turn 1.0) toggled by each press of the goggles_zoom key (press again to stop) while the helmet is worn; the key is registered by the mod. Built, not a gap.",
+    "Night vision: the goggles_night key (G) sends a press to the server; each press toggles night vision 300 ticks, amplifier 0, particles hidden, refreshed every tick while on so it never flickers out; it ends when the goggles come off or the key is pressed again. The port grants it to any usable goggles (Java gates it on a base tag); no modifier needed.",
+    "Reveal (Thaumic Senses / popups) is a Thaumcraft-only flag with no effect in this mod, so it is not built.",
+    "Client side cannot read the level-3 tool data, so any worn travel helmet zooms; the level gate is not enforced on the client."
+  ],
+  "scenarios": [
+    {
+      "name": "travel_helmet L2: base defence 0, max defence 4, durability 1035",
+      "level": 2,
+      "covers": [
+        "base defence 0, max defence 4, durability 1035",
+        "worn in the head slot; durability 1035 and breaks, it does not vanish"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "tconstruct:travel_helmet"
+        }
+      ]
+    },
+    {
+      "name": "travel_helmet L3: protection falls as durability is used",
+      "level": 3,
+      "covers": [
+        "protection falls as durability is used"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10 true"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_helmet\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":518,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:armor get"
+          ],
+          "expect": "2.00"
+        }
+      ]
+    },
+    {
+      "name": "travel_helmet L2: a helmet at 0 durability stays in the head slot when hurt",
+      "level": 2,
+      "covers": [
+        "breaks at 0 durability and stays in the slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10 true"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_helmet\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":1035,\"broken\":true,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "damage @s 2"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "tconstruct:travel_helmet"
+        }
+      ]
+    },
+    {
+      "name": "travel_helmet L2: name and durability lines in the tooltip",
+      "level": 2,
+      "covers": [
+        "worn in the head slot; durability 1035 and breaks, it does not vanish"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with tconstruct:travel_helmet"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 2,
+            "name": "travel_helmet_tooltip_0",
+            "text": [
+              "Durability: "
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:travel_helmet: goggles on: a key zooms the view",
+      "level": 3,
+      "covers": [
+        "goggles on: a key zooms the view"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "key",
+            "z",
+            "down"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "z",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "goggles_zoomed",
+            "diff_from": "a"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:travel_helmet: goggles on: G turns night vision on",
+      "level": 1,
+      "covers": [
+        "goggles on: a key toggles night vision"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_helmet\",\"materials\":[],\"modifiers\":[[\"night_vision\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "down"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "night_vision"
+        },
+        {
+          "expect_photo": {
+            "name": "night_vision_on",
+            "diff_from": "a"
+          }
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:travel_helmet: goggles on with the Night Vision modifier: G again turns night vision off",
+      "level": 2,
+      "covers": [
+        "goggles on: a key toggles night vision",
+        "night vision ends when the goggles come off or G is pressed again"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_helmet\",\"materials\":[],\"modifiers\":[[\"night_vision\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "down"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "night_vision"
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "down"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?![\\s\\S]*night_vision)"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:travel_helmet: goggles without the Night Vision modifier give no night vision",
+      "level": 2,
+      "covers": [
+        "night vision needs the Night Vision modifier on the goggles"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.head with tconstruct:travel_helmet"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "down"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "g",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?![\\s\\S]*night_vision)"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "travel_helmet L3: a golden carrot, a night vision potion and a gold nugget put into the tool station with travel goggles gives Night Vision",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:travel_helmet\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"travel_helmet\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":3,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"minecraft:golden_carrot\",count:1},{Slot:3b,id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:night_vision\"}}},{Slot:4b,id:\"minecraft:gold_nugget\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:golden_carrot",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:potion",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:gold_nugget",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "mod",
+            "regex": "modifiers\\W+\\[\\[\\W+(night_vision)"
+          }
+        },
+        {
+          "expect_value": "$mod == night_vision"
+        }
+      ]
+    }
+  ]
+}

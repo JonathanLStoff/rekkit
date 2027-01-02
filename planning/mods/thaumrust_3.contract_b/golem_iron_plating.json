@@ -1,0 +1,543 @@
+{
+  "id": "golem_iron_plating",
+  "name": "Accessory: Iron Plating",
+  "java": "ItemGolemDecoration meta 6; EntityGolemWarrior#customInteraction, #aW; EntityGolemBase#aF, #addDecoration (letter P)",
+  "sprite": "thaumcraft/resources/ss_core.png#235",
+  "max_stack": 64,
+  "use": "right-click an iron golem guardian: fitted and used up; armour +4 and speed x0.88; refused and kept when it already wears Iron Plating or a Bowtie; any other golem opens its screen instead (straw does nothing)",
+  "scenarios": [
+    {
+      "name": "Iron Plating gives an iron guardian 4 armour, so a hit takes less, and bars the Bowtie",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "bare"
+        },
+        {
+          "expect_value": "$bare == 8"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 > 0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+          "save": "plated"
+        },
+        {
+          "expect_value": "$plated == 12"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h3"
+        },
+        {
+          "expect_value": "$h2 - $h3 > 0"
+        },
+        {
+          "expect_value": "$h2 - $h3 < $h0 - $h1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_bowtie 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_bowtie",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Iron Plating makes an iron guardian walk home at 0.88 times its speed",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        28,
+        8
+      ],
+      "steps": [
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] ~22 ~ ~2"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "a0"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "b0"
+        },
+        {
+          "expect_value": "$a0 - $b0 > 2"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] ~22 ~ ~2"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "a1"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a1 - $b1 > 2"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "expect_value": "($a1 - $b1) <= ($a0 - $b0) * 0.96"
+        },
+        {
+          "expect_value": "($a1 - $b1) >= ($a0 - $b0) * 0.75"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Iron Plating does not fit a straw golem and is not used up",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click an iron guardian without Iron Plating or a Bowtie: fitted, one used up. Its armour goes from 8 to 12 (13 with a Visor too, 20 at most) and its speed is 0.88 times as high. Any other golem refuses it"
+    }
+  },
+  "durability": null
+}

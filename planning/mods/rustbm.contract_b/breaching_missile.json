@@ -1,0 +1,65 @@
+{
+  "id": "breaching_missile",
+  "name": "Breaching missile",
+  "java": "rustbm/zhapin/daodan/ItDaoDan.java (meta 10)",
+  "sprite": "rustbm/textures/items.png#32",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click with the hand-held rocket launcher: launches a breaching missile",
+  "attributes": [
+    "L1: item breaching_missile meta 10 (ItemID4 3903), base texture 32",
+    "L2: right click launches a missile of kind breaching (missile slice)",
+    "L4: shapeless missile_module + breaching_explosives (rcp-breaching-missile)",
+    "L1: item stack 1, meta 10 = kind id, icon index 32 on items.png, creative tab RustBM",
+    "L1: drawn as the breaching model with /icbm/textures/MissileBreaching.png (RItDaoDan)",
+    "L2: fired by the hand-held rocket launcher (meta 10 is under 13)",
+    "L3: flies as the kind's DaoDan (default ballistic, isCruise true) and explodes through ZhaPin kind breaching",
+    "L5: the kind is the meta, saved with the item stack",
+    "L7: a banned spot (missile flag or ban_breaching) drops it back as this item"
+  ],
+  "scenarios": [
+    {
+      "name": "breaching_missile: a charged launcher fires it",
+      "for": [
+        "breaching_missile",
+        "rocket_launcher"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: fired by the hand-held rocket launcher (meta 10 is under 13)"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:rocket_launcher[custom_data={joules:100000}]",
+          "count": 1
+        },
+        {
+          "give": "rustbm:breaching_missile",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:rocket_launcher"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_missile",
+            "==1"
+          ],
+          "radius": 120
+        },
+        {
+          "expect_item": [
+            "rustbm:breaching_missile",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "stars_end_sky",
+  "name": "stars end sky",
+  "java": "symbol_StarsEndSky, SymbolData",
+  "scenarios": [
+    {
+      "name": "end sky: the age replaces the normal sky with a cube sky, so the flat base differs when looking at the horizon",
+      "level": 3,
+      "covers": [
+        "sky background replaces the normal sky; horizon and void not drawn"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"expect_photo": {"name": "flat_horizon"}},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"stars_end_sky\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"expect_photo": {"name": "end_sky_horizon", "diff_from": "flat_horizon", "min_changed": 300}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the sky background changed against the flat base at the same spot; the cube size, tunnel texture tiling and grey default are not read off the image. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "default grey 0.156 per channel and colour from gradient at time packed 0 to 255": "the colour value is not printed by any command; only the photo shows the tint",
+    "cube sky half size 100 with the tunnel texture tiled 16 times": "the texture tiling and cube size are not reported by any command"
+  }
+}

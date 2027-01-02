@@ -1,0 +1,186 @@
+{
+  "kind": "entity",
+  "id": "minor_demon_grunt_guardian_fire",
+  "name": "Fire Demon Grunt Guardian",
+  "java": "WayofTime.alchemicalWizardry.common.demonVillage.demonHoard.demon.EntityMinorDemonGruntGuardianFire",
+  "attributes": [
+    "L3: health 200, speed 0.3, ranged attack every 40 ticks within 15, under 5 blocks it hits a player instead (chase 1.2), silent but for a wolf's death cry, 1-3 experience; melee 25, immune to fire; shot (FireProjectile) 20 damage, sets the target alight for 200 s and lights fire where it hits",
+    "L4: once the player hit it, its melee hit does 25 damage and sets the player alight for 15 seconds (300 ticks); an unprovoked one leaves them alone"
+  ],
+  "scenarios": [
+    {
+      "name": "minor_demon_grunt_guardian_fire spawns with its untamed health",
+      "level": 3,
+      "covers": [
+        "health 200, speed 0.3, ranged attack every 40 ticks within 15, under 5 blocks it hits a player instead (chase 1.2), silent but for a wolf's death cry, 1-3 experience; melee 25, immune to fire; shot (FireProjectile) 20 damage, sets the target alight for 200 s and lights fire where it hits"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "blood_rust:minor_demon_grunt_guardian_fire",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "blood_rust:minor_demon_grunt_guardian_fire",
+            ">=1"
+          ],
+          "radius": 4
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 200"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1]",
+          "save": "s"
+        },
+        {
+          "expect_value": "abs($s - 0.3) < 0.001"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1]",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 0"
+        },
+        {
+          "attribute": "minecraft:follow_range",
+          "target": "@e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1]",
+          "save": "follow_range"
+        },
+        {
+          "expect_value": "$follow_range == 16"
+        }
+      ]
+    },
+    {
+      "name": "minor_demon_grunt_guardian_fire leaves a player alone until hit, then sets the player alight",
+      "level": 4,
+      "covers": [
+        "once the player hit it, its melee hit does 25 damage and sets the player alight for 15 seconds (300 ticks); an unprovoked one leaves them alone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 9"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "summon": "blood_rust:minor_demon_grunt_guardian_fire",
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 == $hp0"
+        },
+        {
+          "command": "data merge entity @e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1] {NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "attack": "blood_rust:minor_demon_grunt_guardian_fire"
+        },
+        {
+          "command": "data merge entity @e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1] {NoAI:0b}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Fire"
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f > 200"
+        },
+        {
+          "expect_value": "$f <= 300"
+        },
+        {
+          "command": "kill @e[type=blood_rust:minor_demon_grunt_guardian_fire,limit=1]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    }
+  ],
+  "attributes_values": {
+    "minecraft:max_health": 200
+  }
+}

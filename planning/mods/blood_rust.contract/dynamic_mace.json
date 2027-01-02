@@ -1,0 +1,121 @@
+{
+  "id": "dynamic_mace",
+  "name": "Dynamic Mace",
+  "java": "ItemSpellMultiTool (customTool, unlocalized multiTool)",
+  "sprite": "textures/items/BoundTool.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Sneak right-click moves the contained crystal into held slot 0. Any other right-click loads the tool paradigm, runs its onRightClickBlock (on a block) or onRightClickAir and syphons the returned cost (ItemSpellMultiTool.java:299-319). The tool effects are the tool paradigm's and are not read here.",
+  "attributes": [
+    "L3: right-click (not sneaking) casts the tool paradigm and syphons its returned cost from the owner's network; an empty paradigm costs nothing"
+  ],
+  "notes": "Max damage 0 (no durability) and max stack 1 per the outline; the sprite name is the outline's. OPEN [the tool paradigm's effects]: SpellParadigmTool (39 methods) is not read; the test proves only that an empty paradigm costs no LP. The sneak scenario holds the shift key.",
+  "scenarios": [
+    {
+      "name": "dynamic mace with an empty paradigm costs no LP on a right-click",
+      "level": 3,
+      "covers": [
+        "right-click (not sneaking) casts the tool paradigm and syphons its returned cost from the owner's network; an empty paradigm costs nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_rust:dynamic_mace",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:dynamic_mace"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a == 0"
+        }
+      ],
+      "for": [
+        "dynamic_mace"
+      ]
+    },
+    {
+      "name": "dynamic mace sneak right click puts its crystal in hand",
+      "for": [
+        "dynamic_mace"
+      ],
+      "level": 2,
+      "covers": [
+        "L2: right click returns the mace to the hand (ItemSpellMultiTool.java:318)"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:dynamic_mace[custom_data={bmCrystal:'{}'}]"
+        },
+        {
+          "hold": "blood_rust:dynamic_mace"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:complex_spell_crystal",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "ItemSpellMultiTool.java:299-319: sneaking puts the contained crystal in hand."
+    }
+  ]
+}

@@ -1,0 +1,1134 @@
+{
+  "id": "silverwood_tree",
+  "name": "Silverwood tree",
+  "java": "WorldGenSilverwoodTrees#a:341-382, #validTreeLocation:310-329, #generateLeafNodeList:27-94, #generateTrunk:225-244; ThaumcraftWorldGenerator#generateSilverwood:229-242, #generateSurface:126-141",
+  "facts": {
+    "a": {
+      "chance": "1/100 of the new chunks; not on flat worlds; only in biomes with the silverwood flag",
+      "trunk_size": 1,
+      "tiers": 3,
+      "height_limit": [
+        5,
+        9
+      ],
+      "height_attenuation": 0.618,
+      "tier_height": "floor(height_limit * 0.618), 3 to 5",
+      "trunk_logs": "3 * tier_height + 1",
+      "branch_density": 1.0,
+      "branch_slope": -0.3,
+      "leaf_density": 1.5,
+      "leaf_distance": 4,
+      "scale_width": 1.0,
+      "ground": [
+        "minecraft:grass_block",
+        "minecraft:dirt"
+      ],
+      "free_column": {
+        "passes_through": [
+          "air",
+          "thaumrust_3:silverwood_leaves"
+        ],
+        "shortens_height_limit_to": "the free blocks",
+        "fails_under": 6
+      },
+      "node": {
+        "type": "pure",
+        "level": [
+          200,
+          399
+        ],
+        "at_y": 1
+      },
+      "flowers": {
+        "block": "thaumrust_3:shimmerleaf",
+        "tries": 18,
+        "sideways": 7,
+        "up_down": 3
+      }
+    },
+    "b": {
+      "trunk": "1x1",
+      "tiers": 3,
+      "height_limit": [
+        5,
+        9
+      ],
+      "height_attenuation": 0.618,
+      "tier_height": [
+        3,
+        5
+      ],
+      "trunk_height": [
+        10,
+        13,
+        16
+      ],
+      "branch_density": 1.0,
+      "branch_slope": -0.3,
+      "leaf_density": 1.5,
+      "leaf_distance": 4,
+      "scale_width": 1.0,
+      "ground": [
+        "minecraft:grass_block",
+        "minecraft:dirt"
+      ],
+      "free_column": "the height limit; a block 6 or more up lowers the limit to that, one lower down refuses the tree",
+      "chance_per_chunk": "1 in 100",
+      "flat_worlds": false,
+      "needs": "the biome's silverwood flag",
+      "node": {
+        "type": "pure",
+        "level": [
+          200,
+          399
+        ],
+        "at": [
+          0,
+          1,
+          0
+        ]
+      },
+      "shimmerleaf_patch": {
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "tries": 18
+      }
+    }
+  },
+  "notes": [
+    "The feature is the one of world generation, with its node and Shimmerleaf.",
+    "Trunk height is 3 * int(limit * 0.618) + 1, so only 10, 13 or 16.",
+    "On flat grass a try puts a Shimmerleaf only at the base's own height, 1 in 4: three trees without any are about once in 5 million runs, before counting what the tree covers.",
+    "The node commands answer for the nearest node, so they do not prove its exact place: a unit test must show it one above the base.",
+    "Unit tests: the chance per chunk and the biome flag. The flat-world rule is in world_generation; the sapling's node of 50 to 99 in silverwood_sapling."
+  ],
+  "scenarios": [
+    {
+      "name": "silverwood B: a single trunk at least 10 high",
+      "level": 4,
+      "covers": [
+        "grows in three tiers on a single trunk of silverwood"
+      ],
+      "area": [
+        19,
+        19,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~0 ~18 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            9,
+            1,
+            9,
+            9,
+            10,
+            9,
+            "thaumrust_3:silverwood_log",
+            "==10"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            1,
+            18,
+            "thaumrust_3:silverwood_log",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:silverwood_leaves",
+            ">=40"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "silverwood B: eight trunks are 10, 13 or 16 high, three equal tiers",
+      "level": 4,
+      "covers": [
+        "grows in three tiers on a single trunk of silverwood"
+      ],
+      "area": [
+        19,
+        19,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~0 ~18 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "blocks": [
+            9,
+            1,
+            9,
+            9,
+            23,
+            9,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "h7"
+        },
+        {
+          "expect_value": "($h0 - 10) * ($h0 - 13) * ($h0 - 16) == 0"
+        },
+        {
+          "expect_value": "($h1 - 10) * ($h1 - 13) * ($h1 - 16) == 0"
+        },
+        {
+          "expect_value": "($h2 - 10) * ($h2 - 13) * ($h2 - 16) == 0"
+        },
+        {
+          "expect_value": "($h3 - 10) * ($h3 - 13) * ($h3 - 16) == 0"
+        },
+        {
+          "expect_value": "($h4 - 10) * ($h4 - 13) * ($h4 - 16) == 0"
+        },
+        {
+          "expect_value": "($h5 - 10) * ($h5 - 13) * ($h5 - 16) == 0"
+        },
+        {
+          "expect_value": "($h6 - 10) * ($h6 - 13) * ($h6 - 16) == 0"
+        },
+        {
+          "expect_value": "($h7 - 10) * ($h7 - 13) * ($h7 - 16) == 0"
+        },
+        {
+          "expect_value": "max($h0, $h1, $h2, $h3, $h4, $h5, $h6, $h7) > min($h0, $h1, $h2, $h3, $h4, $h5, $h6, $h7)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "silverwood B: no tree on stone, one on grass",
+      "level": 4,
+      "covers": [
+        "grows in three tiers on a single trunk of silverwood"
+      ],
+      "area": [
+        19,
+        19,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~0 ~18 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:silverwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:shimmerleaf",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~0 ~18 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            9,
+            1,
+            9,
+            9,
+            10,
+            9,
+            "thaumrust_3:silverwood_log",
+            "==10"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "silverwood B: a pure node of 200 to 399, and Shimmerleaf on grass but not on dirt",
+      "level": 4,
+      "covers": [
+        "a generated tree has a pure node and shimmerleaf"
+      ],
+      "area": [
+        19,
+        19,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~0 ~18 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ],
+          "expect": "(?i)\\bpure\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ],
+          "save": "n0"
+        },
+        {
+          "expect_value": "$n0 >= 200"
+        },
+        {
+          "expect_value": "$n0 <= 399"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            2,
+            1,
+            2,
+            16,
+            1,
+            16,
+            "thaumrust_3:shimmerleaf"
+          ],
+          "save": "f0"
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:shimmerleaf"
+          ],
+          "save": "a0"
+        },
+        {
+          "expect_value": "$f0 <= 18"
+        },
+        {
+          "expect_value": "$a0 == $f0"
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:cinderpearl",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ],
+          "expect": "(?i)\\bpure\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 >= 200"
+        },
+        {
+          "expect_value": "$n1 <= 399"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            2,
+            1,
+            2,
+            16,
+            1,
+            16,
+            "thaumrust_3:shimmerleaf"
+          ],
+          "save": "f1"
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:shimmerleaf"
+          ],
+          "save": "a1"
+        },
+        {
+          "expect_value": "$f1 <= 18"
+        },
+        {
+          "expect_value": "$a1 == $f1"
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:cinderpearl",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ],
+          "expect": "(?i)\\bpure\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$n2 >= 200"
+        },
+        {
+          "expect_value": "$n2 <= 399"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "blocks": [
+            2,
+            1,
+            2,
+            16,
+            1,
+            16,
+            "thaumrust_3:shimmerleaf"
+          ],
+          "save": "f2"
+        },
+        {
+          "blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:shimmerleaf"
+          ],
+          "save": "a2"
+        },
+        {
+          "expect_value": "$f2 <= 18"
+        },
+        {
+          "expect_value": "$a2 == $f2"
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:cinderpearl",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$f0 + $f1 + $f2 >= 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~0 ~18 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:silverwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            1,
+            9
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            9,
+            1,
+            9,
+            9,
+            10,
+            9,
+            "thaumrust_3:silverwood_log",
+            "==10"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            18,
+            23,
+            18,
+            "thaumrust_3:shimmerleaf",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            9,
+            2,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~18 ~22 ~18 minecraft:air"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

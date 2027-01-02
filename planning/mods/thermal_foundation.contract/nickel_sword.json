@@ -1,0 +1,185 @@
+{
+  "id": "nickel_sword",
+  "name": "Nickel Sword",
+  "java": "Equipment Nickel (tool.sword)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/nickel/NickelSword.png",
+  "durability": 300,
+  "attack_damage": 2.5,
+  "mining_speed": 6.5,
+  "mining_level": 2,
+  "enchantability": 18,
+  "repair": "thermal_foundation:nickel_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "nickel_sword"
+      ],
+      "name": "nickel_sword has 300 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 300 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_sword",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 300\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_sword"
+      ],
+      "name": "nickel_sword has enchantability 18 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 18"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_sword",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_sword"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:nickel_sword[minecraft:enchantable={value:18}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_sword"
+      ],
+      "name": "nickel_sword crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_foundation:nickel_ingot\",count:1},{Slot:4b,id:\"thermal_foundation:nickel_ingot\",count:1},{Slot:7b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:nickel_sword",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_sword"
+      ],
+      "name": "tf-cover: nickel_sword level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 300",
+        "attack speed 6.5",
+        "attack damage 2.5",
+        "enchantability 18",
+        "repaired with ore dictionary ingotNickel",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:nickel_sword",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_sword"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:nickel_sword[minecraft:max_damage=300,minecraft:enchantable={value:18},minecraft:repairable={items:\"thermal_foundation:nickel_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 6.5) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 2.5) < 0.01"
+        }
+      ]
+    }
+  ]
+}

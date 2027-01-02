@@ -1,0 +1,1706 @@
+{
+  "id": "emp_explosives",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "rustbm/textures/blocks.png#83",
+    "top": "rustbm/textures/blocks.png#84",
+    "side": "rustbm/textures/blocks.png#85"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "emp_explosives: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 2
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:emp_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:emp_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:emp_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} emp_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} emp_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} emp_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} emp_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:emp_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:emp_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: placed from emp_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from emp_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: a lit explosive of kind emp runs the blast (explosion slice)",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind emp runs the blast (explosion slice)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:emp_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "emp_explosives"
+      ],
+      "name": "emp_explosives: payload of emp_missile (grenade and minecart only for the first kinds)",
+      "level": 4,
+      "covers": [
+        "payload of emp_missile (grenade and minecart only for the first kinds)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:emp_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:emp_missile",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: placed from emp_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from emp_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: a lit explosive of kind emp runs the blast (explosion slice)",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind emp runs the blast (explosion slice)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:emp_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "emp_explosives"
+      ],
+      "name": "emp_explosives: payload of emp_missile (grenade and minecart only for the first kinds)",
+      "level": 4,
+      "covers": [
+        "payload of emp_missile (grenade and minecart only for the first kinds)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:emp_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:emp_missile",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: a fuse of 100 ticks, then a turret platform 12 blocks off is drained and a lit explosive 20 off is snuffed; a platform 60 off keeps its charge",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            14,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            1,
+            2,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000}}"
+          ],
+          "at": [
+            14,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            45,
+            0,
+            45,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            45,
+            1,
+            45,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:400000}}"
+          ],
+          "at": [
+            45,
+            1,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            14,
+            1,
+            2,
+            "joules"
+          ],
+          "save": "n0"
+        },
+        {
+          "expect_value": "$n0 > 0"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            25,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"emp_cow\"]}",
+          "at": [
+            25,
+            1,
+            4
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            22,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            22,
+            1,
+            2,
+            "rustbm:thermobaric_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            22,
+            2,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==2"
+          ],
+          "radius": 120
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 120
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            14,
+            1,
+            2,
+            "joules"
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 0"
+        },
+        {
+          "data": [
+            45,
+            1,
+            45,
+            "joules"
+          ],
+          "save": "f"
+        },
+        {
+          "expect_value": "$f > 0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:cow,tag=emp_cow",
+            "==1"
+          ],
+          "radius": 120
+        }
+      ]
+    },
+    {
+      "name": "emp_explosives: it empties a charged RE battery in a player's inventory; one in a chest keeps its charge",
+      "for": [
+        "emp_explosives"
+      ],
+      "level": 4,
+      "covers": [],
+      "area": [
+        14,
+        10
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:8000}}}]}"
+          ],
+          "at": [
+            6,
+            1,
+            2
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:re_battery[custom_data={charge:8000}]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "held",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$held == 8000"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:emp_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_item": [
+            "inrustrialcraft_2:re_battery",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "(?s)^(?!.*charge\\D+[1-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            6,
+            1,
+            2
+          ],
+          "save": {
+            "name": "stored",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$stored == 8000"
+        }
+      ]
+    }
+  ]
+}

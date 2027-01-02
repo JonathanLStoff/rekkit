@@ -1,0 +1,488 @@
+{
+  "sprite": "cpw/mods/ironchest/sprites/item_textures.png#7",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click a minecraft:chest with it: it becomes a copper chest (contents and facing kept), one item used",
+  "scenarios": [
+    {
+      "name": "wood_copper_upgrade: upgrades minecraft:chest to copper chest, same slots and facing",
+      "level": 2,
+      "covers": [
+        "right-click a minecraft:chest with no viewer: it becomes a copper chest with the same contents, slots and facing, and the item is used up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=west]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:26b,id:\"minecraft:gold_ingot\",count:5,components:{\"minecraft:custom_name\":\"Kept\"}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:wood_copper_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:wood_copper_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oxidized_chests:copper_chest\\[.*facing=west"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: ?0b.*cobblestone.*custom_name.*Kept.*Slot: ?26b"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:wood_copper_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wood_copper_upgrade: wrong chest changes nothing",
+      "level": 2,
+      "covers": [
+        "on any other chest it does nothing and the item is kept"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} oxidized_chests:copper_chest[facing=east]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:wood_copper_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:wood_copper_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oxidized_chests:copper_chest"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:wood_copper_upgrade",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wood_copper_upgrade: an unopened loot chest is refused",
+      "level": 2,
+      "covers": [
+        "an unopened loot chest (loot not yet rolled) is refused and nothing changes"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=east]{LootTable:\"minecraft:chests/simple_dungeon\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:wood_copper_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:wood_copper_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:chest\\[.*facing=east"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:wood_copper_upgrade",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wood_copper_upgrade: crafted by its recipe",
+      "level": 6,
+      "covers": [
+        "crafted in a crafting table by its recipe"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "minecraft:copper_ingot",
+          "count": 8
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 105,
+          "right": true
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "click_slot": 107,
+          "right": true
+        },
+        {
+          "click_slot": 108,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "oxidized_chests:wood_copper_upgrade",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:wood_copper_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wood_copper_upgrade: upgrades one half of a double chest alone",
+      "level": 2,
+      "covers": [
+        "upgrades one half of a double chest alone; the other half becomes a single chest with its items"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=east,type=left]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=east,type=right]{Items:[{Slot:0b,id:\"minecraft:gold_ingot\",count:5}]}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:wood_copper_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:wood_copper_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oxidized_chests:copper_chest\\[.*facing=east"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "minecraft:chest\\[.*type=single"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            1,
+            "gold_ingot"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:wood_copper_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wood_copper_upgrade: a single chest beside a foreign double chest is untouched",
+      "level": 2,
+      "covers": [
+        "a foreign double chest beside the upgraded chest keeps both halves and its items"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=east]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=east,type=left]{Items:[{Slot:0b,id:\"minecraft:gold_ingot\",count:5}]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest[facing=east,type=right]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:wood_copper_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:wood_copper_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oxidized_chests:copper_chest"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "minecraft:chest\\[.*type=left"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:chest\\[.*type=right"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "gold_ingot"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:wood_copper_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

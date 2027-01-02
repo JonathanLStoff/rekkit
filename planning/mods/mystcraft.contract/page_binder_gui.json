@@ -1,0 +1,134 @@
+{
+  "id": "page_binder_gui",
+  "name": "Page binder: blank page input, bound book result",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "page_binder_gui: the made book is named with the title",
+      "level": 4,
+      "for": [
+        "page_binder_gui"
+      ],
+      "covers": [
+        "the made book is named with the title typed into the binder"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:bookbinder"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"nature\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:page[minecraft:custom_data={mystcraft_symbol:\"caves\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:leather 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mystcraft:title\":\"Ages\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Page Binder"
+        },
+        {
+          "click_at": [
+            163,
+            51
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s inventory.* mystcraft:agebook[minecraft:custom_name~\"Ages\"]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "title is set by data merge, not typed; the custom_name match is unverified"
+    }
+  ],
+  "decisions": [
+    "L3 binds pages into a book from one blank page input: proved by bookbinder 'bookbinder: a cover and two pages build one age book with the pages in order' (level 4 there, no covers tag)",
+    "L5 keeps its pages and title on chunk reload: pages proved by bookbinder 'bookbinder: stored items survive a chunk reload'; the title is UNPROVED",
+    "mystcraft-contractc-4: L4 title on the made book is written; typing is not a harness step, so the title is merged in; not run"
+  ]
+}

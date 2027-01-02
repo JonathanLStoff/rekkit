@@ -1,0 +1,521 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "bottom": "PowerConverterSprites/terrain_0.png#72",
+    "top": "PowerConverterSprites/terrain_0.png#73",
+    "front": "PowerConverterSprites/terrain_0.png#74",
+    "back": "PowerConverterSprites/terrain_0.png#75",
+    "left": "PowerConverterSprites/terrain_0.png#76",
+    "right": "PowerConverterSprites/terrain_0.png#77"
+  },
+  "gui": null,
+  "hardness": 1.0,
+  "energy": {
+    "role": "producer",
+    "in": [],
+    "out": [
+      "all"
+    ]
+  },
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "water strainer: turns water into EU in a storage beside it",
+      "level": 3,
+      "covers": [
+        "turns water into EU, 2 mB of water for 1 EU, 2 EU a tick into a storage beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:water_strainer{fluids:[{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 250"
+        },
+        {
+          "expect_value": "$e <= 420"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 100"
+        },
+        {
+          "expect_value": "$a <= 300"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "water strainer: active while it holds water",
+      "level": 3,
+      "covers": [
+        "is active while it holds water, and the block shows it when the water is gone"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:water_strainer{fluids:[{Fluid:\"minecraft:water\",Amount:100}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "water strainer: hands oil on to the tank across from the oil fabricator",
+      "level": 4,
+      "covers": [
+        "hands any other liquid on to the tank on the opposite side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:water_strainer"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:oil_fabricator"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:10000}"
+          ],
+          "at": [
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{fluids:[{Fluid:\"buildrust:oil\",Amount:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            0,
+            0,
+            1,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 5"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "water strainer: faces connect toward a tank and an EU storage",
+      "level": 4,
+      "covers": [
+        "shows each face connected to a tank or an EU storage beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:water_strainer"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "east[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "north[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "west[^a-z]+false"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "water strainer: keeps its water through a reload",
+      "level": 5,
+      "covers": [
+        "keeps its water and its EU buffer when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:water_strainer{fluids:[{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a1"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a2"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "abs($a2 - $a1) <= 0.5"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "water strainer: crafted in a crafting table",
+      "level": 2,
+      "covers": [
+        "is crafted in a crafting table from a BC tank, an IC2 water mill and a BC iron liquid pipe in a row"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "buildrust:tank",
+          "count": 1
+        },
+        {
+          "give": "inrustrialcraft_2:water_mill",
+          "count": 1
+        },
+        {
+          "give": "buildrust:pipe_liquids_iron",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "power_converters:water_strainer",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "water strainer: a bucket is emptied into it",
+      "level": 4,
+      "covers": [
+        "takes a bucket of its liquid by right click"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "power_converters:water_strainer"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "give": "minecraft:water_bucket",
+          "count": 1
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 900"
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+{
+  "id": "wisp",
+  "name": "Wisp",
+  "java": "EntityWisp",
+  "attributes_values": {
+    "minecraft:max_health": 22
+  },
+  "scenarios": [
+    {
+      "for": [
+        "wisp"
+      ],
+      "name": "wisp: 22 health",
+      "level": 3,
+      "covers": [
+        "has 22 health"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "EntityWisp.java:54-56",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wisp,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 22"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:wisp,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 22"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wisp"
+      ],
+      "name": "wisp: a calm (wind) wisp zaps the cow that hurt it, 4 at a time, seven blocks away",
+      "level": 4,
+      "covers": [
+        "zaps whoever hurts it from a distance"
+      ],
+      "area": [
+        8,
+        16
+      ],
+      "java": "EntityWisp.java:35-47, 143-162: a zap every 20 to 40 ticks, 66% of them for 4 at a still target",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            6,
+            "minecraft:stone_slab[type=bottom]"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{Type:0b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:wisp] at @s align xyz run tp @s ~0.5 ~0.02 ~0.5"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            12
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c0"
+        },
+        {
+          "expect_value": "$c0 == 200"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:wisp,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:cow,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "c1"
+        },
+        {
+          "expect_value": "$c1 <= 196"
+        },
+        {
+          "expect_value": "$c1 >= 140"
+        },
+        {
+          "expect_value": "min(abs((200 - $c1) - 60), min(abs((200 - $c1) - 56), min(abs((200 - $c1) - 52), min(abs((200 - $c1) - 48), min(abs((200 - $c1) - 44), min(abs((200 - $c1) - 40), min(abs((200 - $c1) - 36), min(abs((200 - $c1) - 32), min(abs((200 - $c1) - 28), min(abs((200 - $c1) - 24), min(abs((200 - $c1) - 20), min(abs((200 - $c1) - 16), min(abs((200 - $c1) - 12), min(abs((200 - $c1) - 8), abs((200 - $c1) - 4))))))))))))))) < 0.01"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wisp"
+      ],
+      "name": "wisp: a wind wisp attacks a survival player only once hurt, a flux wisp unprovoked",
+      "level": 4,
+      "covers": [
+        "zaps whoever hurts it from a distance"
+      ],
+      "area": [
+        8,
+        10
+      ],
+      "java": "EntityWisp.java:35-47, 136-162; EnumTag.java:9 and 55 (aggro)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 8"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            4,
+            "minecraft:stone_slab[type=bottom]"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{Type:0b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:wisp] at @s align xyz run tp @s ~0.5 ~0.02 ~0.5"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "p0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "state": "health",
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p1 == $p0"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:wisp,limit=1,sort=nearest] 1 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "state": "health",
+          "save": "p2"
+        },
+        {
+          "expect_value": "$p1 - $p2 >= 3"
+        },
+        {
+          "expect_value": "$p1 - $p2 <= 60"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            5
+          ],
+          "nbt": "{Type:57b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:wisp] at @s align xyz run tp @s ~0.5 ~0.02 ~0.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "p3"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "state": "health",
+          "save": "p4"
+        },
+        {
+          "expect_value": "$p3 - $p4 >= 3"
+        },
+        {
+          "expect_value": "$p3 - $p4 <= 60"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wisp"
+      ],
+      "name": "wisp: drops one essence each, of the wisp's own aspect",
+      "level": 4,
+      "covers": [
+        "drops wisp essence of its aspect"
+      ],
+      "area": [
+        8,
+        12
+      ],
+      "java": "EntityWisp.java:219-225; EnumTag ids 6, 23, 57",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            8
+          ],
+          "nbt": "{Type:6b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:6b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:6b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:6b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:6b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..40]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)wisp_essence.*fire|fire.*wisp_essence"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..40] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wisp_essence",
+            "==16"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            8
+          ],
+          "nbt": "{Type:23b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:23b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:23b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:23b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:23b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..40]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)wisp_essence.*cold|cold.*wisp_essence"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..40] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wisp_essence",
+            "==16"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            8
+          ],
+          "nbt": "{Type:57b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:57b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:57b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:57b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:wisp,distance=..40] run summon thaumrust_3:wisp ~ ~ ~ {Type:57b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..40]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)wisp_essence.*flux|flux.*wisp_essence"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..40] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wisp_essence",
+            "==16"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wisp"
+      ],
+      "name": "wisp: a cold wisp is still a cold wisp after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "keeps its aspect when its chunk reloads"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "EntityWisp.java:239-247",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{Type:23b,NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:wisp,limit=1,sort=nearest]",
+            "path": "Type"
+          },
+          "save": "t"
+        },
+        {
+          "expect_value": "$t == 23"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:wisp,distance=..40]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:item,limit=1,sort=nearest] Item"
+          ],
+          "expect": "(?is)wisp_essence.*cold|cold.*wisp_essence"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "wisp"
+      ],
+      "name": "wisp: goes when the world turns Peaceful",
+      "level": 4,
+      "covers": [
+        "does not stay on Peaceful"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "EntityWisp.java:96-98",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:wisp",
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wisp",
+            "==1"
+          ],
+          "radius": 32
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:wisp",
+            "==0"
+          ],
+          "radius": 32
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "difficulty normal"
+        }
+      ]
+    }
+  ]
+}

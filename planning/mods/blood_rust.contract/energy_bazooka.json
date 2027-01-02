@@ -1,0 +1,225 @@
+{
+  "id": "energy_bazooka",
+  "name": "Energy Bazooka",
+  "java": "EnergyBazooka extends EnergyItems",
+  "sprite": "textures/items/EnergyBazooka_activated.png",
+  "max_stack": 1,
+  "durability": 250,
+  "use": "Sneak right-click toggles it active. An active bazooka with a bound owner fires a 12-damage blast every 150 ticks for 20000 LP a shot and knocks the player back at speed 3.0 (EnergyBazooka.java:50-91).",
+  "attributes": [
+    "L2: durability 250",
+    "L3: LP use 20000 per shot",
+    "L3: damage 12"
+  ],
+  "notes": "Held sprite EnergyBazooka_activated.png; the passive sprite is AlchemicalWizardry:SheathedItem (not a block face). Max stack 1 (:26), durability 250 (:29), energy used 20000 (:30), damage 12 (:31). UNTESTED [L2: durability 250]: a 250-use count is not reachable in a run; no step reads an item's damage value | UNTESTED [L3: damage 12]: the 12 is read by nothing on the main shot (EntityEnergyBazookaMainProjectile overrides onImpact(Entity), so EnergyBlastProjectile.java:394 never runs for it; the explosion is 5.0 and breaks no blocks). The port does no damage with it. Proving the absence needs a mob's health read before and after a shot the harness cannot aim",
+  "scenarios": [
+    {
+      "name": "active bazooka takes 20000 LP on a shot",
+      "for": [
+        "energy_bazooka"
+      ],
+      "level": 3,
+      "covers": [
+        "LP use 20000 per shot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "command": "bloodmagic network set @s 50000"
+        },
+        {
+          "give": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "hold": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b1 - $a1 >= 20000"
+        }
+      ],
+      "notes": "EnergyBazooka.java:50-91: syphonBatteries(getEnergyUsed()=20000) before the spawn (survival only, creative skips it). Upkeep from EnergyItems onUpdate may also draw LP, so the test is >= 20000 and does not isolate the shot."
+    },
+    {
+      "name": "inactive bazooka fires nothing and takes no LP",
+      "for": [
+        "energy_bazooka"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "command": "bloodmagic network set @s 50000"
+        },
+        {
+          "give": "blood_rust:energy_bazooka"
+        },
+        {
+          "hold": "blood_rust:energy_bazooka"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b2",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a2",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b2 - $a2 == 0"
+        }
+      ],
+      "notes": "Without isActive the first branch returns on the inactive check (EnergyBazooka.java:58-60) and no LP is taken. Checks the default state, not the sneak toggle."
+    },
+    {
+      "name": "energy_bazooka: L2: durability 250 [w]",
+      "for": [
+        "energy_bazooka"
+      ],
+      "level": 2,
+      "covers": [
+        "durability 250"
+      ],
+      "steps": [
+        {
+          "give": "blood_rust:energy_bazooka",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:energy_bazooka"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "blood_rust:energy_bazooka"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 250"
+        }
+      ]
+    },
+    {
+      "name": "bazooka shot's explosion hurts the mob it hits",
+      "for": [
+        "energy_bazooka"
+      ],
+      "level": 3,
+      "covers": [
+        "damage 12"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "command": "bloodmagic network set @s 50000"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "give": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "hold": "blood_rust:energy_bazooka[custom_data={isActive:\"true\"}]"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp < 100"
+        }
+      ],
+      "notes": "The main shot never calls doDamage, so the 12 reaches no one; what a player sees is the 5.0 explosion on the struck mob.",
+      "area": [
+        6,
+        7
+      ]
+    }
+  ]
+}

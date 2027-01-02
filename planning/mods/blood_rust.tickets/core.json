@@ -1,0 +1,220 @@
+{
+ "tickets": [
+  {
+   "key": "core-world",
+   "title": "Core world: View, Body, Act, cell budget",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/src/world.rs"
+   ],
+   "spec": [
+    "Design: crates",
+    "Design: rules that hold everywhere",
+    "Uses from rekkit_core"
+   ],
+   "java": [],
+   "after": [
+    "scaffold-mod"
+   ],
+   "description": "src/world.rs: trait View (block, light, random, open_sky, height, day_time, entities in a box, tank and inventory at a position, may_change(owner, pos)); struct Body (id, kind, pos, box, health, player flag, owner); enum Act (Set, Break{drops}, Hurt{body, amount, cause}, Heal, Effect{body, id, ticks, amplifier}, Push, Teleport, Spawn, SpawnItem, InsertItem, TakeItem, Fluid, Reagent, Lp{owner, delta}, Explode, Sound, Particles, Lightning). Rules return acts and never touch the engine. A per-tick cell budget (rustbm's Budget): a scan over an area continues next tick. LP is not EU, RF or MJ. Done: the crate builds with these types; covers no contract id, and the lanes compile against them."
+  },
+  {
+   "key": "core-network",
+   "title": "Soul network: LP table, orb tiers, syphon, hurt, binding",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "soul_network",
+    "orb_owner_binding"
+   ],
+   "files": [
+    "mods/blood_magic/src/network.rs"
+   ],
+   "spec": [
+    "SOUL NETWORK (`api/soulNetwork/SoulNetworkHandler.java`, `api/soulNetwork/LifeEssenceNetwork.java`)",
+    "Orb capacities (`ModItems#init` for the constructor argument, `EnergyBattery` base maxEssence)"
+   ],
+   "java": [
+    "SoulNetworkHandler#addCurrentEssenceToMaximum",
+    "SoulNetworkHandler#syphonAndDamageFromNetwork",
+    "SoulNetworkHandler#hurtPlayer",
+    "SoulNetworkHandler#checkAndSetItemPlayer"
+   ],
+   "after": [
+    "core-world"
+   ],
+   "description": "src/network.rs: SoulNetwork keyed by the owner's UUID (name kept for tooltips): lp and max_orb, both saved. Tier caps: 1 = 5000, 2 = 25000, 3 = 150000, 4 = 1000000, 5 = 10000000, 6 = 30000000, any other tier 1. add_from_orb(cap): returns 0 when current >= cap, else new = min(cap, current + added) and returns the difference. syphon(dmg) is all or nothing. syphon_or_hurt(player, dmg) -> Payment {Paid, Hurt{amount}}: the player takes dmg minus what was syphoned; hurt cost is 1 HP for 0 < e < 100, else ceil(e / 100) HP, stopping at death; creative players take nothing. Owner binding: item data {owner uuid, name}; a bound item is not rebound; a cancelled bind leaves it unbound. One saved table per world. Done: the crate builds; the rules match the spec sections (features soul_network and orb_owner_binding have no contract id)."
+  },
+  {
+   "key": "core-acts",
+   "title": "Acts glue: carry out every Act, implement View on the engine",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/acts.rs"
+   ],
+   "spec": [
+    "Design: crates",
+    "Uses from rekkit_core"
+   ],
+   "java": [],
+   "after": [
+    "core-world"
+   ],
+   "description": "hooks/src/glue/acts.rs: the one place that carries out Acts and implements View on the engine (block, light, random, open sky, height, day time, entities in a box, tanks and inventories, may_change through the protection hook). One engine call per Act arm; no wildcard arm in the match. Each arm checks the blood_rust namespace before it acts. The per-tick cell budget is enforced here. Done: the hooks crate builds and every Act variant is handled."
+  },
+  {
+   "key": "core-network-hooks",
+   "title": "Soul network glue: save the table, bind items, LP tooltip",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/network.rs"
+   ],
+   "spec": [
+    "SOUL NETWORK (`api/soulNetwork/SoulNetworkHandler.java`, `api/soulNetwork/LifeEssenceNetwork.java`)"
+   ],
+   "java": [],
+   "after": [
+    "core-network",
+    "core-acts"
+   ],
+   "description": "hooks/src/glue/network.rs: save the SoulNetwork table once per world (owner UUID keys, currentEssence and maxOrb per owner). Owner binding writes item data {owner uuid, name} through the engine's NBT. The tooltip shows the owner's LP line on bound orbs. Engine writes go through acts. Done: the hooks crate builds; the save round-trips the table."
+  },
+  {
+   "key": "core-orb-items",
+   "title": "Blood orbs: six LP orbs, right-click and fill rules",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "weak_blood_orb",
+    "apprentice_blood_orb",
+    "magicians_blood_orb",
+    "master_blood_orb",
+    "archmages_blood_orb",
+    "transcendent_blood_orb",
+    "orbs"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/orb.rs",
+    "mods/blood_magic/hooks/src/glue/registry.rs"
+   ],
+   "spec": [
+    "Orb capacities (`ModItems#init` for the constructor argument, `EnergyBattery` base maxEssence)",
+    "Orbs (orbLevel)"
+   ],
+   "java": [
+    "EnergyBattery#func_77659_a"
+   ],
+   "after": [
+    "core-network-hooks",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/orb.rs and registry.rs: weak_blood_orb 5000 (orbLevel 1), apprentice 25000 (2), magicians 150000 (3), master 1000000 (4), archmages 10000000 (5), transcendent 30000000 (6); max stack 1; damage is a durability counter and the orb holds no LP. Right-click: unbound orb binds to the player (a failed bind stops); an owned orb raises the owner's max orb to max(given, current) and adds 200 LP to the owner's network up to the orb's max, then costs the player 2 HP for 200 LP; an orb with an empty owner does nothing. Done: contract-check is clean for the six orb ids and their scenarios at their levels pass."
+  },
+  {
+   "key": "core-life-essence",
+   "title": "Life essence fluid, bucket of life",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "life_essence",
+    "bucket_of_life"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/fluid.rs",
+    "mods/blood_magic/hooks/src/glue/registry.rs"
+   ],
+   "spec": [
+    "blood_rust: block registry (blocks part)",
+    "blood_rust: item registry (slice: items)"
+   ],
+   "java": [],
+   "after": [
+    "core-orb-items",
+    "contracts-altar-a",
+    "contracts-altar-b"
+   ],
+   "description": "hooks/src/glue/fluid.rs: the life essence fluid (LP as a fluid in the tanks; its block and bucket rows are in the block registry section, read them there). bucket_of_life fills and empties with that fluid; the altar recipe bucket_life (minecraft:bucket, tier 1, 1000 LP, consumption 5, drain 0) makes it. registry.rs gets the two registrations. Done: contract-check is clean for life_essence and bucket_of_life, and their scenarios at their levels pass."
+  },
+  {
+   "key": "core-config",
+   "title": "Config: incense colours and gap-fill defaults",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "config"
+   ],
+   "files": [
+    "mods/blood_magic/src/config.rs"
+   ],
+   "spec": [
+    "Config (BloodMagicConfiguration)",
+    "Gap fill: config defaults (BloodMagicConfiguration#syncConfig, lines 50-298)"
+   ],
+   "java": [
+    "BloodMagicConfiguration#syncConfig"
+   ],
+   "after": [
+    "core-world"
+   ],
+   "description": "src/config.rs: the BloodMagicConfiguration values with the defaults of the gap-fill section. Incense colour list default \"100,f; 80,7; 60,e; 40,6; 25,c; 10,4\". Read the other defaults there (lockdown, altar and ritual costs). Unknown keys are ignored on load. Done: the crate builds and a config load gives every default; covers the config feature, which has no contract id."
+  },
+  {
+   "key": "core-commands",
+   "title": "Commands: /bloodmagic with bind, unbind, sn",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 80,
+   "covers": [
+    "commands"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/registry.rs"
+   ],
+   "spec": [
+    "Commands (common/commands)",
+    "Gap fill: incense decay and commands"
+   ],
+   "java": [],
+   "after": [
+    "core-life-essence"
+   ],
+   "description": "hooks/src/glue/registry.rs: register /bloodmagic with its sub-commands CommandBind, CommandUnbind and CommandSN (CommandBloodMagic holds the map). Read the argument and permission bodies in the Java with java-outline and java-show on those classes; the spec does not give them. Done: the command registers, each sub-command runs its rule and the namespace check passes."
+  },
+  {
+   "key": "core-event-hooks",
+   "title": "Event hooks: route the core events once",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "event_hooks"
+   ],
+   "files": [
+    "mods/blood_magic/hooks/src/glue/mod.rs"
+   ],
+   "spec": [
+    "Event hooks (AlchemicalWizardryEventHooks, custom-potion logic left out)"
+   ],
+   "java": [],
+   "after": [
+    "scaffold-mod",
+    "core-network"
+   ],
+   "description": "hooks/src/glue/mod.rs: the event dispatch for blood_rust. Core rules: onPlayerRespawnEvent (respawnWithDebuff gives Soul Fray for 6000 ticks at amplifier 0). Other events are forwarded once to their lane: onAnvilUpdateEvent (cancel when an input is bound armour, the armour lane's test), onTelepose (the teleposer blacklist), onLivingSpawnEvent (ward and veil boxes, ritual lane), onEntityDeath (demon spawn, demons lane). Custom-potion handlers are out of scope. Each handler checks the blood_rust namespace before it acts. Done: each event is routed once and the dispatch builds."
+  }
+ ]
+}

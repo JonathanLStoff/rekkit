@@ -1,0 +1,2404 @@
+{
+  "id": "arcane_alembic",
+  "shape": [
+    4,
+    0,
+    4,
+    12,
+    14,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/alembic.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "placed by hand it goes beside a crucible and turns to it, never on another block",
+      "level": 4,
+      "covers": [
+        "collects one aspect, up to 16, from the crucible's spill"
+      ],
+      "java": "BlockCrucibleItem#a:25-91 (clicked side of a crucible; meta = opposite of the crucible's side - 1), TileAlembicRenderer:22-33",
+      "area": [
+        5,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_alembic"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "facing\\W+south"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            4,
+            1,
+            2,
+            "thaumrust_3:arcane_alembic",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 5"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "got"
+        },
+        {
+          "expect_value": "$got == 5"
+        }
+      ]
+    },
+    {
+      "name": "two spills of 10 fill it to 16 and 4 become flux",
+      "level": 4,
+      "covers": [
+        "collects one aspect, up to 16, from the crucible's spill",
+        "refuses another aspect and anything over 16"
+      ],
+      "java": "TileAlembic#addToSource:35-45 (maxAmount 16), TileCrucible#spillRemnants:164-217",
+      "area": [
+        4,
+        4
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40 normal"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 10"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "one"
+        },
+        {
+          "expect_value": "$one == 10"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 10"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "two"
+        },
+        {
+          "expect_value": "$two == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ],
+          "expect": "(?i)power\\W{0,6}4\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it keeps its aspect and lets another go to flux; emptied, it takes the other",
+      "level": 4,
+      "covers": [
+        "refuses another aspect and anything over 16"
+      ],
+      "java": "TileAlembic#addToSource:36",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 5"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40 normal"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 7"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "water"
+        },
+        {
+          "expect_value": "$water == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ],
+          "expect": "(?i)water\\W{0,6}7\\b"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} water 7"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} water"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "new"
+        },
+        {
+          "expect_value": "$new == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each phial takes 8, and under 8 it gives nothing",
+      "level": 3,
+      "covers": [
+        "empties into a glass phial"
+      ],
+      "java": "ItemEssence#onItemUseFirst:67-89, TileAlembic#takeFromSource:48-56",
+      "area": [
+        4,
+        4
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "seven"
+        },
+        {
+          "expect_value": "$seven == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 16"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "eight"
+        },
+        {
+          "expect_value": "$eight == 8"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "broken with 9 inside, the nearest node gets 9 flux",
+      "level": 4,
+      "covers": [
+        "turns its contents to flux when broken"
+      ],
+      "java": "BlockCrucible#a:167-169",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 9"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40 normal"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ],
+          "expect": "(?i)fire\\W{0,6}9\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reloaded, it holds the same 11",
+      "level": 5,
+      "covers": [
+        "keeps its aspect and amount when its chunk reloads"
+      ],
+      "java": "TileAlembic#a:18-22, #b:24-28",
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 11"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "kept"
+        },
+        {
+          "expect_value": "$kept == 11"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 40 40 normal"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 3"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "still"
+        },
+        {
+          "expect_value": "$still == 11"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 0"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 5"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} power"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "save": "more"
+        },
+        {
+          "expect_value": "$more == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: takes 10 Fire from a spill, then 6 of 10 more; the other 4 are flux [b]",
+      "level": 4,
+      "covers": [
+        "collects one aspect, up to 16, from the crucible's spill",
+        "refuses another aspect and anything over 16"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 10"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 == 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "$f1 == 0"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 10"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "a2"
+        },
+        {
+          "expect_value": "$a2 == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "f2"
+        },
+        {
+          "expect_value": "$f2 == 4"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "a3"
+        },
+        {
+          "expect_value": "$a3 == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "f3"
+        },
+        {
+          "expect_value": "$f3 == 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: with 1 Fire in it Rock is refused and becomes flux; emptied, it takes Rock [b]",
+      "level": 4,
+      "covers": [
+        "refuses another aspect and anything over 16"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 1"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 4"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "fire"
+        },
+        {
+          "expect_value": "$fire == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} rock 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 8"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "empty"
+        },
+        {
+          "expect_value": "$empty == 0"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 5"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "rock2"
+        },
+        {
+          "expect_value": "$rock2 == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} rock 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux2"
+        },
+        {
+          "expect_value": "$flux2 == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: a glass phial takes 8 at a time and nothing below 8 [b]",
+      "level": 3,
+      "covers": [
+        "empties into a glass phial"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 15"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 3
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a2"
+        },
+        {
+          "expect_value": "$a2 == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 16"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a3"
+        },
+        {
+          "expect_value": "$a3 == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: with no room in the inventory the filled phial drops [b]",
+      "level": 3,
+      "covers": [
+        "empties into a glass phial"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 8"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 2
+        },
+        {
+          "command": "give @s minecraft:dirt 2240"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: mined with 9 Fire in it the node gets 9 Fire flux, an empty one gives none [b]",
+      "level": 4,
+      "covers": [
+        "turns its contents to flux when broken"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 0"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 9"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: keeps 11 Fire over a reload, still refuses Rock and still takes 5 more Fire [b]",
+      "level": 5,
+      "covers": [
+        "keeps its aspect and amount when its chunk reloads"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 11"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 == 11"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 7"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "a2"
+        },
+        {
+          "expect_value": "$a2 == 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ],
+          "save": "rock"
+        },
+        {
+          "expect_value": "$rock == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} rock 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "fr"
+        },
+        {
+          "expect_value": "$fr == 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "ff"
+        },
+        {
+          "expect_value": "$ff == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane alembic: a player can place it on a crucible's side, not on plain stone [b]",
+      "level": 1,
+      "covers": [
+        "can only be placed beside a crucible"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0.5,
+            0,
+            -2.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -3,
+            2,
+            4,
+            3,
+            "thaumrust_3:arcane_alembic",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:arcane_alembic",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -3,
+            2,
+            4,
+            3,
+            "thaumrust_3:arcane_alembic",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "what it holds shows inside it and stands higher the more there is",
+      "level": 4,
+      "area": [
+        5,
+        5
+      ],
+      "java": "BlockCrucibleRenderer#renderWorldBlock:46-59",
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} anchored eyes run tp @s ~ ~ ~-3.5 facing ~ ~0.5 ~"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "ale_empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 4"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "ale_low",
+            "diff_from": "ale_empty",
+            "region": [
+              0.45,
+              0.42,
+              0.55,
+              0.6
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 16"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "ale_full",
+            "diff_from": "ale_low",
+            "region": [
+              0.45,
+              0.42,
+              0.55,
+              0.6
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 0"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "ale_drained",
+            "diff_from": "ale_empty",
+            "region": [
+              0.45,
+              0.42,
+              0.55,
+              0.6
+            ],
+            "max_changed": 45
+          }
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "Arcane Alembic",
+  "java": "BlockCrucible (TileAlembic, registered TileSiphon) meta 1; TileAlembicRenderer, ModelAlembic"
+}

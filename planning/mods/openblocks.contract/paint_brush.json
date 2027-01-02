@@ -1,0 +1,1275 @@
+{
+  "id": "paint_brush",
+  "name": "Paint Brush",
+  "original": "paintBrush",
+  "java": "ItemPaintBrush (Item): max stack 1, max damage 24 (setMaxDamage), setNoRepair, creative tab tabOpenBlocks. NBT color (int); no tag, or no color tag, is a plain brush. Two render passes: pass 0 the item's own texture, pass 1 paintbrush_paint tinted by the colour (16777215 when plain). Tooltip String.format(\"#%06X\", color) when coloured. Creative: the plain brush, then one coloured brush per colour of ColorUtils.getAllColors() (16). Use on a block with a colour set: a canvas is recoloured on the clicked side (sneak: all six sides) through its recolourBlockRGB; any other block gets ColorUtils.findNearestColor(rgb, 16) (nothing when none is near, tolerance 16, squared distance under 768) and block.recolourBlock with that colour's vanilla id. On change: sound mob.slime.small (0.1, 0.8), then damageItem(1) unless creative; when that breaks the stack (damage above 24, the 25th change) the color tag is removed and damage set to 0: plain again, never gone. Returns true in every case. onBlockStartBreak returns false, so breaking with it goes on as bare-handed. Crafting (Config): shaped w / _s_ / __s with wool (any colour) and c:rods/wooden; 16 shapeless: a brush of any damage plus one dye (c:dyes/x) gives that colour. Optional loot paintBrushLoot (default false) in four chests.",
+  "sprite": [
+    "openblocks/textures/items/paintbrush.png",
+    "openblocks/textures/items/paintbrush_paint.png"
+  ],
+  "max_stack": 1,
+  "durability": 24,
+  "use": "right-click a block to paint it: a canvas takes the colour on the side clicked (sneak: all six sides); any other block gets the nearest of the 16 colours when it can take one, and a stone block stays as it is. Each change costs one damage (not in creative) and plays mob.slime.small (0.1, 0.8); the 25th change removes the colour and sets damage back to 0. A plain brush does nothing on use but takes the click. Breaking a block with it is as bare-handed.",
+  "not_shared": "not rustpower_2's paint brush: that one takes any RGB colour, paints canvases and wears out to plain; this is OpenBlocks' ItemPaintBrush, 16 colours on blocks, 24 uses, the colour kept as NBT",
+  "scenarios": [
+    {
+      "name": "paint brush has stack size 1 and max damage 24",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 1,
+      "covers": [
+        "registered, stack size 1, max damage 24, no repair, creative tab"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:paint_brush"
+        },
+        {
+          "give": "openblocks:paint_brush"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "openblocks:paint_brush",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?i)count\"?\\W+1\\b[\\s\\S]*count\"?\\W+1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "max_damage[^0-9]+24\\b"
+        }
+      ]
+    },
+    {
+      "name": "coloured paint brush renders its paint layer in its colour, plain brush does not",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 1,
+      "covers": [
+        "two render passes: the item in its own texture, and the paint layer in the colour (tinted)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:paint_brush"
+        },
+        {
+          "photo": "plain"
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_photo": {
+            "name": "blue",
+            "diff_from": "plain",
+            "region": [
+              0.6,
+              0.55,
+              1.0,
+              0.9
+            ],
+            "min_changed": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "a right click with a blue brush paints the canvas it points at",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*[^0-9]255(?![0-9])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain brush does nothing on a canvas and keeps no damage; a coloured brush paints it",
+      "for": [
+        "paint_brush",
+        "canvas"
+      ],
+      "level": 3,
+      "covers": [
+        "plain brush (no colour) does nothing on use but takes the click; a coloured brush (one id, colour as component) paints"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush"
+        },
+        {
+          "use": "openblocks:paint_brush",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "durability_left[^0-9]+24\\b"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*16777215"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*255"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneak with a coloured brush paints all six sides of a canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near",
+      "for": [
+        "paint_brush",
+        "canvas"
+      ],
+      "level": 3,
+      "covers": [
+        "use on a canvas side (sneak: all six sides) applies the colour through the canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*255[^0-9]+255[^0-9]+255[^0-9]+255[^0-9]+255[^0-9]+255"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each change costs one damage in survival, and the 25th change removes the colour and resets the damage; the plain brush after it changes nothing",
+      "for": [
+        "paint_brush",
+        "canvas"
+      ],
+      "level": 3,
+      "covers": [
+        "each change plays the slime sound and costs one damage (Unbreaking respected); at the 25th change (damage above 24) the colour is removed and damage reset: plain again, never gone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255},damage=23]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255},damage=23]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"damage\": 24"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "color[^0-9]+255"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255},damage=23]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*255(?![0-9])"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:paint_brush",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "^(?![\\s\\S]*color[^0-9]+255)(?=[\\s\\S]*durability_left[^0-9]+24\\b)"
+        },
+        {
+          "hold": "openblocks:paint_brush"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*16777215"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a coloured paint brush makes a canvas of a stone block, which it keeps and paints on the side clicked; obsidian, which cannot be painted, stays as it is [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 3,
+      "covers": [
+        "use on a canvas side (sneak: all six sides) applies the colour through the canvas; use on another block recolours it to the nearest of the 16 colours (tolerance 16), or to nothing when none is near"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:minecraft:entity\\.slime\\.squish_small\\W+|(?![\\s\\S]*minecraft:entity\\.slime\\.squish_small)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:canvas(?![a-z_])"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "paintedBlock\\W+minecraft:stone\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors\\W+I;\\W+16777215\\W+16777215\\W+255\\W+16777215"
+          ]
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "obsidian"
+          ]
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:minecraft:entity\\.slime\\.squish_small\\W+|(?![\\s\\S]*minecraft:entity\\.slime\\.squish_small)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "creative players are not charged; in survival a break with the brush breaks stone as a bare hand does: nothing drops [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 3,
+      "covers": [
+        "creative players are not charged; breaking a block with the brush is as bare-handed"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "use": "openblocks:paint_brush[custom_data={color:255}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "durability_left[^0-9]+24\\b"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "paint brush is crafted from white wool and two sticks in the shape w / _s_ / __s [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paint_brush",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "plain paint brush and a cyan dye craft a brush of that colour [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted from wool and wooden rods (w / s), and 16 shapeless recipes: any brush plus one dye of a colour gives that colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:paint_brush 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cyan_dye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:paint_brush",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "optional chest loot gives no paint brush while paintBrushLoot is off [b]",
+      "for": [
+        "paint_brush"
+      ],
+      "level": 4,
+      "covers": [
+        "optional loot in four chests, off by default (paintBrushLoot)"
+      ],
+      "steps": [
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "command": "loot give @s loot minecraft:chests/simple_dungeon"
+        },
+        {
+          "expect_item": [
+            "openblocks:paint_brush",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the tooltip of a blue brush shows #0000FF, a plain one no colour",
+      "level": 3,
+      "covers": [
+        "tooltip shows the colour as #RRGGBB when coloured",
+        "used by the brush (recolour), the mixer's palette and the paint can's tooltip"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with openblocks:paint_brush"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "tip_plain"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with openblocks:paint_brush[custom_data={color:255}]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "tip_blue",
+            "diff_from": "tip_plain",
+            "min_changed": 300,
+            "region": [
+              0.51,
+              0.44,
+              0.66,
+              0.55
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a brush paints a canvas and no torch of the off hand is placed",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:canvas"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with openblocks:paint_brush[custom_data={color:255}]"
+        },
+        {
+          "command": "item replace entity @s weapon.offhand with minecraft:torch 8"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "baseColors[^]]*[^0-9]255(?![0-9])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s equipment.offhand"
+          ],
+          "expect": "count\\W+8(?![0-9])"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "with paintBrushLoot on a bonus chest has one brush in three of five, and still its axe",
+      "level": 4,
+      "covers": [
+        "optional loot in four chests, off by default (paintBrushLoot)"
+      ],
+      "steps": [
+        {
+          "settings": {
+            "loot.paintBrush": true
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=minecraft:marker,tag=fz5] run loot spawn ~ ~ ~ loot minecraft:chests/spawn_bonus_chest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"openblocks:paint_brush\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])(58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93)(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"openblocks:paint_brush\",count:1}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])(58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93)(?![0-9])"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"openblocks:paint_brush\",count:2}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed|No entity"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"openblocks:paint_brush\",components:{\"minecraft:custom_data\":{color:255}}}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])(10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42)(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,nbt=!{Item:{id:\"minecraft:stone_axe\"}},nbt=!{Item:{id:\"minecraft:wooden_axe\"}}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])128(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fz5] at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"fz5\"]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @e[type=minecraft:marker,tag=fz5] run loot spawn ~ ~ ~ loot minecraft:chests/village/village_weaponsmith"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,nbt={Item:{id:\"openblocks:paint_brush\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])(20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53)(?![0-9])"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "settings": null
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 40
+        }
+      ]
+    }
+  ]
+}

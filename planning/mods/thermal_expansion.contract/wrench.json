@@ -1,0 +1,157 @@
+{
+  "id": "wrench",
+  "name": "Wrench",
+  "java": "ItemWrench",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/tool/Wrench.png",
+  "scenarios": [
+    {
+      "for": [
+        "wrench"
+      ],
+      "name": "hand craft: wrench, crafted from iron ingots and a tin ingot (2)",
+      "level": 2,
+      "covers": [
+        "crafted from iron ingots and a tin ingot"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:1},{Slot:2b,id:\"minecraft:iron_ingot\",count:1},{Slot:4b,id:\"thermal_expansion:tin_ingot\",count:1},{Slot:7b,id:\"minecraft:iron_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:wrench",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wrench"
+      ],
+      "name": "wrench turns a furnace's facing (2)",
+      "level": 2,
+      "covers": [
+        "right-click rotates a block's facing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:furnace[facing=north]"
+          ]
+        },
+        {
+          "use": "thermal_expansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thermal_expansion:furnace\\[.*facing=(?!north)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wrench"
+      ],
+      "name": "wrench sneak right-click dismantles a furnace (2)",
+      "level": 2,
+      "covers": [
+        "sneak right-click dismantles a dismantleable block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_expansion:furnace"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:wrench"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "thermal_expansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

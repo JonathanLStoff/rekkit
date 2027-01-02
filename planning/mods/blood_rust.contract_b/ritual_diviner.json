@@ -1,0 +1,224 @@
+{
+  "id": "ritual_diviner",
+  "name": "Ritual Diviner",
+  "java": "ItemRitualDiviner",
+  "sprite": "textures/items/RitualDiviner.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "on a master stone places the current ritual's rune stones (one per use, from the inventory); sneak+swing cycles the ritual",
+  "notes": "ItemRitualDiviner.java:35-41 (energyUsed 100), 127-150 (use). Placement (152-215) read in the spec only, not re-read here. Test assumes the key AW001Water (default not read). Stone counts on sneak: tooltip, not tested. Quirk: the stone leaves the inventory before the syphon, so a failed syphon consumes a stone (kept, tested).",
+  "scenarios": [
+    {
+      "name": "placing a rune from the diviner costs 100 LP",
+      "level": 3,
+      "covers": [
+        "L3: LP use 100 per use"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "  S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:ritual_stone",
+          "count": 1
+        },
+        {
+          "give": "blood_rust:ritual_diviner",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:ritual_diviner"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:ritual_diviner",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            3,
+            "blood_rust:ritual_stone\\[meta=1\\]"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 100"
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_diviner",
+        "blood_rust:master_ritual_stone",
+        "blood_rust:ritual_stone"
+      ]
+    },
+    {
+      "name": "a diviner short of LP places nothing and the stone is lost (original quirk)",
+      "level": 3,
+      "covers": [
+        "L3: LP use 100 per use"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set {player} 50"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "S S",
+                " M ",
+                "  S"
+              ]
+            ],
+            "key": {
+              "S": "blood_rust:ritual_stone[meta=1]",
+              "W": "blood_rust:ritual_stone[meta=2]",
+              "M": "blood_rust:master_ritual_stone"
+            },
+            "at": [
+              1,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:ritual_stone",
+          "count": 1
+        },
+        {
+          "give": "blood_rust:ritual_diviner",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:ritual_diviner"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:ritual_diviner",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before == $after"
+        },
+        {
+          "expect_item": [
+            "blood_rust:ritual_stone",
+            "==0"
+          ]
+        }
+      ],
+      "for": [
+        "blood_rust:ritual_diviner",
+        "blood_rust:master_ritual_stone",
+        "blood_rust:ritual_stone"
+      ]
+    }
+  ],
+  "attributes": [
+    "L2: sprite RitualDiviner",
+    "L3: LP use 100 per use",
+    "L3: shows the current ritual's stone counts when sneaking"
+  ],
+  "custom_data": {
+    "ritualID": "current ritual id string (empty when unset)",
+    "direction": "int",
+    "location": "stored location compound (Int3; isStored flag)"
+  }
+}

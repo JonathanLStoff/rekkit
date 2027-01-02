@@ -1,0 +1,2062 @@
+{
+  "id": "info_book",
+  "name": "World Domination with OpenBlocks",
+  "java": "ItemInfoBook (ItemInfoBook() sets only the creative tab OpenBlocks, tabOpenBlocks; no setMaxStackSize, so 64; no setMaxDamage; registry info_book; texture info_book). Right click in air: func_77659_a opens GuiInfoBook when world.field_72995_K (client only) and returns the stack unchanged. The join grant is EntityEventHandler#onEntityJoinWorld with Config.spamInfoBook (default true): one book into the inventory, or dropped at the player's feet when full, then the player's OpenBlocks persistent tag givenManual is set.",
+  "sprite": "openblocks/textures/items/info_book.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Creative tab OpenBlocks. Right click in air: on the client only, opens the book screen (GuiInfoBook); the stack is returned unchanged, so the book stays in hand and nothing is used up. The book opens on its first spread (a blank page and the intro; intro image 95 x 70 from openblocks/textures/gui/bookimage.png, the book's own page textures from OpenModsLib's openmodslib/textures/gui/book.png). Its pages after that, in order: credits, a contents page with one line per section, the Blocks and Items section pages, the Miscellanea section (config, restore inventory with a folder button, the B-key page, and the unstable, last-stand and flim-flam pages only when their enchantments exist); the changelog section is left out. Recipe: shapeless, one clay ball (minecraft:clay_ball) and one book (minecraft:book). Given once to each player on first join when spamInfoBook is on. Not testable in the harness: the first join itself (the test player has joined already and no step clears givenManual), the pages after the first spread (no step turns a page or clicks a book's buttons), the dropped book when the inventory is full, and the client-only rule (the harness plays on the client).",
+  "scenarios": [
+    {
+      "name": "info book is registered and can be given",
+      "level": 1,
+      "covers": [
+        "registered, creative tab OpenBlocks, texture info_book"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:info_book"
+        },
+        {
+          "expect_item": [
+            "openblocks:info_book",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:info_book"
+        }
+      ]
+    },
+    {
+      "name": "right click in air keeps the info book in hand",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:info_book",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:info_book"
+        }
+      ]
+    },
+    {
+      "name": "right click in air opens the book screen",
+      "level": 3,
+      "covers": [
+        "right click opens the book screen on the client only"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "before"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "before",
+            "min_changed": 2000,
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "book is not given again after a relog",
+      "level": 3,
+      "covers": [
+        "given once on first join when spamInfoBook is on (info_book_join ticket)",
+        "once per player through the persistent tag OpenBlocks / givenManual"
+      ],
+      "steps": [
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "openblocks:info_book",
+            "==0"
+          ]
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "openblocks:info_book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a clay ball and a book in a crafter over a chest make one info book",
+      "level": 5,
+      "covers": [
+        "recipe shapeless clay_ball + book"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:book 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:info_book",
+            "==1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:info_book",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a clay ball and paper in the same crafter make no info book",
+      "level": 5,
+      "covers": [
+        "recipe shapeless clay_ball + book"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:info_book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a book alone in the crafter makes no info book",
+      "level": 5,
+      "covers": [
+        "recipe shapeless clay_ball + book"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:book 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:info_book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the info book's arrows and the contents' link turn its pages, forwards and back",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:openblocks:pageturn\\W+|(?![\\s\\S]*openblocks:pageturn)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "world"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "b0"
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "b2",
+          "diff_from": "b0",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "min_changed": 800
+        },
+        {
+          "click_at": [
+            281,
+            89
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "b4",
+          "diff_from": "b2",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "min_changed": 800
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "b6",
+          "diff_from": "b4",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "min_changed": 800
+        },
+        {
+          "click_at": [
+            33,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            33,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "b2again",
+          "diff_from": "b2",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "max_changed": 6000
+        },
+        {
+          "click_at": [
+            33,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "b0again",
+          "diff_from": "b0",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "max_changed": 60
+        },
+        {
+          "click_at": [
+            33,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "b0still",
+          "diff_from": "b0",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "max_changed": 60
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": "closed",
+          "diff_from": "world",
+          "region": [
+            0.3,
+            0.2,
+            0.7,
+            0.6
+          ],
+          "max_changed": 4000
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:openblocks:pageturn\\W+|(?![\\s\\S]*openblocks:pageturn)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "a click on a picture in the info book's list opens that block's page, and its ingredients have tooltips",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "world"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            281,
+            89
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            32,
+            27
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            60,
+            45
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "tip",
+          "diff_from": "world",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "min_changed": 5000
+        },
+        {
+          "key": "esc"
+        }
+      ]
+    },
+    {
+      "name": "the info book's contents lead to the miscellanea",
+      "level": 4,
+      "covers": [
+        "the book's pages: intro, credits, contents, sections blocks/items/misc; changelog left out"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "world"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "click_at": [
+            281,
+            119
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_photo": "m0",
+          "diff_from": "world",
+          "region": [
+            0.1,
+            0.2,
+            0.9,
+            0.8
+          ],
+          "min_changed": 5000
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "m1"
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "m2"
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 4
+        },
+        {
+          "photo": "m3"
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": "closed",
+          "diff_from": "world",
+          "region": [
+            0.3,
+            0.2,
+            0.7,
+            0.6
+          ],
+          "max_changed": 4000
+        }
+      ]
+    },
+    {
+      "name": "the fan's page of the info book shows the fan, and it turns",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            281,
+            104
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "none_left"
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "none_right"
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            281,
+            89
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            188,
+            103
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "fan",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 3000
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_photo": "fan_later",
+          "diff_from": "fan",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 1500
+        },
+        {
+          "key": "esc"
+        }
+      ]
+    },
+    {
+      "name": "every block's and item's page in the info book has its picture",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            281,
+            104
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "none_left"
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "none_right"
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "devnull",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "wrench",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "crane_backpack",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "crane_control",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "cursor",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "epic_eraser",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "hangglider",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "luggage",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "paint_brush",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "sleeping_bag",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "slimalyzer",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "sonicglasses",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "spongeonastick",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "squeegee",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "unprepared_stencil",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            281,
+            89
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "autoanvil",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "autoenchantmenttable",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "bear_trap",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "bigbutton",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "blockbreaker",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "block_placer",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "guide",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "canvas",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "drawingtable",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "elevator",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "builder_guide",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "fan",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "item_dropper",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "ladder",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "paintmixer",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "path",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "ropeladder",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "scaffolding",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "sky",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "sponge",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "sprinkler",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "tank",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "vacuumhopper",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "village_highlighter",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "xpbottler",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "expect_photo": "xpdrain",
+          "diff_from": "none_right",
+          "region": [
+            0.7813,
+            0.278,
+            0.9062,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": "xpshower",
+          "diff_from": "none_left",
+          "region": [
+            0.3625,
+            0.278,
+            0.4875,
+            0.499
+          ],
+          "min_changed": 200
+        },
+        {
+          "key": "esc"
+        }
+      ]
+    },
+    {
+      "name": "the info book's list leaves out what is off, and is as before when it is on again",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "photo": "sw_all_a"
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "settings": {
+            "blocks.autoanvil": false
+          }
+        },
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "sw_less_a",
+            "diff_from": "sw_all_a",
+            "region": [
+              0.15,
+              0.2,
+              0.85,
+              0.8
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "key": "esc"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "settings": null
+        },
+        {
+          "hold": "openblocks:info_book"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 15
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            389,
+            163
+          ],
+          "size": [
+            422,
+            180
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_photo": {
+            "name": "sw_again",
+            "same_as": "sw_all_a",
+            "region": [
+              0.15,
+              0.28,
+              0.85,
+              0.8
+            ]
+          }
+        },
+        {
+          "key": "esc"
+        }
+      ]
+    }
+  ]
+}

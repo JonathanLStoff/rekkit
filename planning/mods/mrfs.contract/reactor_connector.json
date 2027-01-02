@@ -1,0 +1,218 @@
+{
+  "needs_mod": "it works on the reactor of InRustrialCraft 2",
+  "not_shared": "IC2 energy conductor for the reactor set; no insulation and no capacity limit",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "bottom": "content/assets/mrfs/textures/block/reactor_connector_bottom.png",
+    "top": "content/assets/mrfs/textures/block/reactor_connector_top.png",
+    "side": "content/assets/mrfs/textures/block/reactor_connector_side.png"
+  },
+  "gui": null,
+  "energy": {
+    "role": "conductor",
+    "in": [
+      "all"
+    ],
+    "out": [
+      "all"
+    ],
+    "insulation": "none",
+    "capacity": "unlimited"
+  },
+  "scenarios": [
+    {
+      "name": "reactor_connector: placed only when inrustrialcraft_2 is loaded",
+      "level": 1,
+      "covers": [
+        "stage 2, needs IC2 present; a conductor block with no slots, no GUI and no facing"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_connector"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mrfs:reactor_connector"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_connector$"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_connector: passes IC2 energy from one side to the other",
+      "level": 3,
+      "covers": [
+        "passes IC2 energy in and out on every side, with no insulation and no capacity limit"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "inrustrialcraft_2:solar_panel"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "mrfs:reactor_connector"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "inrustrialcraft_2:batbox"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "energy\\D*[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_connector: redstone power flips its state within 10 ticks",
+      "level": 3,
+      "covers": [
+        "every 10 ticks it checks redstone power on its own block and marks neighbours when the state changes"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_connector"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rcn_on\\D+(true|1b)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reactor_connector: keeps its redstone state after a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its link state through reload_chunk"
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:reactor_connector"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rcn_on\\D+true"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "mrfs:rcn_on\\D+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

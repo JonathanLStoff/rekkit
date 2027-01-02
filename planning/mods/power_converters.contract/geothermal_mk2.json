@@ -1,0 +1,278 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "bottom": "PowerConverterSprites/terrain_0.png#48",
+    "top": "PowerConverterSprites/terrain_0.png#49",
+    "front": "PowerConverterSprites/terrain_0.png#50",
+    "back": "PowerConverterSprites/terrain_0.png#51",
+    "left": "PowerConverterSprites/terrain_0.png#52",
+    "right": "PowerConverterSprites/terrain_0.png#53"
+  },
+  "gui": null,
+  "hardness": 1.0,
+  "energy": {
+    "role": "producer",
+    "in": [],
+    "out": [
+      "all"
+    ]
+  },
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "geothermal: burns lava into a storage beside it",
+      "level": 3,
+      "covers": [
+        "burns 1 lava a unit into 50 EU less the 5% tax, 20 EU a tick into a storage beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:geothermal_mk2{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "e"
+        },
+        {
+          "expect_value": "$e >= 3000"
+        },
+        {
+          "expect_value": "$e <= 4200"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 900"
+        },
+        {
+          "expect_value": "$a <= 950"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "geothermal: active while it holds lava",
+      "level": 3,
+      "covers": [
+        "is active while it holds lava, and the block shows it when the lava is gone"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:geothermal_mk2{fluids:[{Fluid:\"minecraft:lava\",Amount:20}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+false"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "geothermal: keeps its lava through a reload",
+      "level": 5,
+      "covers": [
+        "keeps its lava when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:geothermal_mk2{fluids:[{Fluid:\"minecraft:lava\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a1"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a2"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "expect_value": "abs($a2 - $a1) <= 0.5"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "geothermal: a bucket is emptied into it",
+      "level": 4,
+      "covers": [
+        "takes a bucket of its liquid by right click"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "power_converters:geothermal_mk2"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "give": "minecraft:lava_bucket",
+          "count": 1
+        },
+        {
+          "use": "minecraft:lava_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 900"
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "active[^a-z]+true"
+          ]
+        }
+      ]
+    }
+  ]
+}

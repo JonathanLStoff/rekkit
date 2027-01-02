@@ -1,0 +1,149 @@
+{
+  "id": "aerotheum",
+  "name": "Aerotheum (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Aerotheum",
+  "block": "thermal_foundation:fluid_aerotheum",
+  "bucket": "thermal_foundation:bucket_aerotheum",
+  "attributes": [
+    "L1: places as the aerotheum fluid block",
+    "L2: invisibility and water breathing pulses for living entities in the fluid",
+    "L2: horizontal speed of a living entity is capped at 0.1 inside the fluid"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:fluid_aerotheum: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the aerotheum fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:bucket_aerotheum",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_aerotheum",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_aerotheum: invisibility and water breathing pulses for living entities in the fluid",
+      "level": 2,
+      "covers": [
+        "invisibility and water breathing pulses for living entities in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_aerotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "minecraft:invisibility"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_aerotheum: horizontal speed of a living entity is capped at 0.1 inside the fluid",
+      "level": 2,
+      "covers": [
+        "horizontal speed of a living entity is capped at 0.1 inside the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_aerotheum"
+          ]
+        },
+        {
+          "command": "effect give @s minecraft:speed 10 5"
+        },
+        {
+          "walk_speed": 2,
+          "save": "aero_speed"
+        },
+        {
+          "expect_value": "$aero_speed <= 2.5"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "aerotheum"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

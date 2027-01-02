@@ -1,0 +1,33 @@
+{
+  "id": "terrain_gen_normal",
+  "name": "Normal Terrain",
+  "version": "0.10.1.00",
+  "symbol": "terrain_gen_normal",
+  "display": "Normal Terrain",
+  "rarity": 0.93,
+  "poem_words": ["Terrain", "Form", "Tradition", "Flow"],
+  "use": "age terrain: overworld-style hills and sea; replaces the ground of the age",
+  "attributes": {
+    "terrain_block": "TERRAIN block from the modifiers before it (optional); default fill is OPEN (block table)",
+    "sea_block": "SEA block from the modifiers before it (optional); default water when absent",
+    "bedrock": "on: layer at or below a random 0 to 4 value is bedrock",
+    "scales": {"main_horizontal": 684.412, "main_vertical": 684.412, "blend_horizontal": 684.412, "blend_vertical_divisor": 160},
+    "ceiling_taper": "top 4 layers taper to -10 over 3 layers",
+    "sea_level": "from the age controller (not read in the spec)",
+    "instability_cost": "100 per block taken, times the block's instability factor (terrain block and sea block)"
+  },
+  "scenarios": [
+    {
+      "name": "terrain_gen_normal: an age with this symbol has bedrock at the bottom and solid hills above it",
+      "level": 3,
+      "for": ["terrain_gen_normal"],
+      "covers": ["bedrock on at the bottom", "solid noise terrain above the bedrock"],
+      "steps": [
+        {"command": "tp @s 0 120 0"},
+        {"wait": 40},
+        {"expect_block": [0, 0, 0, "minecraft:bedrock"]},
+        {"expect_block": [0, 120, 0, "minecraft:air"]}
+      ]
+    }
+  ]
+}

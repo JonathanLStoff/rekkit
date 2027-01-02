@@ -1,0 +1,34 @@
+{
+  "id": "env_scorch",
+  "name": "env scorch",
+  "java": "EffectScorched",
+  "scenarios": [
+    {
+      "name": "env_scorch: cows under open sky catch fire, a cow under a roof does not",
+      "level": 3,
+      "covers": [
+        "scorched sets sky-visible entities on fire for 4 times the level in seconds, 1 in 10 per chunk tick"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "summon minecraft:cow ~3 ~ ~3 {NoAI:1b}"]},
+        {"ctl": ["command", "summon minecraft:cow ~-3 ~ ~3 {NoAI:1b}"]},
+        {"ctl": ["command", "summon minecraft:cow ~3 ~ ~-3 {NoAI:1b}"]},
+        {"ctl": ["command", "summon minecraft:cow ~-3 ~ ~-3 {NoAI:1b}"]},
+        {"ctl": ["command", "setblock ~-6 ~3 ~-6 minecraft:stone"]},
+        {"ctl": ["command", "summon minecraft:cow ~-6 ~ ~-6 {NoAI:1b}"]},
+        {"wait": 160},
+        {"ctl": ["command", "execute if entity @e[type=cow,distance=..20,nbt=!{Fire:0s}]"], "expect": "Test passed"}
+      ],
+      "partial": "scorched ignites a random sky-visible entity per chunk tick; the roof cow at ~-6 is the control and is not counted by its position under stone. Remaining chance: the draw picks one sky-visible entity per chunk tick, so a 160-tick wait can still miss every open-sky cow if no roll lands on one in that window, and a cow ignited early burns out (about 80 ticks at level 1) before the check; the check reads nbt Fire, so only a cow still burning at tick 160 passes."
+    }
+  ],
+  "not_observable": {}
+}

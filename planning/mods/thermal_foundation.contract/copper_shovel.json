@@ -1,0 +1,286 @@
+{
+  "id": "copper_shovel",
+  "name": "Copper Shovel",
+  "java": "Equipment Copper (tool.shovel)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/copper/CopperShovel.png",
+  "durability": 175,
+  "attack_damage": 0.75,
+  "mining_speed": 4.0,
+  "mining_level": 1,
+  "enchantability": 6,
+  "repair": "#c:ingots/copper",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "copper_shovel"
+      ],
+      "name": "copper_shovel has 175 durability",
+      "level": 2,
+      "covers": [
+        "durability 175"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_shovel",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 175\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_shovel"
+      ],
+      "name": "copper_shovel has enchantability 6",
+      "level": 2,
+      "covers": [
+        "enchantability 6"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:copper_shovel",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_shovel"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:copper_shovel[minecraft:enchantable={value:6}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_shovel"
+      ],
+      "name": "copper_shovel crafted from its recipe",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"minecraft:copper_ingot\",count:1},{Slot:4b,id:\"minecraft:stick\",count:1},{Slot:7b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:copper_shovel",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_shovel"
+      ],
+      "name": "copper_shovel digs dirt in a timed break",
+      "level": 2,
+      "covers": [
+        "timed dig of dirt"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "give": "thermal_foundation:copper_shovel",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_shovel"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "copper_shovel"
+      ],
+      "name": "tf-cover: copper_shovel level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 175",
+        "attack speed 4.0",
+        "attack damage 0.75",
+        "enchantability 6",
+        "repaired with ore dictionary ingotCopper",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:copper_shovel",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:copper_shovel"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:copper_shovel[minecraft:max_damage=175,minecraft:enchantable={value:6},minecraft:repairable={items:\"#c:ingots/copper\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 4.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 0.75) < 0.01"
+        }
+      ]
+    }
+  ]
+}

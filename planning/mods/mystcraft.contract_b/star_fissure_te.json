@@ -1,0 +1,43 @@
+{
+  "id": "star_fissure_te",
+  "name": "Star Fissure (entity sender)",
+  "block": "mystcraft:starfissure",
+  "version": "0.10.1.00",
+  "gui": null,
+  "gauges": [],
+  "energy": null,
+  "custom_data": {},
+  "attributes": [
+    "L4: an entity that walks into the fissure is travelled by the link controller with the link sound and default link options (no dimension set, so the overworld)",
+    "L4: the entity arrives facing the way it was facing when it entered"
+  ],
+  "scenarios": [
+    {
+      "name": "star fissure: a player walking into it is travelled to the linked age",
+      "level": 4,
+      "for": ["starfissure", "star_fissure_te"],
+      "covers": ["an entity that walks into the fissure is travelled by the link controller with the link sound and default link options (no dimension set, so the overworld)"],
+      "steps": [
+        {"command": "clear @s"},
+        {"setblock": [0, 0, 0, "mystcraft:starfissure"]},
+        {"tp": [0, 1, 0]},
+        {"wait": 20},
+        {"expect_dimension": "minecraft:overworld"}
+      ]
+    },
+    {
+      "name": "star fissure: the arriving player keeps the yaw it entered with",
+      "level": 4,
+      "for": ["starfissure", "star_fissure_te"],
+      "covers": ["the entity arrives facing the way it was facing when it entered"],
+      "steps": [
+        {"command": "clear @s"},
+        {"setblock": [0, 0, 0, "mystcraft:starfissure"]},
+        {"look": [90, 0]},
+        {"tp": [0, 1, 0]},
+        {"wait": 20},
+        {"ctl": ["command", "execute if entity @s[y_rotation=85..95]"], "expect": "Test passed"}
+      ]
+    }
+  ]
+}

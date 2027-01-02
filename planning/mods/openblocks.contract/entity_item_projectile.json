@@ -1,0 +1,503 @@
+{
+  "id": "entity_item_projectile",
+  "scenarios": [
+    {
+      "name": "projectile entity is registered and summons as one entity",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 1,
+      "covers": [
+        "registered as entity_item_projectile, a flying item that is an EntityItem subclass (3 constructors: world, world and position, world and position and stack)"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4208]}"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "projectile falls 10 blocks in 22 ticks: still in the air after 21, an item on the ground after 22",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "gravity 0.04 a tick downwards; moves with collision; a lava cell (field_151587_i; water does nothing) bounces it up at 0.2 with a fizz sound and random sideways motion"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            10,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4209],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:1}}}}}}"
+        },
+        {
+          "command": "tick step 21"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 14
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 14
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "projectile landing becomes one item entity with the same tag, and the projectile is gone",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 4,
+      "covers": [
+        "on ground on the server, it becomes a normal item entity with the same tag, then removes itself (the item is not duplicated: one of each)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            10,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4210],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:3,components:{\"minecraft:custom_data\":{mark:1}}}}}}}}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 14
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,distance=..6,nbt={Item:{count:3,components:{\"minecraft:custom_data\":{mark:1}}}}]"
+          ],
+          "expect": "Test passed. Count: 1(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "cannon fires the projectile with pickup delay 20 (delay plus age is 20) [b]",
+      "for": [
+        "entity_item_projectile",
+        "cannon"
+      ],
+      "level": 3,
+      "covers": [
+        "its pickup delay is set to 20 by the cannon at fire time (not by the entity itself)"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stone 1"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:cannon"
+          ]
+        },
+        {
+          "command": "tick step 20"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data get entity @e[type=openblocks:entity_item_projectile,limit=1] \"horizon:attachments\".openblocks.projectile.value.PickupDelay",
+          "save": "delay"
+        },
+        {
+          "command": "data get entity @e[type=openblocks:entity_item_projectile,limit=1] \"horizon:attachments\".openblocks.projectile.value.Age",
+          "save": "age"
+        },
+        {
+          "expect_value": "$delay + $age == 20"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "area": [
+        6,
+        60
+      ]
+    },
+    {
+      "name": "a projectile with a stack of size 0 removes itself in its first tick, one of age 5998 in its second (6000), and neither drops anything [b]",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "lifespan from the item entity's base lifespan (not checked here); an item expire event may extend it; a stack at size 0 or below removes it"
+      ],
+      "area": [
+        6,
+        6,
+        14
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            10,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4214],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:0}}}}}}"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            1,
+            10,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4215],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:1},Age:5998}}}}}"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 100
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 100
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 14
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "a projectile above an item of the same stack merges into it (one entity, two stones) [b]",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "merges with other item entities within 0.5 horizontally (searchForOtherItemsNearby, server only)"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            4,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4211],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:stone\",count:1}}}}}}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            4,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "command": "tick step 4"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,sort=nearest,nbt={Item:{id:\"minecraft:stone\"}}] Item.count"
+          ],
+          "expect": "has the following entity data: 2(?![0-9])"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "gravity pulls the projectile down and a lava cell holds it up instead of landing [b]",
+      "for": [
+        "entity_item_projectile"
+      ],
+      "level": 3,
+      "covers": [
+        "gravity 0.04 a tick downwards; moves with collision; a lava cell (field_151587_i; water does nothing) bounces it up at 0.2 with a fizz sound and random sideways motion"
+      ],
+      "area": [
+        14,
+        14
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "fill {x} {y} {z} ~13 ~ ~13 minecraft:lava"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ]
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            4,
+            2,
+            4
+          ],
+          "nbt": "{UUID:[I;77,1,2,4212],\"horizon:attachments\":{openblocks:{projectile:{value:{Item:{id:\"minecraft:netherite_ingot\",count:1}}}}}}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "openblocks:entity_item_projectile",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 16
+        }
+      ]
+    },
+    {
+      "name": "a flying stone is seen as the item it is",
+      "level": 5,
+      "covers": [
+        "rendered as an item (renderer not checked in this group's Java)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "none"
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,4311],\"horizon:attachments\":{openblocks:{projectile:{sync:1b,value:{Item:{id:\"minecraft:stone\",count:1}}}}}}"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "stone",
+            "diff_from": "none",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "command": "kill @e[type=openblocks:entity_item_projectile]"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "openblocks:entity_item_projectile",
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "nbt": "{UUID:[I;77,1,2,4312],\"horizon:attachments\":{openblocks:{projectile:{sync:1b,value:{Item:{id:\"minecraft:diamond\",count:1}}}}}}"
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "diamond",
+            "diff_from": "stone",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ],
+            "min_changed": 60
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    }
+  ]
+}

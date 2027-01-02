@@ -1,0 +1,36 @@
+{
+  "id": "village_highlighter",
+  "name": "Village Highlighter",
+  "java": "BlockVillageHighlighter (TileEntityVillageHighlighter, TileEntityVillageHighlighterRenderer, ModelVillage; TESR_ONLY, not opaque; default full-cube outline, no setBlockBounds). ModelVillage: main 16x14x14 at y 2 (-8,0,-6 origin), step 4x1x2 at (0,15,-8), roof 12x2x10 at y 0; texture 128x64. Redstone out 15 (func_149709_b and func_149748_c) while the block stands in a village, else 0 (decision 17: the original's canVillagersBreed, TileEntityVillageHighlighter.java:80-91, reads doors and villagers, which the port does not keep). Scan every 10 server ticks records the sections and sends a neighbour update (func_147459_d) when the breed state changes. View distance 65536 (256 blocks).",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/village.png"
+  },
+  "gui": null,
+  "energy": null,
+  "use": "powered by a redstone signal, the client draws the outer edges of each marked section as thin boxes, one colour (no village to colour by). The block draws ModelVillage with village.png. Colour and line look are client draws: a person looks at them.",
+  "attributes": [
+    "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
+    "L3: every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
+    "L3: redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
+    "L3: the client draws the outer edges of each marked section as thin boxes while powered, one colour",
+    "L4: powers a comparator, wire or door beside it through bluewire while the block stands in a village",
+    "L5: the marked sections sync to clients every 10 ticks; the view distance is 256 blocks"
+  ],
+  "scenarios": [
+    {
+      "name": "placed by a player on top of a block, turned to the player",
+      "level": 1,
+      "covers": ["FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"hold": "openblocks:village_highlighter"},
+        {"use": "openblocks:village_highlighter", "on": [0, 0, 0]},
+        {"wait": 2},
+        {"expect_block": [0, 1, 0, "village_highlighter.*facing[^a-z]+north"]},
+        {"expect_block": [0, 0, 0, "stone"]}
+      ]
+    }
+  ]
+}

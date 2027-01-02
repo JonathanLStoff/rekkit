@@ -1,0 +1,47 @@
+{
+  "id": "effect_crumble",
+  "name": "Crumble (instability effect)",
+  "java": "EffectCrumble (ProviderCrumble)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: at instability 500 or more, crumble levels (1 to 20) make blocks in an unstable age's loaded chunks change to their crumbled form over time",
+    "L3: each crumble level adds one independent roll per chunk tick, so more levels change more blocks",
+    "L3: a block with no crumble mapping (stone, planks, water) is never changed"
+  ],
+  "custom_data": {
+    "provider": "crumble: stabilization 250, minimum instability 500, max level 20, one effect per level, weight 1",
+    "roll": "per chunk tick per level: 1 in 2 chance to pick one random position in the chunk (x and z in the chunk, y from 0 to 255)",
+    "mapping": "ores and gem blocks change to the crumbled block their mapping names; the full mapping table is in the original's effect class"
+  },
+  "scenarios": [
+    {
+      "name": "crumble: a diamond ore field in an unstable age changes to crumbled blocks over 600 ticks",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "at instability 500 or more, crumble levels (1 to 20) make blocks in an unstable age's loaded chunks change to their crumbled form over time"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "550"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "fill", "{x} {y} {z}", "minecraft:diamond_ore", "0", "0"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"ctl": ["blocks", "count", "{x} {y} {z}", "minecraft:diamond_ore"], "save": "ores_left"},
+        {"expect_value": "$ores_left < $ores_start"}
+      ]
+    },
+    {
+      "name": "crumble: stone in an unstable age never changes",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "a block with no crumble mapping (stone, planks, water) is never changed"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "600"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "fill", "{x} {y} {z}", "minecraft:stone", "0", "0"], "at": [0, 0, 0]},
+        {"wait": 600},
+        {"expect_blocks": {"from": [0, 0, 0], "to": [15, 255, 15], "block": "minecraft:stone", "count": "all"}}
+      ]
+    }
+  ]
+}

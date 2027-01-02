@@ -1,0 +1,213 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#66",
+  "max_stack": 1,
+  "durability": 64,
+  "max_charge": 3,
+  "scenarios": [
+    {
+      "for": [
+        "red_matter_sword"
+      ],
+      "name": "red_matter_sword hits for 14 (2)",
+      "level": 2,
+      "covers": [
+        "hits for 14 damage"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:red_matter_sword",
+          "count": 1
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:100f,active_effects:[{id:'minecraft:fire_resistance',duration:-1}],attributes:[{id:'minecraft:max_health',base:100.0},{id:'minecraft:armor',base:0.0}]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "whole"
+        },
+        {
+          "attack": "minecraft:zombie"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "left"
+        },
+        {
+          "expect_value": "abs($whole - $left - 14) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_sword"
+      ],
+      "name": "red_matter_sword release hits mobs in box (2)",
+      "level": 2,
+      "covers": [
+        "release pays 16 fuel per charge level and hits mobs in its box for 14 + 2 x charge damage"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:100f,active_effects:[{id:'minecraft:fire_resistance',duration:-1}],attributes:[{id:'minecraft:max_health',base:100.0},{id:'minecraft:armor',base:0.0}]}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "give": "equivalent_rust_2:klein_star_ein[custom_data={points:'50000'}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "fuel_before",
+            "regex": "points\\D+(\\d+)"
+          }
+        },
+        {
+          "hold": "equivalent_rust_2:red_matter_sword[custom_data={charged:'{\"charge\":1}'}]",
+          "count": 1
+        },
+        {
+          "key": "r",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "fuel_after",
+            "regex": "points\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after == $before - 16"
+        },
+        {
+          "expect_value": "$fuel_before - $fuel_after == 128"
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_sword"
+      ],
+      "name": "red_matter_sword breaks cobweb (2)",
+      "level": 2,
+      "covers": [
+        "left click on cobweb drops the cobweb item, and mining speed is 15 on cobweb"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobweb"
+          ]
+        },
+        {
+          "hold": "equivalent_rust_2:red_matter_sword",
+          "count": 1
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:string",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "red_matter_sword"
+      ],
+      "name": "red_matter_sword sword mode message (2)",
+      "level": 2,
+      "covers": [
+        "the extra key toggles sword mode (chat 'Sword Slay-All mode.' or 'Sword Slay-Aggro mode.')"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:red_matter_sword",
+          "count": 1
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Sword Slay-(All|Aggro) mode"
+        }
+      ]
+    }
+  ]
+}

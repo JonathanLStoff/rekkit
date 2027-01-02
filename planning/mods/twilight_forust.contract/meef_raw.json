@@ -1,0 +1,123 @@
+{
+  "type": "item",
+  "id": "meef_raw",
+  "sprite": "twilightforest/items.png#105",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "meef_raw restores 2 food",
+      "level": 2,
+      "covers": [
+        "food"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1c and 2: meef_raw food 2.",
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 10 255"
+        },
+        {
+          "wait": 205
+        },
+        {
+          "give": "twilight_forust:meef_raw",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:meef_raw"
+        },
+        {
+          "state": "food",
+          "save": "bf"
+        },
+        {
+          "expect_value": "$bf < 3"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "food",
+          "save": "af"
+        },
+        {
+          "expect_value": "$af - $bf >= 2"
+        }
+      ]
+    },
+    {
+      "name": "meef_raw smelts to meef_steak",
+      "level": 2,
+      "covers": [
+        "smelts to meef steak"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 2 smelting: meef_raw gives meef_steak.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "twilight_forust:meef_raw",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "twilight_forust:meef_steak",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

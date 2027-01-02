@@ -1,0 +1,176 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#85",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "hurricane_boots"
+      ],
+      "name": "hurricane_boots movement message (2)",
+      "level": 2,
+      "covers": [
+        "the toggle key flips movement mode with a 20 tick cooldown (chat 'RM Infernal Movement Enhancement Active.')"
+      ],
+      "steps": [
+        {
+          "equip": "equivalent_rust_2:hurricane_boots",
+          "slot": "feet"
+        },
+        {
+          "key": "g",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "RM Infernal Movement Enhancement Active"
+        },
+        {
+          "key": "g",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "hurricane_boots"
+      ],
+      "name": "hurricane_boots adds jump (2)",
+      "level": 2,
+      "covers": [
+        "with movement on, each jump adds 0.1 to the wearer's vertical motion"
+      ],
+      "steps": [
+        {
+          "jump_height": true,
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:hurricane_boots",
+          "slot": "feet"
+        },
+        {
+          "key": "g",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 25
+        },
+        {
+          "jump_height": true,
+          "save": "boots"
+        },
+        {
+          "expect_value": "$boots >= $bare + 0.05"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hurricane_boots"
+      ],
+      "name": "hurricane_boots reduces other damage (2)",
+      "level": 2,
+      "covers": [
+        "worn, reduces other boot damage by 20%, up to 250 points"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:hurricane_boots",
+          "slot": "feet"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn <= $bare * 0.80"
+        }
+      ]
+    },
+    {
+      "for": [
+        "hurricane_boots"
+      ],
+      "name": "hurricane_boots stops the first 15 points of a fall (2)",
+      "level": 2,
+      "covers": [
+        "worn, stops the first 15 points of a fall (md.i, slot 0) before other armour counts"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "fall": 21,
+          "save": "bare"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "equip": "equivalent_rust_2:hurricane_boots",
+          "slot": "feet"
+        },
+        {
+          "fall": 21,
+          "save": "worn"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "expect_value": "$bare >= 15"
+        },
+        {
+          "expect_value": "$bare - $worn == 15"
+        }
+      ]
+    }
+  ]
+}

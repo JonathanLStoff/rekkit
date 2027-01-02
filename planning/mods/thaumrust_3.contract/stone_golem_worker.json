@@ -1,0 +1,2696 @@
+{
+  "id": "stone_golem_worker",
+  "sprite": "thaumcraft/resources/ss_core.png#215",
+  "max_stack": 16,
+  "durability": null,
+  "use": "right-click a block with an inventory: a stone golem of the player's stands on that side, its home there; one is used up outside creative. Else, on the arcane worktable: chat 'Not a valid inventory.'",
+  "notes": "ItemGolemPlacer kind 2. One item, its core a component: with cores 1-4 the sprite ss_core.png#(196 + core) is drawn over it (#getRenderPasses:22, #a:32) and the tooltip says Fast, Smart, Perceptive or Strong (#a:64-77). Tooltip: its accessories' names in dark green (#a:79-111). Tooltips and the overlay are not read by a scenario.",
+  "scenarios": [
+    {
+      "name": "stone golem worker puts its golem on the clicked side of a chest, the player's, with its home there",
+      "level": 2,
+      "covers": [
+        "places a stone golem owned by the player, home where it stands"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemGolemPlacer#onItemUseFirst:114-149, #spawnCreature:162-207 (home 193, core 194, owner 203), EntityGolemBase#b(bq):216-236, #aT:360-369",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            2,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=thaumrust_3:stone_golem,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "npx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeX"
+          },
+          "save": "nhx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "npy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "nhy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "npz"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeZ"
+          },
+          "save": "nhz"
+        },
+        {
+          "expect_value": "abs($npx - $nhx - 0.5) < 0.5"
+        },
+        {
+          "expect_value": "abs($npy - $nhy) < 0.5"
+        },
+        {
+          "expect_value": "abs($npz - $nhz - 0.5) < 0.5"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeFacing"
+          },
+          "save": "nf"
+        },
+        {
+          "expect_value": "$nf == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:stone_golem,limit=1,sort=nearest] Owner"
+          ],
+          "expect": "entity data: (\\[I; ?-?\\d|\\\\?\"[^\"\\\\]+)"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "core"
+        },
+        {
+          "expect_value": "$core == 0"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 15"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            2,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=thaumrust_3:stone_golem,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "upx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeX"
+          },
+          "save": "uhx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "upy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeY"
+          },
+          "save": "uhy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "upz"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeZ"
+          },
+          "save": "uhz"
+        },
+        {
+          "expect_value": "abs($upx - $uhx - 0.5) < 0.5"
+        },
+        {
+          "expect_value": "abs($upy - $uhy) < 0.5"
+        },
+        {
+          "expect_value": "abs($upz - $uhz - 0.5) < 0.5"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "HomeFacing"
+          },
+          "save": "uf"
+        },
+        {
+          "expect_value": "$uf == 1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "stone golem worker is used up one at a time in survival and never in creative",
+      "level": 2,
+      "covers": [
+        "is used up outside creative"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemGolemPlacer#onItemUseFirst:144-146 (player.cd.d is creative)",
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 3
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        }
+      ]
+    },
+    {
+      "name": "stone golem worker keeps each of the four cores, and a Top Hat, and gives them to the golem",
+      "level": 2,
+      "covers": [
+        "keeps its core and gives it to the golem"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#a:91-130 (golem to item, core and deco), ItemGolemPlacer#spawnCreature:194-202, EntityGolemBase#aT:360-369 (Top Hat +5)",
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "thaumrust_3:stone_golem",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,GolemType:1s,Decoration:\"H\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:stone_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "c1h"
+        },
+        {
+          "expect_value": "$c1h == 1"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+          "save": "c1hhp"
+        },
+        {
+          "expect_value": "$c1hhp == 20"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "thaumrust_3:stone_golem",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,GolemType:2s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:stone_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "c2"
+        },
+        {
+          "expect_value": "$c2 == 2"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+          "save": "c2hp"
+        },
+        {
+          "expect_value": "$c2hp == 15"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "thaumrust_3:stone_golem",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,GolemType:3s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:stone_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "c3"
+        },
+        {
+          "expect_value": "$c3 == 3"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+          "save": "c3hp"
+        },
+        {
+          "expect_value": "$c3hp == 15"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "summon": "thaumrust_3:stone_golem",
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,GolemType:4s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:stone_golem_worker"
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "c4"
+        },
+        {
+          "expect_value": "$c4 == 4"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+          "save": "c4hp"
+        },
+        {
+          "expect_value": "$c4hp == 15"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "stone golem worker refuses stone, a crafting table and an arcane worktable, takes a furnace's side and top",
+      "level": 4,
+      "covers": [
+        "is only placed on a block with an inventory, else says so"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemGolemPlacer#onItemUseFirst:126-132 (anr is the furnace; only kinds 2 and 6 go on its sides)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Not a valid inventory\\."
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==4"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:arcane_worktable"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=thaumrust_3:stone_golem,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=thaumrust_3:stone_golem,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:barrel"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=thaumrust_3:stone_golem,dx=0,dy=0,dz=0]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:stone_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker puts one golem in the block on the clicked side of a chest: north, east and top (ItemGolemPlacer:135-144) [b]",
+      "level": 2,
+      "covers": [
+        "places a stone golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "nx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ny"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "nz"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ex"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "ey"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "ez"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ux"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "uy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "uz"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_value": "abs($ex - $nx - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($ez - $nz - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($ey - $ny) < 0.1"
+        },
+        {
+          "expect_value": "abs($ux - $nx) < 0.3"
+        },
+        {
+          "expect_value": "abs($uz - $nz - 1) < 0.3"
+        },
+        {
+          "expect_value": "abs($uy - $ny - 1) < 0.3"
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker golem walks back to where it was placed when moved 9 blocks away (home, ItemGolemPlacer:193) [b]",
+      "level": 2,
+      "covers": [
+        "places a stone golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:stone_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "expect_value": "$z1 - $z0 > 5"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "x2"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z2"
+        },
+        {
+          "expect_value": "abs($x2 - $x0) <= 2"
+        },
+        {
+          "expect_value": "abs($z2 - $z0) <= 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker golem is the player's: a Sword of the Zephyr sweep hurts the cow beside it, not the golem (ItemGolemPlacer:203, ItemElementalSword:87) [b]",
+      "level": 2,
+      "covers": [
+        "places a stone golem owned by the player, home where it stands"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -0.5
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:sword_of_the_zephyr 1"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:stone_golem,limit=1,sort=nearest] run summon minecraft:pig ~ ~ ~-0.9 {NoAI:1b,PersistenceRequired:1b,Tags:[\"gp_pig\"]}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:stone_golem,limit=1,sort=nearest] run summon minecraft:cow ~0.6 ~ ~-0.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"gp_cow\"]}"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gp_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "c0"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "g0"
+        },
+        {
+          "expect_value": "$g0 == 15"
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gp_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "c1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:stone_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "g1"
+        },
+        {
+          "expect_value": "$c1 < $c0"
+        },
+        {
+          "expect_value": "$g1 == $g0"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[tag=gp_pig] run kill @s"
+        },
+        {
+          "command": "execute as @e[tag=gp_cow] run kill @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker is used up one at a time in survival and not in creative (ItemGolemPlacer:144) [b]",
+      "level": 2,
+      "covers": [
+        "is used up outside creative"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 3
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 3
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==2"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==3"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker gives the golem its core: a casting wand turns it back into the same item, for speed, intelligence, perception and strength (ItemGolemPlacer:194, ItemWandCasting:101-126) [b]",
+      "level": 2,
+      "covers": [
+        "keeps its core and gives it to the golem"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker[custom_data={core:1}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:stone_golem_worker[custom_data~{core:1}] 0",
+          "save": {
+            "name": "core1",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$core1 == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker[custom_data={core:2}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:stone_golem_worker[custom_data~{core:2}] 0",
+          "save": {
+            "name": "core2",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$core2 == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker[custom_data={core:3}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:stone_golem_worker[custom_data~{core:3}] 0",
+          "save": {
+            "name": "core3",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$core3 == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker[custom_data={core:4}]",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:wand_of_the_apprentice 1"
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:stone_golem_worker[custom_data~{core:4}] 0",
+          "save": {
+            "name": "core4",
+            "regex": "Found ([0-9]+)"
+          }
+        },
+        {
+          "expect_value": "$core4 == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker goes on a furnace's sides and top (ItemGolemPlacer:128: only the stone kinds take side >= 2) [b]",
+      "level": 4,
+      "covers": [
+        "is only placed on a block with an inventory, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:stone_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker is refused on stone: the message, no golem, none used (ItemGolemPlacer:126, 130-131) [b]",
+      "level": 4,
+      "covers": [
+        "is only placed on a block with an inventory, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Not a valid inventory\\."
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker is refused on a crucible, a block entity without an inventory (ItemGolemPlacer:127) [b]",
+      "level": 4,
+      "covers": [
+        "is only placed on a block with an inventory, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Not a valid inventory\\."
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "stone_golem_worker is refused on the arcane worktable though it has an inventory (ItemGolemPlacer:129) [b]",
+      "level": 4,
+      "covers": [
+        "is only placed on a block with an inventory, else says so"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "thaumrust_3:arcane_worktable"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:stone_golem_worker",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:stone_golem_worker",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Not a valid inventory\\."
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:stone_golem",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:stone_golem_worker",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a block with an inventory: puts a stone golem with the item's core in the block on the clicked side, facing at random, owned by the player, home there; one is used outside creative. A furnace takes it on any side. Any other block, and the arcane worktable: chat 'Not a valid inventory.'"
+    }
+  },
+  "name": "Stone Golem Worker",
+  "java": "ItemGolemPlacer meta 32-36"
+}

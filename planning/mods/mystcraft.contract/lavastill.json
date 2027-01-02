@@ -1,0 +1,368 @@
+{
+  "id": "lavastill",
+  "name": "Still Myst Lava",
+  "java": "BlockMystLavaStill",
+  "shape": "fluid",
+  "facing": "none",
+  "faces": {
+    "all": "minecraft:block/lava_still"
+  },
+  "gui": null,
+  "energy": null,
+  "light": 255,
+  "scenarios": [
+    {
+      "name": "still myst lava placed as its block",
+      "level": 1,
+      "covers": [
+        "stays still as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "still myst lava spreads into an air neighbour as flowing lava",
+      "level": 3,
+      "covers": [
+        "stays still as lava"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "mystcraft:lava(flow|still)\\[level=[1-9][0-9]*\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "breaking still myst lava drops no lava item",
+      "level": 2,
+      "covers": [
+        "breaking it drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=item,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "mystcraft:lavastill",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "still myst lava source stays while the lava it spread turns to basalt",
+      "level": 4,
+      "covers": [
+        "on a random tick, 1 in 200 chance to turn a spread cell into basalt; the source (level 0) never does"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-6 ~ ~-6 ~5 ~ ~5 mystcraft:lavastill[level=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~1 ~-1 ~1 ~1 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill[level=0]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 20000
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_blocks": [
+            -6,
+            0,
+            -6,
+            5,
+            0,
+            5,
+            "minecraft:basalt",
+            ">=1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "still myst lava: lights its own cell to light 15 in a sealed spot",
+      "level": 1,
+      "covers": [
+        "light 255"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lavastill"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~1 ~ ~ if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:14,max:14}}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "light 255": "no harness step reads a block's light level; the Java's light is 255 (the lava light)"
+  }
+}

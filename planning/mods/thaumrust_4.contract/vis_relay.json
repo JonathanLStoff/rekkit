@@ -1,0 +1,120 @@
+{
+  "id": "vis_relay",
+  "shape": [
+    4,
+    0,
+    4,
+    12,
+    15,
+    12
+  ],
+  "facing": "none",
+  "faces": {
+    "vis_relay": "block/vis_relay.png",
+    "vis_relay_crystal": "block/vis_relay_crystal.png",
+    "particle": "block/vis_relay.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Vis Relay: drops itself",
+      "for": [
+        "vis_relay"
+      ],
+      "level": 1,
+      "covers": [
+        "drops itself"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:vis_relay"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_4:vis_relay",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vis_relay: placed on the floor it stands up",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_4:vis_relay",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_4:vis_relay[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

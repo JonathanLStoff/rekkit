@@ -1,0 +1,353 @@
+{
+  "id": "bullet",
+  "name": "Bullet",
+  "java": "rustbm/sentry/turret/ItemAmmo.java meta 1",
+  "sprite": "rustbm/sentry/textures/items.png#1",
+  "max_stack": 64,
+  "durability": null,
+  "use": "none: loaded into a turret platform's ammunition slots",
+  "attributes": [
+    "L4: crafted as rcp-bullet",
+    "L2: the gun's ammunition, one per shot, held in the platform",
+    "L4: crafted as rcp-bullet"
+  ],
+  "scenarios": [
+    {
+      "name": "bullet: given as ammunition, the item exists",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "give": "rustbm:bullet",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "rustbm:bullet",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "name": "bullet: the gun uses one bullet per shot from the platform",
+      "level": 2,
+      "covers": [
+        "the gun's ammunition, one per shot, held in the platform"
+      ],
+      "steps": [
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSS SSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS",
+                "SSSSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            6,
+            1,
+            6
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            4,
+            "rustbm:turret_platform"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{joules:30.0d}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "give": "rustbm:gun_turret",
+          "count": 1
+        },
+        {
+          "use": "rustbm:gun_turret",
+          "on": [
+            4,
+            1,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"rustbm:bullet\",count:10,components:{{\"minecraft:damage\":0}}}}]}}"
+          ],
+          "at": [
+            4,
+            1,
+            4
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            4,
+            1,
+            10
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            4,
+            "rustbm:bullet",
+            "==7"
+          ]
+        },
+        {
+          "data": [
+            4,
+            1,
+            4,
+            "joules"
+          ],
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 0"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "bullet"
+      ],
+      "name": "bullet: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-bullet"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:gunpowder"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with rustbm:bullet_shell"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:bullet",
+            "==16"
+          ]
+        }
+      ]
+    }
+  ]
+}

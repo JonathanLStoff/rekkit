@@ -1,0 +1,190 @@
+{
+  "id": "wireless_access_point",
+  "name": "ME Wireless Access Point",
+  "java": "BlockWireless (TileWireless)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "appeng/gfx/block.png#21"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "ME Wireless Access Point",
+    "slots": [
+      [
+        80,
+        37
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: joins the network",
+    "L5: keeps its boosters"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "wireless_access_point"
+      ],
+      "name": "wireless_access_point: joins the network (3)",
+      "level": 3,
+      "covers": [
+        "joins the network"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "applied_energistics:wireless_access_point"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:wireless_booster 16"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            0,
+            "applied_energistics:wireless_booster",
+            "16"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "wireless_access_point"
+      ],
+      "name": "wireless_access_point: keeps its boosters (5)",
+      "level": 5,
+      "covers": [
+        "keeps its boosters"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "applied_energistics:wireless_access_point"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:wireless_booster 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "applied_energistics:wireless_booster",
+            "3"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "applied_energistics:wireless_booster",
+            "3"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

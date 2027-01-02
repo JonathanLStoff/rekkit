@@ -1,0 +1,621 @@
+{
+  "id": "alumentum",
+  "name": "Alumentum",
+  "java": "ItemResource meta 0",
+  "sprite": "thaumcraft/resources/ss_world.png#208",
+  "max_stack": 64,
+  "use": "right-click throws one as an alumentum projectile that explodes on impact; used up outside creative",
+  "notes": "Unit test: the sound of the throw (random.bow, volume 0.3) and of the dispenser. Its explosion is in alumentum_entity.json, its crucible recipe in crucible_alchemy.json. Java: ItemResource:104-117, BehaviorDispenseAlumetum:6-28, Thaumcraft#getBurnTime:114-116.",
+  "scenarios": [
+    {
+      "name": "alumentum: a survival player's right-click throws one of 16, which blows a hole in the dirt ahead",
+      "level": 2,
+      "covers": [
+        "right-click throws it"
+      ],
+      "area": [
+        12,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -1,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==27"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:alumentum",
+          "count": 16
+        },
+        {
+          "hold": "thaumrust_3:alumentum"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:alumentum",
+            "==15"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:alumentum",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "<27"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "alumentum: a creative player throws it and keeps all 16",
+      "level": 2,
+      "covers": [
+        "right-click throws it"
+      ],
+      "area": [
+        12,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -1,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==27"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "give": "thaumrust_3:alumentum",
+          "count": 16
+        },
+        {
+          "hold": "thaumrust_3:alumentum"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:alumentum",
+            "==16"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:alumentum",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "<27"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "alumentum: a dispenser drops quicksilver as an item but fires alumentum, one a pulse, into the dirt ahead",
+      "level": 4,
+      "covers": [
+        "a dispenser throws it"
+      ],
+      "area": [
+        12,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..16]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -1,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:quicksilver 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "thaumrust_3:quicksilver",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..16,nbt={{Item:{{id:\"thaumrust_3:quicksilver\"}}}}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==27"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:alumentum 2"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "thaumrust_3:alumentum",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:item,distance=..16,nbt={{Item:{{id:\"thaumrust_3:alumentum\"}}}}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:alumentum",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "<27"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "alumentum: one lights a furnace for 6400 ticks and smelts, quicksilver lights nothing",
+      "level": 4,
+      "covers": [
+        "burns 6400 ticks as furnace fuel"
+      ],
+      "area": [
+        9,
+        7
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 8"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:quicksilver 1"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:alumentum 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:alumentum",
+            "==0"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "lit_total_time"
+          ],
+          "save": "total"
+        },
+        {
+          "expect_value": "$total == 6400"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "lit_time_remaining"
+          ],
+          "save": "r0"
+        },
+        {
+          "expect_value": "$r0 > 6300"
+        },
+        {
+          "expect_value": "$r0 <= 6400"
+        },
+        {
+          "wait": 420
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "lit_time_remaining"
+          ],
+          "save": "r1"
+        },
+        {
+          "expect_value": "$r0 - $r1 >= 400"
+        },
+        {
+          "expect_value": "$r0 - $r1 <= 480"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "thaumrust_3:quicksilver",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click throws it as the alumentum projectile (speed 0.75), using one up outside creative"
+    }
+  }
+}
