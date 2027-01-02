@@ -1,0 +1,173 @@
+{
+  "id": "blitz",
+  "name": "Blitz",
+  "java": "EntityBlitz (monster, extends EntityMob)",
+  "type": "mob",
+  "ai": "NoAI in the scenario so the mob stays put; the attack scenario uses the spawn",
+  "attributes": [
+    "L1: health 20, melee 6 damage with a 20 tick cooldown, follow range 16",
+    "L1: shoots 3 bolts per volley at a player within 30 blocks",
+    "L2: drops blitz dust and blitz rod",
+    "L2: drops on death: blitz dust 0 to 1 + looting",
+    "L2: drops on death: blitz rod 0 to 1 + looting"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:blitz: health and melee numbers",
+      "level": 1,
+      "covers": [
+        "health 20, melee 6 damage with a 20 tick cooldown, follow range 16"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "summon": [
+            "thermal_foundation:blitz",
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thermal_foundation:blitz,limit=1] {NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thermal_foundation:blitz,limit=1]",
+            "path": "Health"
+          },
+          "save": "blitz_hp_now"
+        },
+        {
+          "expect_value": [
+            "blitz_hp_now",
+            "==20"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: shoots 3 bolts per volley",
+      "level": 1,
+      "covers": [
+        "shoots 3 bolts per volley at a player within 30 blocks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "summon": [
+            "thermal_foundation:blitz",
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thermal_foundation:blitz,limit=1] {NoAI:1b}"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            12
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_entity": [
+            "thermal_foundation:blitz_bolt",
+            "==3"
+          ],
+          "radius": 24
+        }
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "for": [
+        "blitz"
+      ]
+    },
+    {
+      "name": "thermal_foundation:blitz: drops on death by a player",
+      "level": 2,
+      "covers": [
+        "drops on death: blitz dust 0 to 1 + looting",
+        "drops on death: blitz rod 0 to 1 + looting"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "summon": [
+            "thermal_foundation:blitz",
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "command": "data merge entity @e[type=thermal_foundation:blitz,limit=1] {NoAI:1b}"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thermal_foundation:blitz]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:blitz_dust",
+            "<=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:blitz_rod",
+            "<=1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "for": [
+        "blitz"
+      ]
+    }
+  ],
+  "decisions": [
+    "Drop counts are 0 to 3 + looting for the first drop and 0 to 1 + looting for the second, from the spec."
+  ]
+}

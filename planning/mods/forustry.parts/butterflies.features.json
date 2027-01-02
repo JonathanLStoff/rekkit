@@ -1,0 +1,137 @@
+{
+  "blocks": [
+    {
+      "id": "lepidopterist_chest",
+      "name": "Lepidopterist's Chest",
+      "java": "BlockLepidopterology (LEPICHEST meta 0); TileLepidopteristChest",
+      "shape": "chest (renderer Proxies.render.getRenderChest(\"lepichest\"))",
+      "facing": "not found in the block classes",
+      "gui": null,
+      "energy": null,
+      "attributes": [
+        "L1: placed in the lepidopterology tab as a chest; its screen is bee_housing-naturalist-chest",
+        "L3: holds items through TileNaturalistChest with the butterfly root (only species-filtered storage is inherited)",
+        "L5: contents saved by the naturalist chest tile (not read here)"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "butterfly_ge",
+      "name": "Butterfly",
+      "java": "ItemButterflyGE (EnumFlutterType.BUTTERFLY)",
+      "attributes": [
+        "L1: stack size 1; name is the species name from the NBT genome, \"???\" without NBT",
+        "L2: dropped on the ground it becomes a live butterfly after 80 ticks, 1 in 24 per tick, if it can fly here and fewer than 1000 butterflies are loaded",
+        "L2: no block use; used as the butterfly input of the mating recipe",
+        "L5: the genome is stored in the stack NBT",
+        "L2: creative list has all 34 species, secret species (rarity < 0.8) only in debug"
+      ]
+    },
+    {
+      "id": "serum_ge",
+      "name": "Serum",
+      "java": "ItemButterflyGE (EnumFlutterType.SERUM)",
+      "attributes": [
+        "L1: stack size 1; name from the species; colour pass 0 is the species serum colour",
+        "L2: only used in the mating recipe (one butterfly + one serum); no block or ground use",
+        "L5: the genome is stored in the stack NBT"
+      ]
+    },
+    {
+      "id": "caterpillar_ge",
+      "name": "Caterpillar",
+      "java": "ItemButterflyGE (EnumFlutterType.CATERPILLAR)",
+      "attributes": [
+        "L1: stack size 1; icons caterpillar.body and caterpillar.body2",
+        "L2: right-click a nursery leaf (IButterflyNursery that canNurse) to put the caterpillar on it; one item used unless creative; leaf-destroy effect",
+        "L2: no effect on any other block; no ground use",
+        "L5: the genome is stored in the stack NBT"
+      ]
+    },
+    {
+      "id": "flutterlyzer",
+      "name": "Flutterlyzer",
+      "java": "ItemFlutterlyzer (ItemWithGui); GuiFlutterlyzer; ItemInventoryFlutterlyzer",
+      "attributes": [
+        "L1: opens the flutterlyzer GUI (analysis container) from the lepidopterology tab",
+        "L4: the GUI shows pages 1 genetics, 2 climate and behaviour, 3 loot for the first analysed butterfly in slots 1-6 (not 5); overview otherwise",
+        "L5: its inventory is kept on the held item (ItemInventoryAlyzer)"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "butterfly_species_table",
+      "name": "Butterfly species table",
+      "java": "ButterflyDefinition (31), MothDefinition (3), ButterflyBranchDefinition (24), ButterflyFactory, AlleleButterflySpecies",
+      "attributes": [
+        "L1: 34 species registered at init (31 butterflies lepi<Name>, 3 moths moth<Name>), each with the template from its branch and its setAlleles overrides",
+        "L3: species rarity drives the spawner and the secret flag; dominance and climate per species (map_bees.md table)"
+      ],
+      "notes": [
+        "no butterfly mutations are registered in NEW"
+      ]
+    },
+    {
+      "id": "butterfly_mating_recipe",
+      "name": "Mating recipe",
+      "java": "MatingRecipe (IRecipe)",
+      "attributes": [
+        "L2: crafting, one unmated butterfly and one serum in a 2-slot grid gives the same butterfly mated to the serum genome",
+        "L2: other items in the grid are ignored; no match gives no output"
+      ],
+      "notes": [
+        "registered by PluginLepidopterology.registerRecipes"
+      ]
+    },
+    {
+      "id": "butterfly_spawner",
+      "name": "Butterfly spawner",
+      "java": "ButterflySpawner (ILeafTickHandler)",
+      "attributes": [
+        "L3: a random leaf tick (sappiness * yield) picks one of 34 species, then rarity * 0.5, then canSpawn, then spawns at a free neighbour of the leaf",
+        "L3: no spawn when 100 or more butterflies are loaded (spawnConstraint)",
+        "L3: uses tree sappiness and yield from tree_blocks"
+      ]
+    },
+    {
+      "id": "lepidopteristtracker",
+      "name": "Lepidopterist tracker",
+      "java": "LepidopteristTracker (BreedingTracker), ButterflyHelper.getBreedingTracker",
+      "attributes": [
+        "L5: per player tracker in the world data; a catch registers the primary and secondary species",
+        "L4: a scoop catch is the only registration path"
+      ]
+    },
+    {
+      "id": "flutterlyzer_gui",
+      "name": "Flutterlyzer GUI",
+      "java": "GuiFlutterlyzer (extends GuiAlyzer)",
+      "attributes": [
+        "L4: text pages 1 to 3 and icon lists for loot; no gauges",
+        "L4: page 2 shows the primary species climate in both columns (as the Java does)"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "butterfly",
+      "name": "Butterfly",
+      "java": "EntityButterfly (extends EntityCreature); AIButterflyBase, Flee, Interact, Mate, Movement, Pollinate, Rest, Rise, Wander; EnumButterflyState",
+      "attributes": [
+        "L1: hitbox width = genome size (default 0.75), height 0.4; model scale = size; flies at genome speed",
+        "L2: caught with a scoop (IToolScoop) into a butterfly item; right-click with no scoop does nothing",
+        "L3: states FLYING, RISING, HOVER, RESTING; rests on plants, fences, walls and leaves when exhaustion >= 1000 or it cannot fly; flees players within flight distance 5.0",
+        "L3: exhaustion rises 1 per move tick and falls 1 per rest tick; at 100000 it starves 1 damage in 20 ticks on average",
+        "L3: mates (state RESTING, 1500 tick cooldown) and pollinates at the rest block; mating puts a caterpillar on a nursery leaf",
+        "L3: flies only when canFly (no rain unless tolerant, day or night per species) and in its climate tolerance",
+        "L4: drops the butterfly loot (metabolism-scaled) and its pollen on death",
+        "L5: saved: genome (BTFLY), pollen (PLN), state (STATE), exhaustion (EXH); cooldowns not saved",
+        "L6: despawns when older than 168000 ticks, which also kills it",
+        "L1: drawn with the species texture forustry:textures/entity/butterflies/<uid>.png and the flap of its state; spawn is from the spawner only"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

@@ -1,0 +1,120 @@
+{
+  "id": "magic_mirror",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    2
+  ],
+  "facing": "none",
+  "faces": {
+    "magic_mirror_frame": "block/magic_mirror_frame.png",
+    "magic_mirror_glass": "block/magic_mirror_glass.png",
+    "particle": "block/magic_mirror_frame.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Magic Mirror: drops itself",
+      "for": [
+        "magic_mirror"
+      ],
+      "level": 6,
+      "covers": [
+        "drops itself when the side is lost"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:magic_mirror"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "thaumrust_4:magic_mirror",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "magic_mirror: placed on a wall it turns the right way",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_4:magic_mirror",
+          "on": [
+            0,
+            1,
+            1
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_4:magic_mirror[facing=north]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

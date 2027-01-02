@@ -1,0 +1,117 @@
+{
+  "id": "detector_mob",
+  "name": "Detector - Mob",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "rustyrails/client/textures/rustyrails.png#62",
+    "side": "rustyrails/client/textures/rustyrails.png#61"
+  },
+  "java": "BlockDetector: texture[3] = [61, 62, 63]; no setBlockBounds",
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "detector_mob"
+      ],
+      "name": "detector_mob: sees a hostile rider (3)",
+      "level": 3,
+      "covers": [
+        "sees a hostile rider"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_mob"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Passengers:[{id:\"minecraft:zombie\",NoAI:1b}]}"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_mob"
+      ],
+      "name": "detector_mob: does not see a passive rider (3)",
+      "level": 3,
+      "covers": [
+        "does not see a passive rider"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_mob"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 {Passengers:[{id:\"minecraft:pig\",NoAI:1b}]}"
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

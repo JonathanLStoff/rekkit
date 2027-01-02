@@ -1,0 +1,70 @@
+{
+  "id": "link_permissions",
+  "name": "Link permissions (per player, per dimension)",
+  "java": "LinkListenerPermissions",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L4: a player whose depart list does not contain the current dimension cannot link out of it",
+    "L4: a player whose restricted entry list contains the target dimension cannot link into it",
+    "L4: when a player's permitted entry list is set, only the dimensions in it can be entered",
+    "L4: Op-TP bypasses every permission check; non-player entities are not checked",
+    "L4: permission lists survive a world reload"
+  ],
+  "custom_data": {
+    "storage": "world data named mystcraft-linking-permissions, per player name: permit-entry, restrict-entry, permit-depart, restrict-depart, each a set of dimension ids",
+    "decision": "the original writes permit-depart under PermitDepart but reads it back from PermitData; this contract requires the lists to survive a reload (the cleanest playable default)"
+  },
+  "scenarios": [
+    {
+      "name": "link permissions: a player restricted from leaving the overworld cannot link out of it",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "a player whose depart list does not contain the current dimension cannot link out of it"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"ctl": ["permissions", "restrict-depart", "@s", "0"], "at": [0, 0, 0]},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:1}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"use_item": 1},
+        {"wait": 40},
+        {"expect_dimension": "overworld"}
+      ]
+    },
+    {
+      "name": "link permissions: a restricted entry dimension refuses a player",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "a player whose restricted entry list contains the target dimension cannot link into it"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"ctl": ["permissions", "restrict-entry", "@s", "1"], "at": [0, 0, 0]},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:1}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"use_item": 1},
+        {"wait": 40},
+        {"expect_dimension": "overworld"}
+      ]
+    },
+    {
+      "name": "link permissions: Op-TP bypasses a restricted depart list",
+      "level": 4,
+      "for": ["linkbook"],
+      "covers": [
+        "Op-TP bypasses every permission check; non-player entities are not checked"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"ctl": ["permissions", "restrict-depart", "@s", "0"], "at": [0, 0, 0]},
+        {"command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:{dim:1,flags:{\"Op-TP\":true}}}]"},
+        {"hold": "mystcraft:linkbook"},
+        {"use_item": 1},
+        {"wait": 40},
+        {"expect_dimension": "age"}
+      ]
+    }
+  ]
+}

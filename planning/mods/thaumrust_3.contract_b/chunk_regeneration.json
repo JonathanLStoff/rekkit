@@ -1,0 +1,253 @@
+{
+  "id": "chunk_regeneration",
+  "name": "Regeneration of old chunks",
+  "java": "EventHandler:96-100, 176-191; WorldTicker:44-70; ThaumcraftWorldGenerator:28-222; B: EventHandler#chunkSave, EventHandler:176-191; WorldTicker:44-70; ThaumcraftWorldGenerator:18-222",
+  "facts": {
+    "a": {
+      "regen_key": "DEFAULT",
+      "steps_in_order": [
+        {
+          "switch": "trees",
+          "default": false,
+          "not_in_flat_worlds": true,
+          "does": "1 in 100 a silverwood, else 1 in 20 a greatwood; then at one spot, if its biome is a hot sandy one, 1 in 30 a cinderpearl patch"
+        },
+        {
+          "switch": "structures",
+          "default": false,
+          "not_in_flat_worlds": true,
+          "does": "in 1 of 100 chunks a burial mound with a dark node, none within 250; else 1 in 3 hilltop stones with an unstable node, none within 250"
+        },
+        {
+          "switch": "aura_nodes",
+          "default": false,
+          "does": "a node of 800-999 at the nearest temple or witch hut the game finds; if none, 1 chunk in node_rarity gets an ordinary one; no obsidian totem under it, only new chunks get one"
+        },
+        {
+          "switch": "cinnibar_ore",
+          "default": false,
+          "tries": 15,
+          "y": "0 to height / 5 - 1",
+          "size": 1
+        },
+        {
+          "switch": "amber_ore",
+          "default": false,
+          "tries": 15,
+          "y": "5 to 29 below the surface",
+          "size": 1
+        },
+        {
+          "switch": "infused_stone",
+          "default": false,
+          "tries": 8,
+          "y": "0 to 59",
+          "size": 4,
+          "kind": "air, fire, water, earth or vis; 1 in 3 the biome's own"
+        }
+      ],
+      "nether": "aura_nodes only",
+      "chunks_a_tick": 10,
+      "queue": "one for each dimension, oldest first",
+      "mark": "every saved chunk is marked with the current regen_key; a loaded one without that mark is queued when any switch is on",
+      "seed": "r = Random(world seed); xs = r.nextLong() >> 3; zs = r.nextLong() >> 3; Random((xs * chunk x + zs * chunk z) ^ world seed)"
+    },
+    "b": {
+      "defaults": {
+        "regen_key": "DEFAULT",
+        "aura_nodes": false,
+        "structures": false,
+        "cinnibar_ore": false,
+        "amber_ore": false,
+        "infused_stone": false,
+        "trees": false
+      },
+      "mark": "every saved chunk carries the current regen_key, whether it was regenerated or not",
+      "queued": "on load, without the current key and with any one of the six switches on",
+      "chunks_per_tick_per_dimension": 10,
+      "order": "first in, first out",
+      "seed": [
+        "r = Random(world seed)",
+        "xs = r.nextLong() >> 3",
+        "zs = r.nextLong() >> 3",
+        "r.setSeed((xs * chunkX + zs * chunkZ) ^ world seed)"
+      ],
+      "steps_in_order": [
+        "trees",
+        "structures",
+        "aura_nodes",
+        "cinnibar_ore",
+        "amber_ore",
+        "infused_stone"
+      ],
+      "switches": {
+        "trees": "silverwood 1 in 100, else greatwood 1 in 20; cinderpearl patch 1 in 30 where the biome's top is sand and its temperature above 1; not in a flat world",
+        "structures": "burial mound or hilltop stones, with their node; not in a flat world",
+        "aura_nodes": "a normal node of 800-999 at a stronghold, else one roll of the usual node placement, without its obsidian totem",
+        "cinnibar_ore": {
+          "tries": 15,
+          "y": "0 to world height / 5, exclusive",
+          "replaces": "stone"
+        },
+        "amber_ore": {
+          "tries": 15,
+          "y": "surface - 5 - (0 to 24)",
+          "replaces": "stone"
+        },
+        "infused_stone": {
+          "veins": 8,
+          "size": 4,
+          "y": "0 to 59",
+          "kind": "one of metas 1-5, 1 in 3 the biome's own"
+        }
+      },
+      "dimensions": {
+        "nether": [
+          "aura_nodes"
+        ],
+        "end": [],
+        "others": "all six"
+      }
+    }
+  },
+  "notes": [
+    "A step that is off rolls nothing, so the later steps' positions depend on which switches are on.",
+    "A loaded chunk stays unmarked until it is saved, but it is queued only on load, so it runs once.",
+    "Unit tests must show, from a fixed seed: each switch alone runs only its step; a chunk with the current mark is not queued; one without it is queued once and marked; a new regen_key queues it again; 25 queued chunks take 3 ticks; the Nether runs only aura_nodes and the End none.",
+    "The scenario covering the switched-on attribute shows ONLY its 'once' half: a chunk saved under the current key is not queued again. That a switch adds anything is NOT shown in play: saving always marks the chunk, so an old chunk needs another key or switch set between two sessions.",
+    "COMMAND NEEDED: set a World_Regeneration switch and regen_key in the running game (or run a scenario over a restart with a changed config file).",
+    "The stone box is 31 high because amber looks 5 to 29 below the surface: with amber_ore wrongly run on a chunk, its tries inside the box turn stone to ore."
+  ],
+  "scenarios": [
+    {
+      "name": "regeneration: chunks already saved under the current key are not worked again on a second and third load",
+      "level": 4,
+      "covers": [
+        "with a switch on, a chunk without the current regen_key gets that step, once"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~30 ~15 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            30,
+            15,
+            "minecraft:stone",
+            "==7936"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~30 ~15 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "regeneration: with the default config a reloaded chunk gets no ore, tree or structure",
+      "level": 4,
+      "covers": [
+        "with every switch off old chunks stay as they are"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~30 ~15 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            15,
+            30,
+            15,
+            "minecraft:stone",
+            "==7936"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            31,
+            0,
+            15,
+            40,
+            15,
+            "minecraft:air",
+            "==2560"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~30 ~15 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

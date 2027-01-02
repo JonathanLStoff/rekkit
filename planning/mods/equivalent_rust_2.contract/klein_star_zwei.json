@@ -1,0 +1,368 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#43",
+  "max_stack": 1,
+  "durability": 1001,
+  "scenarios": [
+    {
+      "for": [
+        "klein_star_zwei"
+      ],
+      "name": "klein_star_zwei drains its points into an antimatter relay (4)",
+      "level": 4,
+      "covers": [
+        "a klein star in slot 0 of an antimatter relay drains its points into the store"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_zwei\",count:1,components:{{\"minecraft:custom_data\":{{points:\"50000\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p0 - $p1 >= 128 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$p0 - $p1 <= 128 * ($t3 - $t0 + 1)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "s1",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$s1 >= 80 * (50000 - $p1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "klein_star_zwei"
+      ],
+      "name": "klein_star_zwei gains a point per 80 units in a collector (6)",
+      "level": 6,
+      "covers": [
+        "an energy collector in slot 0 adds one point per 80 time units"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_collector_mk1{{state:'{{\"sun_time\":0}}',Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_zwei\",count:1,components:{{\"minecraft:custom_data\":{{points:\"0\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p0",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "p1",
+            "regex": "points\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$p1 - $p0 >= 0.15 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$p1 - $p0 <= 0.25 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "klein_star_zwei"
+      ],
+      "name": "klein_star_zwei bar shows its points (2)",
+      "level": 2,
+      "covers": [
+        "its bar shows its points, empty at 1 point and full at 200000, and full at 0 points"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":2147483000}}',Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_zwei\",count:1,components:{{\"minecraft:custom_data\":{{points:\"100000\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?=[\\s\\S]*points\\W+100000\\b)(?=[\\s\\S]*damage\\W+501\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:antimatter_relay_mk1{{state:'{{\"scaled_energy\":2147483000}}',Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_zwei\",count:1,components:{{\"minecraft:custom_data\":{{points:\"200000\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(?=[\\s\\S]*points\\W+200000\\b)(?=[\\s\\S]*damage\\W+1\\b)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "klein_star_zwei"
+      ],
+      "name": "klein_star_zwei crafts points of the sum (2)",
+      "level": 2,
+      "covers": [
+        "the crafting of four level 1 klein stars into a 2x2 grid gives points of their sum"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{{Items:[{{Slot:0b,id:\"equivalent_rust_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"1000\"}}}}}},{{Slot:1b,id:\"equivalent_rust_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"1000\"}}}}}},{{Slot:3b,id:\"equivalent_rust_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"1000\"}}}}}},{{Slot:4b,id:\"equivalent_rust_2:klein_star_ein\",count:1,components:{{\"minecraft:custom_data\":{{points:\"1000\"}}}}}}]}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "points\\W+4000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "klein_star_zwei"
+      ],
+      "name": "klein_star_zwei reports points (2)",
+      "level": 2,
+      "covers": [
+        "holds up to 200000 points; the extra key reports 'This Klein Star currently holds N EMC.'"
+      ],
+      "steps": [
+        {
+          "hold": "equivalent_rust_2:klein_star_zwei[custom_data={points:'2000'}]",
+          "count": 1
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "currently holds 2000 EMC"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "id": "import_bus",
+  "name": "ME Import Bus",
+  "java": "BlockInputCable (TileInputCable)",
+  "shape": [
+    5.12,
+    5.12,
+    0,
+    10.88,
+    10.88,
+    10.88
+  ],
+  "facing": "all",
+  "faces": {
+    "all": "appeng/gfx/block.png#14"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "ME Import Bus",
+    "slots": [
+      [
+        53,
+        26
+      ],
+      [
+        71,
+        26
+      ],
+      [
+        89,
+        26
+      ],
+      [
+        107,
+        26
+      ],
+      [
+        53,
+        44
+      ],
+      [
+        71,
+        44
+      ],
+      [
+        89,
+        44
+      ],
+      [
+        107,
+        44
+      ]
+    ]
+  },
+  "energy": {
+    "role": "consumer"
+  },
+  "attributes": [
+    "L3: moves items from the block it points at to the network",
+    "L5: keeps its settings"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "import_bus"
+      ],
+      "name": "import_bus: moves items from the block it points at to the network (3)",
+      "level": 3,
+      "covers": [
+        "moves items from the block it points at to the network"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:blue_cable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "applied_energistics:drive[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with applied_energistics:storage_cell_1k 1"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "applied_energistics:import_bus[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond 3"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            0,
+            "minecraft:diamond",
+            "0"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            0,
+            "diamond.*count\\W+3"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "for": [
+        "import_bus"
+      ],
+      "name": "import_bus: keeps its settings (5)",
+      "level": 5,
+      "covers": [
+        "keeps its settings"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:import_bus[facing=east]{device:'{\"ghosts\":[{\"id\":\"minecraft:diamond\",\"damage\":0,\"count\":1}],\"mode\":1}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "diamond.*mode\\W+1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "diamond.*mode\\W+1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

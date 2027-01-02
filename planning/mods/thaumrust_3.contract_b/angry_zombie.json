@@ -1,0 +1,1517 @@
+{
+  "id": "angry_zombie",
+  "name": "Angry Zombie",
+  "java": "EntityBrainyZombie",
+  "attributes_values": {
+    "minecraft:max_health": 25,
+    "minecraft:attack_damage": 6,
+    "minecraft:armor": 5
+  },
+  "scenarios": [
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: 25 health, 5 armour, hits a villager for 6 a time",
+      "level": 3,
+      "covers": [
+        "has 25 health and hits for 6"
+      ],
+      "area": [
+        8,
+        12
+      ],
+      "java": "EntityBrainyZombie.java:16-45; a zombie's own armour is 2, its speed 0.23",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:angry_zombie",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:angry_zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 25"
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:angry_zombie,limit=1,sort=nearest]",
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 25"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=thaumrust_3:angry_zombie,limit=1,sort=nearest]",
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 5"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=thaumrust_3:angry_zombie,limit=1,sort=nearest]",
+          "save": "s"
+        },
+        {
+          "expect_value": "abs($s - 0.2875) < 0.002"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "thaumrust_3:angry_zombie",
+          "at": [
+            0,
+            0,
+            6
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "v"
+        },
+        {
+          "expect_value": "$v < 200"
+        },
+        {
+          "expect_value": "min(abs((200 - $v) - 18), min(abs((200 - $v) - 12), abs((200 - $v) - 6))) < 0.01"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: walks up to a villager 20 blocks away and hurts it",
+      "level": 4,
+      "covers": [
+        "hunts players and villagers"
+      ],
+      "area": [
+        8,
+        26
+      ],
+      "java": "EntityBrainyZombie.java:13 (24 blocks)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "thaumrust_3:angry_zombie",
+          "at": [
+            0,
+            0,
+            22
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=thaumrust_3:angry_zombie,distance=..6]"
+          ],
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:villager,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "v"
+        },
+        {
+          "expect_value": "$v <= 194"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: leaves a creative player alone, comes for a survival one from 18 blocks and hits it",
+      "level": 4,
+      "covers": [
+        "hunts players and villagers"
+      ],
+      "area": [
+        8,
+        20
+      ],
+      "java": "EntityBrainyZombie.java:12",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 1000"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 8"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "thaumrust_3:angry_zombie",
+          "at": [
+            0,
+            0,
+            16
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "state": "health",
+          "save": "c0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "state": "health",
+          "save": "c1"
+        },
+        {
+          "expect_value": "$c1 == $c0"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "thaumrust_3:angry_zombie",
+          "at": [
+            0,
+            0,
+            16
+          ],
+          "nbt": "{PersistenceRequired:1b}"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "p0"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "state": "health",
+          "save": "p1"
+        },
+        {
+          "expect_value": "$p0 - $p1 >= 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:angry_zombie,distance=..5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:max_health base set 20"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: 128 of them drop 0-3 rotten flesh each and a brain half the time",
+      "level": 4,
+      "covers": [
+        "drops rotten flesh and sometimes a zombie brain"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "EntityBrainyZombie.java:47-57: mean 192 flesh and 64 brains; a vanilla zombie's 0-2 would give 128 flesh",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "summon": "thaumrust_3:angry_zombie",
+          "at": [
+            0,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "execute at @e[type=thaumrust_3:angry_zombie,distance=..40] run summon thaumrust_3:angry_zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:angry_zombie,distance=..40]"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..40] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            ">=155"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            "<=229"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:zombie_brain",
+            ">=42"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:zombie_brain",
+            "<=86"
+          ]
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: spawns by itself at night in the overworld",
+      "level": 4,
+      "covers": [
+        "spawns in the overworld, not in mushroom biomes or the Nether"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "Config.java:782 (weight 6, groups of 1): rare among vanilla's 500 or so, hence the 45 waves",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=thaumrust_3:angry_zombie,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: never spawns in a mushroom biome",
+      "level": 4,
+      "covers": [
+        "spawns in the overworld, not in mushroom biomes or the Nether"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "EntityBrainyZombie.java:59-62. Nothing hostile else spawns there, so one on its list would come at once; the undead outside prove that spawning is on",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "fillbiome ~28 ~-4 ~-24 ~75 ~7 ~23 minecraft:mushroom_fields"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~36 ~-4 ~-16 unless entity @e[type=thaumrust_3:angry_zombie,dx=31,dy=11,dz=31]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=#minecraft:undead,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~36 ~-4 ~-16 unless entity @e[type=thaumrust_3:angry_zombie,dx=31,dy=11,dz=31]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=#minecraft:undead,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~36 ~-4 ~-16 unless entity @e[type=thaumrust_3:angry_zombie,dx=31,dy=11,dz=31]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=#minecraft:undead,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~36 ~-4 ~-16 unless entity @e[type=thaumrust_3:angry_zombie,dx=31,dy=11,dz=31]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=#minecraft:undead,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~36 ~-4 ~-16 unless entity @e[type=thaumrust_3:angry_zombie,dx=31,dy=11,dz=31]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=#minecraft:undead,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s positioned ~36 ~-4 ~-16 unless entity @e[type=thaumrust_3:angry_zombie,dx=31,dy=11,dz=31]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=#minecraft:undead,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "fillbiome ~28 ~-4 ~-24 ~75 ~7 ~23 minecraft:plains"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "angry_zombie"
+      ],
+      "name": "angry_zombie: never spawns in the Nether",
+      "level": 4,
+      "covers": [
+        "spawns in the overworld, not in mushroom biomes or the Nether"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "java": "EntityBrainyZombie.java:61 (yy.j)",
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs true"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 0 129 0"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:angry_zombie] run data merge entity @s {PersistenceRequired:1b}"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,type=!thaumrust_3:angry_zombie,distance=..160]"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=thaumrust_3:angry_zombie,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=!minecraft:player,type=!minecraft:item,distance=..160]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)test passed"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "command": "gamerule spawn_mobs false"
+        },
+        {
+          "command": "kill @e[type=!minecraft:player,distance=..160]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 40
+        }
+      ]
+    }
+  ]
+}

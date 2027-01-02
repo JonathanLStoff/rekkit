@@ -1,0 +1,131 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#86",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "gravity_greaves"
+      ],
+      "name": "gravity_greaves pushes mobs away when sneaking (2)",
+      "level": 2,
+      "covers": [
+        "with offensive mode on, sneaking drops the wearer by 0.97 and pushes living entities within 7 blocks outward",
+        "the charge key toggles offensive mode while it is worn"
+      ],
+      "steps": [
+        {
+          "equip": "equivalent_rust_2:gravity_greaves",
+          "slot": "legs"
+        },
+        {
+          "key": "v",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{PersistenceRequired:1b,attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Pos"
+          ],
+          "save": {
+            "name": "z_before",
+            "regex": "\\[[^,]+,[^,]+,\\s*(-?[\\d.]+)d"
+          }
+        },
+        {
+          "key": "shift",
+          "seconds": 0.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Pos"
+          ],
+          "save": {
+            "name": "z_after",
+            "regex": "\\[[^,]+,[^,]+,\\s*(-?[\\d.]+)d"
+          }
+        },
+        {
+          "expect_value": "$z_after > $z_before + 0.3"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "key": "v",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "gravity_greaves"
+      ],
+      "name": "gravity_greaves reduces other damage (2)",
+      "level": 2,
+      "covers": [
+        "worn on the legs, reduces damage by 30%, up to 375 points"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:gravity_greaves",
+          "slot": "legs"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn <= $bare * 0.70"
+        }
+      ]
+    }
+  ]
+}

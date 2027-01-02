@@ -1,0 +1,257 @@
+{
+  "sprite": "cpw/mods/ironchest/sprites/item_textures.png#1",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click a gold chest with it: it becomes a diamond chest (contents and facing kept), one item used",
+  "scenarios": [
+    {
+      "name": "gold_diamond_upgrade: upgrades gold chest to diamond chest, same slots and facing",
+      "level": 2,
+      "covers": [
+        "right-click a gold chest with no viewer: it becomes a diamond chest with the same contents, slots and facing, and the item is used up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} oxidized_chests:gold_chest[facing=west]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:80b,id:\"minecraft:gold_ingot\",count:5,components:{\"minecraft:custom_name\":\"Kept\"}}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:gold_diamond_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:gold_diamond_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oxidized_chests:diamond_chest\\[.*facing=west"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: ?0b.*cobblestone.*custom_name.*Kept.*Slot: ?80b"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:gold_diamond_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gold_diamond_upgrade: wrong chest changes nothing",
+      "level": 2,
+      "covers": [
+        "on any other chest it does nothing and the item is kept"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} oxidized_chests:copper_chest[facing=east]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "oxidized_chests:gold_diamond_upgrade",
+          "count": 2
+        },
+        {
+          "use": "oxidized_chests:gold_diamond_upgrade",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oxidized_chests:copper_chest"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:gold_diamond_upgrade",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gold_diamond_upgrade: crafted by its recipe",
+      "level": 6,
+      "covers": [
+        "crafted in a crafting table by its recipe"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "minecraft:glass",
+          "count": 6
+        },
+        {
+          "give": "minecraft:diamond",
+          "count": 2
+        },
+        {
+          "give": "minecraft:gold_ingot",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "click_slot": 107,
+          "right": true
+        },
+        {
+          "click_slot": 108,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 105,
+          "right": true
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "oxidized_chests:gold_diamond_upgrade",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_chests:gold_diamond_upgrade",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

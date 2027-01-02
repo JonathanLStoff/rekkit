@@ -1,0 +1,332 @@
+{
+  "id": "tin_pickaxe",
+  "name": "Tin Pickaxe",
+  "java": "Equipment Tin (tool.pickaxe)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/tin/TinPickaxe.png",
+  "durability": 200,
+  "attack_damage": 1.0,
+  "mining_speed": 4.5,
+  "mining_level": 1,
+  "enchantability": 7,
+  "repair": "thermal_foundation:tin_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "tin_pickaxe"
+      ],
+      "name": "tin_pickaxe has 200 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 200 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_pickaxe",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 200\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_pickaxe"
+      ],
+      "name": "tin_pickaxe has enchantability 7 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 7"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_pickaxe"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:tin_pickaxe[minecraft:enchantable={value:7}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_pickaxe"
+      ],
+      "name": "tin_pickaxe crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:tin_ingot\",count:1},{Slot:1b,id:\"thermal_foundation:tin_ingot\",count:1},{Slot:2b,id:\"thermal_foundation:tin_ingot\",count:1},{Slot:4b,id:\"minecraft:stick\",count:1},{Slot:7b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:tin_pickaxe",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_pickaxe"
+      ],
+      "name": "tin_pickaxe digs stone in a timed break (2)",
+      "level": 2,
+      "covers": [
+        "timed dig of stone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thermal_foundation:tin_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_pickaxe"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_pickaxe"
+      ],
+      "name": "tf-cover: tin_pickaxe level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 200",
+        "attack speed 4.5",
+        "attack damage 1.0",
+        "enchantability 7",
+        "repaired with ore dictionary ingotTin",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:tin_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_pickaxe"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:tin_pickaxe[minecraft:max_damage=200,minecraft:enchantable={value:7},minecraft:repairable={items:\"thermal_foundation:tin_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 4.5) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 1.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_pickaxe"
+      ],
+      "name": "tf-cover: tin_pickaxe mines by its harvest level",
+      "level": 2,
+      "covers": [
+        "harvest level 1"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_pickaxe"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:raw_iron",
+            ">=1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:diamond_ore"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

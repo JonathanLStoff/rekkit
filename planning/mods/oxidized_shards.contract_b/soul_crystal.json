@@ -1,0 +1,107 @@
+{
+  "id": "soul_crystal",
+  "shape": [3.2, 3.2, 3.2, 12.8, 32, 12.8],
+  "facing": "none",
+  "faces": {"all": "drawn by the original's code"},
+  "gui": null,
+  "energy": null,
+  "light": 15,
+  "scenarios": [
+    {
+      "name": "soul crystal opens nothing on right-click",
+      "for": ["soul_crystal"],
+      "level": 3,
+      "covers": ["right-clicking it opens nothing"],
+      "steps": [
+        {"setblock": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"wait": 10},
+        {"interact": [0, 0, 0]},
+        {"wait": 10},
+        {"ctl": ["ui"], "expect": "\"screen\": \"playing"},
+        {"expect_block": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"use": "minecraft:stone", "on": [0, 0, 0]},
+        {"wait": 10},
+        {"ctl": ["ui"], "expect": "\"screen\": \"playing"},
+        {"expect_blocks": [-1, 0, -1, 1, 2, 1, "minecraft:stone", "==1"]},
+        {"expect_block": [0, 0, 0, "oxidized_shards:soul_crystal"]}
+      ]
+    },
+    {
+      "name": "soul crystal drops itself to a wooden pickaxe",
+      "for": ["soul_crystal"],
+      "level": 2,
+      "covers": ["drops itself when mined with a pickaxe, nothing by hand"],
+      "steps": [
+        {"setblock": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"command": "gamemode survival"},
+        {"hold": "minecraft:wooden_pickaxe"},
+        {"wait": 10},
+        {"expect_item": ["oxidized_shards:soul_crystal", "==0"]},
+        {"break": [0, 0, 0]},
+        {"expect_block": [0, 0, 0, "minecraft:air"]},
+        {"tp": [0, 0, 0]},
+        {"wait": 40},
+        {"expect_item": ["oxidized_shards:soul_crystal", "==1"]},
+        {"command": "gamemode creative"}
+      ]
+    },
+    {
+      "name": "soul crystal mined by hand is lost",
+      "for": ["soul_crystal"],
+      "level": 2,
+      "covers": ["drops itself when mined with a pickaxe, nothing by hand"],
+      "steps": [
+        {"setblock": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"command": "gamemode survival"},
+        {"command": "effect give @s minecraft:haste 60 4"},
+        {"wait": 10},
+        {"break": [0, 0, 0]},
+        {"expect_block": [0, 0, 0, "minecraft:air"]},
+        {"expect_entity": ["minecraft:item", "==0"], "radius": 6},
+        {"tp": [0, 0, 0]},
+        {"wait": 40},
+        {"expect_item": ["oxidized_shards:soul_crystal", "==0"]},
+        {"command": "gamemode creative"}
+      ]
+    },
+    {
+      "name": "soul crystal gives light 15",
+      "for": ["soul_crystal"],
+      "level": 3,
+      "covers": ["gives light level 15"],
+      "area": [9, 9],
+      "steps": [
+        {"wait": 20},
+        {"ctl": ["light", "{x}", "{y}", "{z}", "{x}", "{y}", "{z}"], "at": [0, 0, 0], "expect": "\"block\": \"0\""},
+        {"setblock": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"wait": 20},
+        {"ctl": ["light", "{x}", "{y}", "{z}", "{x}", "{y}", "{z}"], "at": [0, 0, 0], "expect": "\"block\": \"f\""},
+        {"ctl": ["light", "{x}", "{y}", "{z}", "{x}", "{y}", "{z}"], "at": [1, 0, 0], "expect": "\"block\": \"e\""},
+        {"ctl": ["light", "{x}", "{y}", "{z}", "{x}", "{y}", "{z}"], "at": [4, 0, 0], "expect": "\"block\": \"b\""},
+        {"remove": [0, 0, 0]},
+        {"wait": 20},
+        {"ctl": ["light", "{x}", "{y}", "{z}", "{x}", "{y}", "{z}"], "at": [0, 0, 0], "expect": "\"block\": \"0\""}
+      ]
+    },
+    {
+      "name": "piston does not move the soul crystal",
+      "for": ["soul_crystal"],
+      "level": 4,
+      "covers": [],
+      "area": [9, 9],
+      "steps": [
+        {"setblock": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"setblock": [1, 0, 0, "minecraft:piston[facing=west]"]},
+        {"setblock": [0, 0, 3, "minecraft:cobblestone"]},
+        {"setblock": [1, 0, 3, "minecraft:piston[facing=west]"]},
+        {"wait": 5},
+        {"setblock": [2, 0, 0, "minecraft:redstone_block"]},
+        {"setblock": [2, 0, 3, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_block": [-1, 0, 3, "minecraft:cobblestone"]},
+        {"expect_block": [0, 0, 0, "oxidized_shards:soul_crystal"]},
+        {"expect_block": [-1, 0, 0, "minecraft:air"]}
+      ]
+    }
+  ]
+}

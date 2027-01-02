@@ -1,0 +1,1621 @@
+{
+  "id": "antimatter_explosives",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "rustbm/textures/blocks.png#112",
+    "top": "rustbm/textures/blocks.png#113",
+    "side": "rustbm/textures/blocks.png#114"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "antimatter_explosives: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 2
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:antimatter_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:antimatter_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:antimatter_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} antimatter_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} antimatter_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} antimatter_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} antimatter_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:antimatter_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:antimatter_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: placed from antimatter_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from antimatter_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: a lit explosive of kind antimatter runs the blast (explosion slice)",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind antimatter runs the blast (explosion slice)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 530
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:antimatter_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_explosives"
+      ],
+      "name": "antimatter_explosives: payload of antimatter_missile (grenade and minecart only for the first kinds)",
+      "level": 4,
+      "covers": [
+        "payload of antimatter_missile (grenade and minecart only for the first kinds)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:antimatter_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:antimatter_missile",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: placed from antimatter_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from antimatter_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: a lit explosive of kind antimatter runs the blast (explosion slice)",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind antimatter runs the blast (explosion slice)"
+      ],
+      "area": [
+        48,
+        48
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 530
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:antimatter_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "antimatter_explosives"
+      ],
+      "name": "antimatter_explosives: payload of antimatter_missile (grenade and minecart only for the first kinds)",
+      "level": 4,
+      "covers": [
+        "payload of antimatter_missile (grenade and minecart only for the first kinds)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:antimatter_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:antimatter_missile",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "antimatter_explosives: a fuse of 300 ticks, then glass 18 blocks off and a cow 10 off are gone, glass 42 off stays",
+      "for": [
+        "antimatter_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        48,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            20,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            20,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            44,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            44,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            44,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            44,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            45,
+            1,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            45,
+            1,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            45,
+            2,
+            2,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            45,
+            2,
+            3,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            12,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            1,
+            12
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"am_near\"]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            20,
+            1,
+            2,
+            21,
+            2,
+            3,
+            "minecraft:glass",
+            "==8"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rustbm:antimatter_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 180
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_blocks": [
+            20,
+            1,
+            2,
+            21,
+            2,
+            3,
+            "minecraft:glass",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:cow,tag=am_near",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_blocks": [
+            44,
+            1,
+            2,
+            45,
+            2,
+            3,
+            "minecraft:glass",
+            "==8"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "effect_weakness",
+  "name": "effect weakness",
+  "java": "EffectWeakness",
+  "scenarios": [
+    {
+      "name": "high: minecraft:weakness is applied after a sprint",
+      "level": 3,
+      "covers": [
+        "applies weakness at symbol level minus one for 200 ticks to a random sky-visible entity"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]', mystcraft_seed:'1'}] 1"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick sprint 200"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:weakness\"}]}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "partial": "the target is a random sky-visible entity: the player may not be chosen in one sprint"
+    }
+  ]
+}

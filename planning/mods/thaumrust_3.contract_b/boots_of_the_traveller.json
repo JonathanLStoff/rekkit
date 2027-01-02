@@ -1,0 +1,607 @@
+{
+  "id": "boots_of_the_traveller",
+  "name": "Boots of the Traveller",
+  "java": "ItemBootsTraveller (Config:617)",
+  "sprite": "thaumcraft/resources/ss_core.png#224",
+  "max_stack": 1,
+  "durability": 350,
+  "armor": 1,
+  "armor_slot": "feet",
+  "use": "right-click puts it on, as any armour",
+  "notes": "Rare; enchantability 25; worn layer thaumcraft/resources/bootstraveler.png; no vis discount. EventHandler:251-287: walking speed 0.155 for 0.1, air speed 0.033 for 0.02, step height 1, x1.133 a tick in water, fall distance -0.25 a tick while above 0.25, +0.275 on the jump's upward speed (0.42 to 0.695: 1.25 blocks become 3.08). Falls: 5 blocks take 12 ticks, so about 2.25 comes off and nothing hurts; 12 blocks take 18, about 3.75 off. Unit tests: no speed while flying (EventHandler:243), the air and water speeds, the Haste enchantment. No repair material of its own: unit test. Unit tests: Repair above level II (EventHandler:198-205), the rarity colour. Mending runs on every carried stack and every worn piece (EventHandler:224-240); the vis comes from nodes within a quarter of their base level, nearest first (AuraManager:259-333).",
+  "scenarios": [
+    {
+      "name": "boots_of_the_traveller: gives 1 armour when worn, none when only carried",
+      "level": 2,
+      "covers": [
+        "gives 1 armour point when worn"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "save": "bare"
+        },
+        {
+          "give": "thaumrust_3:boots_of_the_traveller",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "save": "carried"
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$carried == $bare"
+        },
+        {
+          "expect_value": "$worn - $bare == 1"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: walk 1.55 times as fast, and only while worn",
+      "level": 2,
+      "covers": [
+        "walks faster"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "walk_speed": 2,
+          "save": "bare"
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "walk_speed": 2,
+          "save": "worn"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "walk_speed": 2,
+          "save": "after"
+        },
+        {
+          "expect_value": "$bare > 0"
+        },
+        {
+          "expect_value": "$worn >= $bare * 1.47"
+        },
+        {
+          "expect_value": "$worn <= $bare * 1.63"
+        },
+        {
+          "expect_value": "$after <= $bare * 1.05"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: step up one whole block without a jump, not two",
+      "level": 2,
+      "area": [
+        5,
+        8
+      ],
+      "covers": [
+        "steps up whole blocks"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "build": [
+            [
+              -1,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              -1,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              -1,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              -1,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              -1,
+              2,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              0,
+              2,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              2,
+              3,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "w",
+          "seconds": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "bare"
+        },
+        {
+          "expect_value": "abs($bare - $y0) <= 0.1"
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller",
+          "slot": "feet"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "y0"
+        },
+        {
+          "key": "w",
+          "seconds": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "worn"
+        },
+        {
+          "expect_value": "abs($worn - $y0 - 1) <= 0.1"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: jump about two blocks higher",
+      "level": 2,
+      "covers": [
+        "jumps higher"
+      ],
+      "steps": [
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "jump_height": true,
+          "save": "bare"
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller",
+          "slot": "feet"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "jump_height": true,
+          "save": "worn"
+        },
+        {
+          "expect_value": "$bare > 1"
+        },
+        {
+          "expect_value": "$worn - $bare >= 1.6"
+        },
+        {
+          "expect_value": "$worn - $bare <= 2.1"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: a fall of 5 blocks hurts less",
+      "level": 2,
+      "covers": [
+        "takes less damage from falls"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "fall": 5,
+          "save": "bare"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller",
+          "slot": "feet"
+        },
+        {
+          "fall": 5,
+          "save": "worn"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "expect_value": "$bare == 2"
+        },
+        {
+          "expect_value": "$worn == 0"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: a fall of 12 blocks hurts less",
+      "level": 2,
+      "covers": [
+        "takes less damage from falls"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "fall": 12,
+          "save": "bare"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller",
+          "slot": "feet"
+        },
+        {
+          "fall": 12,
+          "save": "worn"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "expect_value": "$bare == 9"
+        },
+        {
+          "expect_value": "$bare - $worn >= 3"
+        },
+        {
+          "expect_value": "$bare - $worn <= 4"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: Repair I mends 1 wear for 1 vis every 40 ticks, and nothing without a node",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller[damage=60,enchantments={\"thaumrust_3:repair\":1}]",
+          "slot": "feet"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.feet.components.\"minecraft:damage\""
+          },
+          "save": "dry"
+        },
+        {
+          "expect_value": "$dry == 60"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.feet.components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.feet.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$a - $b >= 9"
+        },
+        {
+          "expect_value": "$a - $b <= 12"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - ($a - $b)) <= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: Repair II mends every 20 ticks, also unworn",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "thaumrust_3:boots_of_the_traveller[damage=60,enchantments={\"thaumrust_3:repair\":2}]",
+          "count": 1
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[0].components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$a - $b >= 18"
+        },
+        {
+          "expect_value": "$a - $b <= 23"
+        },
+        {
+          "expect_value": "abs(($n0 - $n1) - ($a - $b)) <= 1"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        }
+      ]
+    },
+    {
+      "name": "boots_of_the_traveller: without Repair it does not mend and takes no vis",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "thaumrust_3:boots_of_the_traveller[damage=60]",
+          "slot": "feet"
+        },
+        {
+          "command": "thaumrust_3 node add ~ ~3 ~ 80 80 normal"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "equipment.feet.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "command": "thaumrust_3 node level ~ ~3 ~",
+          "save": "n1"
+        },
+        {
+          "expect_value": "$b == 60"
+        },
+        {
+          "expect_value": "$n1 >= $n0"
+        },
+        {
+          "command": "thaumrust_3 node clear ~ ~ ~"
+        }
+      ]
+    }
+  ]
+}

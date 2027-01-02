@@ -1,0 +1,5328 @@
+{
+  "id": "greatwood_tree",
+  "facts": {
+    "a": {
+      "chance": "1/20 of the new chunks whose 1/100 silverwood roll failed; not on flat worlds; only in biomes with the silverwood flag",
+      "trunk_size": 2,
+      "trunk_columns_xz": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "tiers": 2,
+      "height_limit": [
+        8,
+        15
+      ],
+      "height_attenuation": 0.618,
+      "tier_height": "floor(height_limit * 0.618), 4 to 9",
+      "trunk_logs_per_column": "2 * tier_height + 1",
+      "branch_density": 1.0,
+      "branch_slope": 0.38,
+      "leaf_density": 1.5,
+      "leaf_distance": 4,
+      "scale_width": [
+        1.25,
+        1.66
+      ],
+      "ground": [
+        "minecraft:grass_block",
+        "minecraft:dirt"
+      ],
+      "free_column": {
+        "passes_through": [
+          "air",
+          "thaumrust_3:greatwood_leaves"
+        ],
+        "shortens_height_limit_to": "the free blocks",
+        "fails_under": 6
+      },
+      "spider": {
+        "chance": "1/8, world generation only",
+        "spawner": {
+          "at_y": -1,
+          "entity": "minecraft:cave_spider"
+        },
+        "cobwebs": {
+          "tries": 50,
+          "x": [
+            -7,
+            6
+          ],
+          "y": [
+            0,
+            9
+          ],
+          "z": [
+            -7,
+            6
+          ],
+          "needs": "air touching greatwood leaves or logs"
+        },
+        "chest": {
+          "at_y": -2,
+          "loot": "dungeon table"
+        }
+      }
+    },
+    "b": {
+      "trunk": "2x2, from the origin to 1 east and south",
+      "tiers": 2,
+      "height_limit": [
+        8,
+        15
+      ],
+      "height_attenuation": 0.618,
+      "tier_height": [
+        4,
+        9
+      ],
+      "trunk_height": [
+        9,
+        19
+      ],
+      "branch_density": 1.0,
+      "branch_slope": 0.38,
+      "leaf_density": 1.5,
+      "leaf_distance": 4,
+      "scale_width": [
+        1.25,
+        1.66
+      ],
+      "ground": [
+        "minecraft:grass_block",
+        "minecraft:dirt"
+      ],
+      "free_column": "the height limit; a block 6 or more up lowers the limit to that, one lower down refuses the tree",
+      "chance_per_chunk": "1 in 20 when the silverwood roll (1 in 100) failed",
+      "flat_worlds": false,
+      "needs": "the biome's silverwood flag",
+      "spider_tree": {
+        "chance": "1 in 8, world generation only",
+        "spawner": {
+          "at": [
+            0,
+            -1,
+            0
+          ],
+          "entity": "minecraft:cave_spider"
+        },
+        "chest": {
+          "at": [
+            0,
+            -2,
+            0
+          ],
+          "loot": "minecraft:chests/simple_dungeon"
+        },
+        "cobwebs": {
+          "tries": 50,
+          "from": [
+            -7,
+            0,
+            -7
+          ],
+          "to": [
+            6,
+            9,
+            6
+          ],
+          "where": "air touching greatwood leaves or logs"
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "two tiers on a 2x2 trunk, on grass and on dirt (4)",
+      "level": 4,
+      "covers": [
+        "grows with a 2x2 trunk of greatwood"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~ ~ ~ ~29 ~30 ~29 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~29 ~ ~29 minecraft:dirt"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~ ~29 ~1 ~29 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            2,
+            12,
+            17,
+            3,
+            17,
+            "thaumrust_3:greatwood_log",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            23,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_leaves",
+            ">=60"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            2,
+            12,
+            17,
+            3,
+            17,
+            "thaumrust_3:greatwood_log",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            23,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_leaves",
+            ">=60"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~29 ~1 ~29 minecraft:dirt"
+          ],
+          "expect": "."
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            2,
+            12,
+            17,
+            3,
+            17,
+            "thaumrust_3:greatwood_log",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            23,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_leaves",
+            ">=60"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:greatwood_log[axis=y]"
+          ],
+          "at": [
+            14,
+            3,
+            14
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:greatwood_log[axis=y]"
+          ],
+          "at": [
+            15,
+            3,
+            14
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:greatwood_log[axis=y]"
+          ],
+          "at": [
+            14,
+            3,
+            15
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:greatwood_log[axis=y]"
+          ],
+          "at": [
+            15,
+            3,
+            15
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "name": "8 or 6 free blocks above the ground shorten it to a trunk of 9 or 7 (4)",
+      "level": 4,
+      "covers": [
+        "grows with a 2x2 trunk of greatwood"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~ ~ ~ ~29 ~30 ~29 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~29 ~ ~29 minecraft:dirt"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~ ~29 ~1 ~29 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            14,
+            10,
+            14,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            15,
+            10,
+            14,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            10,
+            15,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            15,
+            10,
+            15,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            11,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            14,
+            11,
+            14,
+            14,
+            13,
+            14,
+            "thaumrust_3:greatwood_leaves",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            15,
+            8,
+            15,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            8,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==28"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            9,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "name": "does not grow with 5 free blocks over one trunk column (4)",
+      "level": 4,
+      "covers": [
+        "grows with a 2x2 trunk of greatwood"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~ ~ ~ ~29 ~30 ~29 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~29 ~ ~29 minecraft:dirt"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~ ~29 ~1 ~29 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            15,
+            7,
+            15,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "remove": [
+            15,
+            7,
+            15
+          ]
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        }
+      ],
+      "area": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "name": "refuses while any of the four trunk columns stands on something else (4)",
+      "level": 4,
+      "covers": [
+        "refuses ground that is not grass or dirt"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~ ~ ~ ~29 ~30 ~29 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~29 ~ ~29 minecraft:dirt"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~ ~29 ~1 ~29 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:stone"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:sandstone"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:gravel"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            14,
+            1,
+            14,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            15,
+            1,
+            14,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            14,
+            1,
+            15,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "setblock": [
+            15,
+            1,
+            15,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            2,
+            14
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~14 ~1 ~14 ~15 ~1 ~15 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "place": "feature",
+          "id": "thaumrust_3:greatwood_tree",
+          "at": [
+            14,
+            2,
+            14
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        }
+      ],
+      "area": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "name": "a spider tree among 60 (4)",
+      "level": 4,
+      "covers": [
+        "a spider tree has a cave spider spawner, a loot chest and cobwebs"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~ ~ ~ ~29 ~30 ~29 minecraft:plains"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~29 ~ ~29 minecraft:dirt"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~ ~29 ~1 ~29 minecraft:grass_block"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run fill ~ ~2 ~ ~29 ~30 ~29 minecraft:air"
+          ],
+          "expect": "."
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~14 ~1 ~14 minecraft:spawner run place feature thaumrust_3:greatwood_tree ~14 ~2 ~14"
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            14,
+            1,
+            14,
+            "minecraft:spawner"
+          ]
+        },
+        {
+          "expect_data": [
+            14,
+            1,
+            14,
+            "cave_spider"
+          ]
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            14,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_data": [
+            14,
+            0,
+            14,
+            "LootTable|[Cc]ount"
+          ]
+        },
+        {
+          "expect_blocks": [
+            14,
+            2,
+            14,
+            15,
+            10,
+            15,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "blocks": [
+            7,
+            2,
+            7,
+            20,
+            11,
+            20,
+            "minecraft:cobweb"
+          ],
+          "save": "webs"
+        },
+        {
+          "expect_value": "$webs >= 1"
+        },
+        {
+          "expect_value": "$webs <= 50"
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            29,
+            30,
+            29,
+            "minecraft:cobweb",
+            "==$webs"
+          ]
+        },
+        {
+          "remove": [
+            14,
+            1,
+            14
+          ]
+        }
+      ],
+      "area": [
+        30,
+        30,
+        32
+      ]
+    },
+    {
+      "name": "greatwood B: two tiers on a 2x2 trunk at least 9 high [b]",
+      "level": 4,
+      "covers": [
+        "grows with a 2x2 trunk of greatwood"
+      ],
+      "area": [
+        28,
+        28,
+        30
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            13,
+            3,
+            13,
+            14,
+            11,
+            14,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            3,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==4"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            24,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_leaves",
+            ">=40"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "greatwood B: twelve trees differ in height and few are spider trees [b]",
+      "level": 4,
+      "covers": [
+        "grows with a 2x2 trunk of greatwood"
+      ],
+      "area": [
+        28,
+        28,
+        30
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h0"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h1"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h2"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h3"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h4"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h5"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s5"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h6"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h7"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s7"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h8"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s8"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h9"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s9"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h10"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s10"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            14,
+            3,
+            14,
+            14,
+            29,
+            14,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "h11"
+        },
+        {
+          "blocks": [
+            13,
+            2,
+            13,
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ],
+          "save": "s11"
+        },
+        {
+          "expect_value": "min($h0, $h1, $h2, $h3, $h4, $h5, $h6, $h7, $h8, $h9, $h10, $h11) >= 9"
+        },
+        {
+          "expect_value": "max($h0, $h1, $h2, $h3, $h4, $h5, $h6, $h7, $h8, $h9, $h10, $h11) <= 21"
+        },
+        {
+          "expect_value": "max($h0, $h1, $h2, $h3, $h4, $h5, $h6, $h7, $h8, $h9, $h10, $h11) > min($h0, $h1, $h2, $h3, $h4, $h5, $h6, $h7, $h8, $h9, $h10, $h11)"
+        },
+        {
+          "expect_value": "$s0 + $s1 + $s2 + $s3 + $s4 + $s5 + $s6 + $s7 + $s8 + $s9 + $s10 + $s11 <= 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "greatwood B: no tree on stone, sand or with one trunk corner on stone; dirt and grass grow one [b]",
+      "level": 4,
+      "covers": [
+        "refuses ground that is not grass or dirt"
+      ],
+      "area": [
+        28,
+        28,
+        30
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~0 ~27 minecraft:stone"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            27,
+            2,
+            27,
+            "minecraft:spawner",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~0 ~27 minecraft:sand"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            27,
+            2,
+            27,
+            "minecraft:spawner",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            2,
+            14,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            27,
+            2,
+            27,
+            "minecraft:spawner",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            2,
+            14,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            13,
+            3,
+            13,
+            14,
+            11,
+            14,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~0 ~27 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            13,
+            3,
+            13,
+            14,
+            11,
+            14,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "greatwood B: a block 5 up refuses the tree, one 6 up makes it 7 high [b]",
+      "level": 4,
+      "covers": [
+        "grows with a 2x2 trunk of greatwood"
+      ],
+      "area": [
+        28,
+        28,
+        30
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            8,
+            14,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            3,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_leaves",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            27,
+            2,
+            27,
+            "minecraft:spawner",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            14,
+            8,
+            14,
+            14,
+            8,
+            14,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            8,
+            14,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            9,
+            13,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            13,
+            3,
+            13,
+            14,
+            9,
+            14,
+            "thaumrust_3:greatwood_log",
+            "==28"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            10,
+            0,
+            27,
+            29,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "greatwood B: a spider tree has its spawner, chest and cobwebs [b]",
+      "level": 4,
+      "covers": [
+        "a spider tree has a cave spider spawner, a loot chest and cobwebs"
+      ],
+      "area": [
+        28,
+        28,
+        30
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "place feature thaumrust_3:greatwood_tree {x} {y} {z}"
+          ],
+          "at": [
+            13,
+            3,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run fill ~-13 ~1 ~-13 ~14 ~27 ~14 minecraft:air"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless block ~ ~ ~ minecraft:spawner run place feature thaumrust_3:greatwood_tree ~ ~1 ~"
+          ],
+          "at": [
+            13,
+            2,
+            13
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            13,
+            2,
+            13,
+            "minecraft:spawner"
+          ]
+        },
+        {
+          "expect_data": [
+            13,
+            2,
+            13,
+            "minecraft:cave_spider"
+          ]
+        },
+        {
+          "expect_block": [
+            13,
+            1,
+            13,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_data": [
+            13,
+            1,
+            13,
+            "minecraft:chests/simple_dungeon"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            27,
+            2,
+            27,
+            "minecraft:spawner",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            27,
+            2,
+            27,
+            "minecraft:chest",
+            "==1"
+          ]
+        },
+        {
+          "blocks": [
+            6,
+            3,
+            6,
+            19,
+            12,
+            19,
+            "minecraft:cobweb"
+          ],
+          "save": "webs"
+        },
+        {
+          "blocks": [
+            0,
+            0,
+            0,
+            27,
+            29,
+            27,
+            "minecraft:cobweb"
+          ],
+          "save": "all_webs"
+        },
+        {
+          "expect_value": "$webs >= 1"
+        },
+        {
+          "expect_value": "$webs <= 50"
+        },
+        {
+          "expect_value": "$all_webs == $webs"
+        },
+        {
+          "expect_blocks": [
+            13,
+            3,
+            13,
+            14,
+            11,
+            14,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~2 ~27 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~26 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:cave_spider,distance=..60]"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "WorldGenGreatwoodTrees#generate:343-410, #validTreeLocation:312-331, #checkBlockLine:266-310, #generateTrunk:227-246; ThaumcraftWorldGenerator#generateGreatwood:244-250. y is counted from the lowest trunk block.",
+    "A height limit cut to 8 gives tiers of 4, so the trunk ends 8 above its base; cut to 6, tiers of 3 and 6 above. Uncut, 9 logs is the shortest trunk and 20 above the base the highest any log can be.",
+    "The placed feature is the generated tree with its 1/8 spider roll. The spider scenario stops at the first spider tree: the spawner takes the ground away. No spider tree in 60 has a chance of 0.03%.",
+    "Unit tests: the 1/8 chance, both scale widths, every cobweb touching greatwood, no spider tree from a sapling, the chance per chunk and the biome flag."
+  ],
+  "name": "Greatwood tree",
+  "java": "WorldGenGreatwoodTrees#generate:343-410, #validTreeLocation:312-331, #generateLeafNodeList:29-96, #generateTrunk:227-246; ThaumcraftWorldGenerator#generateGreatwood:244-250, #generateSurface:126-141"
+}

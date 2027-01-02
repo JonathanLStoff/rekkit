@@ -1,0 +1,370 @@
+{
+ "tickets": [
+  {
+   "key": "ore_gen-veins",
+   "title": "World gen: underground veins, surface gravel, nether veins",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "ore_veins_underground",
+    "ore_gravel_surface"
+   ],
+   "files": [
+    "mods/tconstruct/hooks/src/worldgen_ores.rs"
+   ],
+   "spec": [
+    "Underground ore veins (overworld, replaces stone)",
+    "Surface gravel ore veins (overworld, replaces the surface)",
+    "Nether ore veins (nether dimension, replaces netherrack)"
+   ],
+   "java": [
+    "TBaseWorldGenerator#generateUndergroundOres",
+    "TBaseWorldGenerator#generateNether",
+    "TerrainGenEventHandler#generateSurfaceOres",
+    "SurfaceOreGen#func_76484_a"
+   ],
+   "after": [
+    "ore_gen-contract-ore-gravel-surface-a",
+    "ore_gen-contract-ore-gravel-surface-b",
+    "ore_gen-contract-ore-veins-underground-a",
+    "ore_gen-contract-ore-veins-underground-b"
+   ],
+   "description": "Add the per-chunk vein hooks: underground copper, tin, aluminum veins (sizes 8, 8, 6; attempts 3, 3, 4; heights 20-59, 0-39, 0-63), gravel surface veins (sizes 12/20/12/12/12/30 randomized to 40-100%, rarities 400/900/100/100/50/2000, Y found from 128 down to 34), nether cobalt and ardite (size 3, 8 attempts at 32-95 and 0-127). The replace list for gravel treats the unresolved entry as stone. Ores are ore_slag (meta per ore) and ore_gravel (meta per ore). Done: make contract-check is clean for ore_veins_underground and ore_gravel_surface; their level 3 scenarios pass."
+  },
+  {
+   "key": "ore_gen-bushes",
+   "title": "World gen: oreberry bushes (six families)",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "oreberry_bushes_common",
+    "oreberry_bushes_rare"
+   ],
+   "files": [
+    "mods/tconstruct/hooks/src/worldgen_bushes.rs"
+   ],
+   "spec": [
+    "Oreberry bushes (overworld, ground level, bushes sit in air above the host)"
+   ],
+   "java": [
+    "TBaseWorldGenerator#generateOreBushes",
+    "OreberryBushGen#func_76484_a",
+    "OreberryBushGen#generateMediumNode"
+   ],
+   "after": [
+    "ore_gen-contract-oreberry-bushes-common-a",
+    "ore_gen-contract-oreberry-bushes-common-b",
+    "ore_gen-contract-oreberry-bushes-rare-a",
+    "ore_gen-contract-oreberry-bushes-rare-b",
+    "ore_gen-veins"
+   ],
+   "description": "Add the six oreberry bush families: iron (1 in 6 chunks, density 1, y 32 search to 64), gold (1 in 9, density 1, start y 16), copper (1 in 4, density 2, y 20-60), tin (1 in 4, density 2, y 0-40), aluminum (1 in 3, density 2, y 0-60, berries two), silver (1 in 6, density 1, start y 48, berries two), with the node shapes from one draw (medium at 11, small 5-10, tiny 0-4 for chance 12; chances 6, 12, 14, 8 as given). A bush never replaces a solid block. Done: make contract-check is clean for oreberry_bushes_common and oreberry_bushes_rare; their level 3 scenarios pass."
+  },
+  {
+   "key": "ore_gen-slime-islands",
+   "title": "World gen: blue slime islands, slime pool, slime trees",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "slime_island",
+    "slime_pool",
+    "slime_trees"
+   ],
+   "files": [
+    "mods/tconstruct/src/world/slime_island.rs"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)",
+    "Slime pool (inside each island)",
+    "Slime trees (on islands and grown from saplings)"
+   ],
+   "java": [
+    "SlimeIslandGen#generateIsland",
+    "SlimeIslandGen#func_76484_a",
+    "SlimeTreeGen#func_76484_a",
+    "SlimeTreeGen#placeCanopy",
+    "PlantGen#func_76484_a"
+   ],
+   "after": [
+    "ore_gen-bushes",
+    "ore_gen-contract-slime-island-a",
+    "ore_gen-contract-slime-island-b",
+    "ore_gen-contract-slime-pool-a",
+    "ore_gen-contract-slime-pool-b",
+    "ore_gen-contract-slime-trees-a",
+    "ore_gen-contract-slime-trees-b",
+    "ore_gen-veins"
+   ],
+   "description": "Build the blue slime island generator: 1 in 1450 chunks, ellipse 20-32 by 20-32, 13 crafted soil layers at centre height 50 + ground + rand(50), underside trim 8 layers, slime grass on exposed tops, 128 slime tall grass attempts, 3 trees per island. Add the slime pool (4-7 ellipsoid blobs, fluid below y 4, gel on the surface edge) and the slime tree shape (trunk 5-8, four diamond canopy layers). The sapling uses the same tree with wood metadata 1 and notify on. Done: make contract-check is clean for slime_island, slime_pool and slime_trees; their level 3 scenarios pass."
+  },
+  {
+   "key": "ore_gen-contract-ore-veins-underground-a",
+   "title": "Contract A: ore_veins_underground",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "ore_veins_underground"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/ore_veins_underground.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for ore_veins_underground with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for ore_veins_underground."
+  },
+  {
+   "key": "ore_gen-contract-ore-veins-underground-b",
+   "title": "Contract B: ore_veins_underground",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "ore_veins_underground"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/ore_veins_underground.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for ore_veins_underground with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for ore_veins_underground."
+  },
+  {
+   "key": "ore_gen-contract-ore-gravel-surface-a",
+   "title": "Contract A: ore_gravel_surface",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "ore_gravel_surface"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/ore_gravel_surface.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for ore_gravel_surface with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for ore_gravel_surface."
+  },
+  {
+   "key": "ore_gen-contract-ore-gravel-surface-b",
+   "title": "Contract B: ore_gravel_surface",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "ore_gravel_surface"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/ore_gravel_surface.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for ore_gravel_surface with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for ore_gravel_surface."
+  },
+  {
+   "key": "ore_gen-contract-oreberry-bushes-common-a",
+   "title": "Contract A: oreberry_bushes_common",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "oreberry_bushes_common"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/oreberry_bushes_common.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for oreberry_bushes_common with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for oreberry_bushes_common."
+  },
+  {
+   "key": "ore_gen-contract-oreberry-bushes-common-b",
+   "title": "Contract B: oreberry_bushes_common",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "oreberry_bushes_common"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/oreberry_bushes_common.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for oreberry_bushes_common with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for oreberry_bushes_common."
+  },
+  {
+   "key": "ore_gen-contract-oreberry-bushes-rare-a",
+   "title": "Contract A: oreberry_bushes_rare",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "oreberry_bushes_rare"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/oreberry_bushes_rare.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for oreberry_bushes_rare with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for oreberry_bushes_rare."
+  },
+  {
+   "key": "ore_gen-contract-oreberry-bushes-rare-b",
+   "title": "Contract B: oreberry_bushes_rare",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "oreberry_bushes_rare"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/oreberry_bushes_rare.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for oreberry_bushes_rare with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for oreberry_bushes_rare."
+  },
+  {
+   "key": "ore_gen-contract-slime-island-a",
+   "title": "Contract A: slime_island",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "slime_island"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/slime_island.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for slime_island with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for slime_island."
+  },
+  {
+   "key": "ore_gen-contract-slime-island-b",
+   "title": "Contract B: slime_island",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "slime_island"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/slime_island.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for slime_island with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for slime_island."
+  },
+  {
+   "key": "ore_gen-contract-slime-pool-a",
+   "title": "Contract A: slime_pool",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "slime_pool"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/slime_pool.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for slime_pool with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for slime_pool."
+  },
+  {
+   "key": "ore_gen-contract-slime-pool-b",
+   "title": "Contract B: slime_pool",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "slime_pool"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/slime_pool.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for slime_pool with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for slime_pool."
+  },
+  {
+   "key": "ore_gen-contract-slime-trees-a",
+   "title": "Contract A: slime_trees",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "slime_trees"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/slime_trees.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for slime_trees with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for slime_trees."
+  },
+  {
+   "key": "ore_gen-contract-slime-trees-b",
+   "title": "Contract B: slime_trees",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "slime_trees"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/slime_trees.json"
+   ],
+   "spec": [
+    "Slime islands (overworld, floating over the terrain)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for slime_trees with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for slime_trees."
+  }
+ ]
+}

@@ -1,0 +1,191 @@
+{
+  "id": "signalum_dust",
+  "name": "Signalum Dust",
+  "java": "ItemBase meta 42 (ore dict dustSignalum)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/DustSignalum.png",
+  "rarity": "uncommon",
+  "tags": [
+    "c:dusts/signalum"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "signalum_dust"
+      ],
+      "name": "signalum_dust smelts into signalum_ingot in a furnace (3)",
+      "level": 3,
+      "covers": [
+        "smelted into an ingot (0 xp)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace{Items:[{Slot:0b,id:\"thermal_foundation:signalum_dust\",count:1},{Slot:1b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:signalum_ingot",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "signalum_dust"
+      ],
+      "name": "signalum_dust mixes from its ingredients (x4)",
+      "level": 2,
+      "covers": [
+        "shapeless mix, 4 dust (alloy)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:copper_dust\",count:1},{Slot:1b,id:\"thermal_foundation:copper_dust\",count:1},{Slot:2b,id:\"thermal_foundation:copper_dust\",count:1},{Slot:3b,id:\"thermal_foundation:silver_dust\",count:1},{Slot:4b,id:\"thermal_foundation:bucket_redstone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:signalum_dust",
+            "==4"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "signalum_dust"
+      ],
+      "name": "tf-material: signalum_dust uncommon rarity",
+      "level": 1,
+      "covers": [
+        "uncommon rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:signalum_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:signalum_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:signalum_dust[minecraft:rarity=uncommon]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:signalum_dust[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "signalum_dust"
+      ],
+      "name": "tf-material: signalum_dust ore dictionary dustSignalum",
+      "level": 1,
+      "covers": [
+        "ore dictionary dustSignalum"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:signalum_dust",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:signalum_dust"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/signalum"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:dusts/signalum"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    }
+  ]
+}

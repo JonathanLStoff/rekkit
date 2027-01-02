@@ -1,0 +1,821 @@
+{
+  "id": "scribing_tools",
+  "sprite": "thaumcraft/resources/ss_core.png#143",
+  "max_stack": 1,
+  "durability": 50,
+  "use": "right-click a table with another table beside it: the two become a research table and the tools are used up; on a lone table, nothing. Carried, it writes new research notes when an experiment finds something, one use each",
+  "facts": {
+    "a": {},
+    "b": {
+      "ink_per_new_note": 1,
+      "paper_per_new_note": 1,
+      "empty_at_damage": 50,
+      "empty_tools": "stay in the inventory, make no notes, and can be refilled",
+      "refill": "shapeless: scribing tools of any wear + 1 ink sac = unworn scribing tools",
+      "recipes": [
+        "empty phial + feather + ink sac",
+        "glass bottle + feather + ink sac"
+      ],
+      "use_text": "on a Table with another Table beside it (north, south, west, east, in that order): the pair becomes a Research Table and the tools are used up; nothing on a lone Table"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "tools on one of two tables make a research table and are used up",
+      "level": 4,
+      "covers": [
+        "turns two tables side by side into a research table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the pair also forms north to south",
+      "level": 4,
+      "covers": [
+        "turns two tables side by side into a research table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "thaumrust_3:research_table"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a lone or diagonal table stays a table and keeps the tools",
+      "level": 4,
+      "covers": [
+        "turns two tables side by side into a research table"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an ink sac refills half worn tools",
+      "level": 2,
+      "covers": [
+        "is refilled with an ink sac"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thaumrust_3:scribing_tools[damage=25]"
+        },
+        {
+          "command": "give @s minecraft:ink_sac"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:ink_sac",
+            "==0"
+          ]
+        },
+        {
+          "command": "execute if items entity @s container.* thaumrust_3:scribing_tools[damage=0] run say refilled to damage 0"
+        },
+        {
+          "expect_message": "refilled to damage 0\\b"
+        }
+      ]
+    },
+    {
+      "name": "an ink sac refills empty tools",
+      "level": 2,
+      "covers": [
+        "is refilled with an ink sac"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thaumrust_3:scribing_tools[damage=50]"
+        },
+        {
+          "command": "give @s minecraft:ink_sac"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:ink_sac",
+            "==0"
+          ]
+        },
+        {
+          "command": "execute if items entity @s container.* thaumrust_3:scribing_tools[damage=0] run say refilled to damage 0"
+        },
+        {
+          "expect_message": "refilled to damage 0\\b"
+        }
+      ]
+    },
+    {
+      "name": "the tools have 50 uses",
+      "level": 2,
+      "covers": [
+        "has 50 uses"
+      ],
+      "steps": [
+        {
+          "hold": "thaumrust_3:scribing_tools"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute if items entity @s weapon.mainhand *[damage~{durability:50}] run say fifty uses left"
+        },
+        {
+          "expect_message": "fifty uses left"
+        }
+      ]
+    },
+    {
+      "name": "a new note from the crucible costs one use and one paper",
+      "level": 2,
+      "covers": [
+        "has 50 uses"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "thaumrust_3 config set base_exp_chance 99"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 6"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 6"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} destruction 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "command": "give @s thaumrust_3:scribing_tools[damage=0]"
+        },
+        {
+          "command": "give @s minecraft:paper"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "You've learned something new!"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:paper",
+            "==0"
+          ]
+        },
+        {
+          "command": "execute if items entity @s container.* thaumrust_3:scribing_tools[damage=1] run say tools worn to 1"
+        },
+        {
+          "expect_message": "tools worn to 1\\b"
+        },
+        {
+          "command": "thaumrust_3 config set base_exp_chance 33"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the fiftieth use makes a note and leaves empty tools",
+      "level": 2,
+      "covers": [
+        "has 50 uses"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "thaumrust_3 config set base_exp_chance 99"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 6"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 6"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} destruction 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "command": "give @s thaumrust_3:scribing_tools[damage=49]"
+        },
+        {
+          "command": "give @s minecraft:paper"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "command": "execute if items entity @s container.* thaumrust_3:scribing_tools[damage=50] run say tools worn to 50"
+        },
+        {
+          "expect_message": "tools worn to 50\\b"
+        },
+        {
+          "command": "thaumrust_3 config set base_exp_chance 33"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "empty tools make no note",
+      "level": 2,
+      "covers": [
+        "has 50 uses"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "use": "minecraft:water_bucket",
+          "on": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "thaumrust_3 config set base_exp_chance 99"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} power 6"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 6"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} destruction 3"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "command": "thaumrust_3 vis @s 50"
+        },
+        {
+          "command": "give @s thaumrust_3:scribing_tools[damage=50]"
+        },
+        {
+          "command": "give @s minecraft:paper"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Your discover something, but you can't record your findings!"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "command": "execute if items entity @s container.* thaumrust_3:scribing_tools[damage=50] run say tools worn to 50"
+        },
+        {
+          "expect_message": "tools worn to 50\\b"
+        },
+        {
+          "command": "thaumrust_3 config set base_exp_chance 33"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "ResearchManager#consumeInk takes tools with damage < 50, and 1.4.7 breaks an item only when its damage goes past the maximum: 50 uses, then empty tools that stay.",
+    "Wear is counted in survival; creative wears nothing.",
+    "The crucible scenarios set base_exp_chance to 99 so that the first aspect always succeeds, and put 33 back."
+  ]
+}

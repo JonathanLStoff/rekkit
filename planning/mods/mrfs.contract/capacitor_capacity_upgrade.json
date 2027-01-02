@@ -1,0 +1,116 @@
+{
+  "max_stack": 9,
+  "sprite": "chb/mods/mrfs/sprites/items.png#32",
+  "scenarios": [
+    {
+      "name": "capacitor capacity upgrade: 2,000,000 FE each, nine at most",
+      "level": 3,
+      "covers": [
+        "adds 2,000,000 FE capacity per upgrade in the capacitor, max 9"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:capacity"
+          ],
+          "save": "a"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:capacitor_capacity_upgrade 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:capacity"
+          ],
+          "save": "b"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:capacitor_capacity_upgrade 9"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:capacity"
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$b - $a == 2000000"
+        },
+        {
+          "expect_value": "$c - $a == 18000000"
+        },
+        {
+          "give": "mrfs:capacitor_capacity_upgrade",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:capacitor_capacity_upgrade"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:capacitor_capacity_upgrade[max_stack_size=9]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    }
+  ]
+}

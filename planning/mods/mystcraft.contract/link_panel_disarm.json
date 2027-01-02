@@ -1,0 +1,110 @@
+{
+  "id": "link_panel_disarm",
+  "name": "Link panel overlay: branching lightning across the panel",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "link_panel_disarm: lightning re-randomised on each panel open",
+      "level": 3,
+      "for": [
+        "link_panel_disarm"
+      ],
+      "covers": [
+        "draws branching lightning across the link panel on open"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:\"{\\\"dimension\\\":\\\"minecraft:overworld\\\",\\\"disarm\\\":true,\\\"generate_platform\\\":true,\\\"intra_linking\\\":false,\\\"maintain_momentum\\\":false,\\\"op_tp\\\":false}\"}] 1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [0,
+            39
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:linkbook",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 165
+        },
+        {
+          "photo": "open_one"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "mystcraft:linkbook",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 165
+        },
+        {
+          "expect_photo": {
+            "name": "lightning_redrawn",
+            "diff_from": "open_one",
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "min_changed": 1
+          }
+        }
+      ],
+      "partial": "the screen title is static; a second open must roll different lightning; the roll could coincide"
+    }
+  ],
+  "decisions": [
+    "L3 re-randomised lightning network on panel open: UNOBSERVABLE here. The overlay is drawn in mods/mystcraft/hooks/src/book_screen.rs via link_fx; no command or screen check exists in the contract format (no expect_screen form), so no scenario is written",
+    "mystcraft-contractc-4: L3 lightning per open written as two photos of the panel; no lightning-effect read; not run"
+  ]
+}

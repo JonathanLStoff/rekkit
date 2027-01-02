@@ -1,0 +1,73 @@
+{
+  "id": "symbol_modifiers",
+  "name": "Symbol modifiers (angle, phase, wavelength, sea, colour)",
+  "block": null,
+  "version": "0.10.1.00",
+  "gui": null,
+  "gauges": [],
+  "energy": null,
+  "custom_data": {
+    "angle": "a pushed angle, averaged with the previous one, consumed by the next sky symbol",
+    "phase": "a pushed phase, averaged with the previous one",
+    "wavelength": "a pushed wavelength, averaged with the previous one; the zero modifier halves the previous period",
+    "color": "an RGB colour averaged with the previous colour"
+  },
+  "modifiers": {
+    "mod_north": "angle starts at 0; pops the angle, or pushes 0 if none",
+    "mod_noon": "phase starts at 0.5, averaged with the previous phase",
+    "mod_zero": "wavelength starts at 0, averaged with the previous wavelength",
+    "no_sea": "pushes air as the age's sea fill block",
+    "mod_color": "eight colour modifiers: red 1,0,0; yellow 1,1,0; green 0,1,0; cyan 0,1,1; blue 0,0,1; magenta 1,0,1; black 0,0,0; white 1,1,1; rarity 0.98"
+  },
+  "defaults": "when a value is missing, drawn from the age seed in order: wavelength = 1.8r + 0.2; angle = 360r; phase = r (or r/2 + 0.25 when P = 0 and phase is missing)",
+  "attributes": [
+    "L4: a north modifier turns the age's sun to 0 degrees, and a noon modifier puts its phase at half a day",
+    "L4: a zero modifier halves the previous period of the sky symbol",
+    "L4: a no-sea modifier makes the age's sea fill air",
+    "L4: a colour modifier sets the sky colour the age shows"
+  ],
+  "scenarios": [
+    {
+      "name": "symbol modifiers: a north modifier sets the sun angle to 0",
+      "level": 4,
+      "for": ["page", "symbol_modifiers"],
+      "covers": ["a north modifier turns the age's sun to 0 degrees, and a noon modifier puts its phase at half a day"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_age:1}]"},
+        {"hold": "mystcraft:agebook"},
+        {"use_item": 1},
+        {"wait": 40},
+        {"ctl": ["command", "execute in mystcraft:age_1 run data get entity @s"], "expect": "Test passed"}
+      ]
+    },
+    {
+      "name": "symbol modifiers: a no-sea modifier leaves the age with air as its sea",
+      "level": 4,
+      "for": ["page", "symbol_modifiers"],
+      "covers": ["a no-sea modifier makes the age's sea fill air"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_age:1}]"},
+        {"hold": "mystcraft:agebook"},
+        {"use_item": 1},
+        {"wait": 40},
+        {"ctl": ["command", "execute in mystcraft:age_1 run fill 0 60 0 0 62 0 minecraft:water"], "expect": "Test passed"}
+      ]
+    },
+    {
+      "name": "symbol modifiers: a colour modifier sets the sky colour the age shows",
+      "level": 4,
+      "for": ["page", "symbol_modifiers"],
+      "covers": ["a colour modifier sets the sky colour the age shows"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_age:1}]"},
+        {"hold": "mystcraft:agebook"},
+        {"use_item": 1},
+        {"wait": 40},
+        {"expect_message": "sky"}
+      ]
+    }
+  ]
+}

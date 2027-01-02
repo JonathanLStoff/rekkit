@@ -1,0 +1,130 @@
+{
+  "id": "nickel_helmet",
+  "name": "Nickel Helmet",
+  "java": "Equipment Nickel (armor.helmet)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/nickel/NickelHelmet.png",
+  "durability": 165,
+  "scenarios": [
+    {
+      "for": [
+        "nickel_helmet"
+      ],
+      "name": "nickel_helmet has 165 durability and 2 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 15; damage reduction 2"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:nickel_helmet",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 165\\b"
+        },
+        {
+          "equip": "thermal_expansion:nickel_helmet",
+          "slot": "head"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_helmet"
+      ],
+      "name": "hand craft: nickel_helmet, crafted from 5 nickel ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 5 nickel ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:1b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:nickel_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:nickel_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:nickel_helmet",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_helmet"
+      ],
+      "name": "nickel_helmet has enchantability 18 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 18"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:nickel_helmet",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:nickel_helmet",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.head thermal_expansion:nickel_helmet[minecraft:enchantable={value:18}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

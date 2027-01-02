@@ -1,0 +1,68 @@
+{
+  "id": "unstable",
+  "name": "Decay Effect (Unstable Block)",
+  "java": "BlockDecay",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "myst/blocks.png#32"
+  },
+  "gui": null,
+  "energy": null,
+  "tick_rate": 100,
+  "scenarios": [
+    {
+      "name": "black decay corrupts a neighbour on random tick",
+      "level": 4,
+      "covers": [
+        "on a random tick its decay handler spreads or removes it"
+      ],
+      "partial": "only the spread is checked; the removal branch (1 in 50) is not",
+      "steps": [
+        {
+          "command": "myst-toggleworldinstability on"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:unstable"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 200000"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            "mystcraft:unstable",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "tick rate 100": "no harness step reads a block's tick rate",
+    "a player breaking it triggers the handler": "the handler's break effect is not read yet; a step that only checks the block's neighbours proves nothing",
+    "picking it gives the base block item of its handler": "the pick step is not in the harness step table",
+    "hardness, blast resistance, light and faces come from the decay handler of its metadata (handler 0 when unknown)": "break time is not a harness step; the red handler is hardness 1.0 and the blue 5.0 in the Java, the black 0.5 by default, so a later step can compare them"
+  }
+}

@@ -1,0 +1,35 @@
+local args = { ... }
+
+if not turtle.craft then
+    print("Requires a Crafty Turtle")
+    return
+end
+
+local amount = tonumber(args[1])
+if not amount then
+    print("Usage: craft [number]")
+    return
+end
+
+local slot
+for s = 1, 16 do
+    if turtle.getItemCount(s) == 0 then
+        slot = s
+        break
+    end
+end
+
+if not slot then
+    print("No items crafted")
+    return
+end
+
+turtle.select(slot)
+turtle.craft(amount)
+local count = turtle.getItemCount(slot)
+if count > 0 then
+    print(count .. " items crafted")
+else
+    print("No items crafted")
+end
+turtle.select(1)

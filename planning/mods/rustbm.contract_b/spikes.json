@@ -1,0 +1,388 @@
+{
+  "id": "spikes",
+  "attributes": [
+    "L1: placed on a solid face or beside a piston block; half-high outline, no collision (walk-through)",
+    "L2: item form IBZha, metadata 0 (plain)",
+    "L3: each touch by a living entity deals 1 damage",
+    "L4: breaks into its item when the support is removed",
+    "L5: metadata only"
+  ],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    8,
+    16
+  ],
+  "facing": "none",
+  "gui": null,
+  "energy": null,
+  "faces": {
+    "all": "rustbm/textures/blocks.png#1"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "spikes"
+      ],
+      "name": "spikes: placed on stone, walk-through (1)",
+      "level": 1,
+      "covers": [
+        "L1: placed on a solid face or beside a piston block; half-high outline, no collision (walk-through)"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "spikes"
+      ],
+      "name": "spikes: item places it when used on stone (2)",
+      "level": 2,
+      "covers": [
+        "L2: item form IBZha, metadata 0 (plain)"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "give": "rustbm:spikes",
+          "count": 1
+        },
+        {
+          "use": "rustbm:spikes",
+          "on": [
+            3,
+            0,
+            3
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        },
+        {
+          "expect_item": [
+            "rustbm:spikes",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "spikes"
+      ],
+      "name": "spikes: touch hurts the player who stands in it (3)",
+      "level": 3,
+      "covers": [
+        "L3: each touch by a living entity deals 1 damage"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "([0-9.]+)f"
+          }
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "spikes"
+      ],
+      "name": "spikes: breaks into its item when the support is removed (4)",
+      "level": 4,
+      "covers": [
+        "L4: breaks into its item when the support is removed"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        },
+        {
+          "remove": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            3,
+            3,
+            1,
+            3,
+            "rustbm:spikes",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:spikes\"}}",
+            "==1"
+          ],
+          "radius": 4
+        }
+      ]
+    },
+    {
+      "for": [
+        "spikes"
+      ],
+      "name": "spikes: keeps only its metadata across a reload (5)",
+      "level": 5,
+      "covers": [
+        "L5: metadata only"
+      ],
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS",
+                "SSSSSSS"
+              ]
+            ],
+            "key": {
+              "S": "minecraft:stone"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "tp": [
+            3,
+            1,
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "rustbm:spikes"
+          ]
+        }
+      ]
+    }
+  ]
+}

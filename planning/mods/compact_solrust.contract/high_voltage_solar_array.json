@@ -1,0 +1,3291 @@
+{
+ "shape": "full",
+ "facing": "none",
+ "faces": {
+  "side": "cpw/mods/compactsolars/sprites/block_textures.png#32",
+  "top": "cpw/mods/compactsolars/sprites/block_textures.png#33",
+  "bottom": "cpw/mods/compactsolars/sprites/block_textures.png#34"
+ },
+ "hardness": 3.0,
+ "tool": "pickaxe",
+ "sound": "stone",
+ "gui": {
+  "size": [
+   176,
+   166
+  ],
+  "title": "High Voltage Solar Array",
+  "texture": "ic2/sprites/GUISolarGenerator.png",
+  "slots": [
+   [
+    80,
+    26
+   ]
+  ],
+  "texts": [
+   {
+    "at": [
+     8,
+     6
+    ],
+    "text": "High Voltage Solar Array"
+   },
+   {
+    "at": [
+     8,
+     72
+    ],
+    "text": "Inventory"
+   }
+  ],
+  "gauges": [
+   {
+    "at": [
+     80,
+     45
+    ],
+    "from": [
+     176,
+     0
+    ],
+    "size": [
+     14,
+     14
+    ],
+    "grow": "up",
+    "shows": "progress",
+    "full": 1
+   }
+  ]
+ },
+ "energy": {
+  "role": "producer",
+  "in": [],
+  "out": [
+   "all"
+  ]
+ },
+ "max_stack": 64,
+ "scenarios": [
+  {
+   "name": "HV array: its screen shows its slot",
+   "level": 2,
+   "covers": [
+    "opens its own screen with one charge slot at [80, 26], only when the player is not sneaking"
+   ],
+   "steps": [
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_slot": [
+      300,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 3
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: a sneaking click opens nothing",
+   "level": 2,
+   "covers": [
+    "opens its own screen with one charge slot at [80, 26], only when the player is not sneaking"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "key": "shift",
+     "action": "down"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "state"
+     ],
+     "expect": "\"screen\": \"playing\""
+    },
+    {
+     "key": "shift",
+     "action": "up"
+    },
+    {
+     "wait": 5
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: only an item it can charge goes in, by shift-click",
+   "level": 2,
+   "covers": [
+    "its charge slot takes one electric item of tier 3 or below and nothing else; shift-click moves it both ways"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "give": "minecraft:cobblestone",
+     "count": 5
+    },
+    {
+     "give": "inrustrialcraft_2:lapotron_crystal",
+     "count": 1
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_slot": 0,
+     "shift": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_container": [
+      0,
+      0,
+      0,
+      "minecraft:cobblestone",
+      "==0"
+     ]
+    },
+    {
+     "click_slot": 1,
+     "shift": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_slot": [
+      300,
+      "inrustrialcraft_2:lapotron_crystal",
+      "==1"
+     ]
+    },
+    {
+     "click_slot": 300,
+     "shift": true
+    },
+    {
+     "wait": 3
+    },
+    {
+     "expect_slot": [
+      300,
+      "inrustrialcraft_2:lapotron_crystal",
+      "==0"
+     ]
+    },
+    {
+     "expect_item": [
+      "inrustrialcraft_2:lapotron_crystal",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 3
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: its sun",
+   "level": 3,
+   "covers": [
+    "its screen shows a sun while it is making energy and an empty socket while it is not"
+   ],
+   "proves": [
+    "gauge"
+   ],
+   "steps": [
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 20
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "photo": "roofed"
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "setblock": [
+      0,
+      1,
+      0,
+      "minecraft:air"
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_photo": {
+      "name": "sky",
+      "diff_from": "roofed",
+      "region": [
+       0.46,
+       0.33,
+       0.53,
+       0.42
+      ]
+     }
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 3
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: mined with a wooden pickaxe",
+   "level": 2,
+   "covers": [
+    "mined with a pickaxe it drops itself and the item in its slot, charge kept"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "time set midnight"
+    },
+    {
+     "give": "minecraft:wooden_pickaxe",
+     "count": 1
+    },
+    {
+     "hold": "minecraft:wooden_pickaxe"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "break": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 2
+    },
+    {
+     "tp": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 50
+    },
+    {
+     "expect_item": [
+      "compact_solrust:high_voltage_solar_array",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "inventory"
+     ],
+     "expect": "charge\\D+5000\\b"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: a wrench on its north side takes it away",
+   "level": 2,
+   "covers": [
+    "a wrench takes it away whole, always, and drops the item in its slot, charge kept"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "time set midnight"
+    },
+    {
+     "give": "inrustrialcraft_2:wrench",
+     "count": 1
+    },
+    {
+     "hold": "inrustrialcraft_2:wrench"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "use": "inrustrialcraft_2:wrench",
+     "on": [
+      0,
+      0,
+      0
+     ],
+     "face": "north"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[type=minecraft:item,distance=..10] @s"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_item": [
+      "compact_solrust:high_voltage_solar_array",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "inventory"
+     ],
+     "expect": "charge\\D+5000\\b"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: a wrench on its up side takes it away",
+   "level": 2,
+   "covers": [
+    "a wrench takes it away whole, always, and drops the item in its slot, charge kept"
+   ],
+   "steps": [
+    {
+     "command": "gamemode survival @s"
+    },
+    {
+     "command": "clear @s"
+    },
+    {
+     "command": "time set midnight"
+    },
+    {
+     "give": "inrustrialcraft_2:wrench",
+     "count": 1
+    },
+    {
+     "hold": "inrustrialcraft_2:wrench"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "use": "inrustrialcraft_2:wrench",
+     "on": [
+      0,
+      0,
+      0
+     ],
+     "face": "up"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "tp @e[type=minecraft:item,distance=..10] @s"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 30
+    },
+    {
+     "expect_item": [
+      "compact_solrust:high_voltage_solar_array",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "ctl": [
+      "inventory"
+     ],
+     "expect": "charge\\D+5000\\b"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: crafted in a crafting table",
+   "level": 2,
+   "covers": [
+    "is crafted from 8 of compact_solrust:medium_voltage_solar_array around one inrustrialcraft_2:hv_transformer"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:crafting_table"
+     ]
+    },
+    {
+     "give": "compact_solrust:medium_voltage_solar_array",
+     "count": 8
+    },
+    {
+     "give": "inrustrialcraft_2:hv_transformer",
+     "count": 1
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_slot": 0
+    },
+    {
+     "click_slot": 100,
+     "right": true
+    },
+    {
+     "click_slot": 101,
+     "right": true
+    },
+    {
+     "click_slot": 102,
+     "right": true
+    },
+    {
+     "click_slot": 103,
+     "right": true
+    },
+    {
+     "click_slot": 105,
+     "right": true
+    },
+    {
+     "click_slot": 106,
+     "right": true
+    },
+    {
+     "click_slot": 107,
+     "right": true
+    },
+    {
+     "click_slot": 108,
+     "right": true
+    },
+    {
+     "click_slot": 1
+    },
+    {
+     "click_slot": 104,
+     "right": true
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_slot": [
+      200,
+      "compact_solrust:high_voltage_solar_array",
+      "==1"
+     ]
+    },
+    {
+     "click_slot": 200
+    },
+    {
+     "click_slot": 8
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_item": [
+      "compact_solrust:high_voltage_solar_array",
+      "==1"
+     ]
+    },
+    {
+     "expect_item": [
+      "compact_solrust:medium_voltage_solar_array",
+      "==0"
+     ]
+    },
+    {
+     "expect_item": [
+      "inrustrialcraft_2:hv_transformer",
+      "==0"
+     ]
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: 512 EU a tick at noon, also under glass",
+   "level": 3,
+   "covers": [
+    "makes 512 EU every tick in daylight under the open sky, also through glass"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "open0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "open1"
+    },
+    {
+     "expect_value": "$open1 - $open0 == 5120"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:glass"
+     ]
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "glass0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "glass1"
+    },
+    {
+     "expect_value": "$glass1 - $glass0 == 5120"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: night and a roof stop it",
+   "level": 3,
+   "covers": [
+    "makes nothing at night or under a solid block, and stops the same tick"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "time set 12500"
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "dusk0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "dusk1"
+    },
+    {
+     "expect_value": "$dusk1 - $dusk0 == 5120"
+    },
+    {
+     "command": "time set 12600"
+    },
+    {
+     "command": "tick step 1"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "night0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "night1"
+    },
+    {
+     "expect_value": "$night1 - $night0 == 0"
+    },
+    {
+     "command": "time set 23400"
+    },
+    {
+     "command": "tick step 1"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "early0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "early1"
+    },
+    {
+     "expect_value": "$early1 - $early0 == 0"
+    },
+    {
+     "command": "time set 23500"
+    },
+    {
+     "command": "tick step 1"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "dawn0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "dawn1"
+    },
+    {
+     "expect_value": "$dawn1 - $dawn0 == 5120"
+    },
+    {
+     "command": "time set midnight"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:glass"
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "nightglass0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "nightglass1"
+    },
+    {
+     "expect_value": "$nightglass1 - $nightglass0 == 0"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "setblock": [
+      1,
+      1,
+      0,
+      "minecraft:stone"
+     ]
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "roof0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "roof1"
+    },
+    {
+     "expect_value": "$roof1 - $roof0 == 0"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: rain in plains and in a desert, and thunder",
+   "level": 3,
+   "covers": [
+    "makes nothing in rain, except in a biome where it never rains; nothing in a thunderstorm anywhere"
+   ],
+   "area": [
+    20,
+    20
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "weather rain"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "plains0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "plains1"
+    },
+    {
+     "expect_value": "$plains1 - $plains0 == 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:desert"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "desert0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "desert1"
+    },
+    {
+     "expect_value": "$desert1 - $desert0 == 5120"
+    },
+    {
+     "command": "weather thunder"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 150
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "storm0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "storm1"
+    },
+    {
+     "expect_value": "$storm1 - $storm0 == 0"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "wait": 150
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: nothing in the End",
+   "level": 3,
+   "covers": [
+    "makes nothing in a dimension without a sky (the End, the Nether)"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "execute in minecraft:the_end run forceload add 0 0"
+    },
+    {
+     "wait": 40
+    },
+    {
+     "command": "execute in minecraft:the_end run setblock 1 200 0 compact_solrust:high_voltage_solar_array"
+    },
+    {
+     "command": "execute in minecraft:the_end run setblock 0 200 0 inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+    },
+    {
+     "command": "execute in minecraft:the_end run setblock 0 200 4 inrustrialcraft_2:batbox[facing=east]{energy:40000}"
+    },
+    {
+     "command": "execute in minecraft:the_end run setblock 1 200 4 inrustrialcraft_2:batbox[facing=east]{energy:0}"
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "command",
+      "execute in minecraft:the_end run data get block 1 200 4 energy"
+     ],
+     "save": {
+      "name": "runs",
+      "regex": "data: (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$runs > 0"
+    },
+    {
+     "ctl": [
+      "command",
+      "execute in minecraft:the_end run data get block 0 200 0 energy"
+     ],
+     "save": {
+      "name": "made",
+      "regex": "data: (\\d+)"
+     }
+    },
+    {
+     "expect_value": "$made == 0"
+    },
+    {
+     "command": "execute in minecraft:the_end run fill 0 200 0 1 200 4 minecraft:air"
+    },
+    {
+     "command": "execute in minecraft:the_end run forceload remove 0 0"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: an RE battery takes 100 EU a tick at most",
+   "level": 3,
+   "covers": [
+    "charges the item in its slot first, up to 512 EU a tick and the item's transfer limit, and sends only the rest"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:1000}}}]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c0",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c1",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e1"
+    },
+    {
+     "expect_value": "$c1 - $c0 == 1000"
+    },
+    {
+     "expect_value": "$e1 - $e0 == 4120"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: an energy crystal takes 250 EU a tick at most",
+   "level": 3,
+   "covers": [
+    "charges the item in its slot first, up to 512 EU a tick and the item's transfer limit, and sends only the rest"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:energy_crystal\",count:1,components:{\"minecraft:custom_data\":{charge:1000}}}]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c0",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c1",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e1"
+    },
+    {
+     "expect_value": "$c1 - $c0 == 2500"
+    },
+    {
+     "expect_value": "$e1 - $e0 == 2620"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: a lapotron crystal takes it all",
+   "level": 3,
+   "covers": [
+    "charges the item in its slot first, up to 512 EU a tick and the item's transfer limit, and sends only the rest"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:lapotron_crystal\",count:1,components:{\"minecraft:custom_data\":{charge:1000}}}]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c0",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c1",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e1"
+    },
+    {
+     "expect_value": "$c1 - $c0 == 5120"
+    },
+    {
+     "expect_value": "$e1 - $e0 == 0"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: a full battery takes nothing, all goes out",
+   "level": 3,
+   "covers": [
+    "charges the item in its slot first, up to 512 EU a tick and the item's transfer limit, and sends only the rest"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:10000}}}]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e1"
+    },
+    {
+     "expect_value": "$e1 - $e0 == 5120"
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "expect_value": "$c == 10000"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: each of its six sides gives",
+   "level": 4,
+   "covers": [
+    "sends its 512 EU as one packet a tick by any of its six sides, shared by the receivers beside it"
+   ],
+   "area": [
+    6,
+    6,
+    4
+   ],
+   "proves": [
+    "sides"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      1,
+      1,
+      "energy"
+     ],
+     "save": "a0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      1,
+      1,
+      "energy"
+     ],
+     "save": "b0"
+    },
+    {
+     "expect_value": "$b0 - $a0 == 5120"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=east]{energy:0}"
+     ],
+     "at": [
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      2,
+      1,
+      1,
+      "energy"
+     ],
+     "save": "a1"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      2,
+      1,
+      1,
+      "energy"
+     ],
+     "save": "b1"
+    },
+    {
+     "expect_value": "$b1 - $a1 == 5120"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=north]{energy:0}"
+     ],
+     "at": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      1,
+      1,
+      0,
+      "energy"
+     ],
+     "save": "a2"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      1,
+      1,
+      0,
+      "energy"
+     ],
+     "save": "b2"
+    },
+    {
+     "expect_value": "$b2 - $a2 == 5120"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=south]{energy:0}"
+     ],
+     "at": [
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      1,
+      1,
+      2,
+      "energy"
+     ],
+     "save": "a3"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      1,
+      1,
+      2,
+      "energy"
+     ],
+     "save": "b3"
+    },
+    {
+     "expect_value": "$b3 - $a3 == 5120"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=east]{energy:0}"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "command": "tick step 3"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      1,
+      0,
+      1,
+      "energy"
+     ],
+     "save": "a4"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      1,
+      0,
+      1,
+      "energy"
+     ],
+     "save": "b4"
+    },
+    {
+     "expect_value": "$b4 - $a4 == 5120"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:glass_fibre_cable"
+     ],
+     "at": [
+      1,
+      2,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:glass_fibre_cable"
+     ],
+     "at": [
+      2,
+      2,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=east]{energy:0}"
+     ],
+     "at": [
+      3,
+      2,
+      1
+     ]
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "wait": 20
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "data": [
+      3,
+      2,
+      1,
+      "energy"
+     ],
+     "save": "a5"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      3,
+      2,
+      1,
+      "energy"
+     ],
+     "save": "b5"
+    },
+    {
+     "expect_value": "$b5 - $a5 == 5120"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: two receivers share one packet",
+   "level": 4,
+   "covers": [
+    "sends its 512 EU as one packet a tick by any of its six sides, shared by the receivers beside it"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=east]{energy:0}"
+     ],
+     "at": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "a0"
+    },
+    {
+     "data": [
+      2,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "b0"
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "a"
+    },
+    {
+     "data": [
+      2,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "b"
+    },
+    {
+     "expect_value": "$a + $b - $a0 - $b0 == 5120"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: what no one took is lost, and it takes none",
+   "level": 4,
+   "covers": [
+    "stores nothing and takes no EU: what no one takes is lost"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 100"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 1"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e"
+    },
+    {
+     "expect_value": "$e <= 512"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "time set midnight"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=east]{energy:30000}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 20"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "k"
+    },
+    {
+     "expect_value": "$k == 30000"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: it reloads with its item and goes on",
+   "level": 5,
+   "covers": [
+    "keeps the item in its slot, with its charge, when its chunk reloads, and goes on making energy"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set midnight"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "reload_chunk": true
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "c",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "expect_value": "$c == 5000"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "wait": 40
+    },
+    {
+     "ctl": [
+      "command",
+      "data get block {x} {y} {z} Items"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "save": {
+      "name": "d",
+      "regex": "charge\\D+(\\d+)"
+     }
+    },
+    {
+     "expect_value": "$d >= $c + 2000"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: hoppers above and on four sides put a battery in, no cobblestone",
+   "level": 6,
+   "covers": [
+    "hoppers and pipes put an electric item in and take it out by any side"
+   ],
+   "area": [
+    5,
+    4,
+    3
+   ],
+   "proves": [
+    "sides"
+   ],
+   "steps": [
+    {
+     "command": "time set midnight"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:1b,id:\"inrustrialcraft_2:re_battery\",count:1}]}"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "minecraft:cobblestone",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:hopper[facing=east]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:1b,id:\"inrustrialcraft_2:re_battery\",count:1}]}"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "minecraft:cobblestone",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:hopper[facing=west]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:1b,id:\"inrustrialcraft_2:re_battery\",count:1}]}"
+     ],
+     "at": [
+      2,
+      0,
+      1
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "minecraft:cobblestone",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      2,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:hopper[facing=south]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:1b,id:\"inrustrialcraft_2:re_battery\",count:1}]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "minecraft:cobblestone",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:hopper[facing=north]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3},{Slot:1b,id:\"inrustrialcraft_2:re_battery\",count:1}]}"
+     ],
+     "at": [
+      1,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    },
+    {
+     "expect_container": [
+      1,
+      0,
+      1,
+      "minecraft:cobblestone",
+      "==0"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      2
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      1
+     ]
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: a hopper below takes it out",
+   "level": 6,
+   "covers": [
+    "hoppers and pipes put an electric item in and take it out by any side"
+   ],
+   "steps": [
+    {
+     "command": "time set midnight"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:hopper[facing=down]"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[{Slot:0b,id:\"inrustrialcraft_2:re_battery\",count:1,components:{\"minecraft:custom_data\":{charge:5000}}}]}"
+     ],
+     "at": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "wait": 40
+    },
+    {
+     "expect_container": [
+      0,
+      0,
+      0,
+      "inrustrialcraft_2:re_battery",
+      "==1"
+     ]
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: one packet in four ticks with the setting at 4",
+   "level": 3,
+   "covers": [
+    "with the setting general.scale_factor at n it makes its whole packet once in n ticks on average"
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "settings": {
+      "general.scale_factor": 4
+     }
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=west]{energy:0}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 5"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e0"
+    },
+    {
+     "command": "tick step 400"
+    },
+    {
+     "wait": 30
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "energy"
+     ],
+     "save": "e1"
+    },
+    {
+     "expect_value": "$e1 - $e0 >= 33280"
+    },
+    {
+     "expect_value": "$e1 - $e0 <= 69120"
+    },
+    {
+     "settings": null
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "HV array: it blows up a mfe, not an mfsu",
+   "level": 4,
+   "covers": [
+    "its 512 EU packet blows up a machine beside it that stands less"
+   ],
+   "area": [
+    7,
+    7
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "weather clear"
+    },
+    {
+     "command": "time set noon"
+    },
+    {
+     "command": "tick freeze"
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfsu[facing=east]{energy:0}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "expect_block": [
+      1,
+      0,
+      0,
+      "inrustrialcraft_2:mfsu"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} compact_solrust:high_voltage_solar_array{Items:[]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} inrustrialcraft_2:mfe[facing=east]{energy:0}"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "command": "tick step 10"
+    },
+    {
+     "wait": 10
+    },
+    {
+     "ctl": [
+      "command",
+      "execute if block {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "expect": "Test passed"
+    },
+    {
+     "command": "tick unfreeze"
+    },
+    {
+     "command": "tick rate 20"
+    }
+   ],
+   "with": [
+    "inrustrialcraft_2"
+   ]
+  }
+ ]
+}

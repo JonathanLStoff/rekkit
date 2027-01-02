@@ -1,0 +1,253 @@
+{
+  "type": "block",
+  "id": "towerwood_planks",
+  "facing": "none",
+  "gui": null,
+  "shape": "full",
+  "java": "BlockTFTowerWood meta 0",
+  "faces": {
+    "side": "twilightforest/terrain.png#128"
+  },
+  "scenarios": [
+    {
+      "name": "towerwood_planks places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:towerwood_planks"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:towerwood_planks\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "towerwood planks count as planks",
+      "level": 1,
+      "covers": [
+        "plank-wood tag"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "twilight_forust:towerwood_planks"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} #minecraft:planks"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "towerwood_planks: hardness 40, timed dig stands at 80 ticks, gone at 184",
+      "level": 1,
+      "covers": [
+        "hardness 40"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:towerwood_planks"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:towerwood_planks\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 184
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:towerwood_planks: a tnt touching it breaks it, a stone control beside it breaks too",
+      "level": 1,
+      "covers": [
+        "blast 6"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:towerwood_planks"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            8,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x} {y} {z} {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            8
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            8,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ]
+}

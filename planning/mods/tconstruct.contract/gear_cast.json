@@ -1,0 +1,99 @@
+{
+  "id": "gear_cast",
+  "name": "Gear Cast",
+  "type": "item",
+  "java": "GearCast",
+  "shape": "item",
+  "faces": {
+    "all": "tconstruct:item/gear_cast"
+  },
+  "stack_size": 64,
+  "durability": null,
+  "attributes": [
+    "L3: outputs a gear part for a material set"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:gear_cast: pouring alubrass 144 onto a c:gears item leaves a gear cast in the result slot",
+      "level": 3,
+      "with": [
+        "forustry"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"forustry:gear_bronze\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_alubrass\",\"amount\":144,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "tconstruct:gear_cast\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:gear_cast: pouring molten bronze 576 onto a gear cast gives a bronze gear and keeps the cast",
+      "level": 3,
+      "covers": [
+        "outputs a gear part for a material set"
+      ],
+      "with": [
+        "forustry"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_table{Items:[{Slot:0b,id:\"tconstruct:gear_cast\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_bronze\",\"amount\":576,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "forustry:gear_bronze\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "tconstruct:gear_cast\\b"
+          ]
+        }
+      ]
+    }
+  ],
+  "max_stack": 64,
+  "sprite": "materials/gear_cast.png",
+  "decisions": [
+    "Gear cast rows in casting.rs (no recipe: the cast is made by pouring, and the gear inputs come from the gear's own mod): alubrass 144 or gold 288 onto any c:gears item (cast kept, cooling 50) make a gear cast from the gear. Molten bronze, copper, tin, iron (buildrust) and gold (buildrust) at 576 on a gear cast make that metal's gear, cast kept, cooling 50. The spec gives no amount or cooling for these; 576 and 50 are the item-cast defaults used by the rest of the table.",
+    "A gear row whose result mod is absent does nothing: the result key does not resolve, so the block entity keeps the fluid and writes no item (casting.rs block_entity_tick returns before any slot change).",
+    "Scenario tconstruct:gear_cast pouring molten bronze 576 onto a gear cast uses \"with\": [\"forustry\"] and expects forustry:gear_bronze and the cast in the slots. Gold and the other gears use the same rows and are not separately played."
+  ]
+}

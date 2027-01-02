@@ -1,0 +1,548 @@
+{
+  "id": "dynamo_steam",
+  "name": "Steam Dynamo",
+  "java": "BlockDynamo meta 0 (TileDynamoSteam)",
+  "facing": "all",
+  "shape": "full",
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/dynamo/Dynamo_Steam.png"
+  },
+  "gui": {
+    "slots": [
+      [
+        44,
+        35
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "hand craft: dynamo_steam, crafted from (2)",
+      "level": 2,
+      "covers": [
+        "crafted from a silver power coil, copper gears, copper ingots and redstone dust"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_rustpansion:power_coil_silver\",count:1},{Slot:3b,id:\"thermal_rustpansion:copper_gear\",count:1},{Slot:4b,id:\"minecraft:copper_ingot\",count:1},{Slot:5b,id:\"thermal_rustpansion:copper_gear\",count:1},{Slot:6b,id:\"minecraft:copper_ingot\",count:1},{Slot:7b,id:\"minecraft:redstone\",count:1},{Slot:8b,id:\"minecraft:copper_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:dynamo_steam",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "dynamo_steam burns coal from its slot into RF with water in its tank (3)",
+      "level": 3,
+      "covers": [
+        "burns fuel from its one slot: coal 48000 RF, charcoal 32000 RF, wood blocks 4500 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:coal",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "keeps dynamo_steam's RF (5)",
+      "level": 5,
+      "covers": [
+        "keeps dynamo_steam's RF when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "dynamo_steam pushes its stored RF into the receiver on its facing side (3)",
+      "level": 3,
+      "covers": [
+        "pushes its stored RF into the energy receiver on its facing side"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "thermal_rustpansion:cell_basic"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            -1,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "dynamo_steam makes up to 80 RF per tick into a 40000 RF buffer (3)",
+      "level": 3,
+      "covers": [
+        "makes up to 80 RF per tick by default into a 40000 RF buffer"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "capacity_rf\\W+40000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "max_extract_rf\\W+80\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "dynamo_steam makes steam from water and stops below max power (3)",
+      "level": 3,
+      "covers": [
+        "makes steam from water and stops generating when its water is below max power"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:40}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+3[0-9]{3}\\D"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:coal",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "dynamo_steam keeps its RF in the item it drops when broken (2)",
+      "level": 2,
+      "covers": [
+        "keeps its energy and augments in its item NBT when broken"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "dynamo\\W+\\[[1-9][0-9]*,"
+        }
+      ]
+    },
+    {
+      "for": [
+        "dynamo_steam"
+      ],
+      "name": "dynamo_steam: ignores redstone by default (control mode DISABLED); a redst (3)",
+      "level": 3,
+      "covers": [
+        "ignores redstone by default (control mode DISABLED); a redstone-control augment adds a mode"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:dynamo_steam{fluids:[{Fluid:\"minecraft:water\",Amount:4000}],Items:[{Slot:0b,id:\"minecraft:coal\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            256,
+            14
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Disabled"
+          ]
+        },
+        {
+          "give": "thermal_rustpansion:augment_general_redstone_control",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:augment_general_redstone_control"
+        },
+        {
+          "use": "thermal_rustpansion:augment_general_redstone_control",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            256,
+            14
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\W+Low"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b == $a"
+        }
+      ]
+    }
+  ]
+}

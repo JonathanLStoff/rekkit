@@ -1,0 +1,113 @@
+{
+  "id": "mineshafts",
+  "name": "Mineshafts",
+  "java": "symbol_Mineshafts",
+  "version": "0.10.1.00",
+  "attributes": {
+    "rarity": 1.0,
+    "instability_when_symbols_above_3": 100,
+    "instability_otherwise": 0,
+    "chance_per_chunk": "1 in 100 plus minimum distance from origin (vanilla, recalled, verify)",
+    "spread": "about 1 per 250 chunks (26.4.1 structure set, verify)"
+  },
+  "scenarios": [
+    {
+      "name": "mineshafts: an age with the symbol places a mineshaft that can be located",
+      "level": 3,
+      "for": [
+        "mineshafts"
+      ],
+      "covers": [
+        "chance_per_chunk",
+        "spread"
+      ],
+      "steps": [
+        {
+          "command": "locate structure minecraft:mineshaft"
+        },
+        {
+          "expect_message": "The nearest .*mineshaft.* is at"
+        }
+      ]
+    },
+    {
+      "name": "mineshafts: a fourth symbol makes the age's instability high (blindness after a sprint)",
+      "level": 3,
+      "for": [
+        "mineshafts"
+      ],
+      "covers": [
+        "instability_when_symbols_above_3"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mineshafts\", \"dense_ores\", \"caves\", \"huge_trees\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick sprint 200"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:blindness\"}]}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "exact 100 is not printed by any command; blindness only shows the age reads high"
+    }
+  ],
+  "not_observable": {
+    "instability_otherwise": "the instability score is not printed by any command"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "mod_north",
+  "name": "North modifier",
+  "java": "ModifierNorth, SymbolData",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "north modifier: an age with the north page shows the sun at yaw 180 when the base age does not; checked against a base age with only sun_normal",
+      "level": 4,
+      "covers": [
+        "L4: pops the angle and pushes 0 degrees averaged with it, wrapping past 360"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_north\", \"sun_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "look": [
+            0,
+            -75
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "mod_north_at_sky"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"sun_normal\\\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "look": [
+            0,
+            -75
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "mod_north_base",
+            "diff_from": "mod_north_at_sky",
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the sun is compared against a base age with only sun_normal; the modifier's angle value is not measured, only the sun's presence in view at the chosen time and look"
+    }
+  ],
+  "not_observable": {
+    "L3: registers an age symbol with rarity 0.98 and poem words Transform, Flow, Motion, Control": "the book round trip stores any page string, so registration and its poem words are not visible in game"
+  }
+}

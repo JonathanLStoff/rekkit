@@ -1,0 +1,457 @@
+{
+  "id": "alchemic_router",
+  "name": "Alchemic Router",
+  "java": "energy.ItemAttunedCrystal (reg itemAttunedCrystal)",
+  "sprite": "textures/items/AttunedCrystal1.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "Attunement crystal: links a reagent route (use not read)",
+  "attributes": [
+    "L2: sprites AttunedCrystal1, AttunedCrystal2",
+    "L3: sneak-right-click on a reagent handler cycles the crystal's reagent through the handler's contents; right-click on a handler saves its position and dimension; a right-click on a handler within 6 blocks, in the same dimension, links the saved TEReagentConduit to it for the crystal's reagent; sneak-right-click on air clears the saved position (the sneak branch that would remove a link never runs, since sneak cycles first)",
+    "L4: a relay takes 5 links and refuses a sixth, a duplicate counting as one more; a block refuses a link to itself; a target more than 6 blocks away on an axis is refused; the saved position stays after a link",
+    "L2: name shows the set reagent in brackets; tooltip shows the reagent and the saved position; the label is tinted in the reagent's colour"
+  ],
+  "notes": "Body sprite AttunedCrystal1, label AttunedCrystal2 (the label is a second icon, not a second file here). maxDistance 6 (ItemAttunedCrystal.java:32). UNTESTED [sprites AttunedCrystal1, AttunedCrystal2]: the sprite is a pixel compare of the icon the Java registers; no scenario step reads an item's icon | Use read: ItemAttunedCrystal.func_77659_a (113-212); the scenario 'attuned crystal sets aquasalus, then links the belljar' drives the cycle and the link path (not the sneak removal, which is unreachable in the Java). | Chat, tooltip and name texts are the original's. The label layer is its own sprite (item/alchemic_router_label), tinted by the item tint source blood_rust:reagent. No scenario reads the tooltip text, nor the beams: while the segmenter, the cleanser or the divination sigil is held, a beam of specks in the reagent's colour runs along each link every 100 ticks.",
+  "scenarios": [
+    {
+      "name": "stack holds 1, the one past it starts a second stack [alchemic_router]",
+      "for": [
+        "alchemic_router"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:alchemic_router",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:alchemic_router",
+            "==1"
+          ]
+        }
+      ],
+      "notes": "ItemAttunedCrystal.java:39 sets max stack 1; the inventory reply must show a stack of 1."
+    },
+    {
+      "name": "alchemic_router: L2: sprites AttunedCrystal1, AttunedCrystal2 [w]",
+      "for": [
+        "alchemic_router"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites AttunedCrystal1, AttunedCrystal2"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:alchemic_router",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:alchemic_router"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "attuned crystal sets aquasalus, then links the belljar to the relay [alchemic_router]",
+      "for": [
+        "alchemic_router"
+      ],
+      "level": 3,
+      "covers": [
+        "sneak-right-click on a reagent handler cycles the crystal's reagent through the handler's contents; right-click on a handler saves its position and dimension; a right-click on a handler within 6 blocks, in the same dimension, links the saved TEReagentConduit to it for the crystal's reagent; sneak-right-click on air clears the saved position (the sneak branch that would remove a link never runs, since sneak cycles first)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {state:'{\"Tanks\":{\"tanks\":[{\"tank\":{\"capacity_mb\":2000,\"contents\":{\"fluid_id\":\"aquasalus\",\"amount_mb\":2000}}},{\"tank\":{\"capacity_mb\":2000,\"contents\":null}}],\"tuned\":{}},\"Routes\":{\"targets\":{}},\"Buffer\":null,\"Progress\":0}'}"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "give": "blood_rust:alchemic_router"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_message": "aquasalus"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "amount_mb\\W+\\d{3,}\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sixth link is refused, and so is a link to itself [alchemic_router]",
+      "for": [
+        "alchemic_router"
+      ],
+      "level": 4,
+      "covers": [
+        "a relay takes 5 links and refuses a sixth, a duplicate counting as one more; a block refuses a link to itself; a target more than 6 blocks away on an axis is refused; the saved position stays after a link"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "command": "give @s blood_rust:alchemic_router[custom_data={reagent:\"aquasalus\"}]"
+        },
+        {
+          "hold": "blood_rust:alchemic_router"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Linking to selected container"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "has no connections remaining"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "aquasalus\\W+(2\\W+0\\W+0\\W+){5}\\}"
+          ]
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "aquasalus\\W+(2\\W+0\\W+0\\W+){5}\\}"
+          ]
+        }
+      ],
+      "notes": "The first click saves the relay, a second on it is a self link. Five equal links fit; the sixth leaves the list at five."
+    },
+    {
+      "name": "reach is 6 blocks: 6 links, 7 does not [alchemic_router]",
+      "for": [
+        "alchemic_router"
+      ],
+      "level": 4,
+      "covers": [
+        "a relay takes 5 links and refuses a sixth, a duplicate counting as one more; a block refuses a link to itself; a target more than 6 blocks away on an axis is refused; the saved position stays after a link"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemy_relay"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "blood_rust:crystal_belljar"
+          ]
+        },
+        {
+          "command": "give @s blood_rust:alchemic_router[custom_data={reagent:\"aquasalus\"}]"
+        },
+        {
+          "hold": "blood_rust:alchemic_router"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "too far or is in a different dimension"
+        },
+        {
+          "use": "blood_rust:alchemic_router",
+          "on": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "Container is now linked"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "aquasalus\\W+6\\W+0\\W+0\\W+\\}"
+          ]
+        }
+      ],
+      "notes": "Each axis may differ by 6 at most; the refused link leaves the saved relay in the router, so the next click links.",
+      "area": [
+        12,
+        6
+      ]
+    },
+    {
+      "name": "router set to a reagent looks different in the hand [alchemic_router]",
+      "for": [
+        "alchemic_router"
+      ],
+      "level": 2,
+      "covers": [
+        "name shows the set reagent in brackets; tooltip shows the reagent and the saved position; the label is tinted in the reagent's colour"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "blood_rust:alchemic_router"
+        },
+        {
+          "hold": "blood_rust:alchemic_router"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "plain"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s blood_rust:alchemic_router[custom_data={reagent:\"incendium\"}]"
+        },
+        {
+          "hold": "blood_rust:alchemic_router"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "set",
+            "diff_from": "plain",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "notes": "The hotbar icon's label turns from white to incendium's red. Needs the sprite item/alchemic_router_label."
+    }
+  ]
+}

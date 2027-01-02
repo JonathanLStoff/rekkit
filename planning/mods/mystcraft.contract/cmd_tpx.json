@@ -1,0 +1,31 @@
+{
+  "id": "cmd_tpx",
+  "name": "Command tpx: teleport to a link target",
+  "java": "CommandTPX",
+  "attributes": [
+    "L3: teleports the sender to a named link target",
+    "L4: operators may use the operator path; other players are checked against the link"
+  ],
+  "scenarios": [
+    {
+      "for": ["tpx"],
+      "name": "cmd_tpx: the sender goes to a named dimension, to a player's place, and an operator moves a player",
+      "level": 3,
+      "covers": ["teleports the sender to a named link target"],
+      "partial": "the target is the overworld, which is always loaded; the link's own spawn is not used",
+      "steps": [
+        {"command": "gamemode survival"},
+        {"ctl": ["command", "tpx minecraft:overworld"], "expect": "Teleported to minecraft:overworld."},
+        {"ctl": ["command", "execute in minecraft:overworld if entity @s"], "expect": "Test passed"},
+        {"ctl": ["command", "tpx @s"], "expect": "Teleported to minecraft:overworld."},
+        {"ctl": ["command", "tpx @s @s"], "expect": "Teleported to minecraft:overworld."},
+        {"ctl": ["command", "tpx minecraft:nowhere"], "expect": "minecraft:nowhere is not loaded."},
+        {"command": "gamemode creative"},
+        {"command": "execute in minecraft:overworld run tp @s 8 120 8"}
+      ]
+    }
+  ],
+  "not_observable": {
+    "L4: operators may use the operator path; other players are checked against the link": "the harness has one player; a second player with a link permission is needed to show the refusal line"
+  }
+}

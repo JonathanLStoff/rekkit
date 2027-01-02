@@ -1,0 +1,39 @@
+{
+  "id": "render_lightning_bolt",
+  "name": "Lightning bolt render",
+  "java": "RenderLightningBoltAdv",
+  "version": "0.10.1.00",
+  "attributes": {
+    "segments": "drawn from the bolt's segment list",
+    "colour": "coloured from the bolt's gradient when one is set; default colour 0.45, 0.45, 0.5",
+    "glow": "a glow pass over the bolt"
+  },
+  "scenarios": [
+    {
+      "name": "lightning bolt render: a summoned bolt is drawn in the sky over the player",
+      "level": 2,
+      "for": ["render_lightning_bolt"],
+      "covers": ["segments", "glow"],
+      "steps": [
+        {"command": "clear @s"},
+        {"wait": 5},
+        {"photo": "bolt_before"},
+        {"summon": "minecraft:lightning_bolt", "at": [0, 8, 0]},
+        {"wait": 3},
+        {"photo": "bolt_after"},
+        {
+          "expect_photo": {
+            "name": "bolt_after",
+            "diff_from": "bolt_before",
+            "region": [0.0, 0.0, 1.0, 0.6],
+            "min_changed": 200
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "colour": "the bolt's gradient colour is set by the age's sky symbols; the harness has no age with a gradient here and the colour is not read off the picture",
+    "thunder sound": "the harness runs without audio"
+  }
+}

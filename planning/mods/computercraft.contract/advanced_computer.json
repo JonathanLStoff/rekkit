@@ -1,0 +1,284 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "back": "dan200/computer/client/terrain.png#21",
+    "side": "dan200/computer/client/terrain.png#24",
+    "top": "dan200/computer/client/terrain.png#23",
+    "bottom": "dan200/computer/client/terrain.png#23"
+  },
+  "gui": {
+    "size": [
+      350,
+      187
+    ],
+    "title": "Advanced Computer",
+    "slots": []
+  },
+  "scenarios": [
+    {
+      "for": [
+        "advanced_computer"
+      ],
+      "name": "advanced_computer: has colours (3)",
+      "level": 3,
+      "covers": [
+        "has colours"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:advanced_computer[facing=north]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(term.isColor()))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=true\\W"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_computer"
+      ],
+      "name": "advanced_computer: tells its program where the mouse clicks (3)",
+      "level": 3,
+      "covers": [
+        "tells its program where the mouse clicks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:advanced_computer[facing=north]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "e,b=os.pullEvent(\"mouse_click\") os.setComputerLabel(\"=\"..e..b)"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            100,
+            100
+          ],
+          "size": [
+            350,
+            187
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=mouse_click1\\W"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "advanced_computer"
+      ],
+      "name": "advanced_computer: keeps its label when its chunk reloads (5)",
+      "level": 5,
+      "covers": [
+        "keeps its label when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "computercraft:advanced_computer[facing=north]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "type",
+            "lua"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "type",
+            "os.setComputerLabel(\"=\"..tostring(\"kept\"))"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "key.keyboard.enter",
+            "tap"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=kept\\W"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "label\\W+=kept\\W"
+          ]
+        }
+      ]
+    }
+  ]
+}

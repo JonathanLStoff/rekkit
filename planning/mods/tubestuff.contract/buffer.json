@@ -1,0 +1,542 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "immibis/tubestuff/blocks.png#3"
+  },
+  "hardness": 2.0,
+  "gui": {
+    "size": [
+      176,
+      150
+    ],
+    "title": "Buffer",
+    "slots": [
+      [
+        8,
+        18
+      ],
+      [
+        26,
+        18
+      ],
+      [
+        44,
+        18
+      ],
+      [
+        62,
+        18
+      ],
+      [
+        80,
+        18
+      ],
+      [
+        98,
+        18
+      ],
+      [
+        116,
+        18
+      ],
+      [
+        134,
+        18
+      ],
+      [
+        152,
+        18
+      ],
+      [
+        8,
+        36
+      ],
+      [
+        26,
+        36
+      ],
+      [
+        44,
+        36
+      ],
+      [
+        62,
+        36
+      ],
+      [
+        80,
+        36
+      ],
+      [
+        98,
+        36
+      ],
+      [
+        116,
+        36
+      ],
+      [
+        134,
+        36
+      ],
+      [
+        152,
+        36
+      ]
+    ],
+    "texts": [],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Buffer: opens and keeps items through clicks, shift-click both ways",
+      "level": 3,
+      "covers": [
+        "right-click opens a 9 x 2 (18 slot) buffer GUI with the player inventory below",
+        "slots take and give items through clicks; shift-click moves them both ways"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "tubestuff:buffer"
+          ]
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 16
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 317
+        },
+        {
+          "expect_slot": [
+            317,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "click_slot": 317
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Buffer: contents kept after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "keeps its contents when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:buffer{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:5},{Slot:17b,id:\"minecraft:gold_ingot\",count:3}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: ?0b.*cobblestone"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: ?17b.*gold_ingot"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: ?0b.*cobblestone"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Slot: ?17b.*gold_ingot"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Buffer: largest stack goes whole into a neighbour pipe after its delay",
+      "level": 4,
+      "covers": [
+        "with a pipe beside it, its largest stack goes whole into the pipe after its delay"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "rustpower_2:pneumatic_tube"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:buffer{Items:[{Slot:4b,id:\"minecraft:cobblestone\",count:40},{Slot:9b,id:\"minecraft:dirt\",count:2}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==40"
+          ]
+        }
+      ],
+      "with": [
+        "rustpower_2"
+      ]
+    },
+    {
+      "name": "Buffer: with no pipe it pulses redstone within 120 ticks",
+      "level": 4,
+      "covers": [
+        "with no pipe beside it, it pulses redstone every cycle"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:8}]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:buffer{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "<=7"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Buffer: breaking it drops the block and its contents",
+      "level": 3,
+      "covers": [
+        "breaking it drops the block and its contents"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "minecraft:diamond_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:buffer{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:3}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"drops\": \\{(?=[^}]*\"tubestuff:buffer\": 1[,}])(?=[^}]*\"minecraft:cobblestone\": 3[,}])"
+        }
+      ]
+    },
+    {
+      "name": "Buffer: its screen photo",
+      "level": 3,
+      "covers": [
+        "right-click opens a 9 x 2 (18 slot) buffer GUI with the player inventory below"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "tubestuff:buffer"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "Buffer: its screen photo"
+        },
+        {
+          "expect_photo": {
+            "name": "Buffer: its screen photo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buffer: crafted by its recipe with rustpower_2 (filter and chest)",
+      "level": 6,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "rustpower_2:filter",
+          "count": 1
+        },
+        {
+          "give": "minecraft:chest",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "tubestuff:buffer",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "tubestuff:buffer",
+            "==1"
+          ]
+        }
+      ],
+      "with": [
+        "rustpower_2"
+      ]
+    }
+  ],
+  "not_shared": "RedPower's buffer is a logic part of rustpower_2, not an 18-slot item router with a pipe pulse"
+}

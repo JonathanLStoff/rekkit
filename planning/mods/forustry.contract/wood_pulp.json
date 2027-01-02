@@ -1,0 +1,75 @@
+{
+  "type": "item",
+  "id": "wood_pulp",
+  "java": "ItemForustry",
+  "sprite": "forustry/textures/items/woodPulp.png",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "for": [
+        "wood_pulp",
+        "carton"
+      ],
+      "name": "carpenter folds wood pulp into cartons (2)",
+      "level": 2,
+      "covers": [
+        "plain; ingredient of the pickaxe and shovel kits (carpenter box)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{Items:[{Slot:12b,id:\"forustry:wood_pulp\",count:4}],energy:4000,state:'{\"grid\":[\"\",\"forustry:wood_pulp\",\"\",\"forustry:wood_pulp\",\"\",\"forustry:wood_pulp\",\"\",\"forustry:wood_pulp\",\"\"]}',fluids:[{Fluid:\"minecraft:water\",Amount:10000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:carton",
+            "==2"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+9000\\b|Amount\\W+9000\\W+Fluid\\W+minecraft:water\\b)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "wood_pulp"
+      ],
+      "name": "wood_pulp is in its shared tag (4)",
+      "level": 4,
+      "covers": [
+        "ore dictionary pulpWood; carpenter output (water 250, 4 from a log); paper and carton ingredient"
+      ],
+      "steps": [
+        {
+          "hold": "forustry:wood_pulp"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @p weapon.mainhand #c:pulp_wood"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3975 @@
+{
+  "id": "silverwood_sapling",
+  "shape": "cross",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_world.png#65"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "silverwood sapling drops itself",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "break": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:silverwood_sapling",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling drops in the dark under a roof",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~4 ~4 minecraft:stone hollow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 3000"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,sort=nearest] Item"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "thaumrust_3:silverwood_sapling"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~4 ~4 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling gives light 7",
+      "level": 3,
+      "covers": [
+        "gives light 7"
+      ],
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"0\""
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"7\""
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"6\""
+        }
+      ]
+    },
+    {
+      "name": "silverwood grows, the closest node pays, a pure node appears",
+      "level": 4,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 500 500 normal"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 300 300 normal"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ]
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            11,
+            0,
+            11,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            11,
+            1,
+            9
+          ]
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            11,
+            1,
+            11,
+            11,
+            6,
+            11,
+            "thaumrust_3:silverwood_log",
+            "==6"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            21,
+            30,
+            21,
+            "thaumrust_3:silverwood_leaves",
+            ">=40"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            2,
+            11
+          ],
+          "save": {
+            "name": "value",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ],
+          "save": {
+            "name": "near",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ],
+          "save": {
+            "name": "far",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            2,
+            11
+          ],
+          "expect": "(?i)\\bpure\\b"
+        },
+        {
+          "expect_value": "$value >= 50"
+        },
+        {
+          "expect_value": "$value <= 99"
+        },
+        {
+          "expect_value": "500 - $near - $value * 1.5 <= 2"
+        },
+        {
+          "expect_value": "500 - $near - $value * 1.5 >= -32"
+        },
+        {
+          "expect_value": "$far == 300"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            20,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "two low nodes pay for a silverwood together",
+      "level": 4,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            33,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 74 100 normal"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 74 100 normal"
+          ],
+          "at": [
+            33,
+            1,
+            11
+          ]
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            11,
+            0,
+            11,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 3000"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            11,
+            1,
+            11,
+            11,
+            6,
+            11,
+            "thaumrust_3:silverwood_log",
+            "==6"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            33,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            20,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "silverwood sapling waits for a node that can pay",
+      "level": 4,
+      "covers": [
+        "does not grow without a node that can pay"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 160 160 normal"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ]
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            11,
+            0,
+            11,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 3000"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "expect_block": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            23,
+            30,
+            23,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ],
+          "save": {
+            "name": "out",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$out == 160"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            47,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 14 normal"
+          ],
+          "at": [
+            11,
+            4,
+            11
+          ]
+        },
+        {
+          "wait": 800
+        },
+        {
+          "expect_block": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            23,
+            30,
+            23,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            4,
+            11
+          ],
+          "save": {
+            "name": "low",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$low >= 60"
+        },
+        {
+          "expect_value": "$low <= 62"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            4,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 500 500 normal"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "wait": 800
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_blocks": [
+            11,
+            1,
+            11,
+            11,
+            6,
+            11,
+            "thaumrust_3:silverwood_log",
+            "==6"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            20,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "silverwood sapling does not grow at night",
+      "level": 4,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        24,
+        24
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 500 500 normal"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            11,
+            0,
+            11,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule random_tick_speed 3000"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            11,
+            1,
+            11,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            23,
+            30,
+            23,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            23,
+            11
+          ],
+          "save": {
+            "name": "kept",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$kept == 500"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~23 ~19 ~23 minecraft:air"
+          ],
+          "at": [
+            0,
+            20,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling ignores bone meal",
+      "level": 3,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~0 ~1 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            1,
+            8,
+            1,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~1 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling stands on grass, dirt and farmland only",
+      "level": 4,
+      "covers": [
+        "stands only on grass, dirt or farmland"
+      ],
+      "area": [
+        3,
+        2
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,sort=nearest] Item"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "thaumrust_3:silverwood_sapling"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~1 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~1 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: 3 broken by hand give 3 [b]",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "area": [
+        5,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:silverwood_sapling",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: at midnight the cell beside it has light 6, the next 5, and under 5 without it [b]",
+      "level": 3,
+      "covers": [
+        "gives light 7"
+      ],
+      "area": [
+        5,
+        3
+      ],
+      "steps": [
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"[0-4]\""
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"7\""
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"6\""
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"5\""
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"[0-4]\""
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "\"block\": ?\"[0-4]\""
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: the nearer of two nodes pays 1.5 times the level of the new pure node above the sapling, the farther nothing [b]",
+      "level": 4,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        28,
+        28
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:dirt"
+          ],
+          "at": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 320 320"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 160 160"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ],
+          "save": "p0"
+        },
+        {
+          "expect_value": "$p0 == 320"
+        },
+        {
+          "tp": [
+            8,
+            1,
+            6
+          ]
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==10"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            27,
+            25,
+            27,
+            "thaumrust_3:silverwood_leaves",
+            ">=30"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            27,
+            25,
+            27,
+            "thaumrust_3:silverwood_sapling",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            27,
+            25,
+            27,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            2,
+            8
+          ],
+          "save": "v"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ],
+          "save": "p"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ],
+          "save": "f"
+        },
+        {
+          "expect_value": "$v >= 50"
+        },
+        {
+          "expect_value": "$v <= 99"
+        },
+        {
+          "expect_value": "$p - 320 + 1.5 * $v >= 0"
+        },
+        {
+          "expect_value": "$p - 320 + 1.5 * $v <= 2.5"
+        },
+        {
+          "expect_value": "$f == 160"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node info {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            2,
+            8
+          ],
+          "expect": "(?i)pure"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: no node and a node of 70 (75 is the least) do nothing and cost nothing; with 80 more from a second node it grows [b]",
+      "level": 4,
+      "covers": [
+        "does not grow without a node that can pay",
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        28,
+        28
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:dirt"
+          ],
+          "at": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 70 14"
+          ],
+          "at": [
+            8,
+            1,
+            11
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            11
+          ],
+          "save": "a0"
+        },
+        {
+          "expect_value": "$a0 == 70"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 80 14"
+          ],
+          "at": [
+            11,
+            1,
+            8
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==10"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            2,
+            8
+          ],
+          "save": "v"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            11
+          ],
+          "save": "a"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            8
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$v >= 100"
+        },
+        {
+          "expect_value": "$v <= 129"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            11
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            11,
+            1,
+            8
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: a node of 400 whose reach (base 40: 10 blocks) ends before the sapling does not pay [b]",
+      "level": 4,
+      "covers": [
+        "does not grow without a node that can pay"
+      ],
+      "area": [
+        28,
+        28
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:dirt"
+          ],
+          "at": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 400 40"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: with a node that can pay it waits at midnight and grows at noon [b]",
+      "level": 4,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        28,
+        28
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:dirt"
+          ],
+          "at": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 320 320"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ],
+          "save": "p"
+        },
+        {
+          "expect_value": "$p == 320"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_blocks": [
+            8,
+            1,
+            8,
+            8,
+            10,
+            8,
+            "thaumrust_3:silverwood_log",
+            "==10"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: 16 bone meal beside a node that can pay do nothing [b]",
+      "level": 4,
+      "covers": [
+        "grows into a silverwood tree with a pure node, paid for by the closest node"
+      ],
+      "area": [
+        28,
+        28
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~0 ~2 minecraft:dirt"
+          ],
+          "at": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 320 320"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "tp": [
+            8,
+            1,
+            6
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            8,
+            1,
+            8,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ],
+          "save": "p"
+        },
+        {
+          "expect_value": "$p == 320"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            26,
+            1,
+            8
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~27 ~25 ~27 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: stands on dirt, grass and farmland, drops off stone, sand and gravel, and cannot be planted there [b]",
+      "level": 4,
+      "covers": [
+        "stands only on grass, dirt or farmland"
+      ],
+      "steps": [
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:silverwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "silverwood_sapling B: walled in without light it drops, with a lamp above it stays [b]",
+      "level": 4,
+      "covers": [
+        "stands only on grass, dirt or farmland"
+      ],
+      "area": [
+        10,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            2,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            2,
+            2,
+            "minecraft:sea_lantern"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            1,
+            2,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 14
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~9 ~2 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Outline (BlockCustomPlant:22): 0.8 wide, 0.8 high, [1.6, 0, 1.6, 14.4, 12.8, 14.4] in pixels. Breaks at once.",
+    "Growth is 1 in 50 a random tick (BlockCustomPlant:62). At random_tick_speed 3000 a block gets about 0.73 ticks a game tick, so 800 ticks miss a tree about 1 time in 100000.",
+    "The tree costs (int)(value * 1.5), value 50-99, so 75-148 vis (BlockCustomPlant:80-84). The new node's level is value. The 2 vis of slack are the rounding and the regeneration of 1 per 1200 ticks.",
+    "decreaseClosestAura (AuraManager:302-318) takes from the closest node first and the rest from the next one, all or nothing: two nodes that are each too low pay together.",
+    "A node serves a place within base / 4 blocks. The nodes stand 21 blocks or more apart so that they do not pull each other or merge.",
+    "The first number in the answer of `node level` is read as the level; `node info` must name the type.",
+    "The exact chance: unit test.",
+    "The Hoe of Growth grows it at once: in that item's contract."
+  ],
+  "name": "Silverwood Sapling",
+  "java": "BlockCustomPlant meta 1"
+}

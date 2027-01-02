@@ -1,0 +1,160 @@
+{
+  "id": "mod_rising",
+  "name": "Rising modifier",
+  "java": "ModifierRising, SymbolData",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "rising modifier: an age with the rising page puts the sun a quarter turn ahead of the base age; checked against a base age with only sun_normal",
+      "level": 4,
+      "covers": [
+        "L4: pushes phase 0.25 with wrap, averaged with the popped phase"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_rising\", \"sun_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "look": [
+            0,
+            -75
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "mod_rising_at_sky"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\\\"sun_normal\\\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "look": [
+            0,
+            -75
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "mod_rising_base",
+            "diff_from": "mod_rising_at_sky",
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the sun is compared against a base age with only sun_normal; the modifier's angle value is not measured, only the sun's presence in view at the chosen time and look"
+    }
+  ],
+  "not_observable": {
+    "L3: registers an age symbol with rarity 1.0": "the book round trip stores any page string, so registration is not visible in game"
+  }
+}

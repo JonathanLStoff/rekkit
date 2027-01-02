@@ -1,0 +1,47 @@
+{
+  "id": "star_fissure_te",
+  "name": "Star fissure tile entity",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "star_fissure_te: a placed fissure draws its star field, and walking in sends the player to the overworld",
+      "level": 4,
+      "covers": [
+        "its star field is drawn in front of the player inside an age",
+        "an entity that walks into it arrives in the overworld"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"setblock": [3, 0, 3, "minecraft:air"]},
+        {"tp": [1, 1, 3]},
+        {"look": [-90, 29]},
+        {"wait": 20},
+        {"photo": "bare"},
+        {"setblock": [3, 0, 3, "mystcraft:starfissure"]},
+        {"wait": 10},
+        {"expect_block": [3, 0, 3, "mystcraft:starfissure"]},
+        {"expect_photo": {"name": "placed", "diff_from": "bare", "min_changed": 300, "region": [0.3, 0.3, 0.7, 0.7]}},
+        {"tp": [3, 0, 3]},
+        {"wait": 40},
+        {"ctl": ["command", "execute if entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"}
+      ],
+      "proves": [
+        "photo_diff",
+        "entity_link"
+      ],
+      "partial": "the photo shows a changed area in the star field's screen region; the dark colour is not measured, and the arrival is checked as the overworld dimension, not the exact world spawn coordinates. Changed, not seen in game."
+    }
+  ],
+  "decisions": [
+    "No attributes in planning/mods/mystcraft.features.json for this entry; nothing to prove. Behaviour is covered by starfissure scenarios."
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "storage_cell_1k",
+  "name": "ME 1k Storage",
+  "java": "ItemCell1k",
+  "sprite": "appeng/gfx/item.png#0",
+  "max_stack": 1,
+  "durability": null,
+  "use": "sneak right-click an empty cell: it becomes a Storage Cell Housing and its internal part goes to the inventory",
+  "attributes": [
+    "L2: comes apart when it is empty and its holder sneaks"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "storage_cell_1k"
+      ],
+      "name": "storage_cell_1k: comes apart when it is empty and its holder sneaks (2)",
+      "level": 2,
+      "covers": [
+        "comes apart when it is empty and its holder sneaks"
+      ],
+      "steps": [
+        {
+          "hold": "applied_energistics:storage_cell_1k"
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "expect_item": [
+            "applied_energistics:storage_cell",
+            "1"
+          ]
+        },
+        {
+          "expect_item": [
+            "applied_energistics:storage_cell_housing",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "storage_cell_1k"
+      ],
+      "name": "storage_cell_1k shows its tooltip lines on the screen (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s applied_energistics:storage_cell_1k"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 3,
+            "text": [
+              "0 of 1024 Bytes Used",
+              "0 of 63 Types"
+            ],
+            "name": "storage_cell_1k_tooltip_0"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ]
+    }
+  ]
+}

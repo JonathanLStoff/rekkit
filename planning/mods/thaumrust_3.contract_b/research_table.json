@@ -1,0 +1,5338 @@
+{
+  "id": "research_table",
+  "name": "Research Table",
+  "java": "BlockTable (TileResearchTable) meta placed",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/restable.png"
+  },
+  "energy": null,
+  "gui": {
+    "size": [
+      240,
+      242
+    ],
+    "slots": [
+      [
+        15,
+        16
+      ],
+      [
+        15,
+        40
+      ],
+      [
+        15,
+        64
+      ],
+      [
+        15,
+        88
+      ],
+      [
+        15,
+        112
+      ],
+      [
+        75,
+        65
+      ],
+      [
+        75,
+        97
+      ]
+    ],
+    "gauges": []
+  },
+  "facts": {
+    "a": {},
+    "b": {
+      "hardness": 2.5,
+      "slot_limit": 64,
+      "use_range": 8,
+      "sneaking_opens": false,
+      "half_with_contents": "the clicked one, turned to the other",
+      "drops": {
+        "each_half": "thaumrust_3:table",
+        "with_contents": "scribing_tools of damage 49 (maximum 50 less 1), once per research table"
+      },
+      "button": {
+        "id": 0,
+        "at": [
+          76,
+          40
+        ],
+        "size": [
+          15,
+          15
+        ],
+        "from": [
+          241,
+          0
+        ],
+        "from_unusable": [
+          241,
+          15
+        ],
+        "pause_ms": 150,
+        "usable": "an offered aspect, and either no notes and a paper, or unfinished notes"
+      },
+      "switch": {
+        "id": 1,
+        "at": [
+          51,
+          130
+        ],
+        "size": [
+          29,
+          7
+        ],
+        "cursory_from": [
+          109,
+          246
+        ],
+        "thorough_from": [
+          87,
+          246
+        ],
+        "default": "cursory"
+      },
+      "offered": {
+        "count": 5,
+        "at": [
+          48,
+          32
+        ],
+        "step": 16,
+        "same_aspect_twice": "the larger amount",
+        "faint_from_failures": 10,
+        "faint": 0.15
+      },
+      "chance": {
+        "cursory": 15,
+        "thorough": 55
+      },
+      "loss": {
+        "cursory": 25,
+        "thorough": 75
+      },
+      "tries": "1 + (amount + round(bonus)) / 2, whole division; the chance x 0.9 after each success",
+      "finished_damage_added": 64,
+      "bonus_cap": 5.0,
+      "bonus_over_cap": "a step that would pass the cap is not added",
+      "bonus_block_radius": 10,
+      "bonus_living_radius": 15,
+      "bonus_place": {
+        "dark": "1: night, light above < 4, no sky",
+        "light": "1: day, light above > 11, sky",
+        "wind": "1 each above 0.5, 0.66 and 0.75 of 256",
+        "rain": {
+          "weather": 1.0
+        },
+        "thunder": {
+          "weather": 1.0,
+          "power": 1.0,
+          "wind": 1.0
+        }
+      },
+      "model": {
+        "texture_size": [
+          128,
+          64
+        ],
+        "boxes_from_the_clicked_half": {
+          "top": [
+            0,
+            12,
+            0,
+            32,
+            16,
+            16
+          ],
+          "legs": [
+            [
+              2,
+              0,
+              2,
+              6,
+              12,
+              6
+            ],
+            [
+              2,
+              0,
+              10,
+              6,
+              12,
+              14
+            ],
+            [
+              26,
+              0,
+              2,
+              30,
+              12,
+              6
+            ],
+            [
+              26,
+              0,
+              10,
+              30,
+              12,
+              14
+            ]
+          ],
+          "crossbar": [
+            4,
+            2,
+            6,
+            28,
+            6,
+            10
+          ],
+          "inkwell": [
+            2,
+            16,
+            11,
+            5,
+            18,
+            14
+          ]
+        },
+        "on_top": [
+          "parchment.png, 0.6 of a block, turned 15 degrees",
+          "ss_core.png#159, half a block, turned 15 degrees"
+        ]
+      },
+      "saved": [
+        "contents",
+        "switch"
+      ],
+      "not_saved": [
+        "offered aspects",
+        "bonuses"
+      ]
+    }
+  },
+  "notes": [
+    "The spec says the Scribing Tools are not given back. Utils#dropItems:852-862 drops one with damage 49 whenever a research table's contents drop, by either half (BlockTable:64-67, :76-84): the scenarios follow the Java.",
+    "The block bonus list in its order, and the living things, are in the research contract's facts (bonus); not repeated here.",
+    "Notes are read as the original's NBT inside custom_data (tcr, progress), as in research_notes.json. A chance of 1000 makes every try succeed (no clamp); a loss of 0 is not used, as nextInt(0) throws in the failed counts.",
+    "Java quirk: loading does not work the offered aspects out again on the server (TileResearchTable:36-49), so the first press after a load does nothing; the spec has them worked out on loading. The reload scenario changes a slot first, so it holds for both.",
+    "Finished notes: the button does nothing and no item is lost (GuiResearchTable:350-361).",
+    "Two of the five offered aspects with one amount: the order comes from a hash map, so no scenario depends on a tie.",
+    "Hoppers did not exist in 1.4.7: the tile is a plain inventory with no sides, so every side reaches every slot. The far half has no inventory. What a pipe puts in the notes and paper slots is not limited in the Java; not tested.",
+    "Unit tests: sneaking opens nothing, the 8 block range, the 150 ms pause, the failed counts, dark, light, height and weather bonuses, the potion and other living bonuses, sounds, tooltips. The drawn aspects, orbiting notes and parchment need a look at a photo."
+  ],
+  "multiblocks": [
+    {
+      "name": "research table",
+      "covers": [
+        "turns back into a table and drops its contents when one half is broken"
+      ],
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "build": {
+        "layers": [
+          [
+            "AB"
+          ]
+        ],
+        "key": {
+          "A": "thaumrust_3:table",
+          "B": "thaumrust_3:table"
+        },
+        "at": [
+          1,
+          0,
+          1
+        ]
+      },
+      "before": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=minecraft:item,distance=..16]"
+        }
+      ],
+      "trigger": [
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "wait": 5,
+      "formed": [
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:emerald 3"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.3 minecraft:emerald"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "break": [
+        2,
+        0,
+        1
+      ],
+      "broken": [
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "thaumrust_3:table\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "air"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:emerald",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:table",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        }
+      ],
+      "omit": [
+        2,
+        0,
+        1
+      ],
+      "incomplete": [
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "thaumrust_3:table\\b"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            1,
+            2,
+            0,
+            1,
+            "thaumrust_3:research_table",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "B: five item slots and the paper slot take items where the original draws them, from either half",
+      "level": 3,
+      "covers": [
+        "right-clicking either half opens a GUI with five item slots, a notes slot and a paper slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:diamond",
+          "count": 5
+        },
+        {
+          "give": "minecraft:paper",
+          "count": 1
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_at": [
+            23,
+            24
+          ],
+          "size": [
+            240,
+            242
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            23,
+            48
+          ],
+          "size": [
+            240,
+            242
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            23,
+            72
+          ],
+          "size": [
+            240,
+            242
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            23,
+            96
+          ],
+          "size": [
+            240,
+            242
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            23,
+            120
+          ],
+          "size": [
+            240,
+            242
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_at": [
+            83,
+            105
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.3 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.4 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.6 minecraft:paper"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            304,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "B: the notes slot refuses paper, a diamond and a discovery, the paper slot all but paper",
+      "level": 3,
+      "covers": [
+        "the notes slot takes only unfinished research notes and the paper slot only paper"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:diamond"
+        },
+        {
+          "give": "thaumrust_3:discovery[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;8,8,4],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "give": "minecraft:paper",
+          "count": 2
+        },
+        {
+          "give": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_at": [
+            83,
+            73
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            83,
+            105
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.6 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_at": [
+            83,
+            73
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            83,
+            105
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.6 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "thaumrust_3:discovery",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_at": [
+            83,
+            73
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_at": [
+            83,
+            105
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.6 minecraft:paper"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_at": [
+            83,
+            105
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.6 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_at": [
+            83,
+            73
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 thaumrust_3:research_notes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "B: shift-click fills the first slot that takes the item and brings it back",
+      "level": 3,
+      "covers": [
+        "right-clicking either half opens a GUI with five item slots, a notes slot and a paper slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:paper",
+          "count": 3
+        },
+        {
+          "give": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "give": "minecraft:diamond"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 minecraft:paper"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.6 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.0 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:paper",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:paper",
+          "count": 3
+        },
+        {
+          "give": "thaumrust_3:research_notes[custom_data={tcr:[{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}]}]"
+        },
+        {
+          "give": "minecraft:diamond"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "click_slot": 2,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.6 minecraft:paper"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 thaumrust_3:research_notes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "minecraft:paper",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "B: a sixth, weaker aspect is not offered: a book hides a gold nugget's metal",
+      "level": 3,
+      "covers": [
+        "offers the five strongest aspects of the items on it"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give THAUMOMETER"
+        },
+        {
+          "command": "thaumrust_3 research @s give TALLOW"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:book 16"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:gold_nugget 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 thaumrust_3:research_notes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b1\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 research @s take THAUMOMETER"
+        },
+        {
+          "command": "thaumrust_3 research @s take TALLOW"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: an aspect on two items counts once, at the larger amount: two iron ingots give five tries, not nine",
+      "level": 3,
+      "covers": [
+        "offers the five strongest aspects of the items on it"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 thaumrust_3:research_notes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b5\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: no paper, no notes; one paper makes one",
+      "level": 3,
+      "covers": [
+        "makes research notes from one paper"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 100"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:beef 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:blaze_rod 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:beef",
+            "==64"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:blaze_rod",
+            "==64"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: notes finish on the second press, then nothing is lost until they are taken out, and out of paper it stops",
+      "level": 3,
+      "covers": [
+        "progresses the notes with each press and loses items by chance"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 100"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:beef 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:blaze_rod 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:discovery",
+            "==0"
+          ]
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:discovery",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:beef",
+            "==62"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:blaze_rod",
+            "==62"
+          ]
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:discovery",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:beef",
+            "==62"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 305
+        },
+        {
+          "click_slot": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:discovery",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:beef",
+            "==60"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 305
+        },
+        {
+          "click_slot": 21
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:beef",
+            "==60"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:blaze_rod",
+            "==60"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:discovery",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: a failed press still costs items: each of the five stacks loses one by the loss chance",
+      "level": 3,
+      "covers": [
+        "progresses the notes with each press and loses items by chance"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 0"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 100"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;\\s*0(,\\s*0)*\\s*\\]"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "==315"
+          ]
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 50"
+        },
+        {
+          "click_at": [
+            65,
+            133
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            65,
+            133
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;\\s*0(,\\s*0)*\\s*\\]"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            ">=273"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_ingot",
+            "<=307"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: ten bookshelves around it add 5 to Knowledge: four tries for a paper instead of two",
+      "level": 4,
+      "covers": [
+        "books, creatures and blocks around it raise matching aspects"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:paper 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b2\\b)"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            3,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:paper 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b6\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: iron blocks ten above count, one eleven above does not",
+      "level": 4,
+      "covers": [
+        "books, creatures and blocks around it raise matching aspects"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            11,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b6\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            11,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: twelve iron blocks add no more than the cap of 5 to Metal",
+      "level": 4,
+      "covers": [
+        "books, creatures and blocks around it raise matching aspects"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            0,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            1,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            1,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            1,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            1,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            2,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            2,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            2,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            2,
+            "minecraft:iron_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b7\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            10,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            10,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            10,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            10,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: eight hurt cows add 4 to Flesh and finish the notes in one press, healthy ones do not",
+      "level": 4,
+      "covers": [
+        "books, creatures and blocks around it raise matching aspects"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            3,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:beef 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:blaze_rod 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:discovery",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run kill @e[type=minecraft:cow,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            3,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            3,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,Health:5.0f}"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:beef 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:discovery",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: six villagers add 3 to Exchange: three tries for wheat seeds instead of one",
+      "level": 4,
+      "covers": [
+        "books, creatures and blocks around it raise matching aspects"
+      ],
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:wheat_seeds 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b1\\b)"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            2,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            3,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:wheat_seeds 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b4\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: items, notes, paper and the thorough switch are there after a reload",
+      "level": 5,
+      "covers": [
+        "keeps its contents and switch when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 config set base_safe_chance 0"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 1"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 1000"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 100"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 64"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 thaumrust_3:research_notes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;\\s*0(,\\s*0)*\\s*\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "click_at": [
+            65,
+            133
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 minecraft:iron_ingot"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.4 minecraft:cobblestone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==7"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.5 thaumrust_3:research_notes"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.6 minecraft:paper"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:cobblestone 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b5\\b)"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==6"
+          ]
+        },
+        {
+          "click_at": [
+            65,
+            133
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            83,
+            47
+          ],
+          "size": [
+            240,
+            242
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "progress:\\s*\\[I;(?=[^\\]]*\\b5\\b)"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_chance 15"
+        },
+        {
+          "command": "thaumrust_3 config set base_safe_loss 25"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_chance 55"
+        },
+        {
+          "command": "thaumrust_3 config set base_thorough_loss 75"
+        }
+      ]
+    },
+    {
+      "name": "B: the half with the contents broken by hand drops them, a table and worn tools; the other half is a table",
+      "level": 3,
+      "covers": [
+        "turns back into a table and drops its contents when one half is broken"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:emerald 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with thaumrust_3:research_notes[custom_data={{tcr:[{{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}}]}}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 9"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:emerald",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:paper",
+            "==9"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:table",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:scribing_tools",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* thaumrust_3:scribing_tools[damage=49]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "B: hoppers insert from above and the three free sides, not through the half without contents",
+      "level": 6,
+      "covers": [
+        "hoppers insert and extract from every side"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:hopper[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:hopper[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:hopper[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:gold_ingot 2"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 2"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:coal 2"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond 2"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:emerald 2"
+          ],
+          "at": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:gold_ingot",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:iron_ingot",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:coal",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:emerald",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            2,
+            0,
+            "minecraft:emerald",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B: a hopper below empties the item, notes and paper slots",
+      "level": 6,
+      "covers": [
+        "hoppers insert and extract from every side"
+      ],
+      "area": [
+        7,
+        7
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "execute at @s run kill @e[type=!minecraft:player,distance=..40]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:table"
+          ]
+        },
+        {
+          "use": "thaumrust_3:scribing_tools",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "thaumrust_3:research_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:emerald 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with thaumrust_3:research_notes[custom_data={{tcr:[{{project:\"ALUMENTUM\",tags:[B;9b,6b,7b],progress:[I;4,4,2],failed:[B;0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b,0b]}}]}}] 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:paper 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:emerald",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:research_notes",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:paper",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:emerald",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "thaumrust_3:research_notes",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:paper",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ]
+}

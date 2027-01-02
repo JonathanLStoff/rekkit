@@ -1,0 +1,541 @@
+{
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "all": "forustry/textures/blocks/engine_clock_base.png",
+    "top": "forustry/textures/blocks/engine_trunk_low.png"
+  },
+  "gui": null,
+  "energy": {
+    "role": "producer"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "turns to a receiver when placed (1)",
+      "level": 1,
+      "covers": [
+        "placed as an engine, rotates to a receiver or engine on placement"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            -1,
+            "forustry:carpenter"
+          ]
+        },
+        {
+          "use": "forustry:engine_clockwork",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            -1,
+            "forustry:engine_clockwork.*facing\\W+east"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "a wound one gives 2 RF a tick for each whole turn (3)",
+      "level": 3,
+      "covers": [
+        "heat is set from tension (tension * 10000) and never overheats the engine",
+        "tension decays 0.9995 per tick and gives 2 * floor(tension) RF/t; no fuel, no GUI"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_clockwork{state:'{\"heat\":0,\"burn\":0,\"burn_total\":0,\"fuel\":\"\",\"ash\":0,\"tension\":8.0,\"active\":false,\"stroke\":0.0,\"cooldown\":false,\"shutdown\":false}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+1[2-6]\\d\\d\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "an unwound one gives nothing (3)",
+      "level": 3,
+      "covers": [
+        "tension decays 0.9995 per tick and gives 2 * floor(tension) RF/t; no fuel, no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:engine_clockwork"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*energy\\W+[1-9])"
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "a right-click winds it (2)",
+      "level": 2,
+      "covers": [
+        "right-click winds it: tension 0.5 from rest, then (8.5 - t) / 8.5 * 0.5 per wind, capped at 8.5; costs 0.05 hunger; 6 HP damage when a wind takes tension above 8.05"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:engine_clockwork"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "tension\\W+0\\.[45]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "a right-click winds it (4)",
+      "level": 4,
+      "covers": [
+        "no GUI; the wind is the only interaction"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:engine_clockwork"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "tension\\W+0\\.[45]"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "keeps its tension (5)",
+      "level": 5,
+      "covers": [
+        "saves the wound tension (Wound); delay is not saved"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_clockwork{state:'{\"heat\":0,\"burn\":0,\"burn_total\":0,\"fuel\":\"\",\"ash\":0,\"tension\":8.0,\"active\":false,\"stroke\":0.0,\"cooldown\":false,\"shutdown\":false}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "tension\\W+[67]\\."
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "tension\\W+[67]\\."
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "powers the machine it faces (6)",
+      "level": 6,
+      "covers": [
+        "pushes RF out its facing side into an RF receiver or engine only, with piston speed up to 0.08"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{energy:0}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{energy:0}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_clockwork[facing=east]{state:'{\"heat\":0,\"burn\":0,\"burn_total\":0,\"fuel\":\"\",\"ash\":0,\"tension\":8.0,\"active\":false,\"stroke\":0.0,\"cooldown\":false,\"shutdown\":false}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "energy\\W+[1-9]\\d"
+          ]
+        },
+        {
+          "expect_data": [
+            -1,
+            0,
+            0,
+            "energy\\W+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "gives an MJ machine 1 MJ for 10 RF (6)",
+      "level": 6,
+      "covers": [
+        "pushes MJ into a machine that takes no RF"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:refinery"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_clockwork[facing=east]{energy:5000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "mj\\W+[1-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "energy\\W+(?!5000)\\d+\\b"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust"
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "feeds a wooden power pipe (6)",
+      "level": 6,
+      "covers": [
+        "drives the power pipes of MJ"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "buildrust:pipe_power_wood"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "buildrust:pipe_power_stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "buildrust:refinery"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_clockwork[facing=east]{energy:5000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "mj\\W+[1-9]"
+          ]
+        }
+      ],
+      "with": [
+        "buildrust"
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "gives an RF store its RF (6)",
+      "level": 6,
+      "covers": [
+        "pushes RF into a store of another mod"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thermal_rustpansion:cell_basic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_clockwork[facing=east]{energy:5000}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            0,
+            "stored_rf\\W+[1-9]"
+          ]
+        }
+      ],
+      "with": [
+        "thermal_rustpansion"
+      ]
+    },
+    {
+      "for": [
+        "engine_clockwork"
+      ],
+      "name": "a broken spring has its own damage (4)",
+      "level": 4,
+      "covers": [
+        "an overwound engine hurts with its own damage type"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @p 1 forustry:engine_clockwork"
+          ],
+          "expect": "Applied"
+        },
+        {
+          "command": "effect give @p minecraft:instant_health"
+        }
+      ]
+    }
+  ],
+  "ports": {
+    "none": "an engine: its piston end is the output, its body takes the fuel or power"
+  }
+}

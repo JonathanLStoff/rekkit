@@ -1,0 +1,75 @@
+local args = { ... }
+local command = args[1]
+
+local function usage()
+    print("Usages:")
+    print("label get")
+    print("label set <text>")
+    print("label clear")
+    print("label get <drive>")
+    print("label set <drive> <text>")
+    print("label clear <drive>")
+end
+
+if command ~= "get" and command ~= "set" and command ~= "clear" then
+    usage()
+    return
+end
+
+-- The second word is a drive only when it is a side name.
+local drive
+local first = 2
+if args[2] then
+    for _, s in ipairs(redstone.getSides()) do
+        if s == args[2] then
+            drive = s
+            first = 3
+        end
+    end
+end
+
+if drive and not disk.hasData(drive) then
+    print("No disk in " .. drive .. " drive")
+    return
+end
+
+local text
+if command == "set" and #args >= first then
+    local words = {}
+    for i = first, #args do
+        table.insert(words, args[i] .. " ")
+    end
+    text = table.concat(words)
+end
+
+if command == "get" then
+    if drive then
+        local label = disk.getLabel(drive)
+        if label then
+            print('Disk label is "' .. label .. '"')
+        else
+            print("No Disk label")
+        end
+    else
+        local label = os.getComputerLabel()
+        if label then
+            print('Computer label is "' .. label .. '"')
+        else
+            print("No Computer label")
+        end
+    end
+elseif drive then
+    disk.setLabel(drive, text)
+    if text then
+        print('Disk label set to "' .. text .. '"')
+    else
+        print("Disk label cleared")
+    end
+else
+    os.setComputerLabel(text)
+    if text then
+        print('Computer label set to "' .. text .. '"')
+    else
+        print("Computer label cleared")
+    end
+end

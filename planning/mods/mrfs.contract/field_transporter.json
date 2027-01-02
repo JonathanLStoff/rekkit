@@ -1,0 +1,441 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#4",
+  "scenarios": [
+    {
+      "name": "field transporter: it never moves a player onto a solid block",
+      "level": 3,
+      "covers": [
+        "never moves a player into a solid block, into the void, or to y 0 or below"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            4,
+            1,
+            0
+          ],
+          "face": "west",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @s[distance=..1]"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:field_transporter[custom_data~{mffs_fe:\"1000000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "field transporter: moves the player over five field blocks to solid ground for 10,000 FE",
+      "level": 3,
+      "covers": [
+        "moves the player across at most 5 field blocks for 10,000 FE, charged once per move"
+      ],
+      "steps": [
+        {
+          "tp": [
+            7,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~9 ~ ~1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~-1 ~9 ~3 ~1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x}.5 {y} {z}.5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            1,
+            1,
+            0
+          ],
+          "face": "west",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[x={x}.5,dx=1,y={y},dy=2,z={z}.5,dz=2]"
+          ],
+          "at": [
+            5,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:field_transporter[custom_data~{mffs_fe:\"990000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "field transporter: six field blocks are too far and nothing is charged",
+      "level": 3,
+      "covers": [
+        "moves the player across at most 5 field blocks for 10,000 FE, charged once per move"
+      ],
+      "steps": [
+        {
+          "tp": [
+            8,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~9 ~ ~1 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~1 ~-1 ~9 ~3 ~1 minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x}.5 {y} {z}.5"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            0,
+            "mrfs:force_field"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]"
+          ]
+        },
+        {
+          "use": "mrfs:field_transporter[custom_data={mffs_fe:\"1000000\"}]",
+          "on": [
+            1,
+            1,
+            0
+          ],
+          "face": "west",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[x={x}.5,dx=1,y={y},dy=2,z={z}.5,dz=2]"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand mrfs:field_transporter[custom_data~{mffs_fe:\"1000000\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

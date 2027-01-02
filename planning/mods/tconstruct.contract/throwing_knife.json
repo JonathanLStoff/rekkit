@@ -1,0 +1,516 @@
+{
+  "id": "throwing_knife",
+  "name": "Throwing Knife",
+  "type": "item",
+  "java": "ThrowingKnife",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:throwing_knife"
+  },
+  "stack_size": 1,
+  "durability": null,
+  "attributes": [
+    "L2: windup 15 ticks, minimum windup 0.6, accuracy 10.0 to 1.0, speed 2.2"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:throwing_knife: windup 15 ticks, minimum windup 0.6, accuracy 10.0 to 1.0, speed 2.2",
+      "level": 2,
+      "covers": [
+        "windup 15 ticks, minimum windup 0.6, accuracy 10.0 to 1.0, speed 2.2"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:throwing_knife 4"
+        },
+        {
+          "hold": "tconstruct:throwing_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:throwing_knife",
+            "==5"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=tconstruct:projectile,limit=1]",
+            "path": "Motion[0]"
+          },
+          "save": "kx"
+        },
+        {
+          "expect_value": "$kx >= 2.0"
+        },
+        {
+          "expect_value": "$kx <= 2.3"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "a 0.2 s tap is under the 0.6 minimum and throws nothing; a full 1.0 s draw launches at the fixed speed 2.2 (Motion[0] 2.0..2.3). Accuracy 10.0 to 1.0 and the 15-tick windup are not measured: thrown weapons have no spread code"
+    },
+    {
+      "name": "tconstruct:throwing_knife: a thrown knife is drawn in flight and stuck in a wall",
+      "level": 3,
+      "covers": [
+        "a thrown knife sticks in a wall"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:throwing_knife 4"
+        },
+        {
+          "hold": "tconstruct:throwing_knife"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_photo": {
+            "name": "in_flight",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        {
+          "photo": "flight"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "stuck"
+        },
+        {
+          "expect_photo": {
+            "name": "stuck_in_wall",
+            "diff_from": "a",
+            "min_changed": 150,
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              0.8
+            ]
+          }
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the knife is seen only as a changed region of the photo, in the centre of the view where the level's plain wall is assumed; its pose is not measured"
+    },
+    {
+      "name": "tconstruct:throwing_knife: a throw takes one knife and the target loses health",
+      "level": 2,
+      "covers": [
+        "thrown: one per use"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:throwing_knife[minecraft:custom_data={tconstruct_ammo:\"4\"}] 4"
+        },
+        {
+          "hold": "tconstruct:throwing_knife"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand tconstruct:throwing_knife[minecraft:custom_data~{tconstruct_ammo:\"4\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand tconstruct:throwing_knife[minecraft:custom_data~{tconstruct_ammo:\"3\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "tconstruct:throwing_knife",
+            "==4"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the hit is read from the saved Health values h0 and h1; the thrown stack's landing on the floor is checked as a dropped item entity"
+    },
+    {
+      "name": "tconstruct:throwing_knife: a throw takes one knife from the stored count and a landed throw refills it",
+      "level": 2,
+      "covers": [
+        "use up",
+        "pick up",
+        "refilled"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:throwing_knife[minecraft:custom_data={tconstruct_ammo:\"4\"}] 4"
+        },
+        {
+          "hold": "tconstruct:throwing_knife"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand tconstruct:throwing_knife[minecraft:custom_data~{tconstruct_ammo:\"4\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand tconstruct:throwing_knife[minecraft:custom_data~{tconstruct_ammo:\"3\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "tconstruct:throwing_knife",
+            "==4"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand tconstruct:throwing_knife[minecraft:custom_data~{tconstruct_ammo:\"4\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "tconstruct:throwing_knife",
+            "==5"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the shot or throw is run and the landed item is picked up by a tp; the hit and flight are not read"
+    },
+    {
+      "name": "tconstruct:throwing_knife: a stack at 0 cannot be shot or thrown; peek and take refuse it",
+      "level": 2,
+      "covers": [
+        "a stack at 0 cannot be shot or thrown; peek and take refuse it"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=tconstruct:projectile]"
+        },
+        {
+          "command": "give @s tconstruct:throwing_knife[minecraft:custom_data={tconstruct_ammo:\"0\"}] 1"
+        },
+        {
+          "hold": "tconstruct:throwing_knife"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tp @s ~ ~ ~ 270 0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "tconstruct:projectile",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:throwing_knife",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the stored count 0 is set by give's data tag tconstruct_ammo and is not verified in game; refusal is read from projectile count and an unchanged stack"
+    }
+  ],
+  "max_stack": 1,
+  "sprite": "throwingknife/complete.png"
+}

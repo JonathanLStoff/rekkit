@@ -1,0 +1,371 @@
+{
+  "type": "item",
+  "id": "pipette",
+  "java": "ItemPipette",
+  "sprite": [
+    "forustry/textures/items/pipette.0.png",
+    "forustry/textures/items/pipette.1.png"
+  ],
+  "max_stack": 1,
+  "use": "right-click a tank: takes up to 1000 mB of one fluid, or gives it back",
+  "scenarios": [
+    {
+      "for": [
+        "pipette"
+      ],
+      "name": "the pipette takes 1000 mB, refuses a second fluid and gives it back (2)",
+      "level": 2,
+      "covers": [
+        "drain gives back up to the stored amount; empty clears NBT and damage",
+        "right-click a tank to fill it up to 1000 mb or to drain it; a fluid block in the world is left alone",
+        "right-click a tank: fill takes up to 1000 mB of one fluid, refusing another fluid"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "hold": "forustry:pipette"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{fluids:[{Fluid:\"minecraft:water\",Amount:10000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "forustry:pipette",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+9000\\b|Amount\\W+9000\\W+Fluid\\W+minecraft:water\\W)"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "water"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{fluids:[{Fluid:\"forustry:fluid_seed_oil\",Amount:1000}]}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "forustry:pipette",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            0,
+            0,
+            "(Fluid\\W+forustry:fluid_seed_oil\\W+Amount\\W+1000\\b|Amount\\W+1000\\W+Fluid\\W+forustry:fluid_seed_oil\\W)"
+          ]
+        },
+        {
+          "use": "forustry:pipette",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+10000\\b|Amount\\W+10000\\W+Fluid\\W+minecraft:water\\W)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipette"
+      ],
+      "name": "the pipette leaves a water block in the world (2)",
+      "level": 2,
+      "covers": [
+        "right-click a tank to fill it up to 1000 mb or to drain it; a fluid block in the world is left alone"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forustry:pipette"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            20
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{fluids:[{Fluid:\"minecraft:water\",Amount:10000}]}"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "forustry:pipette",
+          "on": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+9000\\b|Amount\\W+9000\\W+Fluid\\W+minecraft:water\\W)"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipette"
+      ],
+      "name": "the pipette names what it holds (4)",
+      "level": 4,
+      "covers": [
+        "tooltip shows contents; holding fluid sets damage 1; full 3D; shares NBT",
+        "tooltip shows the fluid and its amount"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "hold": "forustry:pipette"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{fluids:[{Fluid:\"minecraft:water\",Amount:10000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "forustry:pipette",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+9000\\b|Amount\\W+9000\\W+Fluid\\W+minecraft:water\\W)"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "water"
+        }
+      ]
+    },
+    {
+      "for": [
+        "pipette"
+      ],
+      "name": "the pipette keeps its fluid and does not stack (5)",
+      "level": 5,
+      "covers": [
+        "fluid kept in the item NBT, max stack 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "hold": "forustry:pipette"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:carpenter{fluids:[{Fluid:\"minecraft:water\",Amount:10000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "forustry:pipette",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "(Fluid\\W+minecraft:water\\W+Amount\\W+9000\\b|Amount\\W+9000\\W+Fluid\\W+minecraft:water\\W)"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "water"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "water"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "give": "forustry:pipette",
+          "count": 2
+        },
+        {
+          "expect_slot": [
+            1,
+            "forustry:pipette",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1046 @@
+{
+  "type": "block",
+  "id": "vanishing_block",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFTowerDevice meta 2 idle (sprite 146), meta 3 active (sprite 147)",
+  "faces_by_meta": {
+    "2": "twilightforest/terrain.png#146",
+    "3": "twilightforest/terrain.png#147"
+  },
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#146"
+  },
+  "scenarios": [
+    {
+      "name": "vanishing_block places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vanishing_block emits light 4",
+      "level": 1,
+      "covers": [
+        "light 4"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block[active=true]"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:4,max:4}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:vanishing_block: right click activates the vanishing block and its neighbour",
+      "level": 3,
+      "covers": [
+        "activates neighbours"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:vanishing_block: right click makes it active",
+      "level": 3,
+      "covers": [
+        "activates like reappearing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:vanishing_block: removes itself after its timer",
+      "level": 3,
+      "covers": [
+        "removes itself after 2 to 6 ticks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:vanishing_block: a tnt blast beside it leaves the block and removes the dirt control",
+      "level": 2,
+      "covers": [
+        "blast 6000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x}.5 {y} {z}.5 {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=false\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vanishing block removes itself 2 to 6 ticks after activation",
+      "level": 1,
+      "covers": [
+        "removes itself after 2 to 6 ticks"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (vanish_block_active): after 2 to 6 ticks removes itself.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "vanishing block activates its neighbour vanishing block",
+      "level": 1,
+      "covers": [
+        "activates neighbours"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (vanish_block_active): removing itself sets neighbour vanish blocks active.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "vanishing block survives a strong blast that destroys stone",
+      "level": 3,
+      "covers": [
+        "blast 6000"
+      ],
+      "for": [
+        "vanishing_block"
+      ],
+      "text": "planning/mods/twilight_forust.md: a strong explosion beside the block leaves it standing while a stone block at the same distance is destroyed, so its blast resistance is above stone's.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x}.5 {y} {z}.5 {fuse:1}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            3,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            3,
+            "\\[active=false\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            3,
+            "\\[active=true\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vanishing_block row: a right click fires the chain, each neighbour timed 2 to 6 ticks",
+      "level": 1,
+      "covers": [
+        "a fired vanish block activates each idle face neighbour (tower device meta 0 or 2, or translucent meta 2) unless a lock block is beside it",
+        "each neighbour gets its own 2 to 6 tick timer"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: a fired vanish block activates idle neighbours, each with its own 2 to 6 tick timer.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tick step 1"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[active=true\\]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick step 30"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            4,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "vanishing_block plus shape: one fired block activates all four neighbours in the same tick",
+      "level": 1,
+      "covers": [
+        "no per-tick visit limit"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: a fired vanish block has no per-tick visit limit on its neighbours.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            -1,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            0,
+            1,
+            -1
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "vanishing_block does not activate a locked vanishing block beside it",
+      "level": 1,
+      "covers": [
+        "a fired vanish block activates each idle face neighbour (tower device meta 0 or 2, or translucent meta 2) unless a lock block is beside it"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3: a fired vanish block skips a neighbour when a lock block is beside it.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:vanishing_block[active=false]"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} twilight_forust:locked_vanishing_block"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

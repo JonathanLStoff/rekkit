@@ -1,0 +1,163 @@
+{
+  "id": "mod_west",
+  "name": "West modifier",
+  "java": "ModifierWest, SymbolData",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "mod_west changes the sun's direction or time against its control age",
+      "level": 4,
+      "covers": [
+        "L4: pushes angle 270 with wrap, averaged with the popped angle"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_west\", \"sun_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "look": [
+            90,
+            -30
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "west_at_90"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_south\", \"sun_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "look": [
+            90,
+            -30
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "west_other_at_90",
+            "diff_from": "west_at_90",
+            "min_changed": 100
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the west age's sun is seen looking toward yaw 90 and the south age's is not; the wrap is not isolated"
+    }
+  ],
+  "decisions": [
+    "L4 pushes angle 270 averaged with the popped angle (both lines): proven by rainbow.json scenario via mod_angle.json; the wrap at 360 is not isolated"
+  ],
+  "not_observable": {
+    "L3: registers an age symbol with rarity 0.98": "tried: book round trip in age_saved_data form stores any page string, so registration is not visible; code in mods/mystcraft/src/symbols/modifiers*.rs mod_west"
+  }
+}

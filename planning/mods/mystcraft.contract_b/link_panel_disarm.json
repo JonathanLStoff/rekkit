@@ -1,0 +1,70 @@
+{
+  "id": "link_panel_disarm",
+  "name": "Link panel disarm effect",
+  "java": "LinkRendererDisarm",
+  "version": "0.10.1.00",
+  "attributes": {
+    "branches": "a centre point with 4 to 6 endpoint branches across the panel rectangle",
+    "line": "each branch is a jittered line",
+    "reset": "opening the link panel resets the effect",
+    "redraw": "a strike fires after 3 s with a 1 in 3000 chance per frame, or is forced at 8 s after the last strike; each strike stays for 300 ms; opening the panel restarts the clock"
+  },
+  "scenarios": [
+    {
+      "name": "link panel disarm: an opened disarmed link book strikes the branch network at about 8 s",
+      "level": 2,
+      "for": [
+        "link_panel_disarm"
+      ],
+      "covers": [
+        "branches",
+        "line",
+        "reset",
+        "redraw"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"disarm\":true}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "link_panel_open"
+        },
+        {
+          "wait": 158
+        },
+        {
+          "photo": "link_panel_strike"
+        },
+        {
+          "expect_photo": {
+            "name": "link_panel_strike",
+            "diff_from": "link_panel_open",
+            "region": [
+              0.2,
+              0.2,
+              0.8,
+              0.8
+            ],
+            "min_changed": 50
+          }
+        }
+      ],
+      "partial": "the strike window is 300 ms at about 8 s after opening; the wait is tuned to that window and can miss it by a few ticks"
+    }
+  ],
+  "not_observable": {
+    "random strikes": "the 1 in 3000 per-frame roll is random; only the forced strike at 8 s is scripted"
+  }
+}

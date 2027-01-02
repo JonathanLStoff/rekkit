@@ -1,0 +1,601 @@
+{
+  "id": "invar_bow",
+  "name": "Invar Bow",
+  "java": "Equipment Invar (tool.bow)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/invar/InvarBow.png",
+  "durability": 450,
+  "attack_damage": 3.0,
+  "mining_speed": 7.0,
+  "mining_level": 2,
+  "enchantability": 16,
+  "repair": "thermal_foundation:invar_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow has 450 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 450 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 450\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow has enchantability 16 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 16"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:invar_bow[minecraft:enchantable={value:16}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:2b,id:\"minecraft:string\",count:1},{Slot:3b,id:\"minecraft:stick\",count:1},{Slot:5b,id:\"minecraft:string\",count:1},{Slot:7b,id:\"thermal_foundation:invar_ingot\",count:1},{Slot:8b,id:\"minecraft:string\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:invar_bow",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow shot hurts a target (2)",
+      "level": 2,
+      "covers": [
+        "an arrow from a full draw hurts a target"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            2,
+            -2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp0"
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1]",
+            "path": "Health"
+          },
+          "save": "hp1"
+        },
+        {
+          "expect_value": "$hp1 < $hp0"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombie]"
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow draw too short fires nothing (2)",
+      "level": 2,
+      "covers": [
+        "under 0.1 power fires no arrow"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "0.05"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[type=minecraft:arrow,distance=..10]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "invar_bow full draw fires at speed 2.0 (2)",
+      "level": 2,
+      "covers": [
+        "arrow speed 2.0 at full draw"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "up"
+        },
+        {
+          "expect_value": "$up > 1.6"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "tf-bowrod: invar_bow level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 450",
+        "attack speed 7.0",
+        "attack damage 3.0",
+        "enchantability 16",
+        "repaired with ore dictionary ingotInvar",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:invar_bow[minecraft:max_damage=450,minecraft:enchantable={value:16},minecraft:max_stack_size=1,minecraft:repairable={items:\"thermal_foundation:invar_ingot\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 3.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 7.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "tf-bowrod: invar_bow arrow speed",
+      "level": 1,
+      "covers": [
+        "arrow speed 2.0"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "minecraft:bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "minecraft:bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "vanilla_up"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "item_up"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "expect_value": "abs($item_up / $vanilla_up - 2.0) < 0.05 * 2.0"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "tf-bowrod: invar_bow draw power",
+      "level": 2,
+      "covers": [
+        "draw power v = (p^2 + 2p) / 3 with p = ticks / 20, capped at 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "0.25"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "low"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "Motion[1]"
+          },
+          "save": "full"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "expect_value": "abs($low - 1.125) < 0.1325"
+        },
+        {
+          "expect_value": "abs($full - 6.0) < 0.62"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_bow"
+      ],
+      "name": "tf-bowrod: invar_bow arrow damage multiplier",
+      "level": 1,
+      "covers": [
+        "arrow damage multiplier 1.375"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "give": "thermal_foundation:invar_bow",
+          "count": 1
+        },
+        {
+          "give": "minecraft:arrow",
+          "count": 8
+        },
+        {
+          "hold": "thermal_foundation:invar_bow"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "ctl": [
+            "use-item",
+            "--hold",
+            "1.5"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:arrow,limit=1]",
+            "path": "damage"
+          },
+          "save": "dmg"
+        },
+        {
+          "command": "kill @e[type=minecraft:arrow]"
+        },
+        {
+          "expect_value": "abs($dmg - 2.75) < 0.01"
+        }
+      ]
+    }
+  ]
+}

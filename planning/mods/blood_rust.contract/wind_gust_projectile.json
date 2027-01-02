@@ -1,0 +1,410 @@
+{
+  "kind": "entity",
+  "id": "wind_gust_projectile",
+  "name": "Wind Gust",
+  "java": "WayofTime.alchemicalWizardry.common.entity.projectile.WindGustProjectile",
+  "attributes": [
+    "L3: flies and hits on impact, registered for tracking",
+    "L4: hitting a mob does no damage: it sets the mob's upward speed to 1.5 and its horizontal speed to the shot's speed x 2 (0.25 x damage 8); hitting a block does nothing"
+  ],
+  "scenarios": [
+    {
+      "name": "wind_gust_projectile: a wind gust cast at a pig in its line throws the pig up",
+      "level": 3,
+      "covers": [
+        "flies and hits on impact, registered for tracking"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ghast_tear",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-5 ~-1 ~3 ~3 ~-1 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~ ~9 ~4 ~16 ~9 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~5"
+        },
+        {
+          "command": "effect give @e[type=minecraft:pig,limit=1,sort=nearest] minecraft:slow_falling 60 0 true"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos",
+          "save": {
+            "name": "y0",
+            "regex": "data: \\[[^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "look": [
+            0,
+            11
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos",
+          "save": {
+            "name": "y1",
+            "regex": "data: \\[[^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$y1 > $y0 + 1"
+        }
+      ],
+      "area": [
+        14,
+        14,
+        18
+      ]
+    },
+    {
+      "name": "wind_gust_projectile control: the same cast with no shot fired leaves the pig on the ground",
+      "level": 3,
+      "covers": [
+        "flies and hits on impact, registered for tracking"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ghast_tear",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-5 ~-1 ~3 ~3 ~-1 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~6"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,distance=..12,limit=1] Pos",
+          "save": {
+            "name": "y0",
+            "regex": "data: \\[[^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,distance=..12,limit=1] Pos",
+          "save": {
+            "name": "y1",
+            "regex": "data: \\[[^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$y1 < $y0 + 0.5"
+        }
+      ]
+    },
+    {
+      "name": "wind_gust_projectile: the gust throws the pig up without hurting it",
+      "level": 4,
+      "covers": [
+        "hitting a mob does no damage: it sets the mob's upward speed to 1.5 and its horizontal speed to the shot's speed x 2 (0.25 x damage 8); hitting a block does nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:spell_table"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:skeleton_skull"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "blood_rust:blood_altar"
+          ]
+        },
+        {
+          "insert": [
+            -1,
+            0,
+            0,
+            "minecraft:ghast_tear",
+            1
+          ]
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "give": "blood_rust:unbound_crystal"
+        },
+        {
+          "hold": "blood_rust:unbound_crystal"
+        },
+        {
+          "use": "blood_rust:unbound_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..12]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-5 ~-1 ~3 ~3 ~-1 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-4 ~ ~9 ~4 ~16 ~9 minecraft:glass"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "summon minecraft:pig ~ ~ ~5"
+        },
+        {
+          "command": "effect give @e[type=minecraft:pig,limit=1,sort=nearest] minecraft:slow_falling 60 0 true"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos",
+          "save": {
+            "name": "y0",
+            "regex": "data: \\[[^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "look": [
+            0,
+            11
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Pos",
+          "save": {
+            "name": "y1",
+            "regex": "data: \\[[^,]+, ([-0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$y1 > $y0 + 1"
+        },
+        {
+          "command": "data get entity @e[type=minecraft:pig,limit=1,sort=nearest] Health",
+          "save": {
+            "name": "hp",
+            "regex": "data: (-?[0-9.]+)"
+          }
+        },
+        {
+          "expect_value": "$hp == 10"
+        }
+      ],
+      "area": [
+        14,
+        14,
+        18
+      ]
+    }
+  ]
+}

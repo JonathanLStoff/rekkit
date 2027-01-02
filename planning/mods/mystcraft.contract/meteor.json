@@ -1,0 +1,89 @@
+{
+  "id": "meteor",
+  "name": "Meteor",
+  "java": "EntityMeteor",
+  "type": "mystcraft:meteor",
+  "scenarios": [
+    {
+      "name": "meteor falls and is removed after its crater",
+      "level": 3,
+      "covers": [
+        "flies, then after four ticks in the ground explodes with a crater and flaming side blasts"
+      ],
+      "partial": "the flaming side blasts and the crater's size are not checked: only the block it lands on goes, and the meteor is gone",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "myst-spawnmeteor"
+          ],
+          "expect": "Meteor spawned"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "mystcraft:meteor",
+            ">=1"
+          ],
+          "radius": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "mystcraft:meteor",
+            "==0"
+          ],
+          "radius": 400
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "the explosions leave ore veins in the crater (dense ores as the original)": "the veins are added by a listener on the impact event in another class, not by this entity; the scenario belongs to that listener's contract"
+  }
+}

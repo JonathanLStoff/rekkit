@@ -1,0 +1,344 @@
+{
+ "sprite": "PowerConverterSprites/items/000_JetpackFueller.png#0",
+ "max_stack": 1,
+ "durability": null,
+ "scenarios": [
+  {
+   "name": "jetpack fueller: refills a jetpack from a tank of fuel",
+   "level": 3,
+   "covers": [
+    "refills the first jetpack in the inventory from a tank of BC fuel, 468 damage a unit, and is not used up"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "give": "power_converters:jetpack_fueller",
+     "count": 1
+    },
+    {
+     "give": "inrustrialcraft_2:jetpack[damage=17000]",
+     "count": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{fluids:[{Fluid:\"buildrust:fuel\",Amount:1000}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "use": "power_converters:jetpack_fueller",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "inventory"
+     ],
+     "save": {
+      "name": "d",
+      "regex": "[^_]damage\\W+(\\d+)"
+     }
+    },
+    {
+     "expect_value": "$d <= 400"
+    },
+    {
+     "data": [
+      0,
+      0,
+      0,
+      "fluids[0].Amount"
+     ],
+     "save": "a"
+    },
+    {
+     "expect_value": "$a <= 980"
+    },
+    {
+     "expect_value": "$a >= 900"
+    },
+    {
+     "expect_item": [
+      "power_converters:jetpack_fueller",
+      "==1"
+     ]
+    }
+   ],
+   "with": [
+    "buildrust",
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "jetpack fueller: does nothing to a tank without fuel",
+   "level": 3,
+   "covers": [
+    "does nothing to a tank without BC fuel"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "give": "power_converters:jetpack_fueller",
+     "count": 1
+    },
+    {
+     "give": "inrustrialcraft_2:jetpack[damage=17000]",
+     "count": 1
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} buildrust:tank{fluids:[{Fluid:\"minecraft:water\",Amount:1000}]}"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "inventory"
+     ],
+     "save": {
+      "name": "d0",
+      "regex": "[^_]damage\\W+(\\d+)"
+     }
+    },
+    {
+     "use": "power_converters:jetpack_fueller",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "inventory"
+     ],
+     "save": {
+      "name": "d1",
+      "regex": "[^_]damage\\W+(\\d+)"
+     }
+    },
+    {
+     "expect_value": "$d1 == $d0"
+    }
+   ],
+   "with": [
+    "buildrust",
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "jetpack fueller: crafted in a crafting table",
+   "level": 2,
+   "covers": [
+    "is crafted in a crafting table from a BC wooden liquid pipe, an IC2 rubber and a stick in a row"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:crafting_table"
+     ]
+    },
+    {
+     "give": "buildrust:pipe_liquids_wood",
+     "count": 1
+    },
+    {
+     "give": "inrustrialcraft_2:rubber",
+     "count": 1
+    },
+    {
+     "give": "minecraft:stick",
+     "count": 1
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_slot": 0
+    },
+    {
+     "click_slot": 100,
+     "right": true
+    },
+    {
+     "click_slot": 1
+    },
+    {
+     "click_slot": 101,
+     "right": true
+    },
+    {
+     "click_slot": 2
+    },
+    {
+     "click_slot": 102,
+     "right": true
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_slot": [
+      200,
+      "power_converters:jetpack_fueller",
+      "==1"
+     ]
+    },
+    {
+     "click_slot": 200
+    },
+    {
+     "click_slot": 8
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    }
+   ],
+   "with": [
+    "buildrust",
+    "inrustrialcraft_2"
+   ]
+  },
+  {
+   "name": "jetpack fueller: fuel can crafted in a crafting table",
+   "level": 2,
+   "covers": [
+    "fuel can recipe: an empty IC2 fuel can and a BC fuel bucket make a filled IC2 fuel can of 16000 units"
+   ],
+   "steps": [
+    {
+     "command": "clear @s"
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "minecraft:crafting_table"
+     ]
+    },
+    {
+     "give": "inrustrialcraft_2:empty_fuel_can",
+     "count": 1
+    },
+    {
+     "give": "buildrust:bucket_fuel",
+     "count": 1
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      0,
+      0,
+      0
+     ],
+     "keep": true
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_slot": 0
+    },
+    {
+     "click_slot": 100,
+     "right": true
+    },
+    {
+     "click_slot": 1
+    },
+    {
+     "click_slot": 101,
+     "right": true
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_slot": [
+      200,
+      "inrustrialcraft_2:filled_fuel_can",
+      "==1"
+     ]
+    },
+    {
+     "click_slot": 200
+    },
+    {
+     "click_slot": 8
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    }
+   ],
+   "with": [
+    "buildrust",
+    "inrustrialcraft_2"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,658 @@
+{
+  "id": "anvil_grenade",
+  "sprite": "rustbm/textures/items.png#68",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "anvil_grenade: placement: none (thrown); the item is a stack of 64 with the kind's icon",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 1,
+      "covers": [
+        "placement: none (thrown); the item is a stack of 64 with the kind's icon"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 64
+        },
+        {
+          "expect_item": [
+            "rustbm:anvil_grenade",
+            ">=64"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            ">=1"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~40 ~0 ~40 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.5",
+            "{z}.5"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            1
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            "==0"
+          ],
+          "radius": 30
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig,nbt={Health:10.0f}",
+            "==0"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            1,
+            1,
+            "rustbm:anvil_grenade",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            ">=1"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: persistence: the kind is the item damage; a dropped grenade item keeps it",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: the kind is the item damage; a dropped grenade item keeps it"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"rustbm:anvil_grenade\",count:1}}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:anvil_grenade\"}}",
+            ">=1"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: automation and sides: a dispenser fires it; no other sides",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: a dispenser fires it; no other sides"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            1,
+            1,
+            "rustbm:anvil_grenade",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            ">=1"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 2,
+      "covers": [
+        "all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.5",
+            "{z}.5"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "command": "rustbm ban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:anvil_grenade\"}}",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at",
+            "{x}.5",
+            "{y}.5",
+            "{z}.5"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 1
+        },
+        {
+          "command": "rustbm ban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_message": "Grenades are banned in this region."
+        },
+        {
+          "expect_item": [
+            "rustbm:anvil_grenade",
+            ">=1"
+          ]
+        },
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item_display,tag=icbm_grenade]"
+        },
+        {
+          "command": "clear @s rustbm:anvil_grenade"
+        },
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: item anvil_grenade, base texture 64, stack 64",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 1,
+      "covers": [
+        "item anvil_grenade, base texture 64, stack 64"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 64
+        },
+        {
+          "expect_item": [
+            "rustbm:anvil_grenade",
+            ">=64"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anvil_grenade: throws an EShouLiuDan of kind anvil",
+      "for": [
+        "anvil_grenade"
+      ],
+      "level": 2,
+      "covers": [
+        "throws an EShouLiuDan of kind anvil"
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "give": "rustbm:anvil_grenade",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item_display,tag=icbm_grenade",
+            ">=1"
+          ],
+          "radius": 40
+        }
+      ]
+    },
+    {
+      "for": [
+        "anvil_grenade"
+      ],
+      "name": "anvil_grenade: crafted from its recipe",
+      "level": 4,
+      "covers": [
+        "crafted as rcp-anvil-grenade"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:string"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:anvil_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:anvil_grenade",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

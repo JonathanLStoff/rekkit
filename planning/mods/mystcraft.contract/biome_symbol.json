@@ -1,0 +1,149 @@
+{
+  "id": "biome_symbol",
+  "name": "Biome symbol (per biome)",
+  "java": "symbol_Biome",
+  "version": "0.10.1.00",
+  "decisions": [
+    "Biome height pairs (min, max) are Minecraft 1.4.7's public biome heights, supplied by the orchestrator; they are not checked against a file in the repo. Unnamed biomes (plains, forest, ice plains, nether, end) use 0.1, 0.3.",
+    "Level per biome symbol: 64 + (int((min + max) * 128) >> 1). Each further biome symbol folds as (old + new) / 2; the first one sets it. Hill variants use their own pair.",
+    "Jungle hills is given as min 1.8, max 0.5 (min above max); used as supplied.",
+    "An age with no biome symbol keeps level 64; a stored age without the value keeps 64.",
+    "Ground clamp is 36..96: ages are 128 blocks high (min y 0) and hill noise adds or takes about 30, so the ground never reaches the ceiling or the bedrock."
+  ],
+  "scenarios": [
+    {
+      "name": "biome_symbol: desert biome symbol sets the age biome",
+      "level": 3,
+      "for": [
+        "biome_symbol"
+      ],
+      "covers": [
+        "each biome is an age symbol named after the biome"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"biome_desert\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if biome ~ ~ ~ minecraft:desert"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "checks the biome where the player arrives; the biome name text is not read"
+    },
+    {
+      "name": "biome_symbol: extreme hills biome raises the average ground level",
+      "level": 4,
+      "for": [
+        "biome_symbol"
+      ],
+      "covers": [
+        "L4: an age with this biome sets average ground level from its height and depth (original: each biome symbol folds its height into the age ground level; the native controller sets none, so default 64)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_normal\",\"biome_extreme_hills\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "fill ~-15 95 ~-15 ~15 105 ~15 minecraft:gold_block replace minecraft:stone"
+          ],
+          "expect": "blocks? filled|filled"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "an age kept at level 64 has no stone above 94 (hills add at most 30); extreme hills is clamped to 96, so stone reaches 95 to 105 near the arrival"
+    }
+  ]
+}

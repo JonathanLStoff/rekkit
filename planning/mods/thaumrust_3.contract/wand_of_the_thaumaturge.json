@@ -1,0 +1,1728 @@
+{
+  "id": "wand_of_the_thaumaturge",
+  "sprite": "thaumcraft/resources/ss_core.png#130",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click: a cauldron becomes a crucible and a bookshelf a Thaumonomicon, 25 vis each; a table an arcane worktable holding the wand; a golem its item; it also crafts from a boiling crucible, pours alembics, turns an arcane bore and its base, builds the infernal furnace, crystal core and infusion altar once researched, and takes back the player's warded blocks",
+  "scenarios": [
+    {
+      "name": "wand of the thaumaturge without vis data fills to 1000, and charging stops there (not shown: the tooltip line)",
+      "level": 2,
+      "covers": [
+        "holds up to 1000 vis and shows it in its tooltip"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#recharge:61-85, ItemWandCastingMage#getMaxVis",
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "fresh",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$fresh == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 998"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "full",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$full == 1000"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "still",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$still == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "left"
+        },
+        {
+          "expect_value": "$left >= 98"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand of the thaumaturge gains 1 vis every 5 ticks in the hand and in the pack, and none without a node",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 5 ticks from the closest aura node in any slot"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#recharge:61-85, #a:87-89 (no slot check), ItemWandCastingMage#getRechargeInterval, AuraManager#decreaseClosestAura:259-333",
+      "proves": [
+        "repeat"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 5"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "none",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$none == 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "l0"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": "l1"
+        },
+        {
+          "expect_value": "$a1 - $a0 >= 28"
+        },
+        {
+          "expect_value": "$a1 - $a0 <= 34"
+        },
+        {
+          "expect_value": "$l0 - $l1 >= 25"
+        },
+        {
+          "expect_value": "$l0 - $l1 <= 36"
+        },
+        {
+          "command": "thaumrust_3 vis @s 5"
+        },
+        {
+          "command": "item replace entity @s inventory.11 from entity @s weapon.mainhand"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b1 - $b0 >= 28"
+        },
+        {
+          "expect_value": "$b1 - $b0 <= 34"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand of the thaumaturge turns an empty or a full cauldron into a crucible for 25 vis",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:213-215, WandManager#createCrucible:90-101, #spendCharge:25-54 (creative needs the vis but keeps it)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 1000 - 25"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:water_cauldron[level=3]"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "zero",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$zero == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand of the thaumaturge turns a bookshelf into a Thaumonomicon that hangs in the air, for 25 vis",
+      "level": 2,
+      "covers": [
+        "turns a bookshelf into a Thaumonomicon for 25 vis"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemWandCasting#onItemUseFirst:209-211, WandManager#createThaumonomicon:226-240 (gravity 0, no motion)",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 40"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "minecraft:air\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[distance=..0.9,nbt={Item:{id:\"thaumrust_3:thaumonomicon\"}}]"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 15"
+        },
+        {
+          "command": "kill @e[distance=..10,type=!minecraft:player]"
+        }
+      ]
+    },
+    {
+      "name": "wand of the thaumaturge with 24 vis says so and changes neither cauldron nor bookshelf",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "WandManager#spendCharge:39-50, #createCrucible:91, #createThaumonomicon:227",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron\\b"
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "minecraft:bookshelf\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[distance=..0.9,nbt={Item:{id:\"thaumrust_3:thaumonomicon\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "\\bvis\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$left == 24"
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            2,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            1,
+            "minecraft:air\\b"
+          ]
+        },
+        {
+          "command": "kill @e[distance=..10,type=!minecraft:player]"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: a new one is full at 1000 vis, and a full one takes nothing from a node [b]",
+      "level": 2,
+      "covers": [
+        "holds up to 1000 vis and shows it in its tooltip"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v0 == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 200 normal"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 == 200"
+        },
+        {
+          "command": "thaumrust_3 vis @s 998"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$n2 >= 198"
+        },
+        {
+          "expect_value": "$n2 <= 199"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: its tooltip changes with the vis it holds [b]",
+      "level": 2,
+      "covers": [
+        "holds up to 1000 vis and shows it in its tooltip"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 12
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "vis_none"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 12
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "vis_full",
+            "diff_from": "vis_none",
+            "region": [
+              0.34,
+              0.6,
+              0.7,
+              0.96
+            ],
+            "no_magenta": false
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: in the main inventory and in the hand it gains 1 vis every 5 ticks, from the nearest node [b]",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 5 ticks from the closest aura node in any slot"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 200 normal"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 150 150 normal"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "item replace entity @s inventory.13 from entity @s weapon.mainhand"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:stick"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c0",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ],
+          "save": "f0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ],
+          "save": "f1"
+        },
+        {
+          "expect_value": "abs(($c1 - $c0) - ($t1 - $t0) / 5) <= 3"
+        },
+        {
+          "expect_value": "abs(($a0 - $a1) - ($c1 - $c0)) <= 14"
+        },
+        {
+          "expect_value": "$f0 - $f1 <= 11"
+        },
+        {
+          "expect_value": "$a0 - $a1 > $f0 - $f1"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand from entity @s inventory.13"
+        },
+        {
+          "command": "item replace entity @s inventory.13 with minecraft:air"
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a2"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "([0-9]+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "c3",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ],
+          "save": "a3"
+        },
+        {
+          "expect_value": "abs(($c3 - $c2) - ($t3 - $t2) / 5) <= 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            20
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: without a node in reach it gains nothing [b]",
+      "level": 4,
+      "covers": [
+        "takes 1 vis every 5 ticks from the closest aura node in any slot"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 3"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 3"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: a cauldron becomes a crucible and exactly 25 vis are gone [b]",
+      "level": 2,
+      "covers": [
+        "turns a cauldron into a crucible for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 975"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 0"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: a bookshelf becomes a Thaumonomicon that floats where it stood, for 25 vis [b]",
+      "level": 2,
+      "covers": [
+        "turns a bookshelf into a Thaumonomicon for 25 vis"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 30"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2,
+            "minecraft:bookshelf",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 5"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:book",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: 24 vis do not pay for a cauldron: it says so and nothing changes [b]",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cauldron",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_the_thaumaturge B: 24 vis do not pay for a bookshelf: it says so and nothing changes [b]",
+      "level": 2,
+      "covers": [
+        "says when it has too little vis and does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            2,
+            "minecraft:bookshelf"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 24"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            0,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The wand does not have enough charge to do that\\."
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2,
+            "minecraft:bookshelf",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 24"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click a cauldron (crucible) or a bookshelf (Thaumonomicon) for 25 vis, a table for the arcane worktable, and the other casting wand actions; holds 1000 vis, epic"
+    }
+  }
+}

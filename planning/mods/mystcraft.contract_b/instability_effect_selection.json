@@ -1,0 +1,28 @@
+{
+  "id": "instability_effect_selection",
+  "name": "Instability effect selection (adding and removing providers)",
+  "java": "instability controller selection (other2_b, Instability)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "add_rule": "while score > stabilization total, pick a random eligible provider (weight 1); eligible = score >= its minimum and below its max level; skip and drop the pick when cost / 4 > deficit (score - total); otherwise add one level",
+    "remove_rule": "while score < stabilization total, remove one level of the most expensive active provider while the overflow still covers its cost",
+    "never_adds_on_drop": true
+  },
+  "custom_data": {
+    "mystcraft_effects": "the age records each effect's name and level; effects are re-applied to the world on every level change"
+  },
+  "scenarios": [
+    {
+      "name": "instability selection: when the score drops, the most expensive active provider is removed first",
+      "level": 3,
+      "for": ["instability_effect_selection"],
+      "covers": ["add_rule", "remove_rule"],
+      "steps": [
+        {"command": "myst-toggleworldinstability true"},
+        {"ctl": ["instability", "effects", "{x} {y} {z}"], "at": [0, 1, 0], "expect": "effects"},
+        {"command": "myst-toggleworldinstability false"},
+        {"ctl": ["instability", "effects", "{x} {y} {z}"], "at": [0, 1, 0], "expect": "none"}
+      ]
+    }
+  ]
+}

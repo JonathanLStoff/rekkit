@@ -1,0 +1,1009 @@
+{
+  "sprite": "thaumcraft/resources/ss_core.png#192",
+  "max_stack": 1,
+  "durability": 1500,
+  "use": "hold right-click: slows a fall, pushes everything within 2.5 blocks away, 1 wear at the start and every 20 ticks",
+  "held": {
+    "minecraft:attack_damage": 7
+  },
+  "scenarios": [
+    {
+      "name": "sword_of_the_zephyr: a hit on a cow hits the pig beside it in full, not the sheep 3 blocks off; 1 wear for each hit",
+      "level": 2,
+      "covers": [
+        "also hits everything within 1.1 blocks of its target"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_cow\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1.4,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_pig\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            4.5,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_sheep\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "cow"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "pig"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_sheep,limit=1]",
+            "path": "Health"
+          },
+          "save": "sheep"
+        },
+        {
+          "expect_value": "200 - $cow >= 5"
+        },
+        {
+          "expect_value": "200 - $pig >= 5"
+        },
+        {
+          "expect_value": "$sheep == 200"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 102"
+        },
+        {
+          "command": "kill @e[tag=tc3_z]"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: the player's own wolf beside the target is spared, a wild wolf is not",
+      "level": 2,
+      "covers": [
+        "spares the player's own golems and pets"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_cow\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            -1.2,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_pet\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "minecraft:wolf",
+          "at": [
+            1.2,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_wild\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "command": "data modify entity @e[tag=tc3_pet,limit=1] Owner set from entity @s UUID"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_pet,limit=1]",
+            "path": "Health"
+          },
+          "save": "pet0"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_pet,limit=1]",
+            "path": "Health"
+          },
+          "save": "pet1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_wild,limit=1]",
+            "path": "Health"
+          },
+          "save": "wild"
+        },
+        {
+          "expect_value": "$pet1 == $pet0"
+        },
+        {
+          "expect_value": "200 - $wild >= 5"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 102"
+        },
+        {
+          "command": "kill @e[tag=tc3_z]"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: the player's own straw golem beside the target is spared, the pig on the other side is not",
+      "level": 2,
+      "covers": [
+        "spares the player's own golems and pets"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            -3,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:straw_golem,distance=..8,limit=1] {NoAI:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_cow\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            1.4,
+            0,
+            0.5
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"tc3_pig\",\"tc3_z\"],Health:200f,attributes:[{id:\"minecraft:max_health\",base:200d}]}"
+        },
+        {
+          "command": "execute at @e[tag=tc3_cow,limit=1] run tp @e[type=thaumrust_3:straw_golem,distance=..8,limit=1] ~-1 ~ ~"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,distance=..8,limit=1]",
+            "path": "Health"
+          },
+          "save": "g0"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,distance=..8,limit=1]",
+            "path": "Health"
+          },
+          "save": "g1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_pig,limit=1]",
+            "path": "Health"
+          },
+          "save": "pig"
+        },
+        {
+          "expect_value": "$g1 >= $g0"
+        },
+        {
+          "expect_value": "200 - $pig >= 5"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 102"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem,distance=..8,limit=1]"
+        },
+        {
+          "command": "kill @e[tag=tc3_z]"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: holding right-click pushes the cow beside the player off, not the one 5 blocks away",
+      "level": 2,
+      "covers": [
+        "held right-click pushes everything near away"
+      ],
+      "area": [
+        32,
+        16
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            1.5,
+            0,
+            -1.5
+          ],
+          "nbt": "{PersistenceRequired:1b,Tags:[\"tc3_near\",\"tc3_z\"],attributes:[{id:\"minecraft:movement_speed\",base:0d}]}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            -5,
+            0,
+            -1.5
+          ],
+          "nbt": "{PersistenceRequired:1b,Tags:[\"tc3_far\",\"tc3_z\"],attributes:[{id:\"minecraft:movement_speed\",base:0d}]}"
+        },
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_near,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "n0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_far,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "f0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_near,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "n1"
+        },
+        {
+          "expect_value": "abs($n1 - $n0) < 0.2"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_near,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "n2"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc3_far,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "f1"
+        },
+        {
+          "expect_value": "$n2 - $n1 >= 1"
+        },
+        {
+          "expect_value": "abs($f1 - $f0) < 0.5"
+        },
+        {
+          "command": "kill @e[tag=tc3_z]"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: 2 s of holding right-click cost 1 wear at the start and 1 every 20 ticks",
+      "level": 2,
+      "covers": [
+        "held right-click slows a fall for 1 wear every 20 ticks"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w >= 102"
+        },
+        {
+          "expect_value": "$w <= 104"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == $w"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: 2 s after a drop from 40 blocks the holder is still in the air, without it the player has landed",
+      "level": 2,
+      "covers": [
+        "held right-click slows a fall for 1 wear every 20 ticks"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "look": [
+            180,
+            0
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4 true"
+        },
+        {
+          "state": "position.1",
+          "save": "ground"
+        },
+        {
+          "command": "tp @s ~ ~40 ~"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "state": "position.1",
+          "save": "held"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "tp @s ~ ~40 ~"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "state": "position.1",
+          "save": "free"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_value": "$held - $ground >= 8"
+        },
+        {
+          "expect_value": "$free - $ground <= 2"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: a thaumium ingot on an anvil gives back a quarter of 1500 uses, an iron ingot nothing",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "experience add @s 30 levels"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:sword_of_the_zephyr[damage=1000]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:sword_of_the_zephyr\"}].components.\"minecraft:damage\""
+          },
+          "save": "iron"
+        },
+        {
+          "expect_value": "$iron == 1000"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:sword_of_the_zephyr[damage=1000]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 302,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:sword_of_the_zephyr\"}].components.\"minecraft:damage\""
+          },
+          "save": "thaumium"
+        },
+        {
+          "expect_value": "$thaumium == 625"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: Repair II mends 1 wear every 20 ticks and Repair I every 40, beside a node",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[enchantments={\"thaumrust_3:repair\":2},damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a2"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b2"
+        },
+        {
+          "expect_value": "$a2 - $b2 >= 9"
+        },
+        {
+          "expect_value": "$a2 - $b2 <= 13"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[enchantments={\"thaumrust_3:repair\":1},damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a1"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a1 - $b1 >= 4"
+        },
+        {
+          "expect_value": "$a1 - $b1 <= 7"
+        }
+      ]
+    },
+    {
+      "name": "sword_of_the_zephyr: Repair does nothing without a node and stops when a node's 2 vis are spent; without Repair a node mends nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[enchantments={\"thaumrust_3:repair\":2},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 2 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "two"
+        },
+        {
+          "expect_value": "$two <= 98"
+        },
+        {
+          "expect_value": "$two >= 95"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr[damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "plain"
+        },
+        {
+          "expect_value": "$plain == 100"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "hold right-click: falls slower (speed / 1.2 a tick) and pushes everything within 2.5 blocks away; 1 wear at the start and every 20 ticks"
+    }
+  },
+  "id": "sword_of_the_zephyr",
+  "name": "Sword of the Zephyr",
+  "java": "ItemElementalSword"
+}

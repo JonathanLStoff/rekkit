@@ -1,0 +1,371 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "immibis/tubestuff/blocks.png#8"
+  },
+  "hardness": 2.0,
+  "gui": {
+    "size": [
+      190,
+      147
+    ],
+    "title": "Duplicator",
+    "slots": [
+      [
+        86,
+        24
+      ]
+    ],
+    "texts": [],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "Duplicator: a non-op placement is removed with the message",
+      "level": 3,
+      "covers": [
+        "only an op can place it; a non-op placement is removed with the message 'Only ops can place duplicators.'"
+      ],
+      "steps": [
+        {
+          "command": "deop @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "tubestuff:duplicator",
+          "count": 1
+        },
+        {
+          "hold": "tubestuff:duplicator"
+        },
+        {
+          "use": "tubestuff:duplicator",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Only ops can place duplicators."
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "op @s"
+        }
+      ]
+    },
+    {
+      "name": "Duplicator: a non-op gets the message, an op opens it",
+      "level": 3,
+      "covers": [
+        "right-click opens a one-slot GUI for an op; a non-op gets 'Only ops can open this GUI.'"
+      ],
+      "steps": [
+        {
+          "command": "deop @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "tubestuff:duplicator"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Only ops can open this GUI."
+        },
+        {
+          "command": "op @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duplicator: an op puts a stack in the template and it stays",
+      "level": 3,
+      "covers": [
+        "an op puts a stack in the template and it stays there"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "tubestuff:duplicator"
+          ]
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 16
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duplicator: a hopper below takes copies and the template stays",
+      "level": 4,
+      "covers": [
+        "a hopper below takes copies from the template without using it up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:duplicator{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:16}]}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            ">=2"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            2,
+            0,
+            "cobblestone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duplicator: breaking it drops only the block",
+      "level": 3,
+      "covers": [
+        "breaking it drops only the block"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "give": "minecraft:diamond_pickaxe",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:duplicator{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:16}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "\"drops\": \\{(?=[^}]*\"tubestuff:duplicator\": 1[,}])(?![^}]*cobblestone)"
+        }
+      ]
+    },
+    {
+      "name": "Duplicator: its template is kept when its chunk reloads",
+      "level": 5,
+      "covers": [
+        "keeps its template when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tubestuff:duplicator{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:16}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cobblestone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cobblestone"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duplicator: its screen photo",
+      "level": 3,
+      "covers": [
+        "right-click opens a one-slot GUI for an op; a non-op gets 'Only ops can open this GUI.'"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "tubestuff:duplicator"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "Duplicator: its screen photo"
+        },
+        {
+          "expect_photo": {
+            "name": "Duplicator: its screen photo"
+          }
+        }
+      ]
+    }
+  ]
+}

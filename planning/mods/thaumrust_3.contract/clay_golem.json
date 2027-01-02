@@ -1,0 +1,2496 @@
+{
+  "id": "clay_golem",
+  "notes": "EntityGolemClay; 15 health, one filter slot with an amount, three with the intelligence core. Saved as the original: HomeX/HomeY/HomeZ, HomeFacing, Color, GolemType, Decoration (letters H G B F), ItemCarried, Owner, Watched, toggle.",
+  "attributes_values": {
+    "minecraft:max_health": 15,
+    "minecraft:armor": 0,
+    "minecraft:step_height": 1
+  },
+  "scenarios": [
+    {
+      "name": "clay golem fetches cobblestone from the marked chest and not from the unmarked one",
+      "level": 4,
+      "covers": [
+        "fetches what its home container lacks from marked containers"
+      ],
+      "java": "AITakeSupplyInv#a:24-129, Utils#getMarkedContainerAdjacentToEntity:392-421",
+      "area": [
+        9,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            6,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            6,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            8,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            16
+          ]
+        },
+        {
+          "insert": [
+            6,
+            0,
+            6,
+            "minecraft:dirt",
+            10
+          ]
+        },
+        {
+          "insert": [
+            3,
+            0,
+            8,
+            "minecraft:cobblestone",
+            16
+          ]
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 12
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==12"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==12"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:dirt",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            6,
+            "minecraft:dirt",
+            "==10"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            8,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "remove": [
+            7,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "clay golem stops at 20, and at any amount empties the marked chest",
+      "level": 4,
+      "covers": [
+        "stops at the wanted amount unless toggled"
+      ],
+      "java": "spec, Clay golem entity (getMissingItems); the same count in EntityGolemClayAdvanced#getMissingItems:62-180; ContainerGolemClay#a:49-51 (button 2)",
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] {GolemType:2s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            6,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            6,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            50
+          ]
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 20
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==30"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            111,
+            56
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==50"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "remove": [
+            7,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "clay golem walks back to its home from beyond five blocks",
+      "level": 4,
+      "covers": [
+        "returns home when it has nothing to do"
+      ],
+      "java": "AIReturnHome#a:20-30 (starts when its squared distance from home is 1.5 or more)",
+      "area": [
+        12,
+        12
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "hx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "hz"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            6,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "expect_value": "abs($ax - $hx) + abs($az - $hz) > 5"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs($bx - $hx) < 1.5"
+        },
+        {
+          "expect_value": "abs($bz - $hz) < 1.5"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "clay golem keeps home, core, filter and top hat over a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its home, core and accessories when its chunk reloads"
+      ],
+      "java": "EntityGolemBase#b:216-236, #a(bq):238-261 (home, GolemType, Decoration), #aT:360-369 (Top Hat +5), EntityGolemClay#a:183-189",
+      "area": [
+        10,
+        11
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "data merge entity @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] {GolemType:4s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 20
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+          "save": "hat0"
+        },
+        {
+          "expect_value": "$hat0 == 20"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+          "save": "hat1"
+        },
+        {
+          "expect_value": "$hat1 == 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] Decoration"
+          ],
+          "expect": "\\bH\\b"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "GolemType"
+          },
+          "save": "core"
+        },
+        {
+          "expect_value": "$core == 4"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "hx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "hz"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] {x} {y} {z}"
+          ],
+          "at": [
+            6,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "ax"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "az"
+        },
+        {
+          "expect_value": "abs($ax - $hx) + abs($az - $hz) > 5"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "bx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "bz"
+        },
+        {
+          "expect_value": "abs($bx - $hx) < 1.5"
+        },
+        {
+          "expect_value": "abs($bz - $hz) < 1.5"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            6,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            6,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            40
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==20"
+          ]
+        },
+        {
+          "remove": [
+            7,
+            0,
+            6
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "clay golem with a full home drops its filter and its load once when killed",
+      "level": 4,
+      "covers": [
+        "drops what it carries once when killed"
+      ],
+      "java": "EntityGolemBase#x:371-383, InventoryMob#dropAllItems:202-209 (filter and carried stack, each once); no experience: spec, Golem base entity",
+      "area": [
+        9,
+        9
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:dispenser{{Items:[{{Slot:0b,id:\"minecraft:bedrock\",count:64}},{{Slot:1b,id:\"minecraft:bedrock\",count:64}},{{Slot:2b,id:\"minecraft:bedrock\",count:64}},{{Slot:3b,id:\"minecraft:bedrock\",count:64}},{{Slot:4b,id:\"minecraft:bedrock\",count:64}},{{Slot:5b,id:\"minecraft:bedrock\",count:64}},{{Slot:6b,id:\"minecraft:bedrock\",count:64}},{{Slot:7b,id:\"minecraft:bedrock\",count:64}},{{Slot:8b,id:\"minecraft:bedrock\",count:64}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "give": "minecraft:cobblestone",
+          "count": 16
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            5,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            5,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            5,
+            "minecraft:cobblestone",
+            40
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            5,
+            "minecraft:cobblestone",
+            "==24"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            2,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..20] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==32"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            0,
+            5,
+            "minecraft:cobblestone",
+            "==24"
+          ]
+        },
+        {
+          "remove": [
+            5,
+            0,
+            5
+          ]
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:clay_golem,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        }
+      ]
+    },
+    {
+      "name": "clay_golem fetches 24 cobblestone in two trips and leaves the rest, other items and unmarked chests [b]",
+      "level": 4,
+      "covers": [
+        "fetches what its home container lacks from marked containers",
+        "stops at the wanted amount unless toggled"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:cobblestone 24"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==24"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            5,
+            0,
+            3,
+            "minecraft:cobblestone",
+            40
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            7,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            7,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            7,
+            "minecraft:dirt",
+            10
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            7,
+            "minecraft:cobblestone",
+            60
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==24"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            7,
+            "minecraft:cobblestone",
+            "==36"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==24"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            7,
+            "minecraft:cobblestone",
+            "==36"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            7,
+            "minecraft:dirt",
+            "==10"
+          ]
+        },
+        {
+          "expect_container": [
+            5,
+            0,
+            3,
+            "minecraft:cobblestone",
+            "==40"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:clay_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "clay_golem set to any amount brings all 40 for a filter of 1 [b]",
+      "level": 4,
+      "covers": [
+        "stops at the wanted amount unless toggled"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:cobblestone 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            111,
+            56
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            6,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            6,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            6,
+            "minecraft:dirt",
+            10
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            6,
+            "minecraft:cobblestone",
+            40
+          ]
+        },
+        {
+          "wait": 900
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==40"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            6,
+            "minecraft:dirt",
+            "==10"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            6
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:clay_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "clay_golem set to white fetches by the white marker, not by a nearer orange one [b]",
+      "level": 4,
+      "covers": [
+        "fetches what its home container lacks from marked containers"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:cobblestone 8"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            157,
+            14
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==8"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            4,
+            "thaumrust_3:orange_marker"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            0,
+            4,
+            "minecraft:cobblestone",
+            8
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            8,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            8,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            8,
+            "minecraft:cobblestone",
+            8
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==8"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            8,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            4,
+            "minecraft:cobblestone",
+            "==8"
+          ]
+        },
+        {
+          "remove": [
+            4,
+            0,
+            4
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            8
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:clay_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "clay_golem walks back when moved 8 blocks, and is put beside its home from 60 (EntityGolemBase#c: 48 or more) [b]",
+      "level": 4,
+      "covers": [
+        "returns home when it has nothing to do"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dispenser"
+          ]
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] ~ ~ ~50"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:clay_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "clay_golem keeps home, core and Top Hat over a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "keeps its home, core and accessories when its chunk reloads"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dispenser"
+          ]
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker[custom_data={core:4}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_top_hat 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {{Items:[{{Slot:0b,id:\"minecraft:stone\",count:64}},{{Slot:1b,id:\"minecraft:stone\",count:64}},{{Slot:2b,id:\"minecraft:stone\",count:64}},{{Slot:3b,id:\"minecraft:stone\",count:64}},{{Slot:4b,id:\"minecraft:stone\",count:64}},{{Slot:5b,id:\"minecraft:stone\",count:64}},{{Slot:6b,id:\"minecraft:stone\",count:64}},{{Slot:7b,id:\"minecraft:stone\",count:64}},{{Slot:8b,id:\"minecraft:stone\",count:64}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==576"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:cobblestone 40"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==40"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==576"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_fez 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:cookie 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            6,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            6,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            6,
+            "minecraft:cobblestone",
+            64
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:clay_golem,limit=1,sort=nearest]",
+            "path": "ItemCarried.count"
+          },
+          "save": "load"
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==576"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==32"
+          ]
+        },
+        {
+          "expect_value": "$load == 32"
+        },
+        {
+          "remove": [
+            1,
+            0,
+            6
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:clay_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "clay_golem killed by a player drops its load once, no experience and no zombie loot [b]",
+      "level": 4,
+      "covers": [
+        "drops what it carries once when killed"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dispenser"
+          ]
+        },
+        {
+          "use": "thaumrust_3:clay_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            64
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==576"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:cobblestone 8"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cobblestone",
+            "==8"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            6,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            6,
+            "thaumrust_3:white_marker"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            6,
+            "minecraft:cobblestone",
+            8
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            6,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:clay_golem,limit=1,sort=nearest] 100 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:clay_golem",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..16] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==16"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:rotten_flesh",
+            "==0"
+          ]
+        },
+        {
+          "command": "xp query @s points",
+          "save": {
+            "name": "xp",
+            "regex": "has (\\d+) experience"
+          }
+        },
+        {
+          "expect_value": "$xp == 0"
+        },
+        {
+          "remove": [
+            1,
+            0,
+            6
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:clay_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "java": "EntityGolemClay"
+}

@@ -1,0 +1,550 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#98",
+  "scenarios": [
+    {
+      "name": "forcicium_cell: switched on, it takes forcicium from the inventory; switched off, it stops",
+      "level": 3,
+      "for": [
+        "forcicium_cell"
+      ],
+      "covers": [
+        "right-click toggles filling; while on, it pulls one forcicium per tick from the player's inventory until full"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mrfs:forcicium_cell",
+          "count": 1
+        },
+        {
+          "give": "mrfs:forcicium",
+          "count": 10
+        },
+        {
+          "hold": "mrfs:forcicium_cell"
+        },
+        {
+          "use_item": 0.5
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "mrfs:forcicium",
+            "==0"
+          ]
+        },
+        {
+          "use_item": 0.5
+        },
+        {
+          "give": "mrfs:forcicium",
+          "count": 5
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "mrfs:forcicium",
+            "==5"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "forcicium cell: one use gives 230 work cycles",
+      "level": 3,
+      "covers": [
+        "burns as extractor fuel for 230 work cycles per use"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:extractor[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with mrfs:forcicium_cell[custom_data={mffs_charge:\"10\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:ex_cycles\":\"225\",\"energy\":200000,\"mrfs:active\":\"true\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "wait": 260
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.4 mrfs:forcicium_cell[custom_data~{mffs_charge:\"9\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "mrfs:ex_cycles"
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c < 100"
+        }
+      ],
+      "area": [
+        6,
+        6
+      ]
+    },
+    {
+      "name": "forcicium cell: only the cell that was switched on fills",
+      "level": 3,
+      "covers": [
+        "the active state is saved per stack, not shared between cells"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with mrfs:forcicium 20"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.4 with mrfs:forcicium_cell[custom_data={mffs_charge:\"500\"}]"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:forcicium_cell[custom_data={mffs_charge:\"0\"}]"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:forcicium_cell[custom_data~{mffs_charge:\"20\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:forcicium_cell[custom_data~{mffs_charge:\"500\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s container.* mrfs:forcicium"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "forcicium cell: it stores up to 1000 forcicium charges on its own stack",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with mrfs:forcicium 20"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with mrfs:forcicium_cell[custom_data={mffs_charge:\"995\"}]"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:forcicium_cell[custom_data~{mffs_charge:\"1000\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "mrfs:forcicium_cell",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "forcicium cell: charged to 1000 it stops, leaving the other 15 forcicium in the inventory",
+      "level": 3,
+      "covers": [
+        "stores up to 1000 forcicium charges and draws no more once it holds 1000"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "mrfs:forcicium",
+          "count": 20
+        },
+        {
+          "give": "mrfs:forcicium_cell[custom_data={mffs_charge:\"995\"}]",
+          "count": 1
+        },
+        {
+          "hold": "mrfs:forcicium_cell[custom_data={mffs_charge:\"995\"}]"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mrfs:forcicium_cell[custom_data~{mffs_charge:\"1000\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "mrfs:forcicium",
+            "==15"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "forcicium cell tooltip reads its stored amount out of 1000, paper of the same name does not",
+      "level": 3,
+      "covers": [
+        "tooltip '<n> / 1000 Forcicum'"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:paper[item_name=\"Forcicium Cell\"]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with mrfs:forcicium_cell[custom_data={mffs_charge:\"500\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "cell_500"
+        },
+        {
+          "expect_photo": {
+            "name": "cell_500_lines",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with mrfs:forcicium_cell[custom_data={mffs_charge:\"1000\"}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "cell_1000"
+        },
+        {
+          "expect_photo": {
+            "name": "cell_1000_lines",
+            "diff_from": "cell_500",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 40
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "for": [
+        "forcicium_cell"
+      ],
+      "name": "forcicium_cell shows its tooltip lines on the screen (2)",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mrfs:forcicium_cell"
+        },
+        {
+          "command": "give @s mrfs:infinite_power_card"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:chest"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 2,
+            "text": [
+              "Forcicum"
+            ],
+            "name": "forcicium_cell_tooltip_0"
+          }
+        },
+        {
+          "expect_tooltip": {
+            "slot": 1,
+            "lines": 2,
+            "text": [
+              "10,000,000 / 10,000,000 FE"
+            ],
+            "name": "forcicium_cell_tooltip_1"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ]
+    }
+  ]
+}

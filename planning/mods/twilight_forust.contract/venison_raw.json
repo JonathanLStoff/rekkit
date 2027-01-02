@@ -1,0 +1,123 @@
+{
+  "type": "item",
+  "id": "venison_raw",
+  "sprite": "twilightforest/items.png#105",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "venison_raw restores 3 food",
+      "level": 2,
+      "covers": [
+        "food"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1c and 2: venison_raw food 3.",
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 10 255"
+        },
+        {
+          "wait": 205
+        },
+        {
+          "give": "twilight_forust:venison_raw",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:venison_raw"
+        },
+        {
+          "state": "food",
+          "save": "bf"
+        },
+        {
+          "expect_value": "$bf < 3"
+        },
+        {
+          "use_item": 2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "food",
+          "save": "af"
+        },
+        {
+          "expect_value": "$af - $bf >= 3"
+        }
+      ]
+    },
+    {
+      "name": "venison_raw smelts to venison_steak",
+      "level": 2,
+      "covers": [
+        "smelts to venison steak"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 2 smelting: venison_raw gives venison_steak.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:furnace"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "twilight_forust:venison_raw",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            1,
+            "minecraft:coal",
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            1,
+            "twilight_forust:venison_steak",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,571 @@
+{
+  "id": "incendiary_grenade",
+  "name": "Incendiary grenade",
+  "java": "ItShouLiuDan",
+  "sprite": "rustbm/textures/items.png#66",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Right click throws one (not used up in creative); refused with a chat message where grenades are banned.",
+  "scenarios": [
+    {
+      "name": "incendiary_grenade: stacks to 64",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 1,
+      "covers": [
+        "placement: none (thrown); the item is a stack of 64 with the kind's icon",
+        "item incendiary_grenade, base texture 64, stack 64"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:incendiary_grenade",
+          "count": 65
+        },
+        {
+          "expect_item": [
+            "rustbm:incendiary_grenade",
+            "==65"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "rustbm:incendiary_grenade",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "rustbm:incendiary_grenade",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "incendiary_grenade: a throw uses one in survival",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message",
+        "throws an EShouLiuDan of kind incendiary"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "rustbm:incendiary_grenade",
+          "count": 2
+        },
+        {
+          "hold": "rustbm:incendiary_grenade"
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "expect_item": [
+            "rustbm:incendiary_grenade",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "wait": 140
+        }
+      ],
+      "area": [
+        10,
+        8
+      ]
+    },
+    {
+      "name": "incendiary_grenade: a ban refuses the throw",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: right click throws a grenade of the kind (one item used unless creative); refused in a banned region with a chat message"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "rustbm ban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "give": "rustbm:incendiary_grenade",
+          "count": 2
+        },
+        {
+          "hold": "rustbm:incendiary_grenade"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "expect_message": "banned in this region"
+        },
+        {
+          "expect_item": [
+            "rustbm:incendiary_grenade",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "incendiary_grenade: goes off after its fuse with its own blast",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: the grenade flies, bounces and explodes after max(60, kind fuse) ticks with the kind's blast"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "give": "rustbm:incendiary_grenade",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:incendiary_grenade"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 75
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "expect_blocks": [
+            -2,
+            1,
+            -2,
+            6,
+            3,
+            5,
+            "minecraft:fire",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        8
+      ]
+    },
+    {
+      "name": "incendiary_grenade: a dispenser fires it",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: dispenser throws it forward with speed 0.5, inaccuracy 1.0 (no ban check)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "rustbm:incendiary_grenade",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 140
+        }
+      ],
+      "area": [
+        10,
+        8
+      ]
+    },
+    {
+      "name": "incendiary_grenade: a dispenser is its one machine side",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: a dispenser fires it; no other sides"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "rustbm:incendiary_grenade",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "rustbm:incendiary_grenade",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 140
+        }
+      ],
+      "area": [
+        10,
+        8
+      ]
+    },
+    {
+      "name": "incendiary_grenade: a dropped item keeps its kind over a reload",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: the kind is the item damage; a dropped grenade item keeps it"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:item",
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "nbt": "{Item:{id:\"rustbm:incendiary_grenade\",count:1},PickupDelay:32767}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..4,nbt={Item:{id:\"rustbm:incendiary_grenade\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "incendiary_grenade: in a banned region it drops as an item",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 2,
+      "covers": [
+        "all mods together: a grenade in a banned grenade region becomes an item (pickup delay 10) instead of flying"
+      ],
+      "steps": [
+        {
+          "command": "rustbm ban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:dispenser[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "rustbm:incendiary_grenade",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item_display,tag=icbm_grenade,distance=..20]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..12,nbt={Item:{id:\"rustbm:incendiary_grenade\"}}]"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "rustbm unban -30000000 -64 -30000000 30000000 319 30000000 grenade"
+        }
+      ],
+      "area": [
+        10,
+        8
+      ]
+    },
+    {
+      "name": "incendiary_grenade: crafted from string over the explosive",
+      "for": [
+        "incendiary_grenade"
+      ],
+      "level": 4,
+      "covers": [
+        "crafted as rcp-incendiary-grenade"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "interact": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:string",
+          "count": 1
+        },
+        {
+          "give": "rustbm:incendiary_explosives",
+          "count": 1
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 304
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 300,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "rustbm:incendiary_grenade",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

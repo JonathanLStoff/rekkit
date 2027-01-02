@@ -1,0 +1,126 @@
+{
+  "id": "mana",
+  "name": "Mana (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Mana",
+  "block": "thermal_foundation:fluid_mana",
+  "bucket": "thermal_foundation:bucket_mana",
+  "attributes": [
+    "L1: places as the mana fluid block",
+    "L2: entity in the fluid is moved to a random solid point within 8 blocks"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:fluid_mana: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the mana fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:bucket_mana",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_mana",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "mana"
+      ]
+    },
+    {
+      "name": "thermal_foundation:fluid_mana: entity in the fluid is moved to a random solid point within 8 blocks",
+      "level": 2,
+      "covers": [
+        "entity in the fluid is moved to a random solid point within 8 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:fluid_mana"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "state": "position.0",
+          "save": "mana_x0"
+        },
+        {
+          "state": "position.2",
+          "save": "mana_z0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.0",
+          "save": "mana_x1"
+        },
+        {
+          "state": "position.2",
+          "save": "mana_z1"
+        },
+        {
+          "expect_value": "abs($mana_x1 - $mana_x0) + abs($mana_z1 - $mana_z0) > 0.5"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "mana"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

@@ -1,0 +1,533 @@
+{
+  "id": "alchemic_calcinator",
+  "name": "Alchemic Calcinator",
+  "java": "BlockAlchemicCalcinator (registry blockAlchemicCalcinator); TEAlchemicCalcinator",
+  "sprite": null,
+  "max_stack": null,
+  "durability": null,
+  "use": "Turns a reagent item into 1000 units of reagent, in a 2000-unit buffer",
+  "attributes": [
+    "L3: pulls LP from the orb in slot 0 (10 per tick), turns a reagent item into 1000 units per 200 ticks into a 2000-unit buffer",
+    "L3: slot 0 takes a blood orb (IBloodOrb) and slot 1 takes any other item, one at a time; an empty-hand click returns slot 1, then slot 0; no GUI",
+    "L5: drops its items when broken",
+    "L4: canProvidePower (func_149744_f) returns true: redstone dust beside the calcinator joins to it; sides not read"
+  ],
+  "notes": "Hardness 2, explosion resistance 3 (Java setResistance(5)), material rock. No block icon registered: TESR textures models/AlchemicalCalcinator.png and models/Reagent.png. No GUI. Sides not read. Java: tickProgress (TEAlchemicCalcinator:94-133) syphons 10 LP a tick from the slot-0 orb's network and after 200 progress ticks fills the buffer with ReagentRegistry's aquasalus stack (1000, AlchemicalWizardry.java:3054) and uses one item. The buffer is read at Buffer.tank.contents.amount_mb (Conduit serde, PascalCase; ReagentTank.tank.FluidTank). UNTESTED [slot 0 takes a blood orb and slot 1 takes any other item, one at a time]: the insert step fills the first free slot only, so slot 0 is never chosen by a step; the slot-1 return is tested. func_149744_f is Block.canProvidePower (1.7.10): tested by 'redstone dust beside the calcinator joins to it, dust beside stone does not'.",
+  "scenarios": [
+    {
+      "name": "calcinator pulls 2000 LP from a charged orb and makes 1000 aquasalus [alchemic_calcinator]",
+      "for": [
+        "alchemic_calcinator"
+      ],
+      "level": 3,
+      "covers": [
+        "pulls LP from the orb in slot 0 (10 per tick), turns a reagent item into 1000 units per 200 ticks into a 2000-unit buffer"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "use": "blood_rust:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:aquasalus",
+            1
+          ]
+        },
+        {
+          "wait": 290
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Tanks\\W+tanks\\W+tank\\W+capacity_mb\\W+\\d+\\W+contents\\W+fluid_id\\W+aquasalus\\W+amount_mb\\W+1000\\b"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": "lp1"
+        },
+        {
+          "expect_value": "$lp0 - $lp1 == 2000"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "\"Buffer\":\\{\"tank\":\\{\"capacity_mb\":2000,\"contents\":null"
+          ]
+        }
+      ],
+      "notes": "200 ticks at 10 LP is 2000 LP from the owner's network; the main tank holds exactly 1000 (the reagent moves from the buffer each tick) and slot 1 is used up. Needs the orb owned by @s (bloodmagic bind) for the syphon to reach the network."
+    },
+    {
+      "name": "calcinator makes nothing without LP [alchemic_calcinator]",
+      "for": [
+        "alchemic_calcinator"
+      ],
+      "level": 3,
+      "covers": [
+        "pulls LP from the orb in slot 0 (10 per tick), turns a reagent item into 1000 units per 200 ticks into a 2000-unit buffer"
+      ],
+      "steps": [
+        {
+          "command": "bloodmagic network set @s 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:apprentice_blood_orb"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "use": "blood_rust:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:aquasalus",
+            1
+          ]
+        },
+        {
+          "wait": 210
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "aquasalus"
+          ]
+        }
+      ],
+      "notes": "With an empty network the syphon fails, so the aquasalus stays in slot 1 and no buffer is made."
+    },
+    {
+      "name": "calcinator returns a slot 1 item to an empty hand [alchemic_calcinator]",
+      "for": [
+        "alchemic_calcinator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Slot 1 takes any non-orb item and an empty-hand click returns it (TEAlchemicCalcinator). Only the slot-1 half is tested."
+    },
+    {
+      "name": "calcinator keeps an item and drops it on break [alchemic_calcinator]",
+      "for": [
+        "alchemic_calcinator"
+      ],
+      "level": 5,
+      "covers": [
+        "drops its items when broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            1
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "TEAlchemicCalcinator drops its two slot items on break (slot 1 holds the stone)"
+    },
+    {
+      "name": "calcinator takes an orb to slot 0 and other items to slot 1 by hand [alchemic_calcinator]",
+      "for": [
+        "alchemic_calcinator"
+      ],
+      "level": 3,
+      "covers": [
+        "slot 0 takes a blood orb (IBloodOrb) and slot 1 takes any other item, one at a time; an empty-hand click returns slot 1, then slot 0; no GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "use": "blood_rust:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            "==1"
+          ]
+        },
+        {
+          "give": "blood_rust:apprentice_blood_orb",
+          "count": 1
+        },
+        {
+          "use": "blood_rust:apprentice_blood_orb",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            "==1"
+          ]
+        },
+        {
+          "give": "minecraft:sugar",
+          "count": 1
+        },
+        {
+          "use": "minecraft:sugar",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "minecraft:sugar",
+            ">=1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "blood_rust:apprentice_blood_orb",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Orb goes to slot 0 one at a time; sugar goes to slot 1; empty-hand clicks return slot 1 then slot 0."
+    },
+    {
+      "name": "redstone dust beside the calcinator joins to it, dust beside stone does not [alchemic_calcinator]",
+      "for": [
+        "alchemic_calcinator"
+      ],
+      "level": 4,
+      "covers": [
+        "canProvidePower (func_149744_f) returns true: redstone dust beside the calcinator joins to it; sides not read"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_calcinator"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[east=side,north=none"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "\\[(east=side,north=side|east=none,north=none)"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[(east=side,north=side|east=none,north=none)"
+          ]
+        }
+      ],
+      "notes": "Dust with a joint on one side is a line through that side (north and south none); dust with none is a cross or a dot (every side alike).",
+      "area": [
+        9,
+        6
+      ]
+    }
+  ],
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    16,
+    16
+  ],
+  "facing": "none",
+  "gui": null,
+  "energy": null,
+  "faces": {
+    "all": "textures/models/AlchemicalCalcinator.png",
+    "reagent": "textures/models/Reagent.png"
+  }
+}

@@ -1,0 +1,583 @@
+{
+  "id": "assembler",
+  "name": "Assembler",
+  "java": "BlockMachine meta 9 (TileAssembler)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/machine/Machine_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/machine/Machine_Top.png",
+    "side": "thermalexpansion/textures/blocks/machine/Machine_Side.png",
+    "front": "thermalexpansion/textures/blocks/machine/Machine_Face_Assembler.png"
+  },
+  "gui": {
+    "slots": [
+      [
+        56,
+        34
+      ],
+      [
+        116,
+        35
+      ],
+      [
+        8,
+        53
+      ],
+      [
+        8,
+        74
+      ],
+      [
+        26,
+        74
+      ],
+      [
+        44,
+        74
+      ],
+      [
+        62,
+        74
+      ],
+      [
+        80,
+        74
+      ],
+      [
+        98,
+        74
+      ],
+      [
+        116,
+        74
+      ],
+      [
+        134,
+        74
+      ],
+      [
+        152,
+        74
+      ],
+      [
+        8,
+        92
+      ],
+      [
+        26,
+        92
+      ],
+      [
+        44,
+        92
+      ],
+      [
+        62,
+        92
+      ],
+      [
+        80,
+        92
+      ],
+      [
+        98,
+        92
+      ],
+      [
+        116,
+        92
+      ],
+      [
+        134,
+        92
+      ],
+      [
+        152,
+        92
+      ]
+    ],
+    "tanks": [
+      [
+        152,
+        9,
+        16,
+        60
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "assembler"
+      ],
+      "name": "assembler crafts clay from buffer slots 3 to 20 and its water for 20 RF (3)",
+      "level": 3,
+      "covers": [
+        "crafts the schematic's 3x3 recipe from items in its buffer slots 3 to 20 and its tank, 20 RF per craft"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[{Slot:0b,id:\"thermal_rustpansion:diagram_schematic\",count:1,components:{\"minecraft:custom_data\":{schematic:'{\"cells\":[{\"item\":\"thermal_rustpansion:slag\",\"ore\":null,\"fluid\":null,\"mb\":0},{\"item\":\"thermal_rustpansion:slag\",\"ore\":null,\"fluid\":null,\"mb\":0},null,{\"item\":\"minecraft:dirt\",\"ore\":null,\"fluid\":null,\"mb\":0},{\"item\":\"minecraft:water_bucket\",\"ore\":null,\"fluid\":\"minecraft:water\",\"mb\":1000},null,null,null,null],\"output\":{\"item\":\"minecraft:clay_ball\",\"count\":4}}'}}},{Slot:3b,id:\"thermal_rustpansion:slag\",count:4},{Slot:20b,id:\"minecraft:dirt\",count:2}],state:'{\"energy\":{\"stored_rf\":30,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[1,1,2,2,2,2]}',fluids:[{Fluid:\"minecraft:water\",Amount:3000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:clay_ball",
+            "==4"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:slag",
+            "==2"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+10\\b"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+2000\\D"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "assembler"
+      ],
+      "name": "assembler's schematic takes the 3x3 grid only when Accept is pressed (2)",
+      "level": 2,
+      "covers": [
+        "writing the 3x3 grid into a schematic with the Accept button"
+      ],
+      "steps": [
+        {
+          "give": "thermal_rustpansion:diagram_schematic",
+          "count": 1
+        },
+        {
+          "hold": "thermal_rustpansion:diagram_schematic"
+        },
+        {
+          "give": "minecraft:oak_log",
+          "count": 1
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless data entity @p SelectedItem.components.\"minecraft:custom_data\".schematic"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_at": [
+            135,
+            44
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @p SelectedItem"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "minecraft:oak_planks"
+        }
+      ]
+    },
+    {
+      "for": [
+        "assembler"
+      ],
+      "name": "assembler's sides take row 1, row 2 or the whole buffer, and give only the output slot (6)",
+      "level": 6,
+      "covers": [
+        "buffer sides take the buffer (state 1), row 1 (state 3), row 2 (state 4); output sides take slot 1"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[],state:'{\"energy\":{\"stored_rf\":0,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[2,3,4,2,1,2]}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[{Slot:3b,id:\"minecraft:cobblestone\",count:64},{Slot:4b,id:\"minecraft:cobblestone\",count:64},{Slot:5b,id:\"minecraft:cobblestone\",count:64},{Slot:6b,id:\"minecraft:cobblestone\",count:64},{Slot:7b,id:\"minecraft:cobblestone\",count:64},{Slot:8b,id:\"minecraft:cobblestone\",count:64},{Slot:9b,id:\"minecraft:cobblestone\",count:64},{Slot:10b,id:\"minecraft:cobblestone\",count:64},{Slot:11b,id:\"minecraft:cobblestone\",count:64}],state:'{\"energy\":{\"stored_rf\":0,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[2,3,4,2,1,2]}'}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1}]}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[],state:'{\"energy\":{\"stored_rf\":0,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[2,3,4,2,1,2]}'}"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=south]{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1}]}"
+          ],
+          "at": [
+            4,
+            0,
+            -1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[{Slot:3b,id:\"minecraft:cobblestone\",count:64},{Slot:4b,id:\"minecraft:cobblestone\",count:64},{Slot:5b,id:\"minecraft:cobblestone\",count:64},{Slot:6b,id:\"minecraft:cobblestone\",count:64},{Slot:7b,id:\"minecraft:cobblestone\",count:64},{Slot:8b,id:\"minecraft:cobblestone\",count:64},{Slot:9b,id:\"minecraft:cobblestone\",count:64},{Slot:10b,id:\"minecraft:cobblestone\",count:64},{Slot:11b,id:\"minecraft:cobblestone\",count:64},{Slot:12b,id:\"minecraft:cobblestone\",count:64},{Slot:13b,id:\"minecraft:cobblestone\",count:64},{Slot:14b,id:\"minecraft:cobblestone\",count:64},{Slot:15b,id:\"minecraft:cobblestone\",count:64},{Slot:16b,id:\"minecraft:cobblestone\",count:64},{Slot:17b,id:\"minecraft:cobblestone\",count:64},{Slot:18b,id:\"minecraft:cobblestone\",count:64},{Slot:19b,id:\"minecraft:cobblestone\",count:64}],state:'{\"energy\":{\"stored_rf\":0,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[2,3,4,2,1,2]}'}"
+          ],
+          "at": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=east]{Items:[{Slot:0b,id:\"minecraft:dirt\",count:1}]}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[{Slot:1b,id:\"minecraft:oak_planks\",count:1},{Slot:3b,id:\"minecraft:cobblestone\",count:1}],state:'{\"energy\":{\"stored_rf\":0,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[2,3,4,2,1,2]}'}"
+          ],
+          "at": [
+            9,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.3 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.12 minecraft:dirt"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.20 minecraft:dirt"
+          ],
+          "at": [
+            7,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            0,
+            "minecraft:dirt",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.12 *"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.20 *"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_container": [
+            9,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            9,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            9,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "assembler"
+      ],
+      "name": "keeps the assembler's schematic, buffer, water and RF (5)",
+      "level": 5,
+      "covers": [
+        "keeps the assembler's schematic, buffer, water and RF when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:assembler{Items:[{Slot:0b,id:\"thermal_rustpansion:diagram_schematic\",count:1,components:{\"minecraft:custom_data\":{schematic:'{\"cells\":[{\"item\":\"thermal_rustpansion:slag\",\"ore\":null,\"fluid\":null,\"mb\":0},{\"item\":\"thermal_rustpansion:slag\",\"ore\":null,\"fluid\":null,\"mb\":0},null,{\"item\":\"minecraft:dirt\",\"ore\":null,\"fluid\":null,\"mb\":0},{\"item\":\"minecraft:water_bucket\",\"ore\":null,\"fluid\":\"minecraft:water\",\"mb\":1000},null,null,null,null],\"output\":{\"item\":\"minecraft:clay_ball\",\"count\":4}}'}}},{Slot:5b,id:\"minecraft:cobblestone\",count:7},{Slot:20b,id:\"minecraft:dirt\",count:2}],state:'{\"energy\":{\"stored_rf\":12000,\"capacity_rf\":24000,\"max_receive_rf\":200,\"max_extract_rf\":200},\"inventory\":{\"slots\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},\"tank\":{\"capacity_mb\":10000,\"contents\":null},\"sides\":[1,1,2,2,2,2]}',fluids:[{Fluid:\"minecraft:water\",Amount:3000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+12000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+3000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "diagram_schematic"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cobblestone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "stored_rf\\W+12000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Amount\\W+3000\\D"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "diagram_schematic"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "cobblestone"
+          ]
+        }
+      ]
+    }
+  ]
+}

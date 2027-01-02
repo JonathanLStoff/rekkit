@@ -1,0 +1,970 @@
+{
+  "id": "pigmen_anger",
+  "scenarios": [
+    {
+      "name": "a mined ore angers the piglin 28 blocks away, not the one 44 away",
+      "for": [
+        "pigmen_anger"
+      ],
+      "level": 4,
+      "covers": [
+        "mining an ore without Silk Touch turns zombified piglins within 32 blocks on the miner"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:zombified_piglin] run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            1,
+            28,
+            2
+          ],
+          "nbt": "{NoGravity:1b,PersistenceRequired:1b,Tags:[\"near\"],attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            1,
+            44,
+            2
+          ],
+          "nbt": "{NoGravity:1b,PersistenceRequired:1b,Tags:[\"far\"],attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=near,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=far,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=near,limit=1]"
+          ],
+          "expect": "[Aa]ngry_?[Aa]t\\W+\\w"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=far,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:zombified_piglin] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "an ore mined with Silk Touch leaves both calm",
+      "for": [
+        "pigmen_anger"
+      ],
+      "level": 4,
+      "covers": [
+        "mining an ore with Silk Touch leaves them calm"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:zombified_piglin] run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            1,
+            28,
+            2
+          ],
+          "nbt": "{NoGravity:1b,PersistenceRequired:1b,Tags:[\"near\"],attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            1,
+            44,
+            2
+          ],
+          "nbt": "{NoGravity:1b,PersistenceRequired:1b,Tags:[\"far\"],attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=near,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=far,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:silk_touch\":1}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=near,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=far,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:zombified_piglin] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "an ore blown up leaves both calm",
+      "for": [
+        "pigmen_anger"
+      ],
+      "level": 4,
+      "covers": [
+        "an ore destroyed by an explosion leaves them calm"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:zombified_piglin] run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            1,
+            28,
+            2
+          ],
+          "nbt": "{NoGravity:1b,PersistenceRequired:1b,Tags:[\"near\"],attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            1,
+            44,
+            2
+          ],
+          "nbt": "{NoGravity:1b,PersistenceRequired:1b,Tags:[\"far\"],attributes:[{id:'minecraft:movement_speed',base:0.0}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=near,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=far,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            2,
+            2,
+            2
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=near,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,tag=far,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:zombified_piglin] at @s run kill @s"
+          ],
+          "expect": "[\\s\\S]*"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "a piglin attacks who mines an ore [b]",
+      "level": 4,
+      "covers": [
+        "mining an ore without Silk Touch turns zombified piglins within 32 blocks on the miner"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~5 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        8,
+        8,
+        4
+      ],
+      "for": [
+        "pigmen_anger"
+      ]
+    },
+    {
+      "name": "a piglin 30 blocks away comes for the miner [b]",
+      "level": 4,
+      "covers": [
+        "mining an ore without Silk Touch turns zombified piglins within 32 blocks on the miner"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~33 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            -1,
+            -2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            30,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*Health)(?![\\s\\S]*[Aa]ngry_?[Aa]t)"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,limit=1]"
+          ],
+          "expect": "[Aa]ngry_?[Aa]t\\W+\\w"
+        },
+        {
+          "wait": 390
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s if entity @e[type=minecraft:zombified_piglin,distance=..12]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:zombified_piglin,limit=1]"
+          ],
+          "expect": "[\\s\\S]*"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 0"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        36,
+        6,
+        4
+      ],
+      "for": [
+        "pigmen_anger"
+      ]
+    },
+    {
+      "name": "Silk Touch leaves it calm [b]",
+      "level": 4,
+      "covers": [
+        "mining an ore with Silk Touch leaves them calm"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~5 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:efficiency\":5,\"minecraft:silk_touch\":1}]"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        8,
+        8,
+        4
+      ],
+      "for": [
+        "pigmen_anger"
+      ]
+    },
+    {
+      "name": "an ore blown up leaves it calm [b]",
+      "level": 4,
+      "covers": [
+        "an ore destroyed by an explosion leaves them calm"
+      ],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~15 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            14,
+            0,
+            2,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "summon": "minecraft:tnt",
+          "at": [
+            14,
+            1,
+            2
+          ],
+          "nbt": "{fuse:1}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            14,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombified_piglin",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        18,
+        8,
+        4
+      ],
+      "for": [
+        "pigmen_anger"
+      ]
+    },
+    {
+      "name": "an ore removed by a command angers it at the nearest player [b]",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "command": "effect give @s minecraft:resistance 60 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~5 ~0 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rusty_nether_ores:nether_coal_ore"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "summon": "minecraft:zombified_piglin",
+          "at": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 160
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:zombified_piglin]"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        8,
+        8,
+        4
+      ],
+      "for": [
+        "pigmen_anger"
+      ]
+    }
+  ],
+  "spec": "2.2",
+  "attributes": [
+    "L4: mining an ore without Silk Touch turns zombified piglins within 32 blocks on the miner",
+    "L4: mining an ore with Silk Touch leaves them calm",
+    "L4: an ore destroyed by an explosion leaves them calm"
+  ]
+}

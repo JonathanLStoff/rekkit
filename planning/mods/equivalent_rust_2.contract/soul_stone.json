@@ -1,0 +1,108 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#90",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "soul_stone"
+      ],
+      "name": "soul_stone right click or release heals 2 #1 (2)",
+      "level": 2,
+      "covers": [
+        "right click or release heals 2 health points for 4 fuel while health is below 20"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "give": "equivalent_rust_2:alchemical_coal",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:soul_stone"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "damage @s 6 minecraft:generic"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "state": "health",
+          "save": "before"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "health",
+          "save": "after"
+        },
+        {
+          "expect_value": "$after - $before == 2"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "for": [
+        "soul_stone"
+      ],
+      "name": "soul_stone while active and health is below 20 #1 (2)",
+      "level": 2,
+      "covers": [
+        "while active and health is below 20, it heals 1 health point every 10 ticks for 4 fuel"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "damage": 6,
+          "type": "minecraft:generic"
+        },
+        {
+          "give": "equivalent_rust_2:alchemical_coal",
+          "count": 1
+        },
+        {
+          "hold": "equivalent_rust_2:soul_stone"
+        },
+        {
+          "key": "g"
+        },
+        {
+          "state": "health",
+          "save": "before"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "health",
+          "save": "after"
+        },
+        {
+          "expect_value": "$after - $before >= 4"
+        }
+      ]
+    }
+  ]
+}

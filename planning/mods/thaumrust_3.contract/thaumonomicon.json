@@ -1,0 +1,835 @@
+{
+  "id": "thaumonomicon",
+  "sprite": "thaumcraft/resources/ss_core.png#158",
+  "max_stack": 1,
+  "use": "right-click: opens the research map, and is kept; the cheat sheet, with allow_cheat_sheet on, first teaches every research",
+  "notes": "The cheat sheet is damage 42 of the same item (ItemThaumonomicon#a(ur,yc,qx):32); no spec line gives its form in the port, so the scenario names it thaumrust_3:thaumonomicon[custom_data={cheat_sheet:1b}], to be settled before it is built. Unit tests: rarity (uncommon, the cheat sheet epic), its tooltip line 'Cheat Sheet', the creative tab showing it only with the option on (:22-28), the sound page at volume 1, pitch 1. The map itself is in the contract of `research`. The photos need the 854 x 480 window at GUI scale 2.",
+  "scenarios": [
+    {
+      "name": "right-click opens the research map, Esc shuts it, the book is kept and teaches nothing",
+      "level": 2,
+      "covers": [
+        "right-click opens the research map"
+      ],
+      "java": "ItemThaumonomicon#a(ur,yc,qx):30-47",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:thaumonomicon"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 220
+        },
+        {
+          "photo": "r6t_shut"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "r6t_map",
+            "diff_from": "r6t_shut",
+            "region": [
+              0.2002,
+              0.0208,
+              0.7998,
+              0.9792
+            ],
+            "min_changed": 100000,
+            "no_magenta": false
+          }
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "r6t_again",
+            "diff_from": "r6t_shut",
+            "region": [
+              0.2002,
+              0.0208,
+              0.7998,
+              0.9792
+            ],
+            "max_changed": 11250,
+            "no_magenta": false
+          }
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bBASTRANS\\b)"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "the cheat sheet teaches everything only with allow_cheat_sheet on, the plain book never",
+      "level": 2,
+      "covers": [
+        "the cheat sheet teaches everything when the config allows it"
+      ],
+      "java": "ItemThaumonomicon#a(ur,yc,qx):31-38 (every entry: BALC is a stub, TINYHAT a lost one)",
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "guiScale",
+            "3"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "renderClouds",
+            "false"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "2"
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet false"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:thaumonomicon[custom_data={cheat_sheet:1b}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bBASTRANS\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bBALC\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bTINYHAT\\b)"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet true"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:thaumonomicon"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bBASTRANS\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bBALC\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)\\A(?!.*\\bTINYHAT\\b)"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:thaumonomicon[custom_data={cheat_sheet:1b}]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "r6t_cheat0"
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_photo": {
+            "name": "r6t_cheat",
+            "diff_from": "r6t_cheat0",
+            "region": [
+              0.2002,
+              0.0208,
+              0.7998,
+              0.9792
+            ],
+            "min_changed": 100000,
+            "no_magenta": false
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bBASTRANS\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bBALC\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bTINYHAT\\b"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet false"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatVisibility",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right-click opens the research map and keeps the book [b]",
+      "level": 2,
+      "covers": [
+        "right-click opens the research map"
+      ],
+      "steps": [
+        {
+          "hold": "thaumrust_3:thaumonomicon"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing\")"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"playing\""
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the cheat sheet teaches everything when allowed and opens the map [b]",
+      "level": 2,
+      "covers": [
+        "the cheat sheet teaches everything when the config allows it"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take THAUMIUM"
+        },
+        {
+          "command": "thaumrust_3 research @s take NITOR"
+        },
+        {
+          "command": "thaumrust_3 research @s take GUNPOWDER"
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "thaumrust_3 research @s take TRANSIRON"
+        },
+        {
+          "command": "thaumrust_3 research @s take BASTRANS"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet true"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bBASTRANS\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bTRANSIRON\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bALUMENTUM\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bGUNPOWDER\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bNITOR\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bTHAUMIUM\\b)"
+        },
+        {
+          "hold": "thaumrust_3:thaumonomicon[custom_data={cheat_sheet:1b}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing\")"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bBASTRANS\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bTRANSIRON\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bALUMENTUM\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bGUNPOWDER\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bNITOR\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "\\bTHAUMIUM\\b"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumonomicon",
+            "==1"
+          ]
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet false"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give ASPECT"
+        },
+        {
+          "command": "thaumrust_3 research @s give AURA"
+        },
+        {
+          "command": "thaumrust_3 research @s give INFUSEDORE"
+        },
+        {
+          "command": "thaumrust_3 research @s give FLUX"
+        },
+        {
+          "command": "thaumrust_3 research @s give GREATWOOD"
+        },
+        {
+          "command": "thaumrust_3 research @s give SILVERWOOD"
+        },
+        {
+          "command": "thaumrust_3 research @s give SHIMMERLEAF"
+        },
+        {
+          "command": "thaumrust_3 research @s give CINDERPEARL"
+        },
+        {
+          "command": "thaumrust_3 research @s give WAND"
+        },
+        {
+          "command": "thaumrust_3 research @s give ACTABLE"
+        },
+        {
+          "command": "thaumrust_3 research @s give TABLE"
+        },
+        {
+          "command": "thaumrust_3 research @s give RESTABLE"
+        },
+        {
+          "command": "thaumrust_3 research @s give KNOWLEDGE"
+        },
+        {
+          "command": "thaumrust_3 research @s give CRUCIBLE"
+        },
+        {
+          "command": "thaumrust_3 research @s give PHIAL"
+        },
+        {
+          "command": "thaumrust_3 research @s give THAUMONOMICON"
+        },
+        {
+          "command": "thaumrust_3 research @s give SCRIBE"
+        },
+        {
+          "command": "thaumrust_3 research @s give ENCHANTS"
+        }
+      ]
+    },
+    {
+      "name": "the cheat sheet teaches nothing when the config forbids it [b]",
+      "level": 2,
+      "covers": [
+        "the cheat sheet teaches everything when the config allows it"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take THAUMIUM"
+        },
+        {
+          "command": "thaumrust_3 research @s take NITOR"
+        },
+        {
+          "command": "thaumrust_3 research @s take GUNPOWDER"
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "thaumrust_3 research @s take TRANSIRON"
+        },
+        {
+          "command": "thaumrust_3 research @s take BASTRANS"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet false"
+        },
+        {
+          "hold": "thaumrust_3:thaumonomicon[custom_data={cheat_sheet:1b}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"screen\":\\s*\"(?!playing\")"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bBASTRANS\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bTRANSIRON\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bALUMENTUM\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bGUNPOWDER\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bNITOR\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bTHAUMIUM\\b)"
+        }
+      ]
+    },
+    {
+      "name": "the plain book teaches nothing even when the config allows cheat sheets [b]",
+      "level": 2,
+      "covers": [
+        "the cheat sheet teaches everything when the config allows it"
+      ],
+      "steps": [
+        {
+          "command": "thaumrust_3 research @s take THAUMIUM"
+        },
+        {
+          "command": "thaumrust_3 research @s take NITOR"
+        },
+        {
+          "command": "thaumrust_3 research @s take GUNPOWDER"
+        },
+        {
+          "command": "thaumrust_3 research @s take ALUMENTUM"
+        },
+        {
+          "command": "thaumrust_3 research @s take TRANSIRON"
+        },
+        {
+          "command": "thaumrust_3 research @s take BASTRANS"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet true"
+        },
+        {
+          "hold": "thaumrust_3:thaumonomicon"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bBASTRANS\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bTRANSIRON\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bALUMENTUM\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bGUNPOWDER\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bNITOR\\b)"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 research @s list all"
+          ],
+          "expect": "(?s)^(?!.*\\bTHAUMIUM\\b)"
+        },
+        {
+          "command": "thaumrust_3 config set allow_cheat_sheet false"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "rarity": "uncommon",
+      "sound": "thaumcraft.page, volume 1, pitch 1",
+      "screen_size": [
+        256,
+        230
+      ],
+      "cheat_sheet": {
+        "original_damage": 42,
+        "rarity": "epic",
+        "tooltip": "Cheat Sheet",
+        "config": "allow_cheat_sheet",
+        "config_default": false,
+        "in_creative_tab": "only when the config allows it"
+      },
+      "use_text": "right-click: opens the research map; the cheat sheet first teaches every research when allow_cheat_sheet is on"
+    }
+  },
+  "durability": null
+}

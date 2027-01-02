@@ -1,0 +1,861 @@
+{
+  "sprite": "cpw/mods/compactsolars/sprites/item_textures.png#0",
+  "worn_texture": "cpw/mods/compactsolars/sprites/solar_hat_LV.png",
+  "max_stack": 1,
+  "durability": null,
+  "armor_slot": "head",
+  "armor": 0,
+  "toughness": 0,
+  "enchantability": 1,
+  "scenarios": [
+    {
+      "name": "LV hat: charges the chest piece",
+      "level": 2,
+      "covers": [
+        "worn in daylight under the open sky it charges the other worn electric pieces of tier 1 or below, 8 EU a tick shared by all of them"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "equip": "compact_solrust:lv_solar_hat",
+          "slot": "head"
+        },
+        {
+          "equip": "inrustrialcraft_2:batpack[custom_data={charge:100}]",
+          "slot": "chest"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "equipment.chest.components.\"minecraft:custom_data\".charge"
+          },
+          "save": "c0"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "equipment.chest.components.\"minecraft:custom_data\".charge"
+          },
+          "save": "c1"
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$c1 - $c0 >= 8 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$c1 - $c0 <= 8 * ($t3 - $t0 + 1)"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "LV hat: leaves a piece above its tier",
+      "level": 2,
+      "covers": [
+        "worn in daylight under the open sky it charges the other worn electric pieces of tier 1 or below, 8 EU a tick shared by all of them"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "equip": "compact_solrust:lv_solar_hat",
+          "slot": "head"
+        },
+        {
+          "equip": "inrustrialcraft_2:nanosuit_bodyarmor[custom_data={charge:100}]",
+          "slot": "chest"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "equipment.chest.components.\"minecraft:custom_data\".charge"
+          },
+          "save": "c"
+        },
+        {
+          "expect_value": "$c == 100"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "LV hat: nothing at night, under a roof or in rain",
+      "level": 2,
+      "covers": [
+        "charges nothing at night, under a roof or in rain"
+      ],
+      "area": [
+        20,
+        20
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "equip": "compact_solrust:lv_solar_hat",
+          "slot": "head"
+        },
+        {
+          "equip": "inrustrialcraft_2:batpack[custom_data={charge:100}]",
+          "slot": "chest"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "equipment.chest.components.\"minecraft:custom_data\".charge"
+          },
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~-2 ~2 ~3 ~1 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "equipment.chest.components.\"minecraft:custom_data\".charge"
+          },
+          "save": "r"
+        },
+        {
+          "expect_value": "$r == 100"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~3 ~-2 ~2 ~3 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 minecraft:plains"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "weather rain"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "equipment.chest.components.\"minecraft:custom_data\".charge"
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "wait": 150
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "LV hat: nausea while all is taken",
+      "level": 2,
+      "covers": [
+        "while the worn pieces take all of its 8 EU it gives 1 tick of nausea every 5 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "scoreboard objectives add cs_sick dummy"
+        },
+        {
+          "command": "scoreboard players set @s cs_sick 0"
+        },
+        {
+          "command": "tick rate 4"
+        },
+        {
+          "equip": "compact_solrust:lv_solar_hat",
+          "slot": "head"
+        },
+        {
+          "equip": "inrustrialcraft_2:batpack[custom_data={charge:100}]",
+          "slot": "chest"
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "command": "execute if entity @s[nbt={active_effects:[{id:\"minecraft:nausea\"}]}] run scoreboard players add @s cs_sick 1"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "command",
+            "scoreboard players get @s cs_sick"
+          ],
+          "save": {
+            "name": "seen",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "command": "scoreboard objectives remove cs_sick"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "expect_value": "$seen >= 1"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "LV hat: no armour and no wear",
+      "level": 2,
+      "covers": [
+        "gives no armour points and never wears out"
+      ],
+      "steps": [
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:mob_attack",
+          "save": "bare"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "equip": "compact_solrust:lv_solar_hat",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "points"
+        },
+        {
+          "expect_value": "$points == 0"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:mob_attack",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn == $bare"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @p armor.head compact_solrust:lv_solar_hat[!minecraft:damage]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "LV hat: crafted in a crafting table",
+      "level": 2,
+      "covers": [
+        "is crafted from one compact_solrust:low_voltage_solar_array and one iron helmet, in any order"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "compact_solrust:low_voltage_solar_array",
+          "count": 1
+        },
+        {
+          "give": "minecraft:iron_helmet",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "compact_solrust:lv_solar_hat",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "compact_solrust:lv_solar_hat",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_helmet",
+            "==0"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "LV hat: a worn iron helmet also makes it",
+      "level": 2,
+      "covers": [
+        "the recipe takes any iron helmet, also one with wear"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "compact_solrust:low_voltage_solar_array",
+          "count": 1
+        },
+        {
+          "give": "minecraft:iron_helmet[damage=100]",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "compact_solrust:lv_solar_hat",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "compact_solrust:lv_solar_hat",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:iron_helmet",
+            "==0"
+          ]
+        }
+      ],
+      "with": [
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

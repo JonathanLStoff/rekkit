@@ -1,0 +1,1721 @@
+{
+  "id": "straw_golem",
+  "attributes_values": {
+    "minecraft:max_health": 8,
+    "minecraft:armor": 0,
+    "minecraft:step_height": 1
+  },
+  "notes": "EntityGolemStraw#aT:51-53: the base 10 less 2, so 13 with a Top Hat. No screen (customInteraction with -1, :41-43). It leaves its harvest on the ground, so it carries nothing by itself. Scenarios that need a core or a carried stack set the original's saved keys (EntityGolemBase#b(bq):216-236: GolemType, ItemCarried, Owner) on a golem placed with its placer.",
+  "scenarios": [
+    {
+      "name": "straw golem harvests every kind of grown crop and leaves the young ones",
+      "level": 4,
+      "covers": [
+        "harvests grown crops and leaves young ones"
+      ],
+      "java": "Utils#isGrownCrop:750-763 (crops at 7, nether wart at 3), AIGotoGrownCrops#findGrownCrop:69-90, AIHarvestCrop#c:70-173 (cleared, its drops on the ground; only the intelligence core replants)",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:carrots[age=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:potatoes[age=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            -1,
+            3,
+            "minecraft:soul_sand"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:nether_wart[age=3]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            -1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "minecraft:wheat[age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            -1,
+            3,
+            "minecraft:soul_sand"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "minecraft:nether_wart[age=0]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..3,limit=1,sort=nearest] add tcstraw"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "wait": 2400
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            3,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            3,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            2,
+            "wheat"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            3,
+            "nether_wart"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=4"
+          ],
+          "radius": 14
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tcstraw,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "straw golem walks home, and is brought home from 48 blocks away",
+      "level": 4,
+      "covers": [
+        "returns home when it has nothing to do"
+      ],
+      "java": "AIReturnHome#a:20-30 (within 1.5 squared), EntityGolemBase#c:141-157 (2304 = 48 squared)",
+      "area": [
+        8,
+        10
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..3,limit=1,sort=nearest] add tcstraw"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tcstraw,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[tag=tcstraw,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tcstraw,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tcstraw,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            50,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tcstraw,distance=..3]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "straw golem keeps its home, core and top hat over a reload",
+      "level": 5,
+      "covers": [
+        "keeps its home, core and accessories when its chunk reloads"
+      ],
+      "java": "EntityGolemBase#b(bq):216-236, #a(bq):238-261, EntityGolemStraw#aT:51-53 (13 with a Top Hat), EntityGolemBase#addDecoration:388-412 (no Fez beside a Top Hat)",
+      "area": [
+        8,
+        10
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..3,limit=1,sort=nearest] add tcstraw"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "command": "data merge entity @e[tag=tcstraw,limit=1] {GolemType:1s}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[tag=tcstraw,limit=1]",
+          "save": "hat"
+        },
+        {
+          "expect_value": "$hat == 13"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[tag=tcstraw,limit=1]",
+          "save": "after"
+        },
+        {
+          "expect_value": "$after == 13"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tcstraw,limit=1]",
+            "path": "GolemType"
+          },
+          "save": "core"
+        },
+        {
+          "expect_value": "$core == 1"
+        },
+        {
+          "hold": "thaumrust_3:golem_fez"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tcstraw,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            5,
+            0,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[tag=tcstraw,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[tag=tcstraw,distance=..2.5]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "straw golem drops its carried stack once, no experience and nothing else",
+      "level": 4,
+      "covers": [
+        "drops what it carries once when killed"
+      ],
+      "java": "EntityGolemBase#x:371-383; experience is left out (spec, Golem base entity)",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:straw_golem,distance=..3,limit=1,sort=nearest] add tcstraw"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "data merge entity @e[tag=tcstraw,limit=1] {ItemCarried:{id:\"minecraft:diamond\",count:3}}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "data merge entity @e[tag=tcstraw,limit=1] {Health:1f}"
+        },
+        {
+          "hold": "minecraft:diamond_sword"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:experience_orb",
+            "==0"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:diamond\",count:3}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed. Count: 1\\b"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:straw_golem]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..24]"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem harvests ripe wheat, carrots and potatoes once each, drops them, and leaves unripe ones (Utils#isGrownCrop: 7) [b]",
+      "level": 4,
+      "covers": [
+        "harvests grown crops and leaves young ones"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            5,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            5,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:carrots[age=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            5,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            5,
+            "minecraft:potatoes[age=7]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            6,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            6,
+            "minecraft:wheat[age=6]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            6,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            6,
+            "minecraft:carrots[age=3]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            6,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            6,
+            "minecraft:potatoes[age=6]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            5,
+            1,
+            1,
+            5,
+            "minecraft:air",
+            "==3"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            6,
+            -1,
+            1,
+            6,
+            "minecraft:wheat",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            6,
+            "age[^0-9]+6"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            6,
+            0,
+            1,
+            6,
+            "minecraft:carrots",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            6,
+            "age[^0-9]+3"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            6,
+            1,
+            1,
+            6,
+            "minecraft:potatoes",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            6,
+            "age[^0-9]+6"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..20] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:wheat",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:carrot",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:potato",
+            ">=1"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem with the intelligence core replants what it harvests, and finds nothing 15 blocks away (AIGotoGrownCrops: 10) [b]",
+      "level": 4,
+      "covers": [
+        "harvests grown crops and leaves young ones"
+      ],
+      "area": [
+        12,
+        18
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            14,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            14,
+            "minecraft:carrots[age=7]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker[custom_data={core:2}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            14,
+            0,
+            1,
+            14,
+            "minecraft:carrots",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            14,
+            "age[^0-9]+7"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            14
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:carrots[age=7]"
+          ]
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            5,
+            0,
+            1,
+            5,
+            "minecraft:carrots",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            5,
+            "age[^0-9]+0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem walks back when moved 8 blocks, and is put beside its home from 50 (EntityGolemBase#c: 48 or more) [b]",
+      "level": 4,
+      "covers": [
+        "returns home when it has nothing to do"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] ~ ~ ~50"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem keeps home, intelligence core and Top Hat over a chunk reload [b]",
+      "level": 5,
+      "covers": [
+        "keeps its home, core and accessories when its chunk reloads"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker[custom_data={core:2}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_top_hat 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_fez 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_fez",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:cookie 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:straw_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 13"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] ~ ~ ~9.5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 4
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:carrots[age=7]"
+          ]
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            5,
+            0,
+            1,
+            5,
+            "minecraft:carrots",
+            "==1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            5,
+            "age[^0-9]+0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "straw_golem killed after a harvest drops nothing more: it holds no crop, keeps its hat, gives no experience [b]",
+      "level": 4,
+      "covers": [
+        "drops what it carries once when killed"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_top_hat 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            5,
+            0,
+            1,
+            5,
+            "minecraft:air",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..20] @s"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_item": [
+            "minecraft:wheat",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "xp set @s 0 levels"
+        },
+        {
+          "command": "xp set @s 0 points"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:straw_golem,limit=1,sort=nearest] 100 minecraft:player_attack by @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "tp @e[type=minecraft:experience_orb,distance=..16] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "xp query @s points",
+          "save": {
+            "name": "xp",
+            "regex": "has (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$xp == 0"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "java": "EntityGolemStraw"
+}

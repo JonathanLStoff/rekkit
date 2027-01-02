@@ -1,0 +1,213 @@
+{
+  "id": "detector_locomotive",
+  "name": "Detector - Locomotive",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "rustyrails/client/textures/rustyrails.png#235",
+    "side": "rustyrails/client/textures/rustyrails.png#234"
+  },
+  "java": "BlockDetector: texture[15] = [234, 235, 236]; no setBlockBounds",
+  "gui": {
+    "size": [
+      176,
+      170
+    ],
+    "title": "Detector - Locomotive",
+    "slots": [
+      [
+        35,
+        26
+      ],
+      [
+        35,
+        52
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "detector_locomotive"
+      ],
+      "name": "detector_locomotive: sees a locomotive, and not a plain cart (3)",
+      "level": 3,
+      "covers": [
+        "sees a locomotive, and not a plain cart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_locomotive"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "give": "rustyrails:steam_locomotive",
+          "count": 1
+        },
+        {
+          "use": "rustyrails:steam_locomotive",
+          "on": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_locomotive"
+      ],
+      "name": "detector_locomotive: keeps its colour filter through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its colour filter through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_locomotive"
+          ]
+        },
+        {
+          "give": "minecraft:red_dye",
+          "count": 1
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_at": [
+            43,
+            34
+          ],
+          "size": [
+            176,
+            170
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:rail[shape=east_west]"
+          ]
+        },
+        {
+          "give": "rustyrails:steam_locomotive",
+          "count": 1
+        },
+        {
+          "use": "rustyrails:steam_locomotive",
+          "on": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    }
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "type": "item",
+  "id": "ore_magnet",
+  "max_stack": 1,
+  "durability": 12,
+  "sprite": "twilightforest/items.png#45",
+  "scenarios": [
+    {
+      "name": "ore_magnet stacks to 1",
+      "level": 2,
+      "covers": [
+        "stack 1"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ore_magnet",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "twilight_forust:ore_magnet",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "twilight_forust:ore_magnet",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ore magnet pulls a buried iron ore block to the first stone block on its ray after 10 ticks",
+      "level": 2,
+      "covers": [
+        "pull after 10 ticks",
+        "durability 12 per block moved"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 5 (Ore Magnet pull rule): the ray runs through blocks to the first ore; the first natural ground block passed is the destination; the vein shifts by the offset from ore to ground; stone fills each vacated cell.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ore_magnet",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ore_magnet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            6,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            2,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:ore_magnet[minecraft:damage=1]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "ore_magnet has 12 durability",
+      "level": 2,
+      "covers": [
+        "durability 12"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1 (ItemTFOreMagnet): durability 12, stack 1.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ore_magnet",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ore_magnet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand twilight_forust:ore_magnet[minecraft:max_damage=12]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "ore_magnet: one pull takes a 24-block vein of iron ore and leaves the rest",
+      "level": 2,
+      "covers": [
+        "24-block vein"
+      ],
+      "area": [
+        40,
+        40
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ore_magnet",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ore_magnet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "fill ~-1 ~1 ~5 ~1 ~1 ~5 minecraft:stone"
+        },
+        {
+          "command": "fill ~-1 ~1 ~12 ~1 ~1 ~19 minecraft:iron_ore"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            17,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            3,
+            1,
+            1,
+            10,
+            "minecraft:iron_ore",
+            "==24"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            11,
+            1,
+            1,
+            17,
+            "minecraft:stone",
+            "==21"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            17,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items entity @s weapon.mainhand twilight_forust:ore_magnet"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "ore_magnet: iron ore 28 blocks out is pulled to ground 2 blocks out",
+      "level": 2,
+      "covers": [
+        "9 rays of 32"
+      ],
+      "area": [
+        40,
+        40
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ore_magnet",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ore_magnet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            28,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            2,
+            0,
+            1,
+            2,
+            "minecraft:iron_ore",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            28,
+            0,
+            1,
+            28,
+            "minecraft:stone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ore_magnet: iron ore 34 blocks out is beyond the 32-block ray and stays",
+      "level": 2,
+      "covers": [
+        "range 32"
+      ],
+      "area": [
+        40,
+        40
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:ore_magnet",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:ore_magnet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            34,
+            "minecraft:iron_ore"
+          ]
+        },
+        {
+          "use_item": 1.0
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            2,
+            0,
+            1,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            34,
+            0,
+            1,
+            34,
+            "minecraft:iron_ore",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

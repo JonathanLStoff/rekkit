@@ -1,0 +1,39 @@
+{
+  "id": "texture_liquid_fx",
+  "name": "Liquid texture animation",
+  "java": "TextureLiquidFX",
+  "version": "0.10.1.00",
+  "attributes": {
+    "size": "16 x 16 animated texture of 256 cells",
+    "blend": "per-frame colour blend of the cells, driven by a tick counter",
+    "sheet": "the mod's liquid sheet"
+  },
+  "scenarios": [
+    {
+      "name": "liquid texture: the ink item's picture changes over time",
+      "level": 2,
+      "for": ["texture_liquid_fx"],
+      "covers": ["size", "blend"],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:liquid"},
+        {"hold": "mystcraft:liquid"},
+        {"wait": 10},
+        {"photo": "liquid_a"},
+        {"wait": 40},
+        {"photo": "liquid_b"},
+        {
+          "expect_photo": {
+            "name": "liquid_b",
+            "diff_from": "liquid_a",
+            "region": [0.6, 0.6, 1.0, 1.0],
+            "min_changed": 20
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "sheet": "the sheet name is read from the item's texture file; the harness checks the picture, not the file name"
+  }
+}

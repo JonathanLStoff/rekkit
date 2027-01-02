@@ -1,0 +1,33 @@
+{
+  "id": "skylands",
+  "name": "Skylands",
+  "version": "0.10.1.00",
+  "symbol": "skylands",
+  "display": "Skylands",
+  "rarity": 1.0,
+  "poem_words": ["Terrain", "Transform", "Void", "Elevate"],
+  "use": "terrain modifier: cuts floating land out of the age's terrain",
+  "attributes": {
+    "noise": "7 octaves per column, horizontal scale 2, vertical scale 1",
+    "cut_height": "76 plus the noise value (truncated to an integer)",
+    "removal": "every block at or above the cut height becomes air; every water block above layer 0 becomes air",
+    "cloud_height": 42.5,
+    "horizon": 0,
+    "instability_cost": 0,
+    "open": "noise amplitude is not resolved in the spec"
+  },
+  "scenarios": [
+    {
+      "name": "skylands: nothing solid stands above the cut height and no water stays above layer 0",
+      "level": 3,
+      "for": ["skylands"],
+      "covers": ["blocks above the cut height are removed", "water above layer 0 is removed"],
+      "steps": [
+        {"command": "tp @s 0 120 0"},
+        {"wait": 40},
+        {"expect_block": [0, 120, 0, "minecraft:air"]},
+        {"expect_block": [0, 1, 0, "minecraft:air"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,623 @@
+{
+ "tickets": [
+  {
+   "key": "entities-projectiles-a",
+   "title": "Projectiles A: arrow, javelin, shuriken, throwing knife",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "arrow",
+    "javelin",
+    "shuriken",
+    "throwing_knife"
+   ],
+   "files": [
+    "mods/tconstruct/src/entity/projectile.rs"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)",
+    "Impact on an entity",
+    "Impact on a block"
+   ],
+   "java": [
+    "ProjectileBase#onHitEntity",
+    "ArrowEntity#dealDamage",
+    "JavelinEntity#getGravity",
+    "ShurikenEntity#getGravity",
+    "ThrowingKnifeEntity#getStuckDepth"
+   ],
+   "after": [
+    "entities-contract-arrow-a",
+    "entities-contract-arrow-b",
+    "entities-contract-javelin-a",
+    "entities-contract-javelin-b",
+    "entities-contract-shuriken-a",
+    "entities-contract-shuriken-b",
+    "entities-contract-throwing-knife-a",
+    "entities-contract-throwing-knife-b"
+   ],
+   "description": "Build the shared projectile base and the six thrown and shot types from the spec sections above: per-type speed, gravity and slowdown, the damage formula, the armour-piercing shift for arrows, the bounce and removal rules, block sticking up to 1200 ticks, survival pick-up of the projectile's own stack, the dagger's tool left-click on hit, and the launched potion splash. Done: make contract-check is clean for these ids; their level 3 and 4 scenarios pass."
+  },
+  {
+   "key": "entities-projectiles-b",
+   "title": "Projectiles B: dagger and launched potion",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "dagger",
+    "launched_potion"
+   ],
+   "files": [
+    "mods/tconstruct/src/entity/thrown.rs"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)",
+    "Per type",
+    "Impact on an entity"
+   ],
+   "java": [
+    "DaggerEntity#onHitEntity",
+    "LaunchedPotion#func_70184_a",
+    "ProjectileBase#onHitEntity"
+   ],
+   "after": [
+    "entities-contract-dagger-a",
+    "entities-contract-dagger-b",
+    "entities-contract-launched-potion-a",
+    "entities-contract-launched-potion-b"
+   ],
+   "description": "Build the dagger (launch pitch and offset, gravity 0.1, slowdown 0.02, tool left-click on hit) and the launched potion (speed 1.0, gravity 0.05, splash in 4x2x4 with distance-scaled effects, removed on impact) on the shared projectile base. Done: make contract-check is clean for these ids; their level 3 and 4 scenarios pass."
+  },
+  {
+   "key": "entities-landmine",
+   "title": "Landmine held items and landmine firework",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "landmine_projectile",
+    "landmine_firework"
+   ],
+   "files": [
+    "mods/tconstruct/src/entity/landmine.rs"
+   ],
+   "spec": [
+    "Landmine projectile behaviour (by the item inside)",
+    "Landmine firework"
+   ],
+   "java": [
+    "BehaviorProjectile#executeLogic",
+    "EntityLandmineFirework#func_70071_h_",
+    "EntityLandmineFirework#func_70103_a"
+   ],
+   "after": [
+    "entities-contract-landmine-projectile-a",
+    "entities-contract-landmine-projectile-b",
+    "entities-contract-landmine-firework-a",
+    "entities-contract-landmine-firework-b"
+   ],
+   "description": "Build the landmine trigger for the held item: arrow (speed 1.1, inaccuracy 6.0, pick-up mode 1), snowball, ender pearl owned by a living trigger, nothing for other items. Build the landmine firework rider lift: lifetime from the flight level, 1.15 horizontal and +0.04 vertical per tick, 200 firework damage at the end of life. Done: make contract-check is clean for these ids; their level 3 and 4 scenarios pass."
+  },
+  {
+   "key": "entities-explosive-and-fancy-item",
+   "title": "Primed explosive block entity and fancy tool item entity",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "explosive_primed",
+    "fancy_entity_item"
+   ],
+   "files": [
+    "mods/tconstruct/src/entity/explosive_primed.rs",
+    "mods/tconstruct/src/entity/fancy_entity_item.rs"
+   ],
+   "spec": [
+    "Primed explosive block entity: fuse 80 ticks, bounces, radius 5 explosion",
+    "Fancy tool item entity: fire-proof, 60 minute lifespan when placed, immune to damage except out-of-world"
+   ],
+   "java": [
+    "ExplosivePrimed#func_70071_h_",
+    "ExplosivePrimed#createExplosion",
+    "FancyEntityItem#func_70097_a"
+   ],
+   "after": [
+    "entities-contract-explosive-primed-a",
+    "entities-contract-explosive-primed-b",
+    "entities-contract-fancy-entity-item-a",
+    "entities-contract-fancy-entity-item-b"
+   ],
+   "description": "Build the primed explosive: fuse 80 ticks with smoke, gravity 0.04, drag 0.98, ground friction 0.7 and bounce -0.5, radius 5 explosion on the server, fuse saved. Build the fancy tool item: fire-proof, lifespan 72000 ticks when placed or the stack's item lifespan (default 6000) when stacked, no damage except out-of-world, 20 tick pick-up delay when thrown. Done: make contract-check is clean for these ids; their level 3 and 4 scenarios pass."
+  },
+  {
+   "key": "entities-pullcart-and-crystal",
+   "title": "Pull cart entity and crystal guardian",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 110,
+   "covers": [
+    "pullcart",
+    "crystal"
+   ],
+   "files": [
+    "mods/tconstruct/src/entity/pullcart.rs",
+    "mods/tconstruct/src/entity/crystal.rs"
+   ],
+   "spec": [
+    "Pull cart (CartEntity, the tinker pull cart)",
+    "Crystal (crystal guardian: creeper-based)"
+   ],
+   "java": [
+    "CartEntity#attackEntityFrom",
+    "CartEntity#interact",
+    "CartEntity#dropCartAsItem",
+    "Crystal#Crystal"
+   ],
+   "after": [
+    "entities-contract-pullcart-a",
+    "entities-contract-pullcart-b",
+    "entities-contract-crystal-a",
+    "entities-contract-crystal-b"
+   ],
+   "description": "Build the pull cart: 36 cargo slots with stack limit 64, coal adds 3600 fuel, ridden when empty, sneak toggles following, rail and ground max speed 0.4 with the drag constants, damage counter adding 10 x damage and breaking above 40 into an item with its cargo, creative hit sets 100, saved cargo, fuel and counter. Build the crystal as a creeper with no overrides, entity id 2. Done: make contract-check is clean for these ids; their level 3 and 4 scenarios pass."
+  },
+  {
+   "key": "entities-contract-arrow-a",
+   "title": "Contract A: arrow",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "arrow"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/arrow.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for arrow with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for arrow."
+  },
+  {
+   "key": "entities-contract-arrow-b",
+   "title": "Contract B: arrow",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "arrow"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/arrow.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for arrow with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for arrow."
+  },
+  {
+   "key": "entities-contract-javelin-a",
+   "title": "Contract A: javelin",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "javelin"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/javelin.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for javelin with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for javelin."
+  },
+  {
+   "key": "entities-contract-javelin-b",
+   "title": "Contract B: javelin",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "javelin"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/javelin.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for javelin with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for javelin."
+  },
+  {
+   "key": "entities-contract-shuriken-a",
+   "title": "Contract A: shuriken",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "shuriken"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/shuriken.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for shuriken with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for shuriken."
+  },
+  {
+   "key": "entities-contract-shuriken-b",
+   "title": "Contract B: shuriken",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "shuriken"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/shuriken.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for shuriken with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for shuriken."
+  },
+  {
+   "key": "entities-contract-throwing-knife-a",
+   "title": "Contract A: throwing_knife",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "throwing_knife"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/throwing_knife.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for throwing_knife with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for throwing_knife."
+  },
+  {
+   "key": "entities-contract-throwing-knife-b",
+   "title": "Contract B: throwing_knife",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "throwing_knife"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/throwing_knife.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for throwing_knife with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for throwing_knife."
+  },
+  {
+   "key": "entities-contract-landmine-projectile-a",
+   "title": "Contract A: landmine_projectile",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "landmine_projectile"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/landmine_projectile.json"
+   ],
+   "spec": [
+    "Landmine projectile behaviour (by the item inside)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for landmine_projectile with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for landmine_projectile."
+  },
+  {
+   "key": "entities-contract-landmine-projectile-b",
+   "title": "Contract B: landmine_projectile",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "landmine_projectile"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/landmine_projectile.json"
+   ],
+   "spec": [
+    "Landmine projectile behaviour (by the item inside)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for landmine_projectile with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for landmine_projectile."
+  },
+  {
+   "key": "entities-contract-landmine-firework-a",
+   "title": "Contract A: landmine_firework",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "landmine_firework"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/landmine_firework.json"
+   ],
+   "spec": [
+    "Landmine projectile behaviour (by the item inside)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for landmine_firework with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for landmine_firework."
+  },
+  {
+   "key": "entities-contract-landmine-firework-b",
+   "title": "Contract B: landmine_firework",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "landmine_firework"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/landmine_firework.json"
+   ],
+   "spec": [
+    "Landmine projectile behaviour (by the item inside)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for landmine_firework with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for landmine_firework."
+  },
+  {
+   "key": "entities-contract-explosive-primed-a",
+   "title": "Contract A: explosive_primed",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "explosive_primed"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/explosive_primed.json"
+   ],
+   "spec": [
+    "Primed explosive block entity: fuse 80 ticks, bounces, radius 5 explosion"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for explosive_primed with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for explosive_primed."
+  },
+  {
+   "key": "entities-contract-explosive-primed-b",
+   "title": "Contract B: explosive_primed",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "explosive_primed"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/explosive_primed.json"
+   ],
+   "spec": [
+    "Primed explosive block entity: fuse 80 ticks, bounces, radius 5 explosion"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for explosive_primed with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for explosive_primed."
+  },
+  {
+   "key": "entities-contract-fancy-entity-item-a",
+   "title": "Contract A: fancy_entity_item",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "fancy_entity_item"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/fancy_entity_item.json"
+   ],
+   "spec": [
+    "Primed explosive block entity: fuse 80 ticks, bounces, radius 5 explosion"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for fancy_entity_item with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for fancy_entity_item."
+  },
+  {
+   "key": "entities-contract-fancy-entity-item-b",
+   "title": "Contract B: fancy_entity_item",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "fancy_entity_item"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/fancy_entity_item.json"
+   ],
+   "spec": [
+    "Primed explosive block entity: fuse 80 ticks, bounces, radius 5 explosion"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for fancy_entity_item with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for fancy_entity_item."
+  },
+  {
+   "key": "entities-contract-pullcart-a",
+   "title": "Contract A: pullcart",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "pullcart"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/pullcart.json"
+   ],
+   "spec": [
+    "Pull cart (CartEntity, the tinker pull cart)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for pullcart with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for pullcart."
+  },
+  {
+   "key": "entities-contract-pullcart-b",
+   "title": "Contract B: pullcart",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "pullcart"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/pullcart.json"
+   ],
+   "spec": [
+    "Pull cart (CartEntity, the tinker pull cart)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for pullcart with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for pullcart."
+  },
+  {
+   "key": "entities-contract-crystal-a",
+   "title": "Contract A: crystal",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "crystal"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/crystal.json"
+   ],
+   "spec": [
+    "Pull cart (CartEntity, the tinker pull cart)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for crystal with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for crystal."
+  },
+  {
+   "key": "entities-contract-crystal-b",
+   "title": "Contract B: crystal",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "crystal"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/crystal.json"
+   ],
+   "spec": [
+    "Pull cart (CartEntity, the tinker pull cart)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for crystal with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for crystal."
+  },
+  {
+   "key": "entities-contract-dagger-a",
+   "title": "Contract A: dagger",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "dagger"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/dagger.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for dagger with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for dagger."
+  },
+  {
+   "key": "entities-contract-dagger-b",
+   "title": "Contract B: dagger",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "dagger"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/dagger.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for dagger with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for dagger."
+  },
+  {
+   "key": "entities-contract-launched-potion-a",
+   "title": "Contract A: launched_potion",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "launched_potion"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract/launched_potion.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for launched_potion with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for launched_potion."
+  },
+  {
+   "key": "entities-contract-launched-potion-b",
+   "title": "Contract B: launched_potion",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 60,
+   "covers": [
+    "launched_potion"
+   ],
+   "files": [
+    "planning/mods/tconstruct.contract_b/launched_potion.json"
+   ],
+   "spec": [
+    "Shared projectile base (all arrow-like entities)"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the contract for launched_potion with scenarios per attribute at their levels, from the Java and the spec section above. Done: make contract-check is clean for launched_potion."
+  }
+ ]
+}

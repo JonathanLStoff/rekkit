@@ -1,0 +1,58 @@
+{
+  "id": "color_sunset",
+  "name": "Sunset colour symbol",
+  "source": "planning/mods/mystcraft.md, sunset colour (color_sunset)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "symbol_id": "color_sunset",
+    "poem_words": ["Sunset Color"],
+    "sunset_gradient": "appends the gradient colours, with their intervals, into the sunset gradient and pushes it with weight 0",
+    "instability": 0
+  },
+  "scenarios": [
+    {
+      "name": "color_sunset: a sunset band is drawn on the horizon at dusk only when the symbol is present",
+      "level": 4,
+      "for": ["color_sunset"],
+      "covers": [
+        "registers an age symbol id color_sunset, Sunset Color",
+        "appends the gradient colours (with intervals) into the sunset gradient and pushes it with weight 0"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"mod_gradient\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 12500"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"photo": "color_sunset_absent_dusk"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"mod_gradient\", \"color_sunset\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 12500"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, 0]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_sunset_dusk", "diff_from": "color_sunset_absent_dusk", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the horizon changed against the same age without the sunset symbol; the band's exact colour is not read off the image. Changed, not seen in game."
+    }
+  ]
+}

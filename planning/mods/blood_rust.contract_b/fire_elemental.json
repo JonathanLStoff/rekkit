@@ -1,0 +1,464 @@
+{
+  "id": "fire_elemental",
+  "size": [
+    0.5,
+    1.0
+  ],
+  "attributes_values": {
+    "minecraft:movement_speed": 0.3,
+    "minecraft:max_health": 100,
+    "minecraft:armor": 10
+  },
+  "quirks": [
+    "attacks any living thing within about 10 blocks, not only players, ignoring aggro",
+    "effect only within 4 blocks in sight (after 10 ticks, then every 50); the melee 7/6 is never used",
+    "flies without gravity, takes no fall damage, halves mob damage, not tameable",
+    "drops demon_blood_shard 40% of the time, never a crystal",
+    "fire immune"
+  ],
+  "scenarios": [
+    {
+      "name": "fire_elemental: health, speed and armor",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fire Elemental, speed 0.3, flies (EntityElemental#func_70626_be, not read), effect via inflictEffectOnEntity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fire_elemental,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+          "save": "max_health"
+        },
+        {
+          "expect_value": "abs($max_health - 100) < 0.001"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+          "save": "movement_speed"
+        },
+        {
+          "expect_value": "abs($movement_speed - 0.3) < 0.001"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+          "save": "armor"
+        },
+        {
+          "expect_value": "abs($armor - 10) < 0.001"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 100"
+        }
+      ]
+    },
+    {
+      "name": "fire_elemental: flies",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fire Elemental, speed 0.3, flies (EntityElemental#func_70626_be, not read), effect via inflictEffectOnEntity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fire_elemental,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            8,
+            0
+          ],
+          "nbt": "{}"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y1"
+        },
+        {
+          "expect_value": "$y1 > $y0 - 7"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 100"
+        }
+      ]
+    },
+    {
+      "name": "fire_elemental: effect on a nearby living thing",
+      "level": 4,
+      "covers": [
+        "L4: attacks players in aggro range"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fire_elemental,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500d}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "a"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Pos[1]"
+          },
+          "save": "y0"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:iron_golem,limit=1,sort=nearest]",
+            "path": "Fire"
+          },
+          "save": "f"
+        },
+        {
+          "expect_value": "$f > 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=minecraft:iron_golem,limit=1,sort=nearest] active_effects"
+          ],
+          "expect": "inhibit"
+        }
+      ]
+    },
+    {
+      "name": "fire_elemental: drops demon blood shards",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fire Elemental, speed 0.3, flies (EntityElemental#func_70626_be, not read), effect via inflictEffectOnEntity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fire_elemental,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{dropCrystal:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=blood_rust:fire_elemental,distance=..24]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_blood_shard\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:item,distance=..24,nbt={Item:{id:\"blood_rust:demon_crystal\"}}]"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "fire_elemental: fire immune",
+      "level": 3,
+      "covers": [
+        "L3: spawns as Fire Elemental, speed 0.3, flies (EntityElemental#func_70626_be, not read), effect via inflictEffectOnEntity"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=blood_rust:fire_elemental,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..48]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..48]"
+        },
+        {
+          "summon": "blood_rust:fire_elemental",
+          "at": [
+            0,
+            0,
+            2
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @e[type=blood_rust:fire_elemental,limit=1,sort=nearest] 5 minecraft:on_fire"
+        },
+        {
+          "data": {
+            "entity": "@e[type=blood_rust:fire_elemental,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 100"
+        }
+      ]
+    }
+  ]
+}

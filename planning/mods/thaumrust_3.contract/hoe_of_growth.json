@@ -1,0 +1,3572 @@
+{
+  "id": "hoe_of_growth",
+  "name": "Hoe of Growth",
+  "java": "ItemElementalHoe",
+  "sprite": "thaumcraft/resources/ss_core.png#196",
+  "max_stack": 1,
+  "durability": 1500,
+  "held": {
+    "minecraft:attack_damage": 1
+  },
+  "use": "right-click tills the 3x3 (sneaking: one block); where nothing can be tilled it is bone meal for 5 wear, or grows a greatwood sapling for 20 or a silverwood sapling for 150",
+  "notes": "toolMatElemental: harvest level 3, 1500 uses, speed 10, damage +3, enchantability 18 (ThaumcraftApi:23); rare. The hoe checks wear + cost <= 1500, so the sapling scenarios refuse one point past it (1481 and 1351).",
+  "scenarios": [
+    {
+      "name": "hoe_of_growth: one click tills 9 of 20 dirt for 9 wear",
+      "level": 2,
+      "area": [
+        6,
+        6
+      ],
+      "covers": [
+        "tills a 3x3"
+      ],
+      "java": "ItemElementalHoe#a:44-55 (the plain hoe's 1 wear on each)",
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "DDDDD",
+                "DDDDD",
+                "DDDDD",
+                "DDDDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -2,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            0,
+            1,
+            0,
+            2,
+            "minecraft:farmland",
+            "==9"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            0,
+            2,
+            0,
+            3,
+            "minecraft:dirt",
+            "==11"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 109"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "hoe_of_growth"
+      ]
+    },
+    {
+      "name": "hoe_of_growth: sneaking it tills one for 1 wear",
+      "level": 2,
+      "area": [
+        6,
+        6
+      ],
+      "covers": [
+        "tills one block while sneaking"
+      ],
+      "java": "ItemElementalHoe#a:40-42",
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "DDDDD",
+                "DDDDD",
+                "DDDDD",
+                "DDDDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -2,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            0,
+            0,
+            1
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "farmland"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            0,
+            2,
+            0,
+            3,
+            "minecraft:farmland",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 101"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "hoe_of_growth"
+      ]
+    },
+    {
+      "name": "hoe_of_growth: one use ripens young wheat for 5 wear, grown wheat costs nothing",
+      "level": 2,
+      "covers": [
+        "works as bone meal for 5 wear"
+      ],
+      "java": "ItemElementalHoe#a:57-58, 73-76, Utils#useBonemealAtLoc:73-82 (false on a grown crop)",
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wheat[age=0]"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+7"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 105"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "age\\W+7"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "e",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e == 105"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "hoe_of_growth"
+      ]
+    },
+    {
+      "name": "hoe_of_growth: grows a greatwood sapling for 20 wear, not with 19 left",
+      "level": 2,
+      "area": [
+        15,
+        15
+      ],
+      "covers": [
+        "grows a greatwood sapling for 20 wear and a silverwood for 150"
+      ],
+      "java": "ItemElementalHoe#a:59-66, BlockCustomPlant#growGreatTree:68-74",
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              4,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            7,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "tp": [
+            7,
+            1,
+            4.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=1481]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=1481]",
+          "on": [
+            7,
+            1,
+            7
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            7,
+            1,
+            7,
+            "greatwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "spent",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$spent == 1481"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            7,
+            1,
+            7
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            4,
+            1,
+            4,
+            10,
+            12,
+            10,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "logs"
+        },
+        {
+          "expect_value": "$logs >= 4"
+        },
+        {
+          "expect_blocks": [
+            4,
+            1,
+            4,
+            10,
+            1,
+            10,
+            "thaumrust_3:greatwood_sapling",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 120"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "hoe_of_growth"
+      ]
+    },
+    {
+      "name": "hoe_of_growth: grows a silverwood sapling for 150 wear beside a rich node, not with 149 left",
+      "level": 2,
+      "area": [
+        15,
+        15
+      ],
+      "covers": [
+        "grows a greatwood sapling for 20 wear and a silverwood for 150"
+      ],
+      "java": "ItemElementalHoe#a:67-72, BlockCustomPlant#growSilverTree:76-93 (the closest node pays up to 148)",
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            4,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 500 500 normal"
+          ],
+          "at": [
+            7,
+            4,
+            7
+          ]
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              4,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            7,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "tp": [
+            7,
+            1,
+            4.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=1351]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=1351]",
+          "on": [
+            7,
+            1,
+            7
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            7,
+            1,
+            7,
+            "silverwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "spent",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$spent == 1351"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            7,
+            1,
+            7
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "blocks": [
+            4,
+            1,
+            4,
+            10,
+            12,
+            10,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "logs"
+        },
+        {
+          "expect_value": "$logs >= 4"
+        },
+        {
+          "expect_blocks": [
+            4,
+            1,
+            4,
+            10,
+            1,
+            10,
+            "thaumrust_3:silverwood_sapling",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 250"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            7,
+            4,
+            7
+          ]
+        }
+      ],
+      "for": [
+        "hoe_of_growth"
+      ]
+    },
+    {
+      "name": "hoe_of_growth: one thaumium ingot mends 375 of 1500 on an anvil, an iron ingot nothing",
+      "for": [
+        "hoe_of_growth",
+        "thaumium_ingot"
+      ],
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "java": "ItemElementalHoe#a(ur,ur) (getIsRepairable: itemResource meta 2); a quarter of the 1500 uses an ingot: 1000 - 375 = 625",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "thaumrust_3:hoe_of_growth[damage=1000]"
+        },
+        {
+          "give": "minecraft:iron_ingot"
+        },
+        {
+          "give": "thaumrust_3:thaumium_ingot"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:hoe_of_growth",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 2,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "thaumrust_3:hoe_of_growth",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:hoe_of_growth",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:thaumium_ingot",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "damage\\D+625\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: Repair I mends 1 for 1 vis every 40 ticks, Repair II every 20, without it or without vis nothing",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "java": "EventHandler#doRepair:194-211 (every 60 - 20 x level ticks), ItemElementalHoe#doRepair (decreaseClosestAura 1, then 1 wear back; nothing in creative, so survival)",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100,enchantments={\"thaumrust_3:repair\":1}]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "dry",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dry == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 160 160 normal"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "a0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "v0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "a1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "v1"
+        },
+        {
+          "expect_value": "$a0 - $a1 >= 4"
+        },
+        {
+          "expect_value": "$a0 - $a1 <= 7"
+        },
+        {
+          "expect_value": "abs(($a0 - $a1) - ($v0 - $v1)) <= 2"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100,enchantments={\"thaumrust_3:repair\":2}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "b0",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "w0"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "b1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ],
+          "save": "w1"
+        },
+        {
+          "expect_value": "$b0 - $b1 >= 9"
+        },
+        {
+          "expect_value": "$b0 - $b1 <= 13"
+        },
+        {
+          "expect_value": "abs(($b0 - $b1) - ($w0 - $w1)) <= 2"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: tills the 3x3 except the block that is covered, 1 wear each [b]",
+      "level": 2,
+      "covers": [
+        "tills a 3x3"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            5,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            5,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            3,
+            1,
+            0,
+            5,
+            "minecraft:farmland"
+          ],
+          "save": "farm"
+        },
+        {
+          "expect_value": "$farm == 8"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 108"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: sneaking tills the clicked block alone, 1 wear [b]",
+      "level": 2,
+      "covers": [
+        "tills one block while sneaking"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            5,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            5,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            5,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "blocks": [
+            -1,
+            0,
+            3,
+            1,
+            0,
+            5,
+            "minecraft:farmland"
+          ],
+          "save": "farm"
+        },
+        {
+          "expect_value": "$farm == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:farmland"
+          ],
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 101"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: one use ripens half-grown wheat for 5 wear, and ripe wheat costs nothing [b]",
+      "level": 2,
+      "covers": [
+        "works as bone meal for 5 wear"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:wheat[age=4]"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:wheat"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:wheat[age=7]"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 105"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:wheat[age=7]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 105"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: grows a greatwood sapling at once for 20 wear [b]",
+      "level": 2,
+      "covers": [
+        "grows a greatwood sapling for 20 wear and a silverwood for 150"
+      ],
+      "area": [
+        32,
+        32
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 120"
+        },
+        {
+          "blocks": [
+            -4,
+            1,
+            -2,
+            5,
+            16,
+            7,
+            "thaumrust_3:greatwood_log"
+          ],
+          "save": "logs"
+        },
+        {
+          "expect_value": "$logs >= 6"
+        },
+        {
+          "blocks": [
+            -4,
+            1,
+            -2,
+            5,
+            16,
+            7,
+            "thaumrust_3:greatwood_sapling"
+          ],
+          "save": "sap"
+        },
+        {
+          "expect_value": "$sap == 0"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: grows a silverwood sapling at once for 150 wear, beside a node that can pay [b]",
+      "level": 2,
+      "covers": [
+        "grows a greatwood sapling for 20 wear and a silverwood for 150"
+      ],
+      "area": [
+        32,
+        32
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 500 500"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 250"
+        },
+        {
+          "blocks": [
+            -4,
+            1,
+            -2,
+            5,
+            16,
+            7,
+            "thaumrust_3:silverwood_log"
+          ],
+          "save": "logs"
+        },
+        {
+          "expect_value": "$logs >= 4"
+        },
+        {
+          "blocks": [
+            -4,
+            1,
+            -2,
+            5,
+            16,
+            7,
+            "thaumrust_3:silverwood_sapling"
+          ],
+          "save": "sap"
+        },
+        {
+          "expect_value": "$sap == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: without a node the silverwood sapling stays, and the 150 wear is paid all the same [b]",
+      "level": 2,
+      "covers": [
+        "grows a greatwood sapling for 20 wear and a silverwood for 150"
+      ],
+      "area": [
+        32,
+        32
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:silverwood_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 250"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: with fewer than 20 or 150 uses left the saplings stay and nothing is paid [b]",
+      "level": 2,
+      "covers": [
+        "grows a greatwood sapling for 20 wear and a silverwood for 150"
+      ],
+      "area": [
+        32,
+        32
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 500 500"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=1481]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:greatwood_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "g"
+        },
+        {
+          "expect_value": "$g == 1481"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            4,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "thaumrust_3:silverwood_sapling"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=1351]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thaumrust_3:silverwood_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 1351"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: a thaumium ingot on an anvil gives back a quarter of 1500 uses, an iron ingot nothing [b]",
+      "level": 2,
+      "covers": [
+        "is repaired with thaumium ingots on an anvil"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "experience add @s 30 levels"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:hoe_of_growth[damage=1000]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:hoe_of_growth\"}].components.\"minecraft:damage\""
+          },
+          "save": "iron"
+        },
+        {
+          "expect_value": "$iron == 1000"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with thaumrust_3:hoe_of_growth[damage=1000]"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with thaumrust_3:thaumium_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 650,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:hoe_of_growth\"}].components.\"minecraft:damage\""
+          },
+          "save": "thaumium"
+        },
+        {
+          "expect_value": "$thaumium == 625"
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: Repair II mends 1 wear every 20 ticks and Repair I every 40, beside a node [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[enchantments={\"thaumrust_3:repair\":2},damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a2"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b2"
+        },
+        {
+          "expect_value": "$a2 - $b2 >= 9"
+        },
+        {
+          "expect_value": "$a2 - $b2 <= 13"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[enchantments={\"thaumrust_3:repair\":1},damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "a1"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a1 - $b1 >= 4"
+        },
+        {
+          "expect_value": "$a1 - $b1 <= 7"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: Repair does nothing without a node and stops when a node's 2 vis are spent; without Repair a node mends nothing [b]",
+      "level": 4,
+      "covers": [
+        "with Repair mends itself for 1 vis a point"
+      ],
+      "area": [
+        16,
+        16
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[enchantments={\"thaumrust_3:repair\":2},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 2 16"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "two"
+        },
+        {
+          "expect_value": "$two <= 98"
+        },
+        {
+          "expect_value": "$two >= 95"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "plain"
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hoe_of_growth: one use makes an oak sapling its tree for 5 wear",
+      "level": 2,
+      "covers": [
+        "works as bone meal for 5 wear"
+      ],
+      "java": "Utils#useBonemealAtLoc:54-61 (the sapling's own growTree), ItemElementalHoe#a:73-76",
+      "steps": [
+        {
+          "build": {
+            "layers": [
+              [
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD",
+                "DDDDDDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              4,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            7,
+            "minecraft:oak_sapling"
+          ]
+        },
+        {
+          "tp": [
+            7,
+            1,
+            4.5
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth[damage=100]"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth[damage=100]",
+          "on": [
+            7,
+            1,
+            7
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            7,
+            1,
+            7,
+            "oak_log"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 105"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "hoe_of_growth"
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click tills the 3x3 (one block while sneaking); where nothing can be tilled it is bone meal for 5 wear, and grows a greatwood sapling for 20 or a silverwood for 150"
+    }
+  }
+}

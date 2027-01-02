@@ -1,0 +1,378 @@
+{
+  "id": "nickel_shears",
+  "name": "Nickel Shears",
+  "java": "Equipment Nickel (tool.shears)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/nickel/NickelShears.png",
+  "durability": 300,
+  "attack_damage": 2.5,
+  "mining_speed": 6.5,
+  "mining_level": 2,
+  "enchantability": 18,
+  "repair": "thermal_foundation:nickel_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears has 300 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 300 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 300\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears has enchantability 18 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 18"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:nickel_shears[minecraft:enchantable={value:18}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"thermal_foundation:nickel_ingot\",count:1},{Slot:3b,id:\"thermal_foundation:nickel_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:nickel_shears",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears shears a sheep (2)",
+      "level": 2,
+      "covers": [
+        "shears a sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..8,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "tf-sickle: nickel_shears level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 300",
+        "attack speed 6.5",
+        "attack damage 2.5",
+        "enchantability 18",
+        "repaired with ore dictionary ingotNickel",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:nickel_shears[minecraft:max_damage=300,minecraft:enchantable={value:18},minecraft:repairable={items:\"thermal_foundation:nickel_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 6.5) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 2.5) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears cuts leaves whole",
+      "level": 1,
+      "covers": [
+        "cuts leaves whole"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_shears"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:oak_leaves[persistent=true]"
+            ]
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_leaves",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears repaired with its material",
+      "level": 1,
+      "covers": [
+        "repaired with its material"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:nickel_shears[minecraft:repairable={items:\"thermal_foundation:nickel_ingot\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears is in the creative tab",
+      "level": 1,
+      "covers": [
+        "is in the creative tab"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:nickel_shears",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "nickel_shears"
+      ],
+      "name": "nickel_shears shears a sheep (1)",
+      "level": 1,
+      "covers": [
+        "shears a sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:nickel_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:nickel_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Color:0b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..5,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

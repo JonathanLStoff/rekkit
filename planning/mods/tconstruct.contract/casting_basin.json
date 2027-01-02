@@ -1,0 +1,351 @@
+{
+  "id": "casting_basin",
+  "name": "Casting Basin",
+  "type": "block",
+  "java": "CastingBasinLogic (casting block, cast slot 0, result slot 1)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/drain_basin.png"
+  },
+  "gui": "casting_basin",
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L3: opens as a casting block with a cast and a result slot",
+    "L4: pours and cools with basin recipes at the recipe capacity",
+    "L4: 1296 mB of a metal poured into the basin gives its block at 100 time units",
+    "L2: breaking drops itself"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:casting_basin: places as a casting basin, timed dig with iron_pickaxe still there at 5 ticks, gone at 18",
+      "level": 2,
+      "covers": [
+        "breaking drops itself"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:casting_basin"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:casting_basin\\b.*"
+          ]
+        },
+        {
+          "wait": 13
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_basin: 1296 mB of molten iron gives an iron block",
+      "level": 4,
+      "covers": [
+        "1296 mB of a metal poured into the basin gives its block at 100 time units"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_basin{pour:'{\"fluid\":\"tconstruct:molten_iron\",\"amount\":1296,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "minecraft:iron_block"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_basin: a hopper under the basin takes only the result",
+      "level": 3,
+      "covers": [
+        "opens as a casting block with a cast and a result slot"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_basin{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1},{Slot:1b,id:\"minecraft:iron_block\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:iron_block",
+            "==1"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "ingot_cast"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_basin: contents kept over reload_chunk",
+      "level": 4,
+      "covers": [
+        "pours and cools with basin recipes at the recipe capacity"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_basin{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}],pour:'{\"fluid\":\"tconstruct:molten_iron\",\"amount\":500,\"delay\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "amount\\W+500\\b"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:casting_basin: breaking it with a timed dig gives the block and its contents, each exactly once",
+      "level": 3,
+      "covers": [
+        "breaking gives the block and its contents once"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:casting_basin{Items:[{Slot:0b,id:\"tconstruct:ingot_cast\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:casting_basin",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:ingot_cast",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

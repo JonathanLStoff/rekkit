@@ -1,0 +1,51 @@
+{
+  "id": "archivist_house",
+  "name": "Archivist house (village building)",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "template": {
+    "id": "mystcraft:archivist/house",
+    "file": "mods/mystcraft/content/data/mystcraft/structure/archivist/house.nbt",
+    "generator": "mods/mystcraft/art/gen_house.py",
+    "size": [7, 6, 7],
+    "data_version": 3953,
+    "jigsaw": {"pos": [3, 0, 6], "name": "mystcraft:archivist_door", "target": "minecraft:street", "pool": "minecraft:village/plains/streets", "joint": "rollable", "final_state": "minecraft:air"}
+  },
+  "scenarios": [
+    {
+      "name": "archivist_house: template places the house blocks at exact places",
+      "level": 4,
+      "for": ["archivist_house"],
+      "covers": [
+        "the archivist house template places its door, lectern, bookshelves, walls and roof at the template offsets",
+        "the doorway jigsaw block is placed at the ground row under the door"
+      ],
+      "steps": [
+        {"command": "tick rate 20"},
+        {"command": "forceload add 96 96 110 110"},
+        {"command": "fill 100 69 100 106 75 106 minecraft:air"},
+        {"command": "place template mystcraft:archivist/house 100 70 100"},
+        {"wait": 10},
+        {"ctl": ["command", "execute if block 103 70 106 minecraft:jigsaw[orientation=south_up]"], "expect": "Test passed"},
+        {"ctl": ["command", "execute if block 103 71 106 minecraft:oak_door[half=lower]"], "expect": "Test passed"},
+        {"ctl": ["command", "execute if block 105 71 104 minecraft:lectern"], "expect": "Test passed"},
+        {"ctl": ["command", "execute if block 101 71 101 minecraft:bookshelf"], "expect": "Test passed"},
+        {"ctl": ["command", "execute if block 100 71 100 minecraft:oak_planks"], "expect": "Test passed"},
+        {"ctl": ["command", "execute if block 103 72 103 minecraft:air"], "expect": "Test passed"},
+        {"command": "fill 100 69 100 106 75 106 minecraft:air"},
+        {"command": "tick rate 60"}
+      ]
+    }
+  ],
+  "decisions": [
+    "L4 house template: a data pack file data/mystcraft/structure/archivist/house.nbt (id mystcraft:archivist/house), 7x6x7, written by mods/mystcraft/art/gen_house.py with plain gzip and struct. Vanilla blocks, one jigsaw at the door (name mystcraft:archivist_door, target minecraft:street, pool minecraft:village/plains/streets, joint rollable, final_state air). The original's 9x12x7 size and desk layout are not copied: this is the house's own design.",
+    "L4 village pool entry: NOT ADDED. A pool file at minecraft:village/plains/houses would replace vanilla's whole house list (overrides.rs replaces a pool by id; the tag merge rule does not cover template pools). Adding it without replacing needs a merge rule or a full copy of vanilla's entries, which the repo does not hold. Blocked until a merge exists in horizon; logged as a follow_up horizon gap, not edited here.",
+    "L4 levels itself to the ground and skips water: UNPROVED, no village locate scenario for this house yet",
+    "L3 per-village count is a random roll between the tier value and tier plus one: UNOBSERVABLE in a single run (random roll)",
+    "mystcraft-contractc-4: the place template scenario above checks the template placement only; nothing in mods/mystcraft/hooks places the house by itself, and the village pool entry is blocked (see the pool decision)"
+  ],
+  "not_observable": {
+    "natural village frequency": "how often a village rolls this house among the plains houses cannot be read in one run: the pool entry is not added, so the house never spawns in a natural village yet",
+    "jigsaw joining to a street": "the door-to-street connection depends on the street pool, which this scenario does not generate"
+  }
+}

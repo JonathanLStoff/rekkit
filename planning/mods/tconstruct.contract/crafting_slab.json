@@ -1,0 +1,347 @@
+{
+  "id": "crafting_slab",
+  "name": "Crafting Slab",
+  "type": "block",
+  "java": "",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    8,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "top": "blocks/craftingstation_top.png",
+    "bottom": "blocks/craftingstation_bottom.png",
+    "side": "blocks/craftingstation_slab_side.png"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Crafting Station",
+    "slots": [
+      [
+        30,
+        17
+      ],
+      [
+        48,
+        17
+      ],
+      [
+        66,
+        17
+      ],
+      [
+        30,
+        35
+      ],
+      [
+        48,
+        35
+      ],
+      [
+        66,
+        35
+      ],
+      [
+        30,
+        53
+      ],
+      [
+        48,
+        53
+      ],
+      [
+        66,
+        53
+      ],
+      [
+        124,
+        35
+      ]
+    ]
+  },
+  "energy": null,
+  "hardness": 2.0,
+  "tool": "pickaxe",
+  "sound": "minecraft:oak_planks",
+  "attributes": [
+    "L1: places as a half slab of the crafting station, the grid GUI of the station",
+    "L1: hardness 2.0, pickaxe tool",
+    "L2: breaking drops the slab",
+    "L3: four planks in a 2x2 block of the grid make a crafting table, the planks are used up",
+    "L5: keeps its grid and result contents on chunk reload"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:crafting_slab: places as a block",
+      "level": 1,
+      "covers": [
+        "places as a half slab of the crafting station, the grid GUI of the station",
+        "hardness 2.0, pickaxe tool"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:crafting_slab"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:crafting_slab\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_slab: breaking drops the slab (hardness 2.0)",
+      "level": 2,
+      "covers": [
+        "hardness 2.0, pickaxe tool",
+        "breaking drops the slab"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:crafting_slab"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:crafting_slab",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_slab: four planks in a 2x2 block of the grid make a crafting table",
+      "level": 3,
+      "covers": [
+        "four planks in a 2x2 block of the grid make a crafting table, the planks are used up"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafting_slab{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:1},{Slot:1b,id:\"minecraft:oak_planks\",count:1},{Slot:3b,id:\"minecraft:oak_planks\",count:1},{Slot:4b,id:\"minecraft:oak_planks\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 309,
+          "shift": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:crafting_table",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_slab: four planks make a crafting table with a plain click on the result",
+      "level": 3,
+      "covers": [
+        "four planks in a 2x2 block of the grid make a crafting table, the planks are used up"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafting_slab{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:1},{Slot:1b,id:\"minecraft:oak_planks\",count:1},{Slot:3b,id:\"minecraft:oak_planks\",count:1},{Slot:4b,id:\"minecraft:oak_planks\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 309
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:crafting_table",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:crafting_slab: keeps its grid and result contents on chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its grid and result contents on chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafting_slab{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:2}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

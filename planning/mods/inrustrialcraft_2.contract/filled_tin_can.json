@@ -1,0 +1,202 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#58",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "filled_tin_can"
+      ],
+      "name": "a canned food (1) gives its effect when eaten (2)",
+      "level": 2,
+      "covers": [
+        "canned food"
+      ],
+      "steps": [
+        {
+          "give": "inrustrialcraft_2:filled_tin_can[custom_data={food:1}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:filled_tin_can[custom_data={food:1}]"
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "hunger"
+        }
+      ]
+    },
+    {
+      "for": [
+        "filled_tin_can"
+      ],
+      "name": "a canned food (2) gives its effect when eaten (2)",
+      "level": 2,
+      "covers": [
+        "canned food"
+      ],
+      "steps": [
+        {
+          "give": "inrustrialcraft_2:filled_tin_can[custom_data={food:2}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:filled_tin_can[custom_data={food:2}]"
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "poison"
+        }
+      ]
+    },
+    {
+      "for": [
+        "filled_tin_can"
+      ],
+      "name": "a canned food (4) gives its effect when eaten (2)",
+      "level": 2,
+      "covers": [
+        "canned food"
+      ],
+      "steps": [
+        {
+          "give": "inrustrialcraft_2:filled_tin_can[custom_data={food:4}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:filled_tin_can[custom_data={food:4}]"
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "regeneration"
+        }
+      ]
+    },
+    {
+      "for": [
+        "filled_tin_can"
+      ],
+      "name": "a canned food (5) gives its effect when eaten (not shown: the other food values) (2)",
+      "level": 2,
+      "covers": [
+        "canned food"
+      ],
+      "steps": [
+        {
+          "give": "inrustrialcraft_2:filled_tin_can[custom_data={food:5}]",
+          "count": 1
+        },
+        {
+          "hold": "inrustrialcraft_2:filled_tin_can[custom_data={food:5}]"
+        },
+        {
+          "use_item": 1.5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_effect": "regeneration"
+        }
+      ]
+    },
+    {
+      "for": [
+        "filled_tin_can"
+      ],
+      "name": "quantum helmet eats a tin can for 1000 EU when food is low (not shown: nothing) (3)",
+      "level": 2,
+      "covers": [
+        "eats a tin can for 1000 EU when food is low",
+        "the quantum helmet eats one for 1000 EU when food is low"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "equip": "inrustrialcraft_2:quantumsuit_helmet[custom_data={charge:1000000}]",
+          "slot": "head"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 5 255"
+        },
+        {
+          "wait": 105
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s foodLevel"
+          ],
+          "save": {
+            "name": "food",
+            "regex": "entity data: (\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "before",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "give": "inrustrialcraft_2:filled_tin_can",
+          "count": 1
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "after",
+            "regex": "charge\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$food < 20"
+        },
+        {
+          "expect_value": "$before - $after == 1000"
+        },
+        {
+          "expect_item": [
+            "inrustrialcraft_2:tin_can",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

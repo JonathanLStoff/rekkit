@@ -1,0 +1,677 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    7,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Lectern",
+    "slots": [
+      [
+        80,
+        35
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "lectern: placed turned to face the placer in four steps",
+      "level": 1,
+      "covers": [
+        "turns to face the placer in four steps (0, 90, 180, 270 degrees)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:lectern",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:lectern"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "mystcraft:lectern",
+          "count": 1
+        },
+        {
+          "hold": "mystcraft:lectern"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:lectern",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern\\[(?:[^\\]]*,)?facing=south[,\\]]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lectern: an empty hand holding a book puts one copy on it",
+      "level": 3,
+      "covers": [
+        "an empty hand holding a book puts one copy on the lectern"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:lectern if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "lectern: sneaking with an empty hand takes the book back",
+      "level": 3,
+      "covers": [
+        "sneaking with an empty hand takes the book back"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:air"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:lectern unless data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "lectern: any other right-click opens its book GUI",
+      "level": 3,
+      "covers": [
+        "any other right-click opens its book GUI"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lectern: breaking it drops its book",
+      "level": 2,
+      "covers": [
+        "breaking it drops its book"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "mystcraft:linkbook",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lectern: its book and rotation survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its book and rotation on chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:lectern[facing=west] if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "lectern: hardness 2.0, resistance 2.0, timed dig stands at 6 ticks, gone at 23",
+      "level": 1,
+      "covers": [
+        "hardness 2.0, resistance 2.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:lectern"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:lectern\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 23
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lectern: a linked book put in with use sits on the lectern",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:lectern[facing=south] if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the placement side and facing are assumed; the lectern's own item rule is not read"
+    },
+    {
+      "name": "lectern: sneaking with an empty hand takes the linked book back with its data",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:lectern[facing=south]"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "hold": "minecraft:air"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:lectern[facing=south] unless data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* mystcraft:linkbook[minecraft:custom_data~{mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10,
+        8
+      ],
+      "partial": "the sneak key name and hold step are a guess; the lectern's stored book data is assumed to ride along"
+    }
+  ],
+  "id": "lectern",
+  "name": "Lectern",
+  "java": "BlockLectern",
+  "attributes": [
+    "L1: turns to face the placer in four steps (0, 90, 180, 270 degrees)",
+    "L3: an empty hand holding a book puts one copy on the lectern",
+    "L3: sneaking with an empty hand takes the book back",
+    "L3: any other right-click opens its book GUI",
+    "L2: breaking it drops its book",
+    "L5: keeps its book and rotation on chunk reload",
+    "L1: hardness 2.0, resistance 2.0"
+  ],
+  "hardness": 2.0,
+  "notes": [
+    "Java box 0 to 7/16 tall (ctor)",
+    "GUI slot and title not located in the Java; kept from the first copy"
+  ]
+}

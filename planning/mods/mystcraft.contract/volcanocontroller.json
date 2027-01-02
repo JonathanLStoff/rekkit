@@ -1,0 +1,246 @@
+{
+  "id": "volcanocontroller",
+  "name": "Volcano Controller",
+  "java": "BlockVolcanoController",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "content/assets/mystcraft/textures/block/volcanocontroller.png"
+  },
+  "gui": null,
+  "energy": null,
+  "light": 255,
+  "hardness": 1.0,
+  "scenarios": [
+    {
+      "name": "volcano controller: lights its own cell to light 15 in a sealed spot",
+      "level": 1,
+      "covers": [
+        "light 255"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:volcanocontroller"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:15,max:15}}}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "volcano controller: on a random tick it raises lava above it",
+      "level": 4,
+      "covers": [
+        "on a random tick, runs its tile entity's pipe update and effects"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 100"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:volcanocontroller"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~ ~1 ~ if block ~ ~ ~ mystcraft:lavaflow"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~3 ~1 ~ if block ~ ~ ~ minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ],
+      "partial": "the pipe is built from world height 0 upward; a relative placement may not reach the random-tick pipe update, so this may fail until a bottom-of-world build exists. Hardness is not checked: the break step reports no time."
+    },
+    {
+      "name": "volcano controller: hand-mined within 120 ticks",
+      "level": 1,
+      "covers": [
+        "hardness 1.0"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:volcanocontroller"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            29
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "mystcraft:volcanocontroller"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "bounds only, not exact: hardness 1.0 bare-hand break time assumed 100 ticks, so it must still stand at 90 held ticks and be gone at 120; assumes not harvestable by hand; the look angle is copied from another scenario"
+    }
+  ],
+  "not_observable": {
+    "light 255": "no harness step reads a block's light level; the Java's light is 255",
+    "hardness 1.0": "break time is not a harness step, so the hardness cannot be measured",
+    "on a random tick, runs its tile entity's pipe update and effects": "the pipe and effects live in its tile entity and no step reads them; a block still being there after a random tick proves nothing",
+    "faces": "the Java sets no texture (only opacity and the tile entity), and asset-map.json has no entry for it: the block sheet index is unknown, left UNRESOLVED until the design picks one"
+  }
+}

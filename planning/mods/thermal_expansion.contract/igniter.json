@@ -1,0 +1,217 @@
+{
+  "id": "igniter",
+  "name": "Igniter",
+  "java": "ItemIgniter",
+  "max_stack": 1,
+  "sprite": "thermalexpansion/textures/items/tool/Igniter.png",
+  "durability": 80001,
+  "scenarios": [
+    {
+      "for": [
+        "igniter"
+      ],
+      "name": "igniter lights TNT while it has 400 RF and not below (2)",
+      "level": 2,
+      "covers": [
+        "takes 400 RF each time it changes something; does nothing below 400 RF"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:tnt"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:igniter[custom_data={energy:800}]"
+        },
+        {
+          "use": "thermal_expansion:igniter[custom_data={energy:800}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "kill @e[type=minecraft:tnt]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "energy\\W+400\\b"
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:tnt",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:tnt"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:igniter[custom_data={energy:399}]"
+        },
+        {
+          "use": "thermal_expansion:igniter[custom_data={energy:399}]",
+          "on": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:tnt",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "igniter"
+      ],
+      "name": "igniter sets fire to the air beside the block it aims at (2)",
+      "level": 2,
+      "covers": [
+        "range 32; lights a TNT block and sets fire to air or replaceable blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "thermal_expansion:igniter[custom_data={energy:800}]"
+        },
+        {
+          "use": "thermal_expansion:igniter[custom_data={energy:800}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            1,
+            2,
+            1,
+            "minecraft:fire",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "igniter"
+      ],
+      "name": "igniter lights a creeper beside its target (2)",
+      "level": 2,
+      "covers": [
+        "ignites creepers in the box next to the target"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "summon": "minecraft:creeper",
+          "at": [
+            0,
+            1,
+            -1
+          ],
+          "nbt": "{NoAI:1b,Fuse:20000s,attributes:[{id:\"minecraft:scale\",base:0.25d}]}"
+        },
+        {
+          "hold": "thermal_expansion:igniter[custom_data={energy:800}]"
+        },
+        {
+          "use": "thermal_expansion:igniter[custom_data={energy:800}]",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:creeper,nbt={ignited:1b}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ]
+    }
+  ]
+}

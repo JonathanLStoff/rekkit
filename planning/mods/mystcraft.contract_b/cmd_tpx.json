@@ -1,0 +1,56 @@
+{
+  "id": "cmd_tpx",
+  "name": "Command tpx: teleport to a link target",
+  "java": "CommandTPX",
+  "version": "0.10.1.00",
+  "command": "tpx",
+  "usage": "/tpx [subject player] <target player | dimension id [x y z]>",
+  "permission_level": 0,
+  "arguments": [
+    {"name": "subject", "type": "player name", "optional": true, "default": "the sender"},
+    {"name": "target", "type": "player name or dimension id", "optional": false, "default": null},
+    {"name": "x y z", "type": "numbers", "optional": true, "default": "the dimension's spawn"}
+  ],
+  "attributes": [
+    "one argument: the sender is the subject; two arguments: the first is the subject",
+    "a target player who stands in a link is travelled to that link's destination",
+    "otherwise the target is a dimension id; a dimension that is not loaded is an error",
+    "an optional x y z sets the spawn point in that dimension",
+    "the travel is flagged as an intra-link and an operator teleport",
+    "a sender that is not a player is told 'tpx needs a player to move.'"
+  ],
+  "scenarios": [
+    {
+      "name": "tpx: a sender with one dimension argument travels to that dimension",
+      "level": 3,
+      "for": ["cmd_tpx"],
+      "covers": [
+        "one argument: the sender is the subject; two arguments: the first is the subject",
+        "otherwise the target is a dimension id; a dimension that is not loaded is an error",
+        "an optional x y z sets the spawn point in that dimension"
+      ],
+      "steps": [
+        {"command": "tpx minecraft:overworld 0 80 0"},
+        {"wait": 10},
+        {
+          "ctl": ["command", "execute if entity @s[x=0,y=80,z=0,distance=..2]"],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tpx: from the console with no player the command says it needs a player",
+      "level": 3,
+      "for": ["cmd_tpx"],
+      "covers": [
+        "a sender that is not a player is told 'tpx needs a player to move.'"
+      ],
+      "steps": [
+        {"ctl": ["command", "tpx"], "expect": "tpx needs a player to move\\."}
+      ]
+    }
+  ],
+  "not_observable": {
+    "bad argument counts print the usage line": "the usage line is the game's own parser text for a short command; the harness reads no text for it"
+  }
+}

@@ -1,0 +1,1457 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "forustry/textures/blocks/beehives/beehive.2.top.png",
+    "bottom": "forustry/textures/blocks/beehives/beehive.2.top.png",
+    "side": "forustry/textures/blocks/beehives/beehive.2.side.png"
+  },
+  "gui": null,
+  "scenarios": [
+    {
+      "for": [
+        "beehive_meadows"
+      ],
+      "name": "beehive_meadows 1 (2)",
+      "level": 2,
+      "covers": [
+        "scoop harvests it and drops its contained bees"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_meadows"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "hold": "forustry:scoop"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "beehive_meadows"
+      ],
+      "name": "beehive_meadows 2 (3)",
+      "level": 3,
+      "covers": [
+        "hardness 1.0, light 0.8; no bees without a scoop, breaking drops nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_meadows"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:10}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_meadows"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "beehive_meadows"
+      ],
+      "name": "beehive_meadows 3 (3)",
+      "level": 3,
+      "covers": [
+        "harvest drops follow the hive drop table"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:beehive_meadows"
+          ]
+        },
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "hold": "forustry:scoop"
+        },
+        {
+          "command": "give @a minecraft:cobblestone 2240"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,limit=1,nbt={Item:{id:\"forustry:bee_princess_ge\"}}] Item"
+          ],
+          "expect": "speciesMeadows"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "gamemode creative @a"
+        }
+      ]
+    },
+    {
+      "for": [
+        "beehive_meadows",
+        "beehive_desert",
+        "beehive_snow",
+        "beehive_swamp",
+        "beehive_forest",
+        "beehive_jungle",
+        "beehive_end"
+      ],
+      "name": "each hive grows only on its own ground and biome (1)",
+      "level": 1,
+      "area": [
+        34,
+        20,
+        6
+      ],
+      "covers": [
+        "placed only by world generation, meta 2 (meadows hive)",
+        "placed only by world generation, meta 3 (modest hive)",
+        "placed only by world generation, meta 6 (wintry hive)",
+        "placed only by world generation, meta 7 (marshy hive)",
+        "placed only by world generation, meta 1 (forest hive)",
+        "placed only by world generation, meta 4 (tropical hive)",
+        "placed only by world generation, meta 5 (ender hive (debug only in creative))"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=marker,tag=fo_hive]"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run summon minecraft:marker {x} {y} {z} {Tags:[\"fo_hive\"]}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~5 ~8 minecraft:air"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:grass_block"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-45 ~-12 ~20 ~-15 ~12 minecraft:plains"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-14 ~-12 ~20 ~16 ~12 minecraft:plains"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            29,
+            4,
+            15,
+            "forustry:beehive_meadows",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~5 ~8 minecraft:air"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:sand"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-45 ~-12 ~20 ~-15 ~12 minecraft:desert"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-14 ~-12 ~20 ~16 ~12 minecraft:desert"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            29,
+            4,
+            15,
+            "forustry:beehive_desert",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~5 ~8 minecraft:air"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:snow_block"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-45 ~-12 ~20 ~-15 ~12 minecraft:snowy_plains"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-14 ~-12 ~20 ~16 ~12 minecraft:snowy_plains"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            29,
+            4,
+            15,
+            "forustry:beehive_snow",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~5 ~8 minecraft:air"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:grass_block"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-45 ~-12 ~20 ~-15 ~12 minecraft:swamp"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-14 ~-12 ~20 ~16 ~12 minecraft:swamp"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            29,
+            4,
+            15,
+            "forustry:beehive_swamp",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~5 ~8 minecraft:air"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:stone"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-45 ~-12 ~20 ~-15 ~12 minecraft:forest"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-14 ~-12 ~20 ~16 ~12 minecraft:forest"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:oak_leaves[persistent=true]"
+          ],
+          "at": [
+            14,
+            4,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            29,
+            4,
+            15,
+            "forustry:beehive_forest",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~5 ~8 minecraft:air"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:stone"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-45 ~-12 ~20 ~-15 ~12 minecraft:jungle"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fillbiome ~-20 ~-14 ~-12 ~20 ~16 ~12 minecraft:jungle"
+          ],
+          "at": [
+            14,
+            0,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-14 ~ ~-7 ~15 ~ ~8 minecraft:oak_leaves[persistent=true]"
+          ],
+          "at": [
+            14,
+            4,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=minecraft:marker,tag=fo_hive] run place feature forustry:hives {x} {y} {z}"
+          ],
+          "at": [
+            14,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            29,
+            4,
+            15,
+            "forustry:beehive_jungle",
+            ">=1"
+          ]
+        },
+        {
+          "command": "execute in minecraft:the_end run forceload add 100 100"
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "execute in minecraft:the_end run fill 96 70 96 111 75 111 minecraft:air"
+        },
+        {
+          "command": "execute in minecraft:the_end run fill 96 69 96 111 69 111 minecraft:end_stone"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=fo_hive] in minecraft:the_end run place feature forustry:hives 100 70 100"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=fo_hive] in minecraft:the_end run place feature forustry:hives 100 70 100"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=fo_hive] in minecraft:the_end run place feature forustry:hives 100 70 100"
+        },
+        {
+          "command": "execute as @e[type=minecraft:marker,tag=fo_hive] in minecraft:the_end run place feature forustry:hives 100 70 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_end run fill 96 70 96 111 72 111 minecraft:air replace forustry:beehive_end"
+          ],
+          "expect": "[Ff]illed [1-9]"
+        },
+        {
+          "command": "execute in minecraft:the_end run forceload remove 100 100"
+        },
+        {
+          "command": "kill @e[type=marker,tag=fo_hive]"
+        }
+      ]
+    }
+  ]
+}

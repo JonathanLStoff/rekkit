@@ -1,0 +1,417 @@
+{
+  "type": "block",
+  "id": "anti_builder",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFTowerDevice antibuilder meta 9 (sprite 152)",
+  "faces_by_meta": {
+    "9": "twilightforest/terrain.png#152"
+  },
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#152"
+  },
+  "not_multiblock": "it snapshots and reverts the blocks in its own neighbourhood from its own tile entity, so it needs no other block built around it",
+  "scenarios": [
+    {
+      "name": "anti_builder places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anti_builder breaks and drops nothing",
+      "level": 2,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "command": "clear @a"
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "hold": "minecraft:stone_pickaxe"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "anti_builder emits light 10",
+      "level": 2,
+      "covers": [
+        "light 10"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {type:\"minecraft:location_check\",predicate:{light:{light:{min:10,max:10}}}}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:anti_builder: powered reverter clears built walls over time",
+      "level": 2,
+      "covers": [
+        "reverter: 9x9x9 snapshot, 1 in 10 restore"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder\\b"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            0,
+            2,
+            1,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reverter replaces a changed east-facing top stair with tower_translucent_replaced, and the same stair returns when the anti-builder is gone and the chunk reloads",
+      "level": 3,
+      "covers": [
+        "a restored non-air cell becomes tower_translucent_replaced"
+      ],
+      "text": "planning/mods/twilight_forust.md section 3.2 (antibuilder_block, tower_translucent_replaced): a restored non-air cell becomes tower_translucent_replaced.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:oak_stairs[facing=east,half=top]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "twilight_forust:tower_translucent_replaced"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:oak_stairs\\[facing=east,half=top,shape=straight,waterlogged=false\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reverter leaves a chest with items alone, and the items stay through a chunk reload",
+      "level": 3,
+      "covers": [],
+      "text": "planning/mods/twilight_forust.md section 3.2 (antibuilder_block): the reverter restores changed cells only; a chest with items is a block entity and is not replaced.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"minecraft:stone\",Count:5b}]}"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:anti_builder"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            0,
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            0,
+            "minecraft:stone",
+            "==5"
+          ]
+        }
+      ]
+    }
+  ]
+}

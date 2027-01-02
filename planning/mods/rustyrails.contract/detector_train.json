@@ -1,0 +1,243 @@
+{
+  "id": "detector_train",
+  "name": "Detector - Train",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "front": "rustyrails/client/textures/rustyrails.png#206",
+    "side": "rustyrails/client/textures/rustyrails.png#205"
+  },
+  "java": "BlockDetector: texture[12] = [205, 206, 207]; no setBlockBounds",
+  "gui": {
+    "size": [
+      176,
+      88
+    ],
+    "title": "Detector - Train",
+    "slots": []
+  },
+  "scenarios": [
+    {
+      "for": [
+        "detector_train"
+      ],
+      "name": "detector_train: does not see a single cart: it wants five (3)",
+      "level": 3,
+      "covers": [
+        "does not see a single cart: it wants five"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_train"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "detector_train"
+      ],
+      "name": "detector_train: set down to one, it sees a single cart (3)",
+      "level": 3,
+      "covers": [
+        "set down to one, it sees a single cart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_train"
+          ]
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "click_at": [
+            28,
+            60
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    },
+    {
+      "for": [
+        "detector_train"
+      ],
+      "name": "detector_train: keeps its count of one through a chunk reload (5)",
+      "level": 5,
+      "covers": [
+        "keeps its count of one through a chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "rustyrails:detector_train"
+          ]
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "click_at": [
+            28,
+            60
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:minecart {x}.5 {y}.1 {z}.5 "
+          ],
+          "at": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "powered[^a-z]+true"
+          ]
+        }
+      ],
+      "area": [
+        10,
+        6
+      ]
+    }
+  ]
+}

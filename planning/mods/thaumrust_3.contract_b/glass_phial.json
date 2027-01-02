@@ -1,0 +1,762 @@
+{
+  "id": "glass_phial",
+  "name": "Glass Phial",
+  "java": "ItemEssence meta 0",
+  "sprite": "thaumcraft/resources/ss_core.png#176",
+  "max_stack": 64,
+  "use": "right-click an arcane alembic or a warded jar holding 8 or more: takes 8, and one glass phial is used up for one essentia phial of that aspect, dropped at the block when the inventory is full. Under 8, or on another block: nothing.",
+  "notes": "Only the warded jar (BlockJar meta 0) and the alembic (BlockCrucible meta 1-4) answer. Unit test: the sound liquid.swim, volume 0.25, pitch 1 (ItemEssence:84, 105).",
+  "scenarios": [
+    {
+      "name": "glass phial: takes 8 at a time from an alembic holding 15, and nothing from the 7 left",
+      "level": 4,
+      "covers": [
+        "takes 8 essentia from an alembic"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemEssence.java:70-89; TileAlembic.java:48-56",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 15"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 3
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "use": "thaumrust_3:essentia_phial",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "save": "d"
+        },
+        {
+          "expect_value": "$d == 8"
+        }
+      ]
+    },
+    {
+      "name": "glass phial: takes 8 at a time from a warded jar holding 15, and nothing from the 7 left",
+      "level": 4,
+      "covers": [
+        "takes 8 essentia from a warded jar"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemEssence.java:91-110; TileJarFillable.java:53-61",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 15"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 3
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 7"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} fire 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==2"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "use": "thaumrust_3:essentia_phial",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} fire"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "save": "d"
+        },
+        {
+          "expect_value": "$d == 8"
+        }
+      ]
+    },
+    {
+      "name": "glass phial: with a full inventory the filled phial from an alembic drops into the world",
+      "level": 4,
+      "covers": [
+        "takes 8 essentia from an alembic"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemEssence.java:78-82",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 2
+        },
+        {
+          "command": "give @s minecraft:dirt 2240"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "say @e[type=minecraft:item,distance=..14,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_message": "Essentia Saxum"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "glass phial: with a full inventory the filled phial from a warded jar drops into the world",
+      "level": 4,
+      "covers": [
+        "takes 8 essentia from a warded jar"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemEssence.java:99-103",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} rock 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 2
+        },
+        {
+          "command": "give @s minecraft:dirt 2240"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} rock"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 0"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "say @e[type=minecraft:item,distance=..14,limit=1,sort=nearest]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_message": "Essentia Saxum"
+        },
+        {
+          "command": "clear @s"
+        }
+      ]
+    },
+    {
+      "name": "glass phial: does nothing on a brain in a jar",
+      "level": 4,
+      "covers": [
+        "takes 8 essentia from a warded jar"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "ItemEssence.java:91",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "kill @e[type=item,distance=..14]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:brain_in_a_jar"
+          ]
+        },
+        {
+          "give": "thaumrust_3:glass_phial",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:glass_phial",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:glass_phial",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:essentia_phial",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click an arcane alembic or warded jar holding 8 or more: takes 8, uses up one phial and gives a phial of that aspect; dropped at the block when the inventory is full"
+    }
+  }
+}
