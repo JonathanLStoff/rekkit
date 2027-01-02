@@ -635,24 +635,219 @@ def older_version(g: Game, base: Base):
     return None
 
 
-def needed_mod_missing(g: Game, base: Base):
+def needed_mod_missing(g: Game, base: Base, named: bool = True):
     others = g.mods.split("+")[1:]
-    expect(others, "it needs no other mod: n/a")
+    expect(others or not named, "it needs no other mod: n/a")
     alone = QA / f"bins_{g.mod}.txt"
     expect(alone.is_file(), f"build it alone first: bash scripts/qa/native_build.sh {g.mod}")
     try:
         lone = Game(g.mod, alone.read_text(encoding="utf-8").strip(), "_alone")
     except SystemExit:
-        raise Failed(f"the game does not start without {', '.join(others)}") from None
+        raise Failed(f"the game does not start without {', '.join(others) or 'other mods'}") from None
     lone.kill(lone.pids())
     log = (lone.work / "logs" / "latest.log").read_text(encoding="utf-8", errors="replace")
-    for one in others:
+    for one in others if named else []:
         expect(any(one in line and g.mod in line for line in log.splitlines()), f"the log does not say that {g.mod} misses {one}")
     return f"started without {', '.join(others)}: the game runs and its log names the missing mod"
 
 
+def usable_alone(recipe: dict, mod: str) -> bool:
+    """Whether a recipe loads, and can be made, with no mod but this one."""
+    def holds(c: dict) -> bool:
+        kind = str(c.get("type", "")).split(":")[-1]
+        if kind == "mod_loaded":
+            return c.get("modid") in (mod, "minecraft")
+        if kind == "not":
+            return not holds(c.get("value") or {})
+        if kind in ("and", "or"):
+            return (all if kind == "and" else any)(holds(v) for v in c.get("values") or c.get("children") or [])
+        return True
+    if not all(holds(c) for c in recipe.get("neoforge:conditions") or []):
+        return False
+    parts = json.dumps({k: v for k, v in recipe.items() if k not in ("type", "result", "results", "neoforge:conditions")})
+    return all(space in ("minecraft", "c", "neoforge", mod) for space in re.findall(r'"#?([a-z0-9_.-]+):[a-z0-9_./-]+"', parts))
+
+
+def works_alone(g: Game, base: Base):
+    told = QA / f"bins_{g.mod}.txt"
+    if g.mods != g.mod or not told.is_file() or told.read_text(encoding="utf-8").strip() != g.bins:
+        needed_mod_missing(g, base, named=False)
+    made: dict[str, bool] = {}
+    for p in (ROOT / "mods" / g.mod / "content/data").glob("*/recipe/**/*.json"):
+        recipe = json.loads(p.read_text(encoding="utf-8"))
+        result = recipe.get("result")
+        item = (result.get("id") or result.get("item")) if isinstance(result, dict) else result
+        if isinstance(item, str) and item.startswith(f"{g.mod}:"):
+            made[item] = made.get(item, False) or usable_alone(recipe, g.mod)
+    stuck = sorted(i for i, ok in made.items() if not ok)
+    expect(not stuck, f"without other mods nothing makes {len(stuck)} of its {len(made)} items: {', '.join(stuck[:5])}")
+    return f"started with no other mod, and all {len(made)} items that have a recipe can be made"
+
+
+def textures(model: str, mod: str) -> set[str]:
+    """Every texture a model of the mod shows, its parents' too; the particle is not seen on the block."""
+    found: dict[str, str] = {}
+    while model.startswith(f"{mod}:"):
+        path = ROOT / "mods" / mod / "content/assets" / mod / "models" / f"{model.split(':')[1]}.json"
+        if not path.is_file():
+            break
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in (data.get("textures") or {}).items():
+            found.setdefault(key, value if isinstance(value, str) else value.get("sprite", ""))
+        model = data.get("parent", "")
+    return {v for k, v in found.items() if k != "particle" and not v.startswith("#")}
+
+
+def own_textures(g: Game, base: Base):
+    plain = []
+    for b in base.ids:
+        path = ROOT / "mods" / g.mod / "content/assets" / g.mod / "blockstates" / f"{b.split(':')[1]}.json"
+        if not path.is_file():
+            continue
+        models = {d["model"] for d in probes.walk(json.loads(path.read_text(encoding="utf-8"))) if isinstance(d, dict) and isinstance(d.get("model"), str)}
+        seen = set().union(*(textures(m, g.mod) for m in models)) if models else set()
+        if any(m.startswith("minecraft:") for m in models) or (seen and all(t.startswith("minecraft:") or ":" not in t for t in seen)):
+            plain.append(b)
+    expect(not plain, f"only vanilla textures on {', '.join(plain[:5])}")
+    return f"{len(base.ids)} blocks: none shows only vanilla textures"
+
+
+def own_mobs(g: Game, base: Base):
+    kinds = sorted((ROOT / "mods" / g.mod / "content/data").glob("*/horizon/entity_type/*.json"))
+    expect(kinds, "it has no mobs: n/a")
+    wrong = []
+    for p in kinds:
+        if (ROOT / "mods" / g.mod / "content/assets" / g.mod / "textures/entity" / f"{p.stem}.png").is_file():
+            continue  # the mod draws it itself
+        words = p.stem.split("_")
+        template = json.loads(p.read_text(encoding="utf-8")).get("template")
+        for n in range(len(words)):
+            named = "minecraft:" + "_".join(words[n:])
+            if "ummoned" in g.say(f"summon {named} 22 150 -4"):
+                if template != named:
+                    wrong.append(f"{p.stem} looks and acts like {template}")
+                break
+        g.say("kill @e[type=!player]")
+    expect(not wrong, "; ".join(wrong[:5]))
+    return f"{len(kinds)} mobs: each is built from the mob it is named after, or has a look of its own"
+
+
+class Studio:
+    """A lit white room, to compare pictures of one thing with each other."""
+
+    AT = (22, 180, 22)
+
+    def __init__(self, g: Game):
+        self.g, (x, y, z) = g, self.AT
+        g.say(f"tp @s {x + 0.5} {y + 1} {z - 9}")
+        g.wait(40)
+        for shape in (f"{x - 5} {y - 1} {z - 6} {x + 5} {y + 5} {z + 3} minecraft:white_concrete",
+                      f"{x - 4} {y} {z - 5} {x + 4} {y + 4} {z + 2} minecraft:air",
+                      f"{x - 4} {y + 5} {z - 5} {x + 4} {y + 5} {z + 2} minecraft:sea_lantern"):
+            g.say(f"fill {shape}")
+        g.ctl("camera", "pose", x + 0.5, y + 1.7, z - 2.6, 0, 20, "--fov", 60)
+        g.ctl("options-set", "chatVisibility", 2)
+        g.wait(20)
+        self.empty, self.again = self.photo("empty"), self.photo("again")
+        expect(not self.differ(self.empty, self.again), "two pictures of the empty room differ: the test cannot compare")
+
+    def photo(self, name: str):
+        from PIL import Image
+        path = self.g.work / f"studio_{name}.png"
+        path.unlink(missing_ok=True)
+        self.g.ctl("screenshot", path)
+        expect(path.is_file(), "the game takes no picture")
+        whole = Image.open(path).convert("RGB")
+        w, h = whole.size
+        # The middle only: no popup, hand or hotbar, which change by themselves.
+        return whole.crop((int(w * 0.35), int(h * 0.2), int(w * 0.65), int(h * 0.85))).resize((192, 234))
+
+    def differ(self, a, b, still=None) -> bool:
+        """Whether two pictures differ by more than `still`, two pictures of the same thing."""
+        from PIL import ImageChops
+
+        def changed(p, q):
+            red, green, blue = ImageChops.difference(p, q).split()
+            return sum(ImageChops.lighter(ImageChops.lighter(red, green), blue).histogram()[25:])
+        return changed(a, b) > 2 * changed(*(still or (self.empty, self.again))) + 60
+
+    def stand(self, item: str, slot: str):
+        """A picture of an armour stand that wears the item."""
+        x, y, z = self.AT
+        self.g.say("kill @e[type=!player]")
+        worn = f'equipment:{{{slot}:{{id:"{item}",count:1}}}}' if item else ""
+        self.g.say(f"summon armor_stand {x + 0.5} {y} {z + 0.5} {{Rotation:[180f,0f]{',' + worn if worn else ''}}}")
+        self.g.wait(12)
+        return self.photo("stand")
+
+    def close(self):
+        self.g.say("kill @e[type=!player]")
+        self.g.say("setblock {} {} {} minecraft:air".format(*self.AT))
+        self.g.ctl("camera", "off")
+        self.g.ctl("options-set", "chatVisibility", 0)
+
+
+def own_armour(g: Game, base: Base):
+    parts = {"helmet": "head", "chestplate": "chest", "leggings": "legs", "boots": "feet"}
+    worn = []
+    for p in sorted((ROOT / "mods" / g.mod / "content/data").glob("*/horizon/item/*.json")):
+        data = json.loads(p.read_text(encoding="utf-8"))
+        template = str(data.get("template", ""))
+        slot = ((data.get("components") or {}).get("minecraft:equippable") or {}).get("slot")
+        slot = slot or next((s for part, s in parts.items() if template.endswith("_" + part)), None)
+        if slot in parts.values():
+            worn.append((f"{g.mod}:{p.stem}", slot, template if template.endswith(tuple(parts)) else ""))
+    expect(worn, "it has no armour: n/a")
+    room = Studio(g)
+    plain, same = {}, []
+    for item, slot, template in worn:
+        for vanilla in {"", template}:
+            if (vanilla, slot) not in plain:
+                plain[vanilla, slot] = room.stand(vanilla, slot)
+        shown = room.stand(item, slot)
+        same += [f"{item} looks like {v or 'nothing'}" for v in sorted({"", template}) if not room.differ(shown, plain[v, slot])]
+    room.close()
+    expect(not same, f"{len(same)} worn pieces have no look of their own: {'; '.join(same[:5])}")
+    return f"{len(worn)} worn pieces: each looks different from bare and from the vanilla piece"
+
+
+def fluids_seen(g: Game, base: Base):
+    sheets = (ROOT / "mods" / g.mod / "content/assets" / g.mod / "textures/block").glob("*_still.png")
+    fluids = [f"{g.mod}:{p.stem.removesuffix('_still')}" for p in sheets] + ["minecraft:water", "minecraft:lava"]
+    room, spot, unseen, tanks = None, " ".join(map(str, Studio.AT)), [], 0
+    g.say("tp @s 22 181 13")
+    g.wait(40)
+    for b in base.ids:
+        g.say(f"setblock {spot} minecraft:air")
+        g.say(f'setblock {spot} {b}{{fluids:[{{Fluid:"minecraft:water",Amount:4000}}]}}')
+        if "minecraft:water" not in g.say(f"data get block {spot} fluids"):
+            continue
+        room = room or Studio(g)
+        g.say(f"setblock {spot} minecraft:air")
+        g.say(f"setblock {spot} {b}")
+        g.wait(30)
+        empty, seen = room.photo("tank"), {}
+        g.wait(25)
+        still = (empty, room.photo("tank"))
+        for fluid in fluids:
+            g.say(f"setblock {spot} minecraft:air")
+            g.say(f'setblock {spot} {b}{{fluids:[{{Fluid:"{fluid}",Amount:4000}}]}}')
+            g.wait(40)
+            if fluid in g.say(f"data get block {spot} fluids"):
+                seen[fluid] = room.differ(room.photo("tank"), empty, still)
+        if any(seen.values()) or "tank" in b.split(":")[1]:
+            tanks += 1
+            unseen += [f"{b} with {fluid}" for fluid, ok in seen.items() if not ok]
+    if room:
+        room.close()
+    expect(not unseen, f"looks empty: {', '.join(unseen[:5])}")
+    expect(tanks, "no block of it shows a fluid: n/a")
+    return f"{tanks} blocks show a fluid: {', '.join(fluids)} are each seen in them"
+
+
 CHECKS = {"1": same_slot, "2": gone_with_an_item, "3": broken_while_open, "6": killed_in_save, "7": older_version, "8": removed_and_back, "10": bad_values, "16": every_click, "18": moved_and_blown_up,
-          "27": needed_mod_missing, "31": lowest_and_highest, "36": dead_with_a_screen, "37": no_hands, "44": base_blown_up, "45": redstone_clock}
+          "27": needed_mod_missing, "31": lowest_and_highest, "36": dead_with_a_screen, "37": no_hands, "44": base_blown_up, "45": redstone_clock,
+          "51": works_alone, "52": own_mobs, "53": own_armour, "54": fluids_seen, "55": own_textures}
 # Every contract scenario again at this x,z. Each patch of the first crosses z = 0, at negative x.
 PLACES = {"32": ("-20000,-2", "at negative x and across z = 0"), "33": ("10000000,1024", "10 million blocks out")}
 
@@ -789,7 +984,9 @@ def main() -> int:
         return 2
     bins = args[args.index("--bins") + 1] if "--bins" in args else told.read_text(encoding="utf-8").strip()
     found = play_scenarios(mods, bins, only)
-    wanted = [k for k in (*CHECKS, *PLACES) if (not only or k in only) and k not in found]
+    results = ROOT / "planning" / "mods" / f"{mod}.final.json"
+    meant = {k for k, r in json.loads(results.read_text(encoding="utf-8")).items() if r.get("meant")} if results.is_file() else set()
+    wanted = [k for k in (*CHECKS, *PLACES) if (k in only if only else k not in meant) and k not in found]
     checks, places = [k for k in wanted if k in CHECKS], [k for k in wanted if k in PLACES]
     if checks:  # alone: one of them measures the game's speed
         found |= play_checks(mods, bins, checks)

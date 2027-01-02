@@ -2,13 +2,13 @@
 
 The last phase of a mod's code: after the code is marked complete, before any new art and before the rename. `make final-tests MOD=<id>` lists what is left, and `scripts/rename_mod.py` refuses a mod until nothing is.
 
-**Run the script first: `make final-run MOD=<id>`** (`MOD=<id>+<mod it needs>` with others, built by `scripts/qa/native_build.sh`). It plays tests 1, 2, 3, 6, 8, 10, 16, 18, 27, 31, 32, 33, 36, 37, 44 and 45, and every scenario tagged for a final test, then records the results itself and prints only what failed. No agent watches the game. An agent does only what is left after it.
+**Run the script first: `make final-run MOD=<id>`** (`MOD=<id>+<mod it needs>` with others, built by `scripts/qa/native_build.sh`). It plays tests 1, 2, 3, 6, 8, 10, 16, 18, 27, 31, 32, 33, 36, 37, 44, 45 and 51 to 55, and every scenario tagged for a final test, then records the results itself and prints only what failed. No agent watches the game. An agent does only what is left after it.
 
 Mods that other people make (Applied Energistics, ComputerCraft, EnderStorage, Not Enough Items) are not tested. They are only added to our packs.
 
-**A mod passes with all 50 tests under "Every mod" and its own 5.** Its own 5 cover what no other mod does. A new mod gets its 5 here, under its id, before its code is called complete.
+**A mod passes with all 55 tests under "Every mod" and its own 5.** Its own 5 cover what no other mod does. A new mod gets its 5 here, under its id, before its code is called complete.
 
-Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1` to `u5`):
+Results go in `planning/mods/<id>.final.json`, by test number (`1` to `55`, `u1` to `u5`):
 
 ```json
 {
@@ -21,6 +21,7 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 - A test the script does not play yet, the mod's own 5 first: write it once as a contract scenario with `"final": "u1"` (or a list), and the script plays it from then on.
 - Use a scenario wherever the harness can do it. `how` is for what it cannot do, such as two players or a real launcher.
 - `n/a` needs a reason, and is never allowed for the mod's own 5.
+- What test 51 or 55 finds can be the mod's design, such as covers that show planks or an add-on that needs its main mod. Write `"meant": true` beside that `n/a` and its `why`, and the script leaves it alone.
 - A failure is fixed in the code, then the test is run again. Never change the test to fit the code.
 - Test 50 needs the new art, so it is checked after the art is drawn, before the mod is published.
 
@@ -76,6 +77,11 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 48. Its blocks, items and glass draw correctly with a resource pack and with shaders.
 49. Every sound is heard in a game with sound on, at the right time, and stops when it should.
 50. After the art: every new picture is laid beside the original's, and its outline is not the original's recoloured.
+51. The mod is the only one installed: the game starts, and everything of it that has a recipe can be made.
+52. Every mob made from a vanilla mob is made from the one it is named after, and looks and acts like it.
+53. Every piece of armour is worn: it has a look of its own, neither bare nor the vanilla piece it is based on.
+54. Every tank and machine that shows a fluid is filled with water, lava and each of the mod's own fluids: each one is seen.
+55. Every block is placed: none shows only vanilla textures.
 
 ## advanced_rustchines
 
@@ -92,6 +98,7 @@ Results go in `planning/mods/<id>.final.json`, by test number (`1` to `50`, `u1`
 3. Break one rune stone of a running ritual: it stops at once and takes no more life essence.
 4. Take a capacity rune off a full altar: its life essence is cut to the new limit and never goes negative.
 5. Empty the owner's network while the alchemy table works: it stalls, and goes on once there is life essence again.
+6. Right-click a demon chest: its 27 slots open, and what is put in is still there after a reload.
 
 ## buildrust
 

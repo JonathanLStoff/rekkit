@@ -306,6 +306,9 @@ jobs:
 
       - name: Capture fresh in-game & creative inventory screenshots
         run: |
+          # Five or more pictures saved with the mod were picked by a person: they are published, not new ones.
+          kept="$(find "mods/${ID}/screenshots" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null | wc -l)"
+          [ "$kept" -lt 5 ] || { rm -rf "target/registry/${ID}/screenshots"; exit 0; }
           python scripts/registry_bundle.py --mod "$ID" --ai none || \
             echo "::warning::registry_bundle.py screenshot capture failed for ${ID}; falling back to mods/${ID}/screenshots if present."
 

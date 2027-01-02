@@ -30,7 +30,7 @@ The ticket loop (agent.md, *The ticket loop*), also for the tickets of steps 5 a
 
 `make agent-gate MOD=<id>` (rustfmt, clippy -D warnings, tests, check-mods, harness dry run) and `parity-critic` in Check mode (the Rust against the spec and the decompiled Java). Every finding is a bug under Check; send it to the role that owns the file. `make fleet-contract MOD=<id>` files every difference from the original (a vanilla or swapped texture, a full cube for a thin block, no facing, a stock GUI grid, a scenario that fails) as a bug under the step that fixes it and reopens what it touches; give each to its owner (the ticket loop works them). Repeat until the gate passes, the contract check is clean and the verdict is pass. A block or item is never done while it differs from the original: placing, opening some screen and dropping is not the original.
 
-Then the final tests, before any new art or the rename: `make final-run MOD=<id>` plays and records what a script can, then `make final-tests MOD=<id>` lists the 50 for every mod and the 5 for this one that are left (`planning/final-tests.md`). `compat-auditor` runs them and records them in `planning/mods/<id>.final.json`; a failure is a bug for the owning role. Close the step when none is left.
+Then the final tests, before any new art or the rename: `make final-run MOD=<id>` plays and records what a script can, then `make final-tests MOD=<id>` lists the 55 for every mod and the 5 for this one that are left (`planning/final-tests.md`). `compat-auditor` runs them and records them in `planning/mods/<id>.final.json`; a failure is a bug for the owning role. Close the step when none is left.
 
 ## Step 5 Extract assets
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """final_tests.py MOD [--before-rename|--after-art]: what is left of a mod's final tests (planning/final-tests.md).
 
-Every mod passes the 50 common tests and its own 5 after its code is complete, before the rename and the new art;
+Every mod passes the 55 common tests and its own 5 after its code is complete, before the rename and the new art;
 scripts/rename_mod.py and scripts/qa/run-workit.sh hold it until then. Results: planning/mods/<id>.final.json.
 --before-rename (run-workit.sh) lets a mod through that already has its new name.
 --after-art checks only the tests that need the new art (greenlight, before publishing).
@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "planning" / "final-tests.md"
 MODS = ROOT / "mods"
-COMMON, OWN = 50, 5
+COMMON, OWN = 55, 5
 # Other people's mods: never tested, only added to our packs (scripts/pack_hpack.py).
 THEIRS = {"applied_energistics", "computercraft", "enderstorage", "not_enough_items"}
 AFTER_ART = {"50"}
