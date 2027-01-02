@@ -53,6 +53,8 @@ Beside these, as before: placement by command and by hand, a chunk reload in the
 |---|---|---|
 | `make gui-gauges MOD=<id>` | a gauge whose art leaves its well showing, or whose well is elsewhere, against the original's sheet and Java | calls with computed positions (it lists them as `look`), what a gauge means, and any archive but the one it is given |
 | `make test-gaps MOD=<id>` | machines without a proof, contracts that leave a fact out | whether the expectation is right: that is the second writer's job |
+| `make final-run MOD=<id>` | the final tests a script can play, on every block of the mod | the ones it does not play (`planning/final-tests.md`) |
+| `make final-tests MOD=<id>` | a final test that was not run, failed, or names a scenario that does not exist | whether a pass written by hand is true |
 | `make contract-compare MOD=<id>` | anything the two writers read differently, or only one wrote | a mistake both make |
 | `expect_tooltip` | a tooltip line that is missing or drawn see-through, or says something else, on the real screen | letters outside ASCII |
 | `expect_photo` with `gauge` | a gauge that does not move, moves elsewhere, or to the wrong length | the art's shape (that is `gui-gauges`) |

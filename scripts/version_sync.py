@@ -35,8 +35,8 @@ TOML_VERSION = re.compile(r'^(version\s*=\s*")([^"]+)(")', re.M)
 JSON_VERSION = re.compile(r'("version"\s*:\s*")([^"]+)(")')
 
 
-def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+def git(*args: str, at: Path = ROOT) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(at), *args], capture_output=True, text=True)
 
 
 def units(only: str | None = None) -> list[Path]:
@@ -77,8 +77,11 @@ def changed(unit: Path) -> bool:
 def released_version(unit: Path) -> str | None:
     """The newest of the versions main had when this branch left it and has now; None for a mod new on this branch."""
     path = (unit / "Cargo.toml").relative_to(ROOT).as_posix()
-    shown = [r.stdout for rev in dict.fromkeys((branched_from(), "origin/main"))
-             if (r := git("show", f"{rev}:{path}")).returncode == 0]
+    revs = dict.fromkeys((branched_from(), "origin/main"))
+    shown = [r.stdout for rev in revs if (r := git("show", f"{rev}:{path}")).returncode == 0]
+    if not shown and (unit / ".git").exists():  # a mod with a repo of its own: the commits of it that main points to
+        shown = [r.stdout for rev in revs if (c := git("rev-parse", f"{rev}:{unit.relative_to(ROOT).as_posix()}")).returncode == 0
+                 and (r := git("show", f"{c.stdout.strip()}:Cargo.toml", at=unit)).returncode == 0]
     return max(map(cargo_version, shown), key=key, default=None)
 
 

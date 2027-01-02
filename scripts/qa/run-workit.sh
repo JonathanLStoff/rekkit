@@ -4,6 +4,7 @@
 #      Checks Python 3.11+ & Minecraft 26.4.1 upfront; auto-installs Git, C linker, Rust, JDK 25,
 #      Claude Code, Pillow, make, rsvg-convert, issuectl, submodule, modpacks, Horizon & resources.
 #   1. Run `make swam-inf` (Opus 5.6 orchestrator + Haiku workers) until a mod completes
+#   1b. Final tests (`scripts/final_tests.py`), before any rename or new art
 #   2. Prompt for Rust-themed name switch (`scripts/rename_mod.py`)
 #   3. Run asset replacement (`scripts/qa/run-assets.sh`, default Claude; ASSET_TOOL=agy for agy)
 #   4. Capture verified screenshots into `mods/<new_mod>/screenshots/` (`scripts/registry_bundle.py`)
@@ -232,6 +233,15 @@ build_assets_args() {
 finalize_mod() {
   local done_mod="$1"
   "$PYTHON" "$ROOT/scripts/update_readme_progress.py" || true
+  echo "=== [$TAG] Final tests for $done_mod ==="
+  if ! "$PYTHON" "$ROOT/scripts/final_tests.py" "$done_mod" --before-rename; then
+    echo "[$TAG] $done_mod has final tests left: not renamed, no new art, and back in the queue." >&2
+    if [ -f "$QA_DIR/swarm-completed.txt" ]; then
+      { grep -vFx "$done_mod" "$QA_DIR/swarm-completed.txt" || true; } >"$QA_DIR/swarm-completed.tmp"
+      mv "$QA_DIR/swarm-completed.tmp" "$QA_DIR/swarm-completed.txt"
+    fi
+    return 1
+  fi
   echo "=== [$TAG] Stage 2: Rust-themed rename for $done_mod ==="
   "$PYTHON" "$ROOT/scripts/rename_mod.py" "$done_mod"
   "$PYTHON" "$ROOT/scripts/update_readme_progress.py" || true
@@ -291,6 +301,7 @@ if [ "$DRY_RUN" = 1 ]; then
     echo "  Drain fallback:     between passes, pending Stage 1 mods drain via run-assets.sh ($ASSETS_ORCH_MODEL $ASSETS_EFFORT + ${ASSETS_MAX_SUBAGENTS}x $ASSETS_AGENT_MODEL $ASSETS_SUBAGENT_EFFORT)"
   else
     echo "  1. Swarm port:      bash scripts/qa/run-swarm.sh ${SWARM_ARGS[*]}"
+    echo "  1b. Final tests:    $PYTHON scripts/final_tests.py <completed_mod>"
     echo "  2. Name switch:     $PYTHON scripts/rename_mod.py <completed_mod>"
     echo "  3. Asset converter: bash scripts/qa/run-assets.sh ${ASSETS_ARGS[*]} --stop-on-mod-complete"
     echo "  4. Screenshots:     $PYTHON scripts/registry_bundle.py --mod <renamed_mod> --ai none -> mods/<renamed_mod>/screenshots/"
