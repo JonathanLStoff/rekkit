@@ -20,7 +20,7 @@ The causes behind them:
 ## The order of work
 
 1. **Spec, in passes** (`make fleet-parts`), one kind of thing each: entities, block entities, structure gen, biome gen, ore gen, mobs, items, blocks, multiblocks, then `other`. Every Java file is in exactly one pass. `other` runs last and compares everything the Java registers with the outline, with both counts for each kind.
-2. **Tests, by two writers who do not see each other's work.** Each writes one contract file per block, item, entity and multiblock, from the Java: writer A in `<id>.contract/`, writer B in `<id>.contract_b/`. What has only level 1 attributes (a gear, an ingot) needs writer A alone. `make contract-compare` lists where they differ, the Java settles each, and `ARGS=--merge` keeps every scenario of both. `make fleet-tickets` refuses a plan that builds a block before both are written.
+2. **Tests, by two writers who do not see each other's work.** Each writes one contract file per block, item, entity and multiblock, from the Java: writer A in `<id>.contract/`, facts and scenarios; writer B in `<id>.contract_b/`, the facts alone (about 3% of the text, and where the two ever caught each other). What has only level 1 attributes (a gear, an ingot) needs writer A alone. `make contract-compare` lists where they differ, the Java settles each, and `ARGS=--merge` adds the facts only one gives. `make fleet-tickets` refuses a plan that builds a block before both are written.
 3. **Code.** The builder never edits a scenario. A wrong one goes back with the Java line that shows it.
 4. **Run the tests**: one block alone with `python scripts/qa/try.py <id> <run> '"<block>"'` (add `--drawn` for screens), then the suite, then all mods together.
 
@@ -40,7 +40,7 @@ Beside these, as before: placement by command and by hand, a chunk reload in the
 
 ## Rules for a test that can fail
 
-- **See it fail first.** Run each new check once against a wrong expectation or a broken build. A check nobody has seen fail is not evidence.
+- **See it fail first.** The suite plays each new scenario again without its key action (`run_part.py --control`), and it has to fail. `"control": "why"` in the scenario leaves one out.
 - **Start from empty ground, and check that it is.** `/fill` refuses more than 32,768 blocks and changes nothing.
 - **Leave room.** A rate measured into a box that filled up reads as 0.
 - **Take the number from the Java**, with its class and method, never from the port.
@@ -52,6 +52,8 @@ Beside these, as before: placement by command and by hand, a chunk reload in the
 | Command | Finds | Cannot see |
 |---|---|---|
 | `make gui-gauges MOD=<id>` | a gauge whose art leaves its well showing, or whose well is elsewhere, against the original's sheet and Java | calls with computed positions (it lists them as `look`), what a gauge means, and any archive but the one it is given |
+| `make played MOD=<id>` | scenarios never played as they are now written, failed, or passing without their key action | whether the scenario asks the right thing |
+| `make known-faults` | a check that no longer finds a fault it once let through (`make check-mods` runs it) | a fault nobody has met yet: add each new one |
 | `make test-gaps MOD=<id>` | machines without a proof, contracts that leave a fact out | whether the expectation is right: that is the second writer's job |
 | `make final-run MOD=<id>` | the final tests a script can play, on every block of the mod | the ones it does not play (`planning/final-tests.md`) |
 | `make final-tests MOD=<id>` | a final test that was not run, failed, or names a scenario that does not exist | whether a pass written by hand is true |
@@ -98,6 +100,13 @@ Each of these let a fault past a mod whose checks all passed. `scripts/contract_
 | no way to get it | items only the creative tab gives | `no way to get it`, or `"creative_only": why` in the contract. An item the mod's code names is not reported |
 | a number copied from our own code | every Tinkers' tool had the wrong durability and harvest level, and its scenario agreed | numbers come from the original; `scripts/tool_matrix.py` works them out apart from the mod |
 | only the usual combination played | an iron pickaxe says nothing of the other 6,858 | `rows` in a scenario; `tool_matrix.py` compares every tool and material |
+| a part no mod gives | 34 of RustBM's 35 items could not be made; the game logged it in 119 runs, then the recipes were hidden and it went quiet | `needs another mod` also counts a c: tag nothing fills, hidden or not; the log's harmless lines no longer drown the rest |
+| a screen the contract denies | the uncrafting table's contract said it had none, so nothing missed it | `screen denied` |
+| art drawn over a slot | the uncrafting table's arrow | `art over a slot` |
+| a grey picture nobody colours | darkwood and IC2's rubber leaves were grey in the world | `drawn grey` |
+| a guess written as a fact | "leaf sprite assumed vanilla" stood in a note nobody had to read | `"unsure"`, and `vanilla_look` names its source |
+| a photo test that passes without the click | clouds alone changed enough of the picture | played again without its key action |
+| a test never played | 578 need other mods and were only printed as skipped | `planning/mods/<id>.played.json`, which a release waits for |
 | one dimension only | a block of one age seen in another | `expect_dimension` with `save`, `same` and `other` |
 | a system with no scenario at all | nodes gave a hundredth of their vis and no altar could be built, behind 173 scenarios of stack sizes | every system in the features file needs a level-4 scenario that uses it as a player does |
 

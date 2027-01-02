@@ -58,8 +58,8 @@ EXTERNAL_REGISTRY_MODS: dict[str, dict[str, str]] = {
     },
     "mekanism_horizon": {
         "id": "mekanism_horizon",
-        "version": "0.3.0",
-        "sha256": "bb41a8b664d75669130444e216c32100d474ca75f8cd3df58d637324028fd865",
+        "version": "0.7.0",
+        "sha256": "81e009141fabfeb00d50cab23b9160eb4b79eeef61416e47c6c837a640a11867",
         "game": "26.4.1",
     },
     "bigreactors": {

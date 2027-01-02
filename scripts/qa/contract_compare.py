@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """contract_compare.py MOD [--merge]: the two test writers' contracts against each other (planning/test-plan.md).
 
-Writer A writes planning/mods/<id>.contract/<name>.json, writer B planning/mods/<id>.contract_b/<name>.json, each
-from the Java and without seeing the other's. Where a fact differs one of them misread it: the Java decides, and both
+Writer A writes planning/mods/<id>.contract/<name>.json, facts and scenarios, writer B the facts alone in
+planning/mods/<id>.contract_b/<name>.json, each from the Java and without seeing the other's. Where a fact differs one of them misread it: the Java decides, and both
 files are corrected (contract_check.py lists them too, until they are). Wording is not compared. --merge then adds B's
 scenarios, and the facts only B gives, to A's file, so every test either of them thought of is run; it refuses while a
 fact differs or a file is missing. Exits 1 on any difference, 2 with nothing to compare."""
@@ -49,7 +49,7 @@ def main():
     for name in sorted(a.keys() & b.keys()):
         covers = [{c for sc in one[name].get("scenarios", []) for c in [*sc.get("covers", []), *sc.get("proves", [])]} for one in (a, b)]
         only = [f"only {who} tests {', '.join(sorted(x - y))}" for who, x, y in (("A", *covers), ("B", *covers[::-1])) if x - y]
-        if only:  # no disagreement: the merge keeps both, but it shows what one writer alone would have missed
+        if only and b[name].get("scenarios"):  # no disagreement: the merge keeps both, but it shows what one writer alone would have missed
             print(f"  note {name}: {'; '.join(only)}")
     problems += [f"{name}: {line}" for name, line in unsettled(mod)]
     print(f"{mod}: {len(a.keys() & b.keys())} contracts compared, {len(problems)} differences the Java has to settle")

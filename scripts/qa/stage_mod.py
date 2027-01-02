@@ -18,6 +18,7 @@ PLANNING_SUFFIXES = (
     ".contract_b",
     ".parts",
     ".tickets",
+    ".played.json",
     ".plan.md",
 )
 

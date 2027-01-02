@@ -529,6 +529,29 @@ def tab_item(entry: object) -> str:
     return str(entry.get("id", "")) if isinstance(entry, dict) else str(entry)
 
 
+# What most blocks do, tested by a script: an attribute in exactly these words needs no scenario of a writer's.
+STANDARD = {
+    "drops itself": lambda b, e: [
+        {"setblock": [0, 0, 0, b]}, {"expect_block": [0, 0, 0, b]}, {"command": "gamemode survival"}, {"hold": "minecraft:netherite_pickaxe"},
+        {"break": [0, 0, 0]}, {"tp": [0, 1, 0]}, {"wait": 40}, {"expect_item": [b, "==1"]}],
+    "opens its screen": lambda b, e: [
+        {"setblock": [0, 0, 0, b]}, {"ctl": ["state"], "expect": '"screen": "playing"'}, {"interact": [0, 0, 0]}, {"wait": 10},
+        {"ctl": ["state"], "expect": '"screen": "container"'}],
+    "keeps its items when its chunk reloads": lambda b, e: [
+        {"setblock": [0, 0, 0, b]}, {"insert": [0, 0, 0, e.get("takes", "minecraft:cobblestone"), 3]}, {"wait": 5},
+        {"expect_container": [0, 0, 0, e.get("takes", "minecraft:cobblestone"), "==3"]}, {"reload_chunk": True}, {"wait": 5},
+        {"expect_container": [0, 0, 0, e.get("takes", "minecraft:cobblestone"), "==3"]}],
+}
+
+
+def standard_scenarios(mod_id: str, contract: dict) -> list[dict]:
+    """The scenarios of STANDARD for each block that has such an attribute and no scenario of its own for it."""
+    covered = {(name, text) for sc in contract["scenarios"] for name in sc.get("for", []) for text in sc.get("covers", []) if isinstance(text, str)}
+    return [{"name": f"{b['id']} {text} [standard]", "for": [b["id"]], "level": level, "covers": [text], "steps": STANDARD[text](f"{mod_id}:{b['id']}", b)}
+            for b in contract.get("blocks", []) if isinstance(b, dict) for text, level in map(attribute, b.get("attributes") or [])
+            if text in STANDARD and (b["id"], text) not in covered]
+
+
 def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
     """The spec-writer's outline (planning/mods/<id>.features.json: every block and item, with the
     attributes a player must find) merged with each block's and item's own contract file,
@@ -564,6 +587,7 @@ def load_contract(mod_id: str, path: Path | None = None) -> dict | None:
             contract["scenarios"] += e2e_probes.expand_multiblock(mb, default_for)
         except (KeyError, ValueError, TypeError) as exc:
             contract.setdefault("broken", []).append(f"multiblock {mb.get('name', '?')!r}: {exc}")
+    contract["scenarios"] += standard_scenarios(mod_id, contract)
     return contract
 
 

@@ -69,6 +69,7 @@ MANIFEST_KEYS = {
     "capabilities",
     "namespaces",
     "experimental",
+    "dependencies",
 }
 NATIVE_JSON_KEYS = {"schema", "id", "version", "game", "horizon", "mixins", "hooks"}
 REGISTRY_TOML_KEYS = {"name", "summary", "description", "authors", "license"}
