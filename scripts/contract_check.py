@@ -46,6 +46,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import atlas_sprites  # noqa: E402
 import checkout  # noqa: E402
 import crack_checks
+sys.path.insert(0, str(ROOT / "scripts" / "qa"))
+import contract_compare  # noqa: E402
 import look_checks
 import port_marks  # noqa: E402
 from art import read_png  # noqa: E402
@@ -971,6 +973,8 @@ def check(mod_id: str, path: Path | None = None) -> list[dict]:
             check_any(name, "icon", [texture], sprites)
     for owner_id, kind, owner, why in look_checks.problems(mod_id, {n: b for n, b in blocks.items() if n in port_blocks}, scenarios):
         problem(owner_id, kind, owner, why)
+    for name, why in contract_compare.unsettled(mod_id):
+        problem(name, "writers differ", "test-smith", f"{why}: look it up in the Java and correct both files (make contract-compare)")
     for owner_id, kind, owner, why in crack_checks.problems(mod_id, blocks, items, scenarios):
         problem(owner_id, kind, owner, why)
     hook_problems: list[dict] = []

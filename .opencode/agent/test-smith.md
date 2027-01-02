@@ -37,6 +37,12 @@ and its scenarios from the Java only (planning/test-plan.md says which proofs
 each kind of block needs, and how to write one that can fail). You never see
 the port's code, and the builder never edits your scenarios: one that turns out
 wrong comes back to you with the Java line that says so.
+A test named for something the player sees has to look at it. "Opens" reads the
+screen: `{"ctl": ["state"], "expect": "\"screen\": \"container\""}`, never only
+what is inside the block. "Looks" compares the photo with the vanilla thing it
+could be mistaken for (`diff_from` a photo of iron armour, of a zombie), not only
+with empty ground. Never write a vanilla texture as a face because the mod uses it:
+only when the Java does, with `"vanilla_look": "why"`.
 Otherwise you own mods/<id>/tests/** (or crates/rekkit_core/tests/** for the core row).
 Match the style of mods/example_mod/tests/mod_tests.rs. Cover every formula
 and state machine in the spec, every hazard threshold, and serialization round

@@ -67,7 +67,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TARGET_ROOT = pack_mod.TARGET_ROOT
 # What a test game's options.txt says. Nobody watches it, and the game draws 120 frames a second unless told otherwise.
-GAME_OPTIONS = f"onboardAccessibility:false\ntutorialStep:5\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\n"
+# Drifting clouds alone changed 5,000 pixels between two photos of the same thing.
+GAME_OPTIONS = f"onboardAccessibility:false\ntutorialStep:5\nmaxFps:{os.environ.get('REKKIT_GAME_FPS') or 30}\nrenderClouds:\"false\"\n"
 HORIZON_ROOT = checkout.shared("horizon")  # a worktree reads the main checkout's
 MODS_ROOT = ROOT / "mods"
 REPORT_DIR = TARGET_ROOT / "e2e-report"
@@ -2141,14 +2142,14 @@ def photo_problem(shots: Path, cfg: dict) -> str | None:
             return f"photo check ({name}): missing baseline photo_{diff_from}.png ({exc})"
         if (w, h) != (w2, h2):
             return f"photo check ({name}): size mismatch ({w}x{h} vs {w2}x{h2})"
-        changed = 0
-        for y in range(y0, y1):
-            row = y * w
-            for x in range(x0, x1):
-                r, g, b, _ = after[row + x]
-                br, bg, bb, _ = before[row + x]
-                if abs(r - br) + abs(g - bg) + abs(b - bb) > 30:
-                    changed += 1
+        def moved(one, two) -> set[int]:
+            return {row + x for row in range(y0 * w, y1 * w, w) for x in range(x0, x1)
+                    if sum(abs(p - q) for p, q in zip(one[row + x][:3], two[row + x][:3])) > 30}
+        drift: set[int] = set()
+        still = shots / f"photo_{diff_from}.still.png"
+        if "max_changed" not in cfg and still.is_file():
+            drift = {i + dy * w + dx for i in moved(before, read_png(still)[2]) for dy in range(-3, 4) for dx in range(-3, 4)}
+        changed = len(moved(after, before) - drift)
         if "max_changed" in cfg:  # the picture must stay as it was
             most = int(cfg["max_changed"])
             return None if changed <= most else (f"photo check ({name}): region {reg} changed in {changed} of {total} pixels vs "
@@ -2383,6 +2384,7 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
         said = ""  # the command of the step before
         scenario_vars = None
         rate = 20
+        compared = {c["diff_from"] for st in plan if "diff_from" in (c := st.get("photo_check") or {}) and not {"max_changed", "gauge"} & set(c)}
         went_from = None  # where the player stood before `go_round`
         lost = False  # a step found no world open: the next scenario reopens it, the failed one stays failed
         for i, step in enumerate(plan):
@@ -2413,6 +2415,9 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                 code, reply = world.run(step)
             else:
                 words = step_words(step, shots)
+                if words[0] == "screenshot" and words[1].name.startswith("photo_"):  # chat comes and goes by itself, and a photo check would count it as what the mod drew
+                    ctl("options-set", "chatVisibility", 2)
+                    ctl("wait", 2)
                 if faster := re.match(r"tick rate (\d+)", str(step["args"].get("command", ""))):
                     rate = max(20, int(faster[1]))
                 if step["stage"] == "10_scenario_wait" and not WAITS_MEASURED:
@@ -2539,6 +2544,11 @@ def run_live_session(session_name: str, specs: list[dict], bins: Path, resources
                     ctl("wait", 3)
                     ctl(*words, timeout=30)
                     problem = photo_problem(shots, step["photo_check"])
+            if words[0] == "screenshot" and Path(str(words[1])).name.startswith("photo_"):
+                if Path(str(words[1])).stem.removeprefix("photo_") in compared:  # what moves by itself (the sea) is no change
+                    ctl("wait", 10)
+                    ctl("screenshot", Path(str(words[1])).with_suffix(".still.png"))
+                ctl("options-set", "chatVisibility", 0)
             if problem:
                 entry["error"] = problem
                 errors.append(entry)

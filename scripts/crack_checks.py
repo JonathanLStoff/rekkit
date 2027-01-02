@@ -46,6 +46,9 @@ def _vanilla() -> dict:
     reg = contract_check.vanilla_registry()
     assets = Path(reg["root"]) / "assets" / "minecraft" if reg else ROOT / "none"
     looks = {p.stem: _states(_json(p)) for p in (assets / "blockstates").glob("*.json")}
+    blocks = _json(Path(reg["root"]) / "command-registries.json").get("blocks", {}) if reg else {}
+    for name in looks:  # a look does not use every state its block has (a door's "powered")
+        looks[name] |= {state for state, _ in blocks.get(f"minecraft:{name}", [])}
     return {"states": looks, "sounds": set(_json(assets / "sounds.json")), "lang": set(_json(assets / "lang" / "en_us.json"))}
 
 
@@ -268,10 +271,130 @@ def ungettable(mod_id: str, sources: list, contract_items: dict) -> list[tuple]:
             and not any(s.fullmatch(name) for s in shapes) and not contract_items.get(name, {}).get("creative_only")]
 
 
+def usable_alone(recipe: dict, mod: str, beside: tuple = ()) -> bool:
+    """Whether a recipe loads, and can be made, with no mod but this one (and the ones in `beside`)."""
+    def holds(c: dict) -> bool:
+        kind = str(c.get("type", "")).split(":")[-1]
+        if kind == "mod_loaded":
+            return c.get("modid") in (mod, "minecraft", *beside)
+        if kind == "not":
+            return not holds(c.get("value") or {})
+        if kind in ("and", "or"):
+            return (all if kind == "and" else any)(holds(v) for v in c.get("values") or c.get("children") or [])
+        return True
+    if not all(holds(c) for c in recipe.get("neoforge:conditions") or []):
+        return False
+    parts = json.dumps({k: v for k, v in recipe.items() if k not in ("type", "result", "results", "neoforge:conditions")})
+    return all(space in ("minecraft", "c", "neoforge", mod, *beside) for space in re.findall(r'"#?([a-z0-9_.-]+):[a-z0-9_./-]+"', parts))
+
+
+def textures(model: str, mod: str) -> set[str]:
+    """Every texture a model of the mod shows, its parents' too; the particle is not seen on the block."""
+    found: dict[str, str] = {}
+    while model.startswith(f"{mod}:"):
+        path = ROOT / "mods" / mod / "content/assets" / mod / "models" / f"{model.split(':')[1]}.json"
+        if not path.is_file():
+            break
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in (data.get("textures") or {}).items():
+            found.setdefault(key, value if isinstance(value, str) else value.get("sprite", ""))
+        model = data.get("parent", "")
+    return {v for k, v in found.items() if k != "particle" and not v.startswith("#")}
+
+
+# Words in a mob's name that do not mean the vanilla mob: it is newer than the mods, or not a mob.
+OTHER_MEANING = {"minecraft:item", "minecraft:giant", "minecraft:guardian", "minecraft:warden"}
+
+
+def meant(mod_id: str, name: str, key: str) -> str | None:
+    """Why the block's, item's or mob's contract file says this is no fault."""
+    return _json(ROOT / "planning" / "mods" / f"{mod_id}.contract" / f"{name}.json").get(key)
+
+
+def unopened(scenarios: list[dict]) -> list[tuple]:
+    """Scenarios named for a screen that opens, which only read what is inside the block: that is there with the screen shut."""
+    out = []
+    for s in scenarios:
+        checks = {key for st in s.get("steps", []) for key in st if key.startswith("expect")} | {"ctl" for st in s.get("steps", []) if "ctl" in st}
+        if (any("interact" in st for st in s.get("steps", [])) and checks and checks <= {"expect_container", "expect_data"}
+                and re.search(r"opens (?:on|when|like|its|a|the)\b", s["name"]) and not re.search(r"\b(?:no|not|nothing|portal|lid|door)\b", s["name"])):
+            out.append((str((s.get("for") or ["*"])[0]), "never seen open", "test-smith", f"'{s['name'][:90]}' never looks whether a screen is open: "
+                        'add {"ctl": ["state"], "expect": "\\"screen\\": \\"container\\""} after the click'))
+    return out
+
+
+def needs_mods(mod_id: str) -> tuple:
+    """The mods an add-on is nothing without, as its outline says ("needs_mods": [...])."""
+    return tuple(_json(ROOT / "planning" / "mods" / f"{mod_id}.features.json").get("needs_mods") or ())
+
+
+def not_alone(mod_id: str, sources: list) -> list[tuple]:
+    """What breaks when a player installs only this mod: code that asks for another mod's item without looking whether that
+    mod is there (the game does not start), and items nothing makes without another mod."""
+    beside = needs_mods(mod_id)
+    others = {p.name for p in (ROOT / "mods").iterdir() if p.is_dir()} - {mod_id, *beside}
+    hooks = [(p, t.split("#[cfg(test)]")[0]) for p, t in sources if "hooks/src" in p.as_posix() and not p.stem.endswith("tests")]
+    found = []
+    if not any(".mods()" in t for _, t in hooks):
+        for path, text in hooks:
+            for body in re.split(r"(?m)^\s*(?:pub(?:\([a-z]+\))? )?fn ", text)[1:]:
+                named = sorted({m for m in re.findall(r'"([a-z0-9_]+):', body) if m in others})
+                if named and re.search(r"\br\.(?:item|block)_key\((?!\s*(?:&format!\(\s*)?\")", body):
+                    found.append(("*", "needs another mod", "hook-engineer", f"{path.relative_to(ROOT).as_posix()}: fn {body.split('(')[0]} registers ids of "
+                                  f"{', '.join(named)} and never asks ctx.mods() whether it is there: alone, the game does not start"))
+    made: dict[str, bool] = {}
+    for p in (ROOT / "mods" / mod_id / "content/data").glob("*/recipe/**/*.json"):
+        recipe = _json(p)
+        result = recipe.get("result")
+        item = (result.get("id") or result.get("item")) if isinstance(result, dict) else result
+        if isinstance(item, str) and item.startswith(f"{mod_id}:"):
+            made[item] = made.get(item, False) or usable_alone(recipe, mod_id, beside)
+    return found + [(i.split(":")[1], "needs another mod", "content-author", "every recipe of it uses another mod's items: give it one that works alone, "
+                     'or say "needs_mod": why in its contract ("needs_mods": [ids] in the outline for an add-on)') for i, ok in sorted(made.items()) if not ok and not meant(mod_id, i.split(":")[1], "needs_mod")]
+
+
+def plain(mod_id: str) -> list[tuple]:
+    """Blocks, armour and mobs that look like a vanilla one. One that should says so in its contract: "vanilla_look": why."""
+    content = ROOT / "mods" / mod_id / "content"
+    out = []
+    for p in sorted((content / "data").glob("*/horizon/block/*.json")):
+        look = _json(content / "assets" / mod_id / "blockstates" / p.name)
+        models = set(re.findall(r'"model": "([^"]+)"', json.dumps(look)))
+        seen = set().union(*(textures(m, mod_id) for m in models)) if models else set()
+        if any(m.startswith("minecraft:") for m in models) or (seen and all(t.startswith("minecraft:") or ":" not in t for t in seen)):
+            out.append((p.stem, "looks vanilla", "asset-smith", "every texture it shows is vanilla's"))
+    for p in sorted((content / "data").glob("*/horizon/item/*.json")):
+        item = _json(p)
+        if re.search(r"_(helmet|chestplate|leggings|boots)$", str(item.get("template"))) and "asset_id" not in json.dumps(item.get("components") or {}):
+            out.append((p.stem, "looks vanilla", "asset-smith", f"worn, it is drawn as {item['template']}: its minecraft:equippable names no asset_id"))
+    import contract_check
+    mobs = contract_check.vanilla_registry().get("entity_types", set()) - OTHER_MEANING
+    for p in sorted((content / "data").glob("*/horizon/entity_type/*.json")):
+        words, template = p.stem.split("_"), _json(p).get("template")
+        named = next((n for i in range(len(words)) if (n := "minecraft:" + "_".join(words[i:])) in mobs), None)
+        if named and named != template and not (content / "assets" / mod_id / "textures/entity" / f"{p.stem}.png").is_file():
+            out.append((p.stem, "looks vanilla", "content-author", f"it is built from {template}, and its name says {named}"))
+    return [f for f in out if not meant(mod_id, f[0], "vanilla_look")]
+
+
+# What a player would notice at once: a mod with one of these is not released (release_plan.py).
+SERIOUS = {"needs another mod", "looks vanilla", "never opens", "names nothing", "no picture", "no words", "silent sound", "no such state", "no drops"}
+
+
+def serious(mod_id: str) -> list[str]:
+    import contract_check
+    c = contract_check.load_contract(mod_id)
+    if c is None:
+        return ["it has no contract (planning/mods/<id>.features.json), so nothing was checked"]
+    blocks, items = ({e["id"]: e for e in c.get(k, [])} for k in ("blocks", "items"))
+    return [f"{name}: [{kind}] {why}" for name, kind, _, why in problems(mod_id, blocks, items, c.get("scenarios", [])) if kind in SERIOUS]
+
+
 def problems(mod_id: str, blocks: dict, items: dict, scenarios: list[dict]) -> list[tuple[str, str, str, str]]:
     sources = _sources(mod_id)
     return (looks(mod_id, scenarios) + hollow(mod_id, scenarios) + unpressed(mod_id, sources, scenarios) + stateless(mod_id) + dropless(mod_id) + words(mod_id, sources) + sounds(mod_id, sources) + nothing(mod_id, sources) + closed(mod_id, sources) + blank(mod_id, sources)
-            + forgets(mod_id, blocks, scenarios) + ungettable(mod_id, sources, {**blocks, **items}))
+            + forgets(mod_id, blocks, scenarios) + ungettable(mod_id, sources, {**blocks, **items})
+            + not_alone(mod_id, sources) + plain(mod_id) + unopened(scenarios))
 
 
 def main() -> int:
