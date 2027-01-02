@@ -1,0 +1,31 @@
+{
+  "id": "instability_tuning",
+  "name": "Instability tuning constants",
+  "java": "InstabilityData and the instability tuning tables (other2_a, other2_b, other_b2)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "difficulty_factors": [0.25, 0.5, 1.0, 1.75],
+    "default_difficulty": 2,
+    "missing_penalty": {"sun": 25, "moon": 25, "biome": 25, "controller": 50},
+    "extra_penalty_x4": {"sun": 100, "moon": 100, "biome": 100, "controller": 200},
+    "biome_over_max_penalty": 100,
+    "symbol_costs": {"accelerated": 250, "dense_ores": 600, "charged": -25, "meteors": -125, "explosion": -25, "scorched": -75},
+    "env_symbol_rule": "full value for the first 3 of the same env symbol in an age, 0 after (env_accel is flat +250)"
+  },
+  "custom_data": {
+    "mystcraft_base_instability": "age base instability starts at 0"
+  },
+  "scenarios": [
+    {
+      "name": "instability tuning: an age on difficulty 3 scores 1.75 times its own instability",
+      "level": 3,
+      "for": ["instability_tuning"],
+      "covers": ["difficulty_factors", "missing_penalty", "symbol_costs"],
+      "steps": [
+        {"command": "difficulty hard"},
+        {"command": "myst-toggleworldinstability true"},
+        {"ctl": ["instability", "score", "{x} {y} {z}"], "at": [0, 1, 0], "expect": "score"}
+      ]
+    }
+  ]
+}

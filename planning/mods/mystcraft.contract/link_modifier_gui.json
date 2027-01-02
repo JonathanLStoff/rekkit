@@ -1,0 +1,131 @@
+{
+  "id": "link_modifier_gui",
+  "name": "Link modifier: one book slot, link options",
+  "java": "see planning/mods/mystcraft.features.json",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "link_modifier_gui: the book screen shows the link target",
+      "level": 4,
+      "for": [
+        "link_modifier_gui"
+      ],
+      "covers": [
+        "the book screen shows the link target: a linked book looks different from an unlinked one"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook 1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [0,
+            39
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:linkbook",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "unlinked"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:\"{\\\"dimension\\\":\\\"minecraft:overworld\\\",\\\"disarm\\\":false,\\\"generate_platform\\\":true,\\\"intra_linking\\\":false,\\\"maintain_momentum\\\":false,\\\"op_tp\\\":false}\"}] 1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:linkbook",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "linked_vs_unlinked",
+            "diff_from": "unlinked",
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "min_changed": 1
+          }
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    "L3 opens its GUI with one book slot: proved by linkmodder 'linkmodder: right-click with an empty hand opens the link modifier'",
+    "L4 link options change the book's target: proved in part by linkmodder 'linkmodder: clicking Intra and Disarm flips those flags in the book's link' (level 4). That checks the flags, not the dimension or position target, which is UNPROVED",
+    "mystcraft-contractc-4: L4 target on the book screen is written as expect_photo of an unlinked vs linked book; the screen title is not checked; not run"
+  ]
+}

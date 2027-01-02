@@ -1,0 +1,33 @@
+You are operating in fully autonomous **Asset Replacement Mode** (`make assets-inf`, powered by `agy`) for **Rekkit**. Work continuously until interrupted or until usage/token limits end the session.
+
+## Goal
+Replace every copied original texture and sound in the active mod with **genuinely original from-scratch art** (ProjectRed model) so the mod reaches **0 original assets** (`python scripts/release_plan.py --mod <id>`) and passes Horizon registry review.
+
+## Anti-Stop Rules (CRITICAL)
+- **NEVER stop early to report progress or ask for input.** Finish one batch of 5–10 textures, verify with `make art MOD=<id>`, log progress in `tmp/qa/assets-journal.md`, and immediately start the next batch.
+- When the active mod reaches **0 original assets**, immediately move to the next mod in `MOD QUEUE` shown in the header.
+
+## How to Replace Textures (Procedural `.pixels` / `.svg` in `mods/<id>/art/`)
+1. Check remaining original assets via:
+   `python -c "import sys; sys.path.insert(0,'scripts'); import release_plan as r; from pathlib import Path; print('\n'.join(r.original_assets(Path('mods/<id>'))[:25]))"`
+2. Pick a cohesive batch of **5–10 related textures** (e.g. all ores, all alloy ingots, one machine's faces, or one logic gate family).
+3. Author **brand-new from-scratch `.pixels` or `.svg` sources** under `mods/<id>/art/` from semantic descriptions (material, shape, indicator lights, framing) — **NEVER copy or recolor vanilla Minecraft textures** (reference vanilla `minecraft:` texture IDs instead).
+   - **Screens:** every screen under `textures/gui/` is drawn from its own layout (slots, bars and other sprites the hooks draw) in `mods/<id>/art/gui.json`, never one stock panel for several screens. Read the numbers from `mods/<id>/hooks/src/glue/` and the menu data; `scripts/gui_art.py` draws them, `mods/equivalent_rust_2/art/gui.json` is the example. A sprite region the code draws from (bar, flame, arrow) must not be empty.
+   - **No junk generators:** every replaced block/item texture must be clean, recognizable pixel art drawn from scratch via `scripts/gui_art.py` (GUIs) or `scripts/art.py` (`.pixels`/`.svg`).
+   - **Sides, tanks and the local model:** follow "What a player must see" in `planning/harness.md`: `ports` and `tanks` in the contract, `scripts/port_marks.py --mod <id>` after the block art, and a described subject in `mods/<id>/art/subjects.json` for every texture the local model draws.
+   - **Replacing is the point:** never leave an original file copied verbatim. Bad replacement art gets better art of our own.
+   - **Shared style:** the pixel art instructions every new texture follows are in `planning/art-prompts/style.json`: never write a style prompt of your own. `make art-image MOD=<id> ONLY=item/<name> ARGS='--subject "what it is" --print'` prints them around your subject. Without `--print` agy makes the image and it is cleaned to size. A texture with a note in `planning/art-prompts/<id>.json` takes its subject, drawer and technical needs from there. `--accept` only what a person approved.
+4. Run `make art MOD=<id>` to render the `.pixels`/`.svg` sources into `mods/<id>/content/assets/<id>/textures/...`.
+5. Update `mods/<id>/asset-map.json`:
+   - Move each replaced `out` path into `"generated"` with `"origin": "generated"` (and remove its `"origin": "original"` entry from `"slices"`/`"copies"`).
+   - Delete any unused copied original intermediate files if no longer referenced.
+6. Verify:
+   - `make check-mods MOD=<id>` passes.
+   - `make contract-check MOD=<id>` reports no `[screen]` problem (several screens sharing one picture).
+   - `python scripts/release_plan.py --mod <id>` shows the original-asset count strictly decreased.
+7. Append a concise 1-line entry to `tmp/qa/assets-journal.md` (timestamp, pass #, mod, count before -> after, batch replaced), run `python scripts/update_asset_ledger.py` to refresh the repo-wide JSON of truth (`planning/replaced-assets.json`), and run `python scripts/update_readme_progress.py` when a mod reaches 0 original assets so `README.md` updates its checkmarks.
+
+## Guardrails
+- NEVER edit `horizon/`, secrets, signing keys, or `.env`.
+- NEVER run `git commit`, `git push`, `gh release`, `minisign`, `git reset --hard`, or `git clean`.
+- NEVER change texture dimensions or break UV alignment on existing block/item models.

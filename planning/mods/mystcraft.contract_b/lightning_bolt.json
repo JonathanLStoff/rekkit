@@ -1,0 +1,102 @@
+{
+  "id": "lightning_bolt",
+  "name": "Lightning Bolt",
+  "java": "EntityLightningBoltAdv",
+  "renderer": "RenderLightningBoltAdv",
+  "type": "minecraft:lightning_bolt",
+  "scenarios": [
+    {
+      "name": "bolt in a thunderstorm sets fire on the air of its strike",
+      "level": 4,
+      "covers": [
+        "during a thunderstorm it sets fire at and around its strike"
+      ],
+      "partial": "around its strike is not checked: only the strike's own air cell",
+      "steps": [
+        {
+          "command": "weather thunder"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "summon": "minecraft:lightning_bolt",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:fire",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bolt strikes entities within 3 blocks",
+      "level": 4,
+      "covers": [
+        "entities within 3 blocks of its strike are struck"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "save": "pig_before",
+          "ctl": [
+            "health",
+            "minecraft:pig"
+          ]
+        },
+        {
+          "summon": "minecraft:lightning_bolt",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "save": "pig_after",
+          "ctl": [
+            "health",
+            "minecraft:pig"
+          ]
+        },
+        {
+          "expect_value": "$pig_before > $pig_after"
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "plays thunder and explosion sounds and shows its bolt": "the harness runs without audio and no step reads the bolt's render; a person checks the sound and the picture"
+  }
+}

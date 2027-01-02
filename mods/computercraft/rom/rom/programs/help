@@ -1,0 +1,23 @@
+local args = { ... }
+local topic = args[1] or "intro"
+
+if topic == "index" then
+    print("Help topics availiable:")
+    textutils.pagedTabulate(help.topics())
+    return
+end
+
+local file = help.lookup(topic)
+if not file then
+    print("No help available")
+    return
+end
+
+local _, height = term.getSize()
+local reader = fs.open(file, "r")
+local line = reader.readLine()
+while line do
+    textutils.pagedPrint(line, height - 3)
+    line = reader.readLine()
+end
+reader.close()

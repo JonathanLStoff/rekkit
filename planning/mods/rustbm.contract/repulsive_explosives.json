@@ -1,0 +1,1886 @@
+{
+  "id": "repulsive_explosives",
+  "shape": "full",
+  "facing": "all",
+  "faces": {
+    "bottom": "rustbm/textures/blocks.png#31",
+    "top": "rustbm/textures/blocks.png#32",
+    "side": "rustbm/textures/blocks.png#33"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "repulsive_explosives: placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placement and hitbox: full 1x1x1 cube, sprites from the kind's row (bottom, top, four sides), one texture per face"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 2,
+      "covers": [
+        "item use: IBZhaDan places it with the explosive id from the stack damage; a 6-way facing from the placer's look"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 2
+        },
+        {
+          "tp": [
+            1,
+            1,
+            5
+          ]
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "block function: priming (redstone, adjacent fire or lava, flint and steel, remote detonator, neighbour blast) spawns the lit entity with the kind's fuse and removes the block; no drops"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:repulsive_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 4,
+      "covers": [
+        "interaction: right click with flint and steel primes; a wrench cycles the facing 0 to 5"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: persistence: explosive id saved as tile entity explosiveID; facing kept as metadata",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 5,
+      "covers": [
+        "persistence: explosive id saved as tile entity explosiveID; facing kept as metadata"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:repulsive_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: automation and sides: no inventory or energy; redstone input primes it on any face",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 6,
+      "covers": [
+        "automation and sides: no inventory or energy; redstone input primes it on any face"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "command": "tick rate 5"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            ">=1"
+          ],
+          "radius": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:repulsive_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead; a disabled kind (config) does not spawn"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} repulsive_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} repulsive_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "all mods together: placement in a region with the explosive ban (or the kind's ban flag) drops the item instead"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "tp": [
+            5,
+            1,
+            1
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            2,
+            1
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} explosive"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm ban {x} {y} {z} {x} {y} {z} repulsive_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "ctl": [
+            "command",
+            "rustbm unban {x} {y} {z} {x} {y} {z} repulsive_explosives"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "give": "rustbm:repulsive_explosives",
+          "count": 1
+        },
+        {
+          "use": "rustbm:repulsive_explosives",
+          "on": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: placed from repulsive_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from repulsive_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: a lit explosive of kind repulsive runs the blast (explosion slice)",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind repulsive runs the blast (explosion slice)"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:repulsive_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "repulsive_explosives"
+      ],
+      "name": "repulsive_explosives: payload of repulsive_missile, repulsive_grenade and repulsive_minecart",
+      "level": 4,
+      "covers": [
+        "payload of repulsive_missile, repulsive_grenade and repulsive_minecart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:repulsive_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_missile",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:string"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:repulsive_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_grenade",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:repulsive_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:minecart"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_minecart",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: placed from repulsive_explosives (BZhaDan ctor, base texture 16)",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 1,
+      "covers": [
+        "placed from repulsive_explosives (BZhaDan ctor, base texture 16)"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: a lit explosive of kind repulsive runs the blast (explosion slice)",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 3,
+      "covers": [
+        "a lit explosive of kind repulsive runs the blast (explosion slice)"
+      ],
+      "area": [
+        38,
+        38
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~8 ~0 ~8 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "give": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "use": "minecraft:flint_and_steel",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,nbt={Item:{id:\"rustbm:repulsive_explosives\"}}",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "repulsive_explosives"
+      ],
+      "name": "repulsive_explosives: payload of repulsive_missile, repulsive_grenade and repulsive_minecart",
+      "level": 4,
+      "covers": [
+        "payload of repulsive_missile, repulsive_grenade and repulsive_minecart"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:missile_module"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:repulsive_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_missile",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:string"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with rustbm:repulsive_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_grenade",
+            "==1"
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "remove": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with rustbm:repulsive_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:minecart"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_minecart",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "repulsive_explosives"
+      ],
+      "name": "repulsive_explosives: crafted from two condensed explosives",
+      "level": 4,
+      "covers": [
+        "crafted from one condensed explosives block over another"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafter[orientation=up_north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with rustbm:condensed_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with rustbm:condensed_explosives"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "rustbm:repulsive_explosives",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "repulsive_explosives: a fuse of 120 ticks, then an item 6 blocks off is pushed out past 8; an item 24 off stays",
+      "for": [
+        "repulsive_explosives"
+      ],
+      "level": 3,
+      "covers": [],
+      "area": [
+        48,
+        12
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:item",
+          "at": [
+            16,
+            0,
+            4
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767,Tags:[\"near\"]}"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            34,
+            0,
+            4
+          ],
+          "nbt": "{Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767,Tags:[\"far\"]}"
+        },
+        {
+          "setblock": [
+            10,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            1,
+            4,
+            "rustbm:repulsive_explosives"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            2,
+            4,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==1"
+          ],
+          "radius": 80
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_entity": [
+            "minecraft:tnt",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~10.5 ~ ~4.5 run tag @e[type=minecraft:item,tag=near,distance=..8] add inside"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,tag=near",
+            "==1"
+          ],
+          "radius": 80
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,tag=inside",
+            "==0"
+          ],
+          "radius": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} positioned ~34.5 ~ ~4.5 run tag @e[type=minecraft:item,tag=far,distance=..1.5] add stayed"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item,tag=stayed",
+            "==1"
+          ],
+          "radius": 80
+        }
+      ]
+    }
+  ]
+}

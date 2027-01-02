@@ -1,0 +1,17 @@
+---
+created: 2026-12-28
+updated: 2026-12-28
+type: feature
+status: open
+priority: normal
+epic: blood-magic-5
+labels:
+- asset
+- mod:blood_magic
+- step:5
+---
+
+# blood_rust: assets for item magicians_blood_orb
+
+## Description
+

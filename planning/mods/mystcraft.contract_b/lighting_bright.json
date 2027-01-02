@@ -1,0 +1,212 @@
+{
+  "id": "lighting_bright",
+  "name": "Bright Lighting (age symbol)",
+  "java": "symbol lighting_bright",
+  "version": "0.10.1.00",
+  "attributes": {
+    "table": "brightness table is 0.25 + 0.75 x base(level), floor 0.25, max 1",
+    "level": "light level becomes level + (15 - level) / 2 (integer division)",
+    "rarity": "0.75"
+  },
+  "scenarios": [
+    {
+      "name": "bright lighting: a dark corner is lifted above the normal age's",
+      "level": 4,
+      "for": [
+        "lighting_bright"
+      ],
+      "covers": [
+        "table",
+        "level"
+      ],
+      "partial": "needs two ages in game: the bright-lighting age and a plain flat age, same stone block, view and time 18000",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"lighting_bright\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bright_dark_corner"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "time set 18000"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bright_plain"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "bright_dark_corner",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ],
+            "mean": {
+              "g": [
+                60,
+                256
+              ]
+            }
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "bright_dark_corner",
+            "diff_from": "bright_plain",
+            "region": [
+              0.3,
+              0.3,
+              0.7,
+              0.7
+            ],
+            "min_changed": 50
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "rarity": "the symbol's rarity is a generation weight; the harness does not roll ages"
+  }
+}

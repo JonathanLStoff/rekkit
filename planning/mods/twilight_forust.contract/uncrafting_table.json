@@ -1,0 +1,366 @@
+{
+  "type": "block",
+  "id": "uncrafting_table",
+  "facing": "none",
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Uncrafting Table",
+    "slots": [
+      [
+        13,
+        35
+      ],
+      [
+        62,
+        17
+      ],
+      [
+        80,
+        17
+      ],
+      [
+        98,
+        17
+      ],
+      [
+        62,
+        35
+      ],
+      [
+        80,
+        35
+      ],
+      [
+        98,
+        35
+      ],
+      [
+        62,
+        53
+      ],
+      [
+        80,
+        53
+      ],
+      [
+        98,
+        53
+      ]
+    ],
+    "gauges": []
+  },
+  "shape": "full",
+  "java": "BlockTFUncraftingTable meta 0",
+  "faces": {
+    "top": "twilightforest/terrain.png#39",
+    "bottom": "twilightforest/terrain.png#55",
+    "side": "twilightforest/terrain.png#55"
+  },
+  "scenarios": [
+    {
+      "name": "uncrafting_table places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "uncrafting_table: hardness 2.5, timed dig stands at 45 ticks, gone at 108",
+      "level": 1,
+      "covers": [
+        "hardness 2.5"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 108
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "uncrafting table: an item laid in it is still in the table after a reload",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:diamond 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "uncrafting table: right click opens the uncrafting screen",
+      "level": 1,
+      "covers": [
+        "opens uncrafting screen"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "tp": [
+            0.0,
+            2.5,
+            -3.0
+          ]
+        },
+        {
+          "look": [
+            0,
+            22
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "closed"
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "open"
+        },
+        {
+          "expect_photo": {
+            "name": "open",
+            "diff_from": "closed",
+            "min_changed": 2000
+          }
+        }
+      ]
+    },
+    {
+      "name": "uncrafting table: right click consumes nothing",
+      "level": 1,
+      "covers": [
+        "consumes nothing"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "hold": "minecraft:diamond"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:uncrafting_table"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:diamond",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "energy": null
+}

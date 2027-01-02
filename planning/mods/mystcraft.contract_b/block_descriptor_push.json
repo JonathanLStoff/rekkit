@@ -1,0 +1,42 @@
+{
+  "id": "block_descriptor_push",
+  "name": "Block descriptor push and pick",
+  "source": "planning/mods/mystcraft.md, block modifier (BlockDescriptor, ModifierBlock)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "push": "appends the descriptor to the blocklist and adds 50 to its dangling counter",
+    "pick": "returns the first listed descriptor whose tag matches the requested type (BLOCK matches all), removes it and subtracts 50",
+    "symbol": "a block modifier registers symbol id block_<name> with words Transform, Constraint, Terrain, <word>",
+    "instability": 0
+  },
+  "scenarios": [
+    {
+      "name": "block_descriptor_push: a stored gold block is placed into the age once",
+      "level": 4,
+      "for": ["block_descriptor_push"],
+      "covers": [
+        "push appends the descriptor to the blocklist and adds 50 to its dangling counter",
+        "pick returns the first listed descriptor whose tag matches the requested type (BLOCK matches all), removes it and subtracts 50"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"block_gold_block\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "tp @s 0 64 0"},
+        {"wait": 40},
+        {"expect_blocks": [-2, 0, -2, 3, 120, 3, "minecraft:gold_block", "==1"]}
+      ],
+      "proves": ["block_census"]
+    }
+  ],
+  "not_observable": {
+    "block modifier registers symbol id block_<name> with words Transform, Constraint, Terrain, <word>": "the words print only on the book's page; no command or chat line reports the registered id, so the age's blocks are read instead"
+  }
+}

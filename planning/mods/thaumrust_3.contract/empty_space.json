@@ -1,0 +1,2805 @@
+{
+  "id": "empty_space",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": "Drawn by TileHoleRenderer, not as a cube: planes of 16 layers fixed to the view and drifting, the first tunnel.png, the other 15 particlefield.png, added in random tints; the spec puts them where the hole touches solid blocks. BlockHole's own sheet is ss_core.png, index 255 (254 for data 15). Bounds are the full cube (BlockHole:18, :46), which is what a click hits; the selection box is empty (#b_:50) and there is no collision box (#a:43). Not opaque and not a full block (#b, #c), solid on no side. No item: not in the creative list, nothing on pick block, no drop. Sparkles (TileHole#surroundwithsparkles) along edges where a wall meets the opening.",
+  "scenarios": [
+    {
+      "name": "empty_space closes after 120 ticks as the block it was",
+      "level": 3,
+      "covers": [
+        "turns back into the original block after 120 ticks"
+      ],
+      "area": [
+        7,
+        9
+      ],
+      "java": "TileHole#g:95-105: countdown reaches 120, then the old block with its old data; checked open near tick 80 and closed by tick 150. The logs lie along x, so a port that forgets the data puts them back upright. Nothing is dropped (BlockHole#a:66 gives no item)",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:oak_log[axis=x]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:oak_log",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:oak_log",
+            "==75"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "axis=x"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            4,
+            "axis=x"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            5,
+            "axis=x"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ],
+      "real_time": true
+    },
+    {
+      "name": "empty_space leaves a chest and its contents alone",
+      "level": 3,
+      "covers": [
+        "leaves a chest and its contents alone"
+      ],
+      "area": [
+        7,
+        9
+      ],
+      "java": "ItemPortableHole#createHole:45 refuses a block with a block entity, and :52 always hands TileHole a null one, so a chest is never replaced: it stands with its contents while the hole is open and after. One in the ring leaves the other 8 open; one on the axis ends the tunnel there (TileHole#g:90), so the two layers from it on stay stone",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:stone",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            3,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            1,
+            4,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            3,
+            "thaumrust_3:empty_space",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==8"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            3,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            4,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:stone",
+            "==73"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            3,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            3,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            4,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            4,
+            "minecraft:diamond",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space digs a 3x3 tunnel from each of the six faces",
+      "level": 3,
+      "covers": [
+        "opens a 3x3 tunnel along its direction"
+      ],
+      "area": [
+        7,
+        9
+      ],
+      "java": "TileHole#g:40-93: each hole opens the 8 blocks round it in the plane across its direction (0/1 y, 2/3 z, 4/5 x) and the next one inward. Five deep: 45 holes, and the 80 blocks of the rim stay",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~2 ~5 ~4 ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==125"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            2,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            4,
+            3,
+            6,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==80"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~2 ~5 ~4 ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==125"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            8
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            2,
+            6
+          ],
+          "face": "south"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            4,
+            3,
+            6,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==80"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~2 ~5 ~4 ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==125"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            1,
+            2,
+            4
+          ],
+          "face": "west"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            3,
+            5,
+            3,
+            5,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==80"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~2 ~5 ~4 ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==125"
+          ]
+        },
+        {
+          "tp": [
+            6,
+            0,
+            4
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            5,
+            2,
+            4
+          ],
+          "face": "east"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            3,
+            5,
+            3,
+            5,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==80"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~3 ~2 ~5 ~7 ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            3,
+            2,
+            5,
+            7,
+            6,
+            "minecraft:stone",
+            "==125"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            3,
+            4
+          ],
+          "face": "down"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            2,
+            3,
+            3,
+            4,
+            7,
+            5,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            3,
+            2,
+            5,
+            7,
+            6,
+            "minecraft:stone",
+            "==80"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~3 ~2 ~5 ~7 ~6 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            3,
+            2,
+            5,
+            7,
+            6,
+            "minecraft:stone",
+            "==125"
+          ]
+        },
+        {
+          "tp": [
+            5,
+            8,
+            6
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            7,
+            4
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            2,
+            3,
+            3,
+            4,
+            7,
+            5,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            3,
+            2,
+            5,
+            7,
+            6,
+            "minecraft:stone",
+            "==80"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space lets a player walk through the wall",
+      "level": 3,
+      "covers": [
+        "can be walked through and not broken"
+      ],
+      "area": [
+        7,
+        14
+      ],
+      "java": "BlockHole#a:43 adds no collision box. The same walk is stopped by the closed wall first",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:obsidian"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:obsidian",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.2",
+          "save": "a0"
+        },
+        {
+          "key": "w",
+          "seconds": 2
+        },
+        {
+          "state": "position.2",
+          "save": "a1"
+        },
+        {
+          "expect_value": "$a1 - $a0 < 2.5"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "position.2",
+          "save": "b0"
+        },
+        {
+          "key": "w",
+          "seconds": 2
+        },
+        {
+          "state": "position.2",
+          "save": "b1"
+        },
+        {
+          "expect_value": "$b1 - $b0 > 5.5"
+        }
+      ]
+    },
+    {
+      "name": "empty_space is not blown up",
+      "level": 3,
+      "covers": [
+        "can be walked through and not broken"
+      ],
+      "area": [
+        7,
+        9
+      ],
+      "java": "BlockHole:14 resistance 6000000. A hole that is destroyed never puts its block back, so all 75 obsidian must return; the glass beside the creeper shows that it did explode",
+      "steps": [
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:obsidian"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:obsidian",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "summon": "minecraft:creeper",
+          "at": [
+            3,
+            0,
+            2
+          ],
+          "nbt": "{ignited:1b,Fuse:1s,ExplosionRadius:2b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            3,
+            0,
+            1,
+            3,
+            0,
+            1,
+            "minecraft:glass",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:obsidian",
+            "==75"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space cannot be mined in survival",
+      "level": 3,
+      "covers": [
+        "can be walked through and not broken"
+      ],
+      "area": [
+        7,
+        9
+      ],
+      "java": "BlockHole:13 is unbreakable (ItemPortableHole#createHole:51 reads that as hardness -1). A mined hole would leave air for good; obsidian, too hard for a bare hand in this time, must be back",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:obsidian"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:obsidian",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            1,
+            3
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:obsidian",
+            "==75"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space glows at light 10",
+      "level": 3,
+      "covers": [],
+      "area": [
+        7,
+        9
+      ],
+      "java": "BlockHole:17: light value 0.7, int(15 * 0.7) = 10; at midnight the sky gives no more than 4",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:stone",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            1,
+            4
+          ],
+          "expect": "\"block\": ?\"a\""
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "empty_space closes on time after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "still turns back when its chunk reloads"
+      ],
+      "area": [
+        7,
+        9
+      ],
+      "java": "TileMemory#b:45-52 saves the old block and its data, TileHole#b:285-290 countdown, count and direction. Reloaded near tick 50 and closed by about tick 150: a countdown that starts again would need 170",
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~0 ~0 ~0 ~6 ~8 ~8 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~1 ~0 ~3 ~5 ~4 ~5 minecraft:oak_log[axis=x]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:oak_log",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            3,
+            1,
+            3
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            3,
+            4,
+            2,
+            5,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "thaumrust_3:empty_space",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            3,
+            5,
+            4,
+            5,
+            "minecraft:oak_log",
+            "==75"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            3,
+            "axis=x"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            4,
+            "axis=x"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            5,
+            "axis=x"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space turns back into the original block after 120 ticks [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "turns back into the original block after 120 ticks"
+      ],
+      "steps": [
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            3,
+            "minecraft:air",
+            "==80"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "time query gametime",
+          "save": "t0"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            3,
+            "thaumrust_3:empty_space",
+            "==1"
+          ]
+        },
+        {
+          "wait": 70
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "command": "time query gametime",
+          "save": "t1"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 70"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:oak_log.*axis.{1,4}x"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            3,
+            "thaumrust_3:empty_space",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            3,
+            "minecraft:air",
+            "==79"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space opens a 3x3 tunnel from the north face to the far side [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        7
+      ],
+      "covers": [
+        "opens a 3x3 tunnel along its direction",
+        "turns back into the original block after 120 ticks"
+      ],
+      "steps": [
+        {
+          "build": {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "key": {
+              "s": "minecraft:stone"
+            },
+            "layers": [
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ]
+            ]
+          }
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==100"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            3,
+            2,
+            4,
+            "thaumrust_3:empty_space",
+            "==45"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==55"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==100"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space opens a 3x3 tunnel from the west face eastward [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        6,
+        6
+      ],
+      "covers": [
+        "opens a 3x3 tunnel along its direction"
+      ],
+      "steps": [
+        {
+          "build": {
+            "at": [
+              2,
+              0,
+              0
+            ],
+            "key": {
+              "s": "minecraft:stone"
+            },
+            "layers": [
+              [
+                "sss",
+                "sss",
+                "sss",
+                "sss",
+                "sss"
+              ],
+              [
+                "sss",
+                "sss",
+                "sss",
+                "sss",
+                "sss"
+              ],
+              [
+                "sss",
+                "sss",
+                "sss",
+                "sss",
+                "sss"
+              ],
+              [
+                "sss",
+                "sss",
+                "sss",
+                "sss",
+                "sss"
+              ]
+            ]
+          }
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==60"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            -90,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            1,
+            4,
+            2,
+            3,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==33"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==60"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space opens a 3x3 shaft from the top face down to bedrock [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        6
+      ],
+      "covers": [
+        "opens a 3x3 tunnel along its direction"
+      ],
+      "steps": [
+        {
+          "build": {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "key": {
+              "b": "minecraft:bedrock",
+              "s": "minecraft:stone"
+            },
+            "layers": [
+              [
+                "bbbbb",
+                "bbbbb",
+                "bbbbb",
+                "bbbbb",
+                "bbbbb"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss",
+                "sssss"
+              ]
+            ]
+          }
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==75"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            60
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            3,
+            3,
+            3,
+            "thaumrust_3:empty_space",
+            "==27"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==48"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            0,
+            4,
+            "minecraft:bedrock",
+            "==25"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            4,
+            0
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==75"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space tunnel stops at an unbreakable block [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "opens a 3x3 tunnel along its direction"
+      ],
+      "steps": [
+        {
+          "build": {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "key": {
+              "b": "minecraft:bedrock",
+              "s": "minecraft:stone"
+            },
+            "layers": [
+              [
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "ssbss",
+                "sssss"
+              ],
+              [
+                "sssbs",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss"
+              ]
+            ]
+          }
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "minecraft:stone",
+            "==58"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            3,
+            2,
+            0,
+            "thaumrust_3:empty_space",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "thaumrust_3:empty_space",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "minecraft:bedrock",
+            "==2"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "minecraft:stone",
+            "==58"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "minecraft:bedrock",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty_space leaves a chest in its way whole with its contents [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "leaves a chest and its contents alone"
+      ],
+      "steps": [
+        {
+          "build": {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "key": {
+              "c": "minecraft:chest",
+              "s": "minecraft:stone"
+            },
+            "layers": [
+              [
+                "scsss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sscss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss"
+              ],
+              [
+                "sssss",
+                "sssss",
+                "sssss"
+              ]
+            ]
+          }
+        },
+        {
+          "insert": [
+            1,
+            0,
+            0,
+            "minecraft:diamond",
+            5
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "minecraft:emerald",
+            7
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "thaumrust_3:empty_space",
+            "==8"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "minecraft:stone",
+            "==50"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "minecraft:emerald",
+            "==7"
+          ]
+        },
+        {
+          "wait": 140
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            2,
+            "minecraft:stone",
+            "==58"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:diamond",
+            "==5"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "minecraft:emerald",
+            "==7"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "empty_space can be walked through [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        8
+      ],
+      "covers": [
+        "can be walked through and not broken"
+      ],
+      "steps": [
+        {
+          "build": {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "key": {
+              "s": "minecraft:stone"
+            },
+            "layers": [
+              [
+                "sssss"
+              ],
+              [
+                "sssss"
+              ],
+              [
+                "sssss"
+              ],
+              [
+                "sssss"
+              ]
+            ]
+          }
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.2",
+          "save": "start"
+        },
+        {
+          "key": "w",
+          "seconds": 1.2
+        },
+        {
+          "state": "position.2",
+          "save": "wall"
+        },
+        {
+          "expect_value": "$wall - $start < 1.6"
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            3,
+            2,
+            0,
+            "thaumrust_3:empty_space",
+            "==9"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "key": "w",
+          "seconds": 1.2
+        },
+        {
+          "state": "position.2",
+          "save": "through"
+        },
+        {
+          "expect_value": "$through - $start > 2.8"
+        }
+      ]
+    },
+    {
+      "name": "empty_space cannot be broken in survival [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 3,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "can be walked through and not broken"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ]
+    },
+    {
+      "name": "empty_space still turns back when its chunk reloads [b]",
+      "for": [
+        "empty_space"
+      ],
+      "level": 5,
+      "area": [
+        5,
+        5
+      ],
+      "covers": [
+        "still turns back when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:oak_log[axis=x]"
+          ]
+        },
+        {
+          "use": "thaumrust_3:portable_hole",
+          "on": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "thaumrust_3:empty_space"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:oak_log.*axis.{1,4}x"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            3,
+            3,
+            "thaumrust_3:empty_space",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {
+      "drawn": "TileHoleRenderer: tunnel.png and particlefield.png, moving layers, only where the hole touches solid blocks"
+    }
+  }
+}

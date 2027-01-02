@@ -1,0 +1,1710 @@
+{
+  "id": "greatwood_sapling",
+  "name": "Greatwood Sapling",
+  "java": "BlockCustomPlant meta 0",
+  "shape": "cross",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_world.png#64"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": [
+    "Soil: canThisPlantGrowOnThisBlockID:52-54 (sand is for the cinderpearl only); the item asks it before it places (BlockCustomPlantItem:73-83). canBlockStay (:47-50) also wants light 8 or open sky.",
+    "Outline 0.8 wide and 0.8 high (:20-22), breaks at once. No light (getLightValue:124-127).",
+    "Growth: updateTick:56-66, 1 random tick in 25. At random tick speed 2000 a block is drawn about every second tick, so 600 ticks miss with a chance under 1 in 100,000.",
+    "The tree: height limit 8-15, a 2x2 trunk toward +x and +z, two stages of int(limit x 0.618) + 1 levels that share one (WorldGenGreatwoodTrees:343-376): at least 9 levels, 36 logs. All four cells below must be grass or dirt (validTreeLocation:312-331, so never farmland), and 6 levels free; a lower ceiling than the limit lowers the limit: 6 gives int(3.7) = 3, 7 levels, 28 logs.",
+    "Bone meal does nothing: the class has no such method. The elemental hoe's instant growth belongs to the hoe's contract."
+  ],
+  "scenarios": [
+    {
+      "name": "greatwood_sapling B: 3 broken by hand give 3",
+      "level": 3,
+      "covers": [
+        "drops itself"
+      ],
+      "area": [
+        5,
+        3
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "break": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:greatwood_sapling",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: at noon it becomes a tree with a 2x2 trunk of 9 levels or more, leaves, and no spider nest",
+      "level": 3,
+      "covers": [
+        "grows into a greatwood tree with light 9 or more above it"
+      ],
+      "area": [
+        26,
+        26
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~3 ~0 ~3 minecraft:dirt"
+          ],
+          "at": [
+            11,
+            0,
+            11
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            9,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            25,
+            30,
+            25,
+            "thaumrust_3:greatwood_leaves",
+            ">=50"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            25,
+            30,
+            25,
+            "thaumrust_3:greatwood_sapling",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            25,
+            30,
+            25,
+            "thaumrust_3:silverwood_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            25,
+            30,
+            25,
+            "minecraft:cobweb",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            25,
+            30,
+            25,
+            "minecraft:spawner",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            25,
+            30,
+            25,
+            "minecraft:chest",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: at midnight light 8 above it does nothing, light 9 grows it",
+      "level": 3,
+      "covers": [
+        "grows into a greatwood tree with light 9 or more above it"
+      ],
+      "area": [
+        26,
+        26
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~3 ~0 ~3 minecraft:dirt"
+          ],
+          "at": [
+            11,
+            0,
+            11
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            11,
+            2,
+            12,
+            "minecraft:light[level=9]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:8}}}}}}"
+          ],
+          "at": [
+            12,
+            2,
+            12
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            9,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "time set midnight"
+        },
+        {
+          "setblock": [
+            11,
+            2,
+            12,
+            "minecraft:light[level=10]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if predicate {{condition:\"minecraft:location_check\",predicate:{{light:{{light:9}}}}}}"
+          ],
+          "at": [
+            12,
+            2,
+            12
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            9,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: one stone under the 2x2 trunk stops the tree and the sapling stays; dirt there lets it grow",
+      "level": 3,
+      "covers": [
+        "grows into a greatwood tree with light 9 or more above it"
+      ],
+      "area": [
+        26,
+        26
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~3 ~0 ~3 minecraft:dirt"
+          ],
+          "at": [
+            11,
+            0,
+            11
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            0,
+            13,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            9,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            0,
+            13,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            9,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==36"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: 5 free levels under glass are too few, 6 give a tree of 7 levels",
+      "level": 3,
+      "covers": [
+        "grows into a greatwood tree with light 9 or more above it"
+      ],
+      "area": [
+        26,
+        26
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~3 ~0 ~3 minecraft:dirt"
+          ],
+          "at": [
+            11,
+            0,
+            11
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~0 ~1 minecraft:glass"
+          ],
+          "at": [
+            12,
+            6,
+            12
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "expect_block": [
+            12,
+            1,
+            12,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            5,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~0 ~1 minecraft:air"
+          ],
+          "at": [
+            12,
+            6,
+            12
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~0 ~1 minecraft:glass"
+          ],
+          "at": [
+            12,
+            7,
+            12
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "expect_blocks": [
+            12,
+            1,
+            12,
+            13,
+            7,
+            13,
+            "thaumrust_3:greatwood_log",
+            "==28"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~25 ~30 ~25 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "time set noon"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: 16 bone meal do nothing",
+      "level": 3,
+      "covers": [
+        "grows into a greatwood tree with light 9 or more above it"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~1 ~0 ~1 minecraft:dirt"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: stands on dirt, grass and farmland, drops off stone, sand and gravel, and cannot be planted there",
+      "level": 4,
+      "covers": [
+        "stands only on grass, dirt or farmland"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:greatwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:greatwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:greatwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:greatwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:greatwood_sapling",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "greatwood_sapling B: walled in without light it drops, with a lamp above it stays",
+      "level": 4,
+      "covers": [
+        "stands only on grass, dirt or farmland"
+      ],
+      "area": [
+        10,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            2,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            2,
+            2,
+            "minecraft:sea_lantern"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 2000"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            1,
+            2,
+            "thaumrust_3:greatwood_sapling"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 14
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~9 ~2 ~4 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        }
+      ]
+    }
+  ]
+}

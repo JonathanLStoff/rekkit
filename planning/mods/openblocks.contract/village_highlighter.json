@@ -1,0 +1,873 @@
+{
+  "id": "village_highlighter",
+  "name": "Village Highlighter",
+  "java": "BlockVillageHighlighter (TileEntityVillageHighlighter, TileEntityVillageHighlighterRenderer, ModelVillage; TESR_ONLY, not opaque; default full-cube outline, no setBlockBounds). ModelVillage: main 16x14x14 at y 2 (-8,0,-6 origin), step 4x1x2 at (0,15,-8), roof 12x2x10 at y 0; texture 128x64. Redstone out 15 (func_149709_b and func_149748_c) while the block stands in a village, else 0 (decision 17: the original's canVillagersBreed, TileEntityVillageHighlighter.java:80-91, reads doors and villagers, which the port does not keep). Scan every 10 server ticks (func_145845_h:35-60, getTicks % 10 == 0) records the sections and sends a neighbour update (func_147459_d) when the breed state changes. View distance 65536 (256 blocks).",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "all": "openblocks/textures/models/village.png"
+  },
+  "gui": null,
+  "energy": null,
+  "use": "powered by a redstone signal, the client draws the outer edges of each marked section as thin boxes, one colour (no village to colour by). The block draws ModelVillage with village.png. Colour and line look are client draws: a person looks at them.",
+  "attributes": [
+    "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
+    "L3: every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
+    "L3: redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
+    "L3: the client draws the outer edges of each marked section as thin boxes while powered, one colour",
+    "L4: powers a comparator, wire or door beside it through bluewire while the block stands in a village",
+    "L5: the marked sections sync to clients every 10 ticks; the view distance is 256 blocks"
+  ],
+  "scenarios": [
+    {
+      "name": "outside a village the wire beside the highlighter reads 0",
+      "level": 3,
+      "covers": [
+        "redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+0\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inside a village the highlighter gives 15 to the wire beside it, through bluewire",
+      "level": 4,
+      "covers": [
+        "redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
+        "powers a comparator, wire or door beside it through bluewire while the block stands in a village",
+        "every 10 server ticks, the chunk sections around the block (9 by 5 by 9 at most) that level_is_village marks; no village records are read"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "placed by a player on top of a block, turned to the player [b]",
+      "level": 1,
+      "covers": [
+        "FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:village_highlighter"
+        },
+        {
+          "use": "openblocks:village_highlighter",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "village_highlighter.*facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a powered highlighter in a village draws the lines of its sections",
+      "level": 3,
+      "covers": [
+        "the client draws the outer edges of each marked section as thin boxes while powered, one colour",
+        "the marked sections sync to clients every 10 ticks; the view distance is 256 blocks",
+        "every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
+        "client only, drawn while powered; the outer edges of each marked section as thin boxes"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "sections"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 30"
+          ],
+          "at": [
+            0,
+            40,
+            -60
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "lines"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "no_lines",
+            "diff_from": "lines",
+            "min_changed": 2000,
+            "region": [
+              0.29,
+              0.24,
+              0.69,
+              0.5
+            ]
+          }
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the lines of a village are there again after leaving and coming back",
+      "level": 5,
+      "covers": [
+        "the marked sections sync to clients every 10 ticks; the view distance is 256 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "sections"
+        },
+        {
+          "command": "gamemode spectator"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 30"
+          ],
+          "at": [
+            0,
+            40,
+            -60
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x} {y} {z} 0 30"
+          ],
+          "at": [
+            0,
+            40,
+            -60
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "photo": "lines"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "no_lines",
+            "diff_from": "lines",
+            "min_changed": 2000,
+            "region": [
+              0.29,
+              0.24,
+              0.69,
+              0.5
+            ]
+          }
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "on stone in a village it is not powered by what it gives itself",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*in_village[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "wait": 7
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "wait": 13
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a lever beside it or on the stone under it powers it, and it goes dark with the lever",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*in_village[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:lever[face=floor,facing=north,powered=true]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:lever[face=wall,facing=west,powered=true]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+true"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the wire beside it reads 15 and does not power it, until a lever at the wire's end does",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:red_bed[facing=south,part=foot]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:red_bed[facing=south,part=head]"
+          ]
+        },
+        {
+          "summon": "minecraft:villager",
+          "at": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:village_highlighter[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "setblock": [
+            -3,
+            1,
+            0,
+            "minecraft:redstone_wire"
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*in_village[^a-z]+true"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            -3,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+13\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        },
+        {
+          "setblock": [
+            -4,
+            1,
+            0,
+            "minecraft:lever[face=floor,facing=north,powered=true]"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            -3,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+15\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+true"
+          ]
+        },
+        {
+          "setblock": [
+            -4,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            -3,
+            1,
+            0,
+            "redstone_wire.*power[^a-z0-9]+13\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "village_highlighter.*powered[^a-z]+false"
+          ]
+        }
+      ]
+    }
+  ]
+}

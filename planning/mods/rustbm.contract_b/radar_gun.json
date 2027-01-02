@@ -1,0 +1,362 @@
+{
+  "id": "radar_gun",
+  "name": "radarGun",
+  "java": "rustbm.zhapin.dianqi.ItLeiDaQiang",
+  "sprite": "rustbm/textures/items.png#3",
+  "max_stack": 1,
+  "durability": 100,
+  "use": "right-click in air scans the block under the cursor within 1000 blocks (1000 J); right-click on a control panel or cruise launcher sends the saved coordinate as the target",
+  "attributes": [
+    "L1: item radar_gun (ItemID7 3906), texture 3, unlocalised radarGun",
+    "L2: right click stores a target coord (getSavedCoord)",
+    "L4: input of rcp-rocket-launcher, rcp-laser-designator, rcp-radar-station",
+    "L2: right-click in air scans the block under the cursor within 1000 blocks and sends its coordinate to the server",
+    "L2: right-click on a control panel or cruise launcher sends the saved coordinate as the target",
+    "L5: saves the coordinate as NBT x, y, z",
+    "L4: feeds launcher targets through the frequency and launcher slices"
+  ],
+  "scenarios": [
+    {
+      "name": "radar_gun: the item exists, one to a slot",
+      "for": [
+        "radar_gun"
+      ],
+      "level": 1,
+      "covers": [
+        "item radar_gun (ItemID7 3906), texture 3, unlocalised radarGun"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:radar_gun",
+          "count": 2
+        },
+        {
+          "expect_item": [
+            "rustbm:radar_gun",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            0,
+            "rustbm:radar_gun",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "radar gun: scanning a block stores its coordinate for 1000 J",
+      "for": [
+        "radar_gun"
+      ],
+      "level": 2,
+      "covers": [
+        "right click stores a target coord (getSavedCoord)",
+        "right-click in air scans the block under the cursor within 1000 blocks and sends its coordinate to the server"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:radar_gun[custom_data={joules:80000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:radar_gun"
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Scanned Coordinates: X:-?\\d+, Y:-?\\d+, Z:-?\\d+"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "(?s)(?=.*\\bx: -?\\d)(?=.*\\by: -?\\d)(?=.*\\bz: -?\\d)"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "j",
+            "regex": "joules: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$j == 79000"
+        }
+      ],
+      "area": [
+        6,
+        10
+      ]
+    },
+    {
+      "name": "radar gun: right-click on a control panel sets its target",
+      "for": [
+        "radar_gun"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click on a control panel or cruise launcher sends the saved coordinate as the target"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "give": "rustbm:radar_gun[custom_data={joules:80000.0d,x:1234,y:70,z:5678}]",
+          "count": 1
+        },
+        {
+          "use": "rustbm:radar_gun",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Coordinate information transfered!"
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "target[^}]*1234"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "target[^}]*5678"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "radar gun: a scanned coordinate goes on into the launcher",
+      "for": [
+        "radar_gun"
+      ],
+      "level": 4,
+      "covers": [
+        "feeds launcher targets through the frequency and launcher slices"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "rustbm:launcher_control_panel_t1"
+          ]
+        },
+        {
+          "give": "rustbm:radar_gun[custom_data={joules:80000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:radar_gun"
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "rustbm:radar_gun",
+          "on": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_message": "Coordinate information transfered!"
+        },
+        {
+          "expect_data": [
+            1,
+            1,
+            1,
+            "target"
+          ]
+        }
+      ],
+      "area": [
+        6,
+        10
+      ]
+    },
+    {
+      "name": "radar gun: the coordinate is kept as x, y, z over a relog",
+      "for": [
+        "radar_gun"
+      ],
+      "level": 5,
+      "covers": [
+        "saves the coordinate as NBT x, y, z"
+      ],
+      "steps": [
+        {
+          "give": "rustbm:radar_gun[custom_data={joules:80000.0d}]",
+          "count": 1
+        },
+        {
+          "hold": "rustbm:radar_gun"
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            6,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "x0",
+            "regex": "\\bx: ?(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "z0",
+            "regex": "\\bz: ?(-?\\d+)"
+          }
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "x1",
+            "regex": "\\bx: ?(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "z1",
+            "regex": "\\bz: ?(-?\\d+)"
+          }
+        },
+        {
+          "expect_value": "$x1 == $x0"
+        },
+        {
+          "expect_value": "$z1 == $z0"
+        }
+      ],
+      "area": [
+        6,
+        10
+      ]
+    }
+  ]
+}

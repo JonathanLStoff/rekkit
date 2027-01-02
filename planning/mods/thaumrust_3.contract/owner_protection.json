@@ -1,0 +1,1491 @@
+{
+  "id": "owner_protection",
+  "facts": {
+    "a": {
+      "pearl": {
+        "range": 5,
+        "shape": "a cube: 5 blocks each way of the pearl's block, 11x11x11",
+        "when": "as the pearl appears, not while it flies",
+        "blocks": [
+          "the 16 warded stones",
+          "thaumrust_3:warded_glass",
+          "thaumrust_3:arcane_door",
+          "thaumrust_3:arcane_pressure_plate"
+        ],
+        "whose": "anybody's, the thrower's own too",
+        "message": "The magic of a nearby warded object destroys the ender pearl.",
+        "style": "dark_purple, italic",
+        "to": "the thrower, if a player"
+      },
+      "guardian": {
+        "entity": "thaumrust_3:iron_golem_guardian",
+        "refuses": "every interaction, with anything or nothing in the hand",
+        "when": "it has an owner and that is not the player",
+        "message": "You are not my Master!"
+      }
+    },
+    "b": {
+      "pearl": {
+        "reach": 5,
+        "shape": "cube, 11 x 11 x 11, around the block the pearl appears in",
+        "checked": "only when it appears",
+        "owned_blocks": [
+          "warded stones",
+          "warded_glass",
+          "arcane_door",
+          "arcane_pressure_plate"
+        ],
+        "message": "The magic of a nearby warded object destroys the ender pearl.",
+        "style": "dark purple, italic",
+        "message_to": "the thrower, if a player; one message however many blocks are near",
+        "whose_block": "any, the thrower's own too, also one without an owner"
+      },
+      "guardian": {
+        "message": "You are not my Master!",
+        "refused": "every right-click, with or without an item",
+        "who": "any player but the owner",
+        "no_owner": "refuses nobody",
+        "other_golems": "not checked here"
+      }
+    }
+  },
+  "notes": "The pearl appears at eye height, in the block 1 above the player's feet, so a warded stone 6 above the feet is 5 away and one 7 above is 6 away. The stranger is made by giving the guardian another owner with /data, so the guardian must save Owner as a UUID (four ints), as vanilla's owned mobs do. The message's colour and italics are for a unit test over the text the port sends.",
+  "scenarios": [
+    {
+      "name": "a pearl thrown 5 blocks below a warded stone vanishes, 6 below it flies",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "java": "EventHandler#entitySpawns:409-431",
+      "area": [
+        15,
+        15
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "tp": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:ender_pearl 8"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==7"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            9,
+            7,
+            7,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==6"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            9,
+            6,
+            7,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==5"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==4"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a pearl thrown beside warded glass vanishes",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "java": "EventHandler#entitySpawns:409-431",
+      "area": [
+        15,
+        15
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "tp": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:ender_pearl 8"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==7"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            7,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==6"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==5"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a pearl thrown beside an arcane door vanishes",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "java": "EventHandler#entitySpawns:409-431",
+      "area": [
+        15,
+        15
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "tp": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:ender_pearl 8"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==7"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            7,
+            "thaumrust_3:arcane_door"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==6"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==5"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "a pearl thrown beside an arcane pressure plate vanishes",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "java": "EventHandler#entitySpawns:409-431",
+      "area": [
+        15,
+        15
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "tp": [
+            7,
+            0,
+            7
+          ]
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:ender_pearl 8"
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==7"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl]"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            7,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==6"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 60
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==5"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "an iron guardian takes nothing from a stranger and says why, and takes the hat from its owner",
+      "level": 4,
+      "covers": [
+        "an iron guardian refuses a stranger with \"You are not my Master!\""
+      ],
+      "java": "EventHandler#playerInteract:291-301",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..40]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            2
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "tag @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] add tcop"
+        },
+        {
+          "command": "data merge entity @e[tag=tcop,limit=1] {NoAI:1b}"
+        },
+        {
+          "command": "data modify entity @e[tag=tcop,limit=1] Owner set value [I;0,0,0,1]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "thaumrust_3:golem_top_hat"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You are not my Master!"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==1"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[tag=tcop,limit=1]",
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 40"
+        },
+        {
+          "command": "data modify entity @e[tag=tcop,limit=1] Owner set from entity @s UUID"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_top_hat",
+            "==0"
+          ]
+        },
+        {
+          "attribute": "minecraft:max_health",
+          "target": "@e[tag=tcop,limit=1]",
+          "save": "hp2"
+        },
+        {
+          "expect_value": "$hp2 == 50"
+        },
+        {
+          "command": "kill @e[tag=tcop,limit=1]"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "pearl: thrown by a player near white_warded_stone it is gone at once, spent, with the message [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "hold": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            180,
+            -45
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "pearl: thrown by a player near warded_glass it is gone at once, spent, with the message [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thaumrust_3:warded_glass"
+          ]
+        },
+        {
+          "hold": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            180,
+            -45
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "pearl: thrown by a player near arcane_door it is gone at once, spent, with the message [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thaumrust_3:arcane_door"
+          ]
+        },
+        {
+          "hold": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            180,
+            -45
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "pearl: thrown by a player near arcane_pressure_plate it is gone at once, spent, with the message [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "hold": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            180,
+            -45
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "expect_message": "The magic of a nearby warded object destroys the ender pearl\\."
+        },
+        {
+          "expect_item": [
+            "minecraft:ender_pearl",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "pearl: nothing owned near, the same throw flies [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "minecraft:ender_pearl",
+          "count": 2
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "look": [
+            180,
+            -45
+          ]
+        },
+        {
+          "use_item": 0.1
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "pearl: the reach is a cube, 5 blocks each way with its corners, not 6; no thrower is needed [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            6,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            11,
+            5,
+            11
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            6,
+            5,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            11,
+            0,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==0"
+          ],
+          "radius": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            12,
+            0,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            6,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b}}"
+          ],
+          "at": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "pearl: only where it appears counts: one from outside that comes near a warded stone goes on [b]",
+      "level": 4,
+      "covers": [
+        "an ender pearl thrown beside a warded block vanishes with the original's message"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            6,
+            "thaumrust_3:white_warded_stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:ender_pearl {x} {y} {z} {{NoGravity:1b,Motion:[0.5d,0.0d,0.0d]}}"
+          ],
+          "at": [
+            0,
+            3,
+            6
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:ender_pearl",
+            "==1"
+          ],
+          "radius": 40
+        },
+        {
+          "command": "kill @e[type=minecraft:ender_pearl,distance=..60]"
+        }
+      ]
+    },
+    {
+      "name": "guardian: one owned by somebody else refuses an empty hand [b]",
+      "level": 4,
+      "covers": [
+        "an iron guardian refuses a stranger with \"You are not my Master!\""
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..20]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "thaumrust_3:iron_golem_guardian",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Owner:\"Stranger\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You are not my Master!"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..20]"
+        }
+      ]
+    },
+    {
+      "name": "guardian: one owned by somebody else refuses an item too and does not take it [b]",
+      "level": 4,
+      "covers": [
+        "an iron guardian refuses a stranger with \"You are not my Master!\""
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..20]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "thaumrust_3:iron_golem_guardian",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Owner:\"Stranger\"}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_visor"
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "You are not my Master!"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_visor",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..20]"
+        }
+      ]
+    }
+  ],
+  "name": "Warded pearls and golem masters",
+  "java": "EventHandler#entitySpawns, EventHandler#playerInteract"
+}

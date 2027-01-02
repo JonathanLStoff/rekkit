@@ -1,0 +1,129 @@
+{
+  "type": "item",
+  "sprite": "ic2/sprites/item_0.png#220",
+  "max_stack": 1,
+  "durability": 1000,
+  "scenarios": [
+    {
+      "for": [
+        "overclocked_heat_vent"
+      ],
+      "name": "overclocked_heat_vent vents its heat each cycle (2)",
+      "level": 2,
+      "covers": [
+        "vents 20 of its own heat and 36 of the reactor's each cycle"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:nuclear_reactor{Items:[{Slot:0b,id:\"inrustrialcraft_2:overclocked_heat_vent\",count:1,components:{\"minecraft:damage\":500}}],state:'{\"heat\":1000,\"output\":0}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "v0",
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"inrustrialcraft_2:overclocked_heat_vent\""
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h0",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "minecraft:damage\": (\\d+)\\}, count: 1, Slot: \\d+b, id: \"inrustrialcraft_2:overclocked_heat_vent\""
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "h1",
+            "regex": "heat\\D+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 - $v0 >= 16 * ((($t1 - $t0) / 20) - 2)"
+        },
+        {
+          "expect_value": "$v1 - $v0 <= 16 * ((($t1 - $t0) / 20) + 1)"
+        },
+        {
+          "expect_value": "$h0 - $h1 >= 36 * ((($t1 - $t0) / 20) - 2)"
+        },
+        {
+          "expect_value": "$h0 - $h1 <= 36 * ((($t1 - $t0) / 20) + 1)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+-- Full-screen text editor: arrows and mouse to move, Ctrl for the menu (Save, Exit, Print).
+
+local args = { ... }
+if #args < 1 then
+    print("Usage: edit <path>")
+    return
+end
+
+local path = shell.resolve(args[1])
+if fs.isDir(path) then
+    print("Cannot edit a directory.")
+    return
+end
+
+local w, h = term.getSize()
+local isColour = term.isColour()
+local readOnly = fs.isReadOnly(path)
+
+-- Mono screens only take white or black, so every colour is one of those.
+local C = {
+    bg = colours.black,
+    text = colours.white,
+    highlight = isColour and colours.yellow or colours.white,
+    keyword = isColour and colours.yellow or colours.white,
+    comment = isColour and colours.lime or colours.white,
+    string = isColour and colours.red or colours.white,
+    menuBg = isColour and colours.lightGrey or colours.white,
+    menuText = colours.black,
+    menuSel = isColour and colours.yellow or colours.black,
+}
+
+local keywordList = "and break do else elseif end false for function if in local nil not or repeat return then true until while"
+local keywords = {}
+for word in string.gmatch(keywordList, "%a+") do
+    keywords[word] = true
+end
+
+local lines = {}
+if fs.exists(path) then
+    local file = fs.open(path, "r")
+    if file then
+        local line = file.readLine()
+        while line do
+            table.insert(lines, line)
+            line = file.readLine()
+        end
+        file.close()
+    end
+end
+if #lines == 0 then
+    lines[1] = ""
+end
+
+local cursorX, cursorY = 1, 1
+local scrollX, scrollY = 0, 0
+local menuOpen = false
+local menuItems = { "Save", "Exit", "Print" }
+local menuSel = 1
+local status = ""
+local running = true
+
+local function save()
+    if readOnly then
+        return false, "Access denied"
+    end
+    local parent = string.match(path, "^(.*)/[^/]*$")
+    if parent and parent ~= "" and not fs.isDir(parent) then
+        fs.makeDir(parent)
+    end
+    local file = fs.open(path, "w")
+    if not file then
+        return false, "Error saving"
+    end
+    for _, line in ipairs(lines) do
+        file.write(line .. "\n")
+    end
+    file.close()
+    return true
+end
+
+-- Colour of every character in a line, from the keyword, string and comment rules.
+local function highlight(line)
+    local colourOf = {}
+    for i = 1, #line do
+        colourOf[i] = C.text
+    end
+    local i = 1
+    while i <= #line do
+        local ch = string.sub(line, i, i)
+        if string.sub(line, i, i + 1) == "--" then
+            for j = i, #line do
+                colourOf[j] = C.comment
+            end
+            break
+        elseif ch == '"' or ch == "'" then
+            local j = i + 1
+            while j <= #line and string.sub(line, j, j) ~= ch do
+                if string.sub(line, j, j) == "\\" then
+                    j = j + 1
+                end
+                j = j + 1
+            end
+            for k = i, math.min(j, #line) do
+                colourOf[k] = C.string
+            end
+            i = j + 1
+        elseif string.find(ch, "[%w_]") then
+            local word = string.match(line, "^[%w_]+", i)
+            local colour = keywords[word] and C.keyword or C.text
+            for k = i, i + #word - 1 do
+                colourOf[k] = colour
+            end
+            i = i + #word
+        else
+            i = i + 1
+        end
+    end
+    return colourOf
+end
+
+local function drawRow(y)
+    local line = lines[y + scrollY]
+    if not line then
+        return
+    end
+    local colourOf = highlight(line)
+    term.setCursorPos(1, y)
+    local current
+    for x = 1, w do
+        local index = x + scrollX
+        local ch = string.sub(line, index, index)
+        if ch == "" then
+            break
+        end
+        if colourOf[index] ~= current then
+            current = colourOf[index]
+            term.setTextColour(current)
+        end
+        term.write(ch)
+    end
+end
+
+local function drawStatus()
+    term.setCursorPos(1, h)
+    if menuOpen then
+        term.setBackgroundColour(C.menuBg)
+        term.clearLine()
+        term.setCursorPos(1, h)
+        term.setTextColour(C.menuText)
+        term.write(" ")
+        for i, name in ipairs(menuItems) do
+            if i == menuSel then
+                term.setTextColour(C.menuSel)
+                term.write("[" .. name .. "]")
+            else
+                term.setTextColour(C.menuText)
+                term.write(" " .. name .. " ")
+            end
+        end
+    else
+        term.setBackgroundColour(C.bg)
+        term.clearLine()
+        term.setCursorPos(1, h)
+        term.setTextColour(C.highlight)
+        term.write(status ~= "" and status or "Press Ctrl to access menu")
+        local number = tostring(cursorY)
+        term.setCursorPos(w - #number - 2, h)
+        term.setTextColour(C.highlight)
+        term.write("Ln ")
+        term.setTextColour(C.text)
+        term.write(number)
+    end
+end
+
+local function drawAll()
+    term.setBackgroundColour(C.bg)
+    term.clear()
+    for y = 1, h - 1 do
+        drawRow(y)
+    end
+    drawStatus()
+    local x, y = cursorX - scrollX, cursorY - scrollY
+    local visible = x >= 1 and x <= w and y >= 1 and y <= h - 1
+    term.setCursorPos(x, y)
+    term.setCursorBlink(visible and not menuOpen)
+end
+
+-- Scrolls the view so the cursor is on screen.
+local function keepCursorVisible()
+    if cursorY - scrollY < 1 then
+        scrollY = cursorY - 1
+    end
+    if cursorY - scrollY > h - 1 then
+        scrollY = cursorY - (h - 1)
+    end
+    if cursorX - scrollX < 1 then
+        scrollX = cursorX - 1
+    end
+    if cursorX - scrollX > w then
+        scrollX = cursorX - w
+    end
+end
+
+local function clampX()
+    cursorX = math.min(cursorX, #lines[cursorY] + 1)
+end
+
+local function insertText(text)
+    local line = lines[cursorY]
+    lines[cursorY] = string.sub(line, 1, cursorX - 1) .. text .. string.sub(line, cursorX)
+    cursorX = cursorX + #text
+end
+
+local function newLine()
+    local line = lines[cursorY]
+    local indent = string.match(line, "^ *")
+    lines[cursorY] = string.sub(line, 1, cursorX - 1)
+    table.insert(lines, cursorY + 1, indent .. string.sub(line, cursorX))
+    cursorY = cursorY + 1
+    cursorX = #indent + 1
+end
+
+local function backspace()
+    if cursorX > 1 then
+        local line = lines[cursorY]
+        lines[cursorY] = string.sub(line, 1, cursorX - 2) .. string.sub(line, cursorX)
+        cursorX = cursorX - 1
+    elseif cursorY > 1 then
+        local previous = lines[cursorY - 1]
+        cursorX = #previous + 1
+        lines[cursorY - 1] = previous .. lines[cursorY]
+        table.remove(lines, cursorY)
+        cursorY = cursorY - 1
+    end
+end
+
+local function deleteChar()
+    local line = lines[cursorY]
+    if cursorX <= #line then
+        lines[cursorY] = string.sub(line, 1, cursorX - 1) .. string.sub(line, cursorX + 1)
+    elseif cursorY < #lines then
+        lines[cursorY] = line .. lines[cursorY + 1]
+        table.remove(lines, cursorY + 1)
+    end
+end
+
+local function printProblem(side)
+    if peripheral.call(side, "getInkLevel") < 1 then
+        return "Printer out of ink, please refill"
+    end
+    if peripheral.call(side, "getPaperLevel") < 1 then
+        return "Printer out of paper, please refill"
+    end
+    return "Printer output tray full, please empty"
+end
+
+local function printFile()
+    local side
+    for _, name in ipairs(rs.getSides()) do
+        if peripheral.getType(name) == "printer" then
+            side = name
+            break
+        end
+    end
+    if not side then
+        status = "No printer attached"
+        return
+    end
+    if peripheral.call(side, "getInkLevel") < 1 then
+        status = "Printer out of ink"
+        return
+    end
+    if peripheral.call(side, "getPaperLevel") < 1 then
+        status = "Printer out of paper"
+        return
+    end
+
+    local pageW, pageH = peripheral.call(side, "getPageSize")
+    local pageCount = math.max(1, math.ceil(#lines / pageH))
+    for page = 1, pageCount do
+        local title = fs.getName(path)
+        if page > 1 then
+            title = title .. " (page " .. page .. ")"
+        end
+        while not peripheral.call(side, "newPage") do
+            status = printProblem(side)
+            drawAll()
+            sleep(0.5)
+        end
+        peripheral.call(side, "setPageTitle", title)
+        for y = 1, pageH do
+            local line = lines[(page - 1) * pageH + y]
+            if line then
+                peripheral.call(side, "setCursorPos", 1, y)
+                peripheral.call(side, "write", string.sub(line, 1, pageW))
+            end
+        end
+        while not peripheral.call(side, "endPage") do
+            status = printProblem(side)
+            drawAll()
+            sleep(0.5)
+        end
+    end
+    status = pageCount == 1 and "Printed 1 Page" or ("Printed " .. pageCount .. " Pages")
+end
+
+local function runMenu(item)
+    menuOpen = false
+    if item == 1 then
+        local ok, err = save()
+        if ok then
+            status = "Saved to " .. path
+        elseif err == "Access denied" then
+            status = err
+        else
+            status = "Error saving to " .. path
+        end
+    elseif item == 2 then
+        running = false
+    elseif item == 3 then
+        printFile()
+    end
+end
+
+drawAll()
+while running do
+    local event, p1, p2, p3 = os.pullEvent()
+    if event == "char" then
+        if menuOpen then
+            local letter = string.lower(p1)
+            if letter == "s" then
+                runMenu(1)
+            elseif letter == "e" then
+                runMenu(2)
+            elseif letter == "p" then
+                runMenu(3)
+            end
+        else
+            status = ""
+            insertText(p1)
+        end
+    elseif event == "key" then
+        local key = p1
+        if key == keys.leftCtrl or key == keys.rightCtrl then
+            menuOpen = not menuOpen
+            menuSel = 1
+        elseif menuOpen then
+            if key == keys.left then
+                menuSel = math.max(1, menuSel - 1)
+            elseif key == keys.right then
+                menuSel = menuSel % #menuItems + 1
+            elseif key == keys.enter then
+                runMenu(menuSel)
+            end
+        else
+            status = ""
+            if key == keys.up then
+                cursorY = math.max(1, cursorY - 1)
+                clampX()
+            elseif key == keys.down then
+                cursorY = math.min(#lines, cursorY + 1)
+                clampX()
+            elseif key == keys.pageUp then
+                cursorY = math.max(1, cursorY - (h - 1))
+                clampX()
+            elseif key == keys.pageDown then
+                cursorY = math.min(#lines, cursorY + (h - 1))
+                clampX()
+            elseif key == keys.left then
+                if cursorX > 1 then
+                    cursorX = cursorX - 1
+                elseif cursorY > 1 then
+                    cursorY = cursorY - 1
+                    cursorX = #lines[cursorY] + 1
+                end
+            elseif key == keys.right then
+                if cursorX <= #lines[cursorY] then
+                    cursorX = cursorX + 1
+                elseif cursorY < #lines then
+                    cursorY = cursorY + 1
+                    cursorX = 1
+                end
+            elseif key == keys.home then
+                cursorX = 1
+            elseif key == keys["end"] then
+                cursorX = #lines[cursorY] + 1
+            elseif key == keys.enter then
+                newLine()
+            elseif key == keys.backspace then
+                backspace()
+            elseif key == keys.delete then
+                deleteChar()
+            elseif key == keys.tab then
+                lines[cursorY] = "  " .. lines[cursorY]
+                cursorX = cursorX + 2
+            end
+        end
+    elseif event == "mouse_click" and p1 == 1 and not menuOpen then
+        if p3 < h then
+            cursorY = math.min(p3 + scrollY, #lines)
+            cursorX = math.min(p2 + scrollX, #lines[cursorY] + 1)
+        end
+    elseif event == "mouse_scroll" then
+        scrollY = math.max(0, math.min(scrollY + p1, #lines - 1))
+    end
+    keepCursorVisible()
+    drawAll()
+end
+
+term.setBackgroundColour(colours.black)
+term.setTextColour(colours.white)
+term.clear()
+term.setCursorPos(1, 1)
+term.setCursorBlink(false)

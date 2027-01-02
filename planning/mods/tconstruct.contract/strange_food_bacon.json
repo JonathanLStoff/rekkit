@@ -1,0 +1,79 @@
+{
+  "id": "strange_food_bacon",
+  "name": "Bacon",
+  "type": "item",
+  "shape": "item",
+  "sprite": "food/bacon.png",
+  "max_stack": 64,
+  "durability": null,
+  "attributes": [
+    "L3: eating bacon feeds (nutrition 4, saturation 4.8) and gives no effect",
+    "L3: uses one per eat"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:strange_food_bacon: hunger and saturation per name",
+      "level": 3,
+      "covers": [
+        "eating bacon feeds (nutrition 4, saturation 4.8) and gives no effect",
+        "uses one per eat"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:strange_food_bacon 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "hold": "tconstruct:strange_food_bacon"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "expect_item": [
+            "tconstruct:strange_food_bacon",
+            "==2"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    "Bacon is kind 2 of the original (hunger 4, saturation 0.6 scaled x2). Own picture from scratch.",
+    "Bacon drop chance is pig-iron parts divided by (part count x 100), so at most 1% per block break for any tool; a reliable scenario needs about 300 breaks, which the step format cannot express, so no expect_item scenario is written yet. Trigger: block break (dig hook). The hit-side trigger is not wired (effects hook is outside this slice)."
+  ]
+}

@@ -1,0 +1,578 @@
+{
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "down": "ee/art/sprites/eqexterra.png#10",
+    "up": "ee/art/sprites/eqexterra.png#22",
+    "north": "ee/art/sprites/eqexterra.png#9",
+    "south": "ee/art/sprites/eqexterra.png#10",
+    "west": "ee/art/sprites/eqexterra.png#10",
+    "east": "ee/art/sprites/eqexterra.png#10"
+  },
+  "gui": {
+    "size": [
+      218,
+      165
+    ],
+    "slots": [
+      [
+        158,
+        58
+      ],
+      [
+        18,
+        8
+      ],
+      [
+        18,
+        26
+      ],
+      [
+        18,
+        44
+      ],
+      [
+        18,
+        62
+      ],
+      [
+        36,
+        8
+      ],
+      [
+        36,
+        26
+      ],
+      [
+        36,
+        44
+      ],
+      [
+        36,
+        62
+      ],
+      [
+        54,
+        8
+      ],
+      [
+        54,
+        26
+      ],
+      [
+        54,
+        44
+      ],
+      [
+        54,
+        62
+      ],
+      [
+        72,
+        8
+      ],
+      [
+        72,
+        26
+      ],
+      [
+        72,
+        44
+      ],
+      [
+        72,
+        62
+      ],
+      [
+        158,
+        13
+      ],
+      [
+        187,
+        36
+      ]
+    ]
+  },
+  "light": 15,
+  "scenarios": [
+    {
+      "for": [
+        "energy_collector_mk3"
+      ],
+      "name": "Collector MK3 is placed with its shape",
+      "level": 1,
+      "covers": [
+        "keeps its shape"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:energy_collector_mk3"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "equivalent_rust_2:energy_collector_mk3"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk3"
+      ],
+      "name": "energy_collector_mk3 gains light+1 each tick at noon (3)",
+      "level": 3,
+      "covers": [
+        "adds 10 times light+1 time units per tick"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_collector_mk3{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "sun_time\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after - $before >= 160 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$after - $before <= 160 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk3"
+      ],
+      "name": "energy_collector_mk3 screen shows its slots (3)",
+      "level": 3,
+      "covers": [
+        "right click opens a 19-slot GUI: slot 0 working item, slots 1-16 inputs, slot 17 output, slot 18 lock"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_collector_mk3{{Items:[{{Slot:0b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:1b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:2b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:3b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:4b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:5b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:6b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:7b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:8b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:9b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:10b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:11b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:12b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:13b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:14b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:15b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:16b,id:\"equivalent_rust_2:alchemical_coal\",count:1}},{{Slot:17b,id:\"equivalent_rust_2:mobius_fuel\",count:1}},{{Slot:18b,id:\"equivalent_rust_2:alchemical_coal\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            304,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            305,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            306,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            307,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            308,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            309,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            310,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            311,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            312,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            313,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            314,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            315,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            316,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            317,
+            "equivalent_rust_2:mobius_fuel",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            318,
+            "equivalent_rust_2:alchemical_coal",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk3"
+      ],
+      "name": "energy_collector_mk3 passes its energy to a condenser (4)",
+      "level": 4,
+      "covers": [
+        "passes its energy to an adjacent power acceptor, as the mk1 collector does"
+      ],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_collector_mk3{{state:'{{\"sun_time\":0}}'}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_condenser{{state:'{{\"scaled_energy\":0}}',Items:[{{Slot:0b,id:\"minecraft:diamond\",count:1}}]}}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t0",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "before",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t1",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "wait": 80
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t2",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "save": {
+            "name": "after",
+            "regex": "scaled_energy\\W+(-?\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "time query gametime"
+          ],
+          "save": {
+            "name": "t3",
+            "regex": "(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$after - $before >= 160 * ($t2 - $t1 - 1)"
+        },
+        {
+          "expect_value": "$after - $before <= 160 * ($t3 - $t0 + 1)"
+        }
+      ]
+    },
+    {
+      "for": [
+        "energy_collector_mk3"
+      ],
+      "name": "energy_collector_mk3 keeps its items and sun time (5)",
+      "level": 5,
+      "covers": [
+        "keeps its items and collector time across a chunk reload"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} equivalent_rust_2:energy_collector_mk3{{state:'{{\"sun_time\":50000}}',Items:[{{Slot:1b,id:\"minecraft:stone\",count:1}}]}}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sun_time\\W+(5\\d{4}|[6-9]\\d{4}|\\d{6,})"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "id:\\W+minecraft:stone"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "sun_time\\W+(5\\d{4}|[6-9]\\d{4}|\\d{6,})"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "id:\\W+minecraft:stone"
+          ]
+        }
+      ]
+    }
+  ]
+}

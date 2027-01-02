@@ -1,0 +1,231 @@
+{
+  "id": "controller",
+  "name": "ME Controller",
+  "java": "BlockController (TileController)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "top": "appeng/gfx/block.png#6",
+    "bottom": "appeng/gfx/block.png#0",
+    "front": "appeng/gfx/block.png#8",
+    "side": "appeng/gfx/block.png#5"
+  },
+  "gui": {
+    "size": [
+      222,
+      196
+    ],
+    "title": "ME Controller",
+    "slots": [
+      [
+        192,
+        10
+      ],
+      [
+        192,
+        68
+      ]
+    ]
+  },
+  "energy": null,
+  "attributes": [
+    "L3: runs the network from its store, which its front shows",
+    "L4: stops a network that has another controller",
+    "L5: keeps its power"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "controller"
+      ],
+      "name": "controller: runs the network from its store, which its front shows (3)",
+      "level": 3,
+      "covers": [
+        "runs the network from its store, which its front shows"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:access_terminal[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*level=5"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "applied_energistics:controller"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*level=0"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "controller"
+      ],
+      "name": "controller: stops a network that has another controller (4)",
+      "level": 4,
+      "covers": [
+        "stops a network that has another controller"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:access_terminal[facing=north]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "controller"
+      ],
+      "name": "controller: keeps its power (5)",
+      "level": 5,
+      "covers": [
+        "keeps its power"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "power: \\W?8[89]\\d{5}"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "power: \\W?8[89]\\d{5}"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

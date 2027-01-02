@@ -1,0 +1,2696 @@
+{
+  "id": "illuminator",
+  "name": "Illuminator",
+  "java": "BlockLight meta 0 (TileLight)",
+  "shape": "full",
+  "facing": "all",
+  "gui": {
+    "slots": [],
+    "tanks": [],
+    "no_tanks": "it holds glowstone fluid, which the original does not show"
+  },
+  "faces": {
+    "all": "thermalexpansion/textures/blocks/light/Illuminator_Frame.png"
+  },
+  "scenarios": [
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: made by a fluid transposer from an illuminator frame, 500 mB (2)",
+      "level": 2,
+      "covers": [
+        "made by a fluid transposer from an illuminator frame, 500 mB of molten glowstone and 2000 RF"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:transposer{fluids:[{Fluid:\"thermal_rustpansion:glowstone\",Amount:5000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "a",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_rustpansion:frame_illuminator\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 250
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 thermal_rustpansion:illuminator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} state"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "b",
+            "regex": "stored_rf\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a - $b == 2000"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "glowstone\\D{0,20}4500\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: the style recipes (2)",
+      "level": 2,
+      "covers": [
+        "crafted into eight thin shapes from the light itself (plate, button, lantern, strip, torch, short strip, pole, slab), each shape a thin model on the clicked face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1},{Slot:1b,id:\"thermal_rustpansion:illuminator\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==2"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "style\\W+1\\b"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1}]}"
+          ],
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==2"
+          ]
+        },
+        {
+          "expect_data": [
+            3,
+            0,
+            0,
+            "style\\W+2\\b"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"2\"}}},{Slot:3b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"2\"}}}]}"
+          ],
+          "at": [
+            6,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            7,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            6,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==2"
+          ]
+        },
+        {
+          "expect_data": [
+            6,
+            0,
+            0,
+            "style\\W+3\\b"
+          ]
+        },
+        {
+          "setblock": [
+            9,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"7\"}}},{Slot:1b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"7\"}}},{Slot:2b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"7\"}}}]}"
+          ],
+          "at": [
+            9,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            10,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            9,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==3"
+          ]
+        },
+        {
+          "expect_data": [
+            9,
+            0,
+            0,
+            "style\\W+4\\b"
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1},{Slot:3b,id:\"thermal_rustpansion:illuminator\",count:1}]}"
+          ],
+          "at": [
+            12,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            13,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            12,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==4"
+          ]
+        },
+        {
+          "expect_data": [
+            12,
+            0,
+            0,
+            "style\\W+5\\b"
+          ]
+        },
+        {
+          "setblock": [
+            15,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"2\"}}},{Slot:1b,id:\"thermal_rustpansion:illuminator\",count:1,components:{\"minecraft:block_state\":{style:\"2\"}}}]}"
+          ],
+          "at": [
+            15,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            16,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            15,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==2"
+          ]
+        },
+        {
+          "expect_data": [
+            15,
+            0,
+            0,
+            "style\\W+6\\b"
+          ]
+        },
+        {
+          "setblock": [
+            18,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1},{Slot:3b,id:\"thermal_rustpansion:illuminator\",count:1},{Slot:6b,id:\"thermal_rustpansion:illuminator\",count:1}]}"
+          ],
+          "at": [
+            18,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            19,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            18,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==3"
+          ]
+        },
+        {
+          "expect_data": [
+            18,
+            0,
+            0,
+            "style\\W+7\\b"
+          ]
+        },
+        {
+          "setblock": [
+            21,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_rustpansion:illuminator\",count:1},{Slot:1b,id:\"thermal_rustpansion:illuminator\",count:1},{Slot:2b,id:\"thermal_rustpansion:illuminator\",count:1}]}"
+          ],
+          "at": [
+            21,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            22,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            21,
+            0,
+            0,
+            "thermal_rustpansion:illuminator",
+            "==6"
+          ]
+        },
+        {
+          "expect_data": [
+            21,
+            0,
+            0,
+            "style\\W+8\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: each shape lies on the clicked face (2)",
+      "level": 2,
+      "covers": [
+        "crafted into eight thin shapes from the light itself (plate, button, lantern, strip, torch, short strip, pole, slab), each shape a thin model on the clicked face"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"1\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=1]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"2\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=2]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"3\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=3]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"4\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=4]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"5\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=5]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"6\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=6]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"7\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=7]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"8\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=8]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=up]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"1\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=1]"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"5\"}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=5]"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=north]"
+          ],
+          "at": [
+            0,
+            0,
+            -1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            -1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:illuminator[minecraft:block_state={style:\"3\"}]",
+          "on": [
+            0,
+            3,
+            0
+          ],
+          "face": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=3]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[facing=down]"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: the six modes against a signal (3)",
+      "level": 3,
+      "covers": [
+        "gives light by its mode: on with a signal, off with a signal, as bright as the signal, the darker the stronger, never, always"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":0}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":1}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":4}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":5}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":0}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":1}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_wire[east=side,west=side]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_wire[east=side,west=side]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":2}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+e\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":3}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+1\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":4}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:illuminator{state:'{\"mode\":5}'}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: the full block's mode and the strip's turn (3)",
+      "level": 3,
+      "covers": [
+        "a wrench steps the mode of a full block, and turns a strip a quarter"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator[style=4]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[turned=true]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[turned=false]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: mode, dim, colour and reset (3)",
+      "level": 3,
+      "covers": [
+        "its GUI (opened with a multimeter) sets the mode, dims the light and sets its colour (red, green, blue 0-255), and resets the colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            117,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            64,
+            64
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            119,
+            64
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "16711680"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            17,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "16777215"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            39,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[level=21]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            39,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[level=15]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: dim takes its light away (3)",
+      "level": 3,
+      "covers": [
+        "a dimmed light gives no light to the world"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            117,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            39,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            39,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: a broken light keeps them and places them again (2)",
+      "level": 2,
+      "covers": [
+        "its shape, colour, dimming and mode are kept on its item"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator[style=4]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thermal_rustpansion:multimeter",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            117,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            64,
+            64
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            119,
+            64
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            39,
+            32
+          ],
+          "size": [
+            176,
+            100
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* thermal_rustpansion:illuminator[minecraft:block_state={style:\"4\"},minecraft:custom_data]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thermal_rustpansion:illuminator"
+        },
+        {
+          "use": "thermal_rustpansion:illuminator",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[style=4]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} thermal_rustpansion:illuminator[level=21]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "16711680"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "illuminator"
+      ],
+      "name": "illuminator: keeps its shape and mode when its chunk reloads (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:illuminator"
+          ]
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+f\\b"
+        },
+        {
+          "use": "thermal_rustpansion:wrench",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "light",
+            "{x}",
+            "{y}",
+            "{z}",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "block\\W+0\\b"
+        }
+      ]
+    }
+  ]
+}

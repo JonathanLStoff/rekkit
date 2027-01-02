@@ -1,0 +1,3824 @@
+{
+ "id": "controller_peripheral",
+ "spec": "2.3",
+ "attributes": [
+  "L4: getAllReadings gives the current reading of every sensor on the channel in one list",
+  "L4: gives a card's probes, and a probe's fields by its number as a number or as text",
+  "L4: answers too few arguments or an unknown sensor in each method's own words",
+  "L4: answers too few arguments with each method's own words",
+  "L4: gives getSensorInfo's ten pairs in order, or only the keys asked for, in any case and as typed",
+  "L4: joins every sensor's reading in one list, a failure as one text",
+  "L4: takes a range and a probe number as a number or as text, and a number as a sensor's name",
+  "L4: names the probe it does not find",
+  "L4: looks for its sensors again at every call",
+  "L4: lends its files on attach and forgets a computer that is gone"
+ ],
+ "java": "TileEntitySensorController#callMethod, #attach, #detach, TileEntityComputerSensor#getReading2",
+ "scenarios": [
+  {
+   "name": "controller_peripheral: each method's own words for too few arguments (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "answers too few arguments with each method's own words"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with ccrustsensors:inventory_sensor_card 1"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      6,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+     ],
+     "at": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,p.getSensorReading())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=Missing arguments:Sensor(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,p.getSensorInfo())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=Missing argument:Sensor(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(3,p.getAvailableTargets())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+3=Missing arguments:Sensor(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(4,p.setTarget(\"Sensor\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+4=Missing arguments(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(5,p.setSensorRange(\"Sensor\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+5=Missing arguments(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(6,p.getAvailableReadings())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+6=Missing arguments(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(7,p.setReading(\"Sensor\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+7=Missing arguments(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(8,p.getSensorReading2(\"Sensor\",\"x\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+8=Missing arguments:Sensor(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "controller_peripheral: getSensorInfo in full and by key (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "gives getSensorInfo's ten pairs in order, or only the keys asked for, in any case and as typed"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with ccrustsensors:inventory_sensor_card 1"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      6,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+     ],
+     "at": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "t={p.getSensorInfo(\"Sensor\")} k=\"\" for i=1,#t,2 do k=k..t[i]..\",\" end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "a=\"cardType,Name,ShortName,ActiveReading,ActiveReadingID,\""
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "b=\"Distance,SensorRange,xCoord,yCoord,zCoord,\""
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,#t,k==a..b,t[6],t[8],t[10])"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=20,true,INV,TargetInfo,0(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,t[12],t[14])"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=20\\.75,2(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "u={p.getSensorInfo(\"Sensor\",\"SHORTNAME\",\"loc\",\"nokey\")}"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(3,#u,u[1],u[2],u[5])"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+3=6,SHORTNAME,INV,nokey(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(4,u[6],u[4]==t[16]..\",\"..t[18]..\",\"..t[20])"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+4=no such reading\\.,true(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "v=select(2,p.getSensorInfo(\"Sensor\",\"probes\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(5,v==\"TargetInfo,InventoryInfo,InventoryContent\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+5=true(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "controller_peripheral: two sensors in one list, one without a card (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "joins every sensor's reading in one list, a failure as one text"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:pink_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:pink_transmitter_card",
+     "on": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with ccrustsensors:inventory_sensor_card 1"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      2,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:pink_transmitter_card",
+     "on": [
+      2,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      6,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+     ],
+     "at": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      2,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_at": [
+      120,
+      194
+     ],
+     "size": [
+      256,
+      256
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "type",
+      "B"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p.setReading(\"Sensor\",\"InventoryInfo\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "t={p.getAllReadings()} m={}"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "for i=1,#t do m[t[i]]=i end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,#t,t[m.UsedSlots+1],t[m.TotalItems+1])"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=9,1,5(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,m[\"no card in slot\"]~=nil,select(\"#\",p.getSensorNames()))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=true,2(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "controller_peripheral: numbers and texts alike (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "takes a range and a probe number as a number or as text, and a number as a sensor's name"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:cyan_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:cyan_transmitter_card",
+     "on": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with ccrustsensors:inventory_sensor_card 1"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      6,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+     ],
+     "at": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_at": [
+      120,
+      194
+     ],
+     "size": [
+      256,
+      256
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.backspace",
+      "tap"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.backspace",
+      "tap"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.backspace",
+      "tap"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.backspace",
+      "tap"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.backspace",
+      "tap"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.backspace",
+      "tap"
+     ]
+    },
+    {
+     "wait": 3
+    },
+    {
+     "ctl": [
+      "type",
+      "7"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,p.getSensorNames())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=7(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,p.setSensorRange(\"7\",1),p.setSensorRange(\"7\",\"2\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=1,2(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(3,p.setSensorRange(7,1),p.setSensorRange(7,2))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+3=1,2(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(4,p.setReading(7,\"InventoryInfo\"),(p.getAvailableReadings(7)))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+4=true,TargetInfo(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(5,select(\"#\",p.getSensorReading(7)),select(4,p.getSensorReading(7)))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+5=8,1,Size,27,TotalItems,5(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "a={p.getSensorInfo(\"7\",\"targetsByProbe\",1)} b={p.getSensorInfo(\"7\",\"targetsByProbe\",\"1\")}"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(6,#a,#b,a[1],a[2]==b[2])"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+6=2,2,targetsByProbe,true(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "controller_peripheral: an unknown probe is named in the answer (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "names the probe it does not find"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with ccrustsensors:inventory_sensor_card 1"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      6,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+     ],
+     "at": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "a=p.getSensorReading2(\"Sensor\",\"Nope\",\"x\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,a==\"Probe 'Nope' not found in Module.\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=true(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,p.getSensorReading2(\"Nobody\",\"Nope\",\"x\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=Sensor Not Found\\.(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(3,(p.getSensorReading2(\"Sensor\",\"TARGETINFO\",nil)))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+3=name(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "controller_peripheral: a sensor that comes and one that goes (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "looks for its sensors again at every call"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      4,
+      0,
+      0,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.0 with ccrustsensors:inventory_sensor_card 1"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      6,
+      0,
+      0,
+      "minecraft:chest"
+     ]
+    },
+    {
+     "ctl": [
+      "command",
+      "item replace block {x} {y} {z} container.3 with minecraft:stone 5"
+     ],
+     "at": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,#{p.getSensorNames()})"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=1(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      2,
+      0,
+      2,
+      "ccrustsensors:remote_sensor"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      2,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      2,
+      0,
+      2
+     ]
+    },
+    {
+     "wait": 10
+    },
+    {
+     "click_at": [
+      120,
+      194
+     ],
+     "size": [
+      256,
+      256
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "type",
+      "B"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,#{p.getSensorNames()},p.getSensorInfo(\"SensorB\",\"name\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=2,name,SensorB(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "ctl": [
+      "type",
+      "B(3,#{p.getSensorNames()},p.getSensorNames())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+3=1,SensorB(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "B(4,p.getSensorInfo(\"Sensor\"))"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+4=Sensor Not Found\\.(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  },
+  {
+   "name": "controller_peripheral: fourteen files lent, two computers counted, one left (4)",
+   "for": [
+    "controller_peripheral"
+   ],
+   "level": 4,
+   "covers": [
+    "lends its files on attach and forgets a computer that is gone"
+   ],
+   "with": [
+    "computercraft"
+   ],
+   "area": [
+    9,
+    6
+   ],
+   "steps": [
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    },
+    {
+     "setblock": [
+      -1,
+      0,
+      0,
+      "computercraft:computer[facing=north]"
+     ]
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      0,
+      "ccrustsensors:sensor_controller"
+     ]
+    },
+    {
+     "use": "ccrustsensors:green_transmitter_card",
+     "on": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "setblock": [
+      0,
+      0,
+      1,
+      "computercraft:computer[facing=south]"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "type",
+      "lua"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function Y(n,t) os.setComputerLabel(n..'='..table.concat(t,',')) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function B(n,...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end Y(n,t) end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "p=peripheral.wrap(\"left\")"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "n=0"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function V(a,b) if a==b then n=n+1 end end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "d=\"rom/\""
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "function X(...) for i,v in ipairs({...}) do V(fs.exists(d..v) and fs.isReadOnly(d..v),true) end end"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "X('help/ccSensors','apis/sensors','apis/sensorsUI','apis/sensorsData')"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "d=\"rom/programs/ccSensors/\""
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "X('console','console_OLD','dash_bcengine','dash_multiEngine','dash_reactor')"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "X('getProbes','getReading','getSensors','getTargets','test4')"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "type",
+      "B(1,n,p.getConnectedComputers())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+1=14,2(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "command",
+      "setblock {x} {y} {z} minecraft:air"
+     ],
+     "at": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "wait": 60
+    },
+    {
+     "ctl": [
+      "type",
+      "B(2,p.getConnectedComputers())"
+     ]
+    },
+    {
+     "wait": 6
+    },
+    {
+     "ctl": [
+      "key",
+      "key.keyboard.enter",
+      "tap"
+     ]
+    },
+    {
+     "wait": 8
+    },
+    {
+     "wait": 12
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "expect_data": [
+      -1,
+      0,
+      0,
+      "label\\W+2=1(?![\\w.,])"
+     ]
+    },
+    {
+     "interact": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "wait": 25
+    },
+    {
+     "ctl": [
+      "close"
+     ]
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "tick rate 20"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:remote_sensor"
+    },
+    {
+     "command": "fill ~-24 ~-1 ~-24 ~24 ~3 ~24 minecraft:air replace ccrustsensors:sensor_controller"
+    },
+    {
+     "wait": 5
+    },
+    {
+     "command": "kill @e[type=minecraft:item]"
+    },
+    {
+     "wait": 2
+    }
+   ]
+  }
+ ]
+}

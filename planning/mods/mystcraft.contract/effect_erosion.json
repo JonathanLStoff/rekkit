@@ -1,0 +1,30 @@
+{
+  "id": "effect_erosion",
+  "name": "effect erosion",
+  "java": "EffectErosion",
+  "scenarios": [
+    {
+      "name": "effect_erosion: non-solid snow beside a water wall turns to water within a bounded time",
+      "level": 3,
+      "covers": [
+        "chunk ticks, 1 roll in 100, turn a non-solid block next to a fluid into that fluid; solid blocks are never eroded"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\"]', mystcraft_seed:'4'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "fill ~-7 0 ~-8 ~-7 127 ~7 minecraft:snow"], "expect": "filled 2048 block"},
+        {"ctl": ["command", "fill ~-8 0 ~-8 ~-8 127 ~7 minecraft:water"], "expect": "filled 2048 block"},
+        {"wait": 6000},
+        {"ctl": ["command", "fill ~-7 0 ~-8 ~-7 127 ~7 minecraft:sponge replace minecraft:snow"], "expect": "filled (\\d{1,3}|1\\d{3}|20[0-3]\\d|204[0-7]) block"}
+      ],
+      "partial": "erosion rolls 1 in 100 per chunk tick and picks one random column and y, so the water wall at x=-8 must be hit at x=-7 by a roll: about 3 hits per chunk in 6000 ticks, the count only shows fewer than 2048 stone after that. The previous single-cell expect_block at offset 1,0,0 was not bounded and was replaced. Age seed 4 draws erosion at level 1 at score 450 (seed probe). Remaining chance: about 2 percent that the 60 expected rolls in 6000 ticks miss the 1-in-16 snow share of the chunk (p = (15/16)^60), so a fail there is a false negative, not a bug."
+    }
+  ],
+  "not_observable": {}
+}

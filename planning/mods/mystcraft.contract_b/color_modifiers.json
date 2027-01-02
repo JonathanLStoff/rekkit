@@ -1,0 +1,103 @@
+{
+  "id": "color_modifiers",
+  "name": "Colour modifier symbols",
+  "source": "planning/mods/mystcraft.md, colour symbols (mod_color_*)",
+  "version": "0.10.1.00",
+  "attributes": {
+    "colours": ["Red", "Yellow", "Green", "Cyan", "Blue", "Magenta", "Black", "White"],
+    "rarity": 0.98,
+    "poem_words": ["Transform", "Image", "Weave", "<colour name>"],
+    "averaging": "per channel (previous + own) / 2; with no previous colour the own colour is pushed",
+    "gradient": "adds the popped colour with interval factor x 12000 ticks (factor default 1.0)",
+    "instability": 0
+  },
+  "scenarios": [
+    {
+      "name": "color_modifiers: a red colour symbol tints the sky that a sky colour symbol reads",
+      "level": 4,
+      "for": ["color_modifiers"],
+      "covers": [
+        "colour average per channel (previous + own) / 2; no previous colour pushes own",
+        "eight colour symbols with rarity 0.98 and words Transform, Image, Weave, <name>"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"color_sky\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"photo": "color_modifiers_sky_white"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"color_sky\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_modifiers_sky_red", "diff_from": "color_modifiers_sky_white", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the sky changed against the same age without the colour; the exact red is not read off the image. Changed, not seen in game."
+    },
+    {
+      "name": "color_modifiers: a red then a blue symbol average per channel into a purple sky",
+      "level": 4,
+      "for": ["color_modifiers"],
+      "covers": [
+        "colour average per channel (previous + own) / 2; no previous colour pushes own"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"color_sky\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"photo": "color_modifiers_sky_red_only"},
+        {"ctl": ["command", "execute in minecraft:overworld run tp @s {x} {y} {z}"], "at": [0, 1, 0], "expect": "Teleported"},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"mod_color_red\", \"mod_color_blue\", \"color_sky\"]'}]"},
+        {"hold": "mystcraft:agebook"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6000"},
+        {"command": "tp @s 0 64 0"},
+        {"look": [0, -30]},
+        {"wait": 40},
+        {"expect_photo": {"name": "color_modifiers_sky_red_blue", "diff_from": "color_modifiers_sky_red_only", "min_changed": 200}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the averaged sky differs from the red-only sky; the per-channel mean is not read off the image. Changed, not seen in game."
+    }
+  ]
+}

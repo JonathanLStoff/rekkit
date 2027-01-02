@@ -1,0 +1,63 @@
+-- The turtle dances to the first drive's disc, until a key other than escape is pressed.
+
+local ESCAPE = 1 -- key code of escape, not in the keys table
+
+local U, D = turtle.up, turtle.down
+local B = turtle.back
+local L, R = turtle.turnLeft, turtle.turnRight
+
+local moveSets = {
+    { U, D },
+    { U, L, L, L, L, D },
+    { U, R, R, R, R, D },
+    { L, L, L, L },
+    { R, R, R, R },
+    { L, B, B, R, R, B, B, L },
+    { R, B, B, L, L, B, B, R },
+    { B, L, B, L, B, L, B, L },
+    { B, R, B, R, B, R, B, R },
+}
+
+local function runSet(steps)
+    for _, step in ipairs(steps) do
+        step()
+    end
+end
+
+local function dancer()
+    while true do
+        runSet(moveSets[math.random(#moveSets)])
+    end
+end
+
+local function waitForKey()
+    while true do
+        local _, code = os.pullEvent("key")
+        if code ~= ESCAPE then
+            return
+        end
+    end
+end
+
+local musicSide
+for _, side in ipairs(redstone.getSides()) do
+    if disk.hasAudio(side) then
+        musicSide = side
+        break
+    end
+end
+
+textutils.slowWrite("Preparing to get down")
+textutils.slowPrint("...", 1)
+
+if musicSide then
+    disk.playAudio(musicSide)
+    print("Jamming to " .. disk.getAudioTitle(musicSide))
+end
+print("Press any key to stop the groove")
+
+parallel.waitForAny(dancer, waitForKey)
+
+if musicSide then
+    disk.stopAudio(musicSide)
+end

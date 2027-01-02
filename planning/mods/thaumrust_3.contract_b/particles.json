@@ -1,0 +1,339 @@
+{
+  "facts": {
+    "a": {},
+    "b": {
+      "count": {
+        "java": "ClientProxy#particleCount:566-572",
+        "minimal": "0",
+        "decreased": "base",
+        "all": "base * 2"
+      },
+      "sparkle": {
+        "java": "FXSparkle, UtilsFX#blockSparkle:22-38",
+        "sheet": "particles.png",
+        "row": 8,
+        "first_cell": 16,
+        "blend": "add; colour 5 normal",
+        "slowdown": 0.908,
+        "shrinks": true
+      },
+      "wisp": {
+        "java": "FXWisp",
+        "sheet": "p_large.png",
+        "blend": "add",
+        "nitor": "TileNitor#g: 1 in 3 ticks colour 4 size 0.5, 1 in 5 colour 1 size 0.25"
+      },
+      "arc": {
+        "java": "FXWispArcing:15-47",
+        "life": "int(36 / (0.7 to 1.0))",
+        "visible_blocks": {
+          "fancy": 50,
+          "fast": 25
+        }
+      },
+      "bubble": {
+        "java": "FXBubble:10-75",
+        "sheet": "particles.png",
+        "row": 16,
+        "first_cell": 16,
+        "pops": "next cell a tick while 2 or fewer ticks are left",
+        "froth_life": [
+          4,
+          6
+        ],
+        "falling_froth_life": [
+          12,
+          23
+        ],
+        "visible_blocks": {
+          "fancy": 50,
+          "fast": 25
+        }
+      },
+      "burst": {
+        "java": "FXBurst:7-59",
+        "sheet": "burst.png",
+        "frames": 32,
+        "life": 31,
+        "blend": "add"
+      },
+      "smoke_spiral": {
+        "java": "FXSmokeSpiral:11-72",
+        "sheet": "particles.png",
+        "row": 16,
+        "cells": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "life": [
+          20,
+          29
+        ],
+        "turns": 2,
+        "blend": "normal",
+        "light": "world",
+        "lowest": "miny + 0.1",
+        "sword_radius": 1.5
+      },
+      "runes": {
+        "java": "FXBlockRunes:12-90",
+        "sheet": "particles.png",
+        "row": 16,
+        "cells": [
+          160,
+          175
+        ],
+        "life": "3 * duration",
+        "fade_in": "the first fifth",
+        "blend": "add"
+      },
+      "digging": {
+        "java": "ClientProxy#boreDigFx:541-563, TileArcaneBore#b:735",
+        "sparkle_chance": "1 in 10",
+        "count_base": 10,
+        "crumb_visible_blocks": {
+          "fancy": 64,
+          "fast": 32
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "hoe sparkles on all, not on minimal",
+      "for": [
+        "particles",
+        "hoe_of_growth"
+      ],
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:hoe_of_growth"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "2"
+          ]
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "photo": "minimal"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:farmland"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "ctl": [
+            "options-set",
+            "particles",
+            "0"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:hoe_of_growth",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "all",
+            "diff_from": "minimal",
+            "no_magenta": true
+          }
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        }
+      ]
+    },
+    {
+      "name": "nitor gives off wisps",
+      "for": [
+        "particles",
+        "nitor"
+      ],
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "air"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:nitor"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "wisps",
+            "diff_from": "air",
+            "no_magenta": true
+          }
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        }
+      ]
+    },
+    {
+      "name": "zephyr sword spins smoke",
+      "for": [
+        "particles",
+        "sword_of_the_zephyr"
+      ],
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "hold": "thaumrust_3:sword_of_the_zephyr"
+        },
+        {
+          "look": [
+            0,
+            40
+          ]
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "still"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_photo": {
+            "name": "spiral",
+            "diff_from": "still",
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "key": "f1",
+          "action": "tap"
+        }
+      ]
+    }
+  ],
+  "id": "particles",
+  "name": "Particles",
+  "java": [
+    "ClientProxy",
+    "FXSparkle",
+    "FXWisp",
+    "FXWispArcing",
+    "FXBubble",
+    "FXBurst",
+    "FXSmokeSpiral",
+    "FXBlockRunes",
+    "FXBoreParticles",
+    "FXBoreSparkle"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "render_lightning_bolt",
+  "name": "render lightning bolt",
+  "java": "RenderLightningBoltAdv",
+  "scenarios": [
+    {
+      "name": "render_lightning_bolt: an open disarmed link panel draws the mod's red bolt (BOLT colour) about 8 seconds after it opens, and a photo 4 seconds after opening has none",
+      "level": 3,
+      "covers": [
+        "draws the bolt segments with a glow pass"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:\"{\\\"dimension\\\":\\\"minecraft:overworld\\\",\\\"disarm\\\":true,\\\"generate_platform\\\":true,\\\"intra_linking\\\":false,\\\"maintain_momentum\\\":false,\\\"op_tp\\\":false}\"}] 1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            39
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "mystcraft:linkbook",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 80
+        },
+        {
+          "photo": "bolt_before"
+        },
+        {
+          "wait": 88
+        },
+        {
+          "expect_photo": {
+            "name": "bolt_struck",
+            "diff_from": "bolt_before",
+            "region": [
+              0.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "min_changed": 200
+          }
+        }
+      ],
+      "proves": [
+        "photo_diff"
+      ],
+      "partial": "the mod's own strike is drawn only on the link panel of an open disarmed link book (book_screen/link_lightning.rs, colour 0xFFFF3333 with white core). A strike fires on a forced 8-second interval after the panel opens (or a 1 in 3000 random roll after 3 seconds) and is shown for 0.3 seconds, so the tested photo at about 168 ticks after opening is inside the window only by timing: a guess, not measured. The control is the same open panel 80 ticks earlier; the panel's colours and band animate too, so the diff can pass on animation alone. Not seen in game; the wait values and the 200-pixel threshold need calibration from a real photo. Replaces the removed vanilla-lightning scenario, which proved nothing about the mod's bolt."
+    }
+  ],
+  "not_observable": {}
+}

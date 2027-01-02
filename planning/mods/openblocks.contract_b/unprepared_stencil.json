@@ -1,0 +1,69 @@
+{
+  "id": "unprepared_stencil",
+  "name": "Unprepared Stencil",
+  "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.unpreparedStencil, MetaGeneric 'unprepared_stencil'): ItemOBGeneric's constructor sets max stack 64 and creative tab tabOpenBlocks; no right-click use of its own. Recipe ' p '/'pip'/' p ' (p Items paper, i ingotIron) with newItemStack(): one item",
+  "sprite": "openblocks/textures/items/unprepared_stencil.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "unprepared stencil is registered and stacks to 64",
+      "level": 1,
+      "covers": ["registered as unprepared_stencil, creative tab tabOpenBlocks, max stack 64, sprite unprepared_stencil"],
+      "steps": [
+        {"command": "give @s openblocks:unprepared_stencil 65"}, {"wait": 5},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+64\\b"},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+1\\b"},
+        {"expect_item": ["openblocks:unprepared_stencil", "==65"]}
+      ]
+    },
+    {
+      "name": "unprepared stencil recipe: paper ring around iron makes one",
+      "level": 4,
+      "covers": ["recipe \" p /pip/ p \", result 1; p = minecraft:paper, i = c:ingots/iron"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:unprepared_stencil", "==1"]}
+      ]
+    },
+    {
+      "name": "unprepared stencil recipe fails with a book in place of a paper",
+      "level": 4,
+      "covers": ["recipe \" p /pip/ p \", result 1; p = minecraft:paper, i = c:ingots/iron"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:book 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:unprepared_stencil", "==0"]}
+      ]
+    },
+    {
+      "name": "unprepared stencil recipe fails with gold ingot in place of the iron",
+      "level": 4,
+      "covers": ["recipe \" p /pip/ p \", result 1; p = minecraft:paper, i = c:ingots/iron"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.7 with minecraft:paper 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:unprepared_stencil", "==0"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "id": "electrum_chestplate",
+  "name": "Electrum Chestplate",
+  "java": "Equipment Electrum (armor.plate)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/electrum/ElectrumChestplate.png",
+  "durability": 128,
+  "armor": 4,
+  "armor_slot": "chest",
+  "toughness": 0,
+  "enchantability": 30,
+  "repair": "rekkit_materials:electrum_ingot",
+  "slot": "chest",
+  "scenarios": [
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "electrum_chestplate has 128 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 128 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 128\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "electrum_chestplate has enchantability 30 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 30"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:electrum_chestplate",
+          "slot": "chest"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest thermal_foundation:electrum_chestplate[minecraft:enchantable={value:30}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "electrum_chestplate crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:2b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:3b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:4b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:5b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:6b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:7b,id:\"rekkit_materials:electrum_ingot\",count:1},{Slot:8b,id:\"rekkit_materials:electrum_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:electrum_chestplate",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "electrum_chestplate gives 4 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "worn armour 4"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:electrum_chestplate",
+          "slot": "chest"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 4"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "tf-cover: electrum_chestplate level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 128",
+        "enchantability 30",
+        "repaired with ore dictionary ingotElectrum",
+        "toughness 0",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "bare_tough"
+        },
+        {
+          "give": "thermal_foundation:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:electrum_chestplate",
+          "slot": "chest"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.chest thermal_foundation:electrum_chestplate[minecraft:max_damage=128,minecraft:enchantable={value:30},minecraft:repairable={items:\"rekkit_materials:electrum_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:armor_toughness",
+          "target": "@s",
+          "save": "worn_tough"
+        },
+        {
+          "expect_value": "abs($worn_tough - $bare_tough - 0.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "electrum_chestplate"
+      ],
+      "name": "tf-cover: electrum_chestplate level 2 attributes",
+      "level": 2,
+      "covers": [
+        "defence 4"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "bare_defence"
+        },
+        {
+          "give": "thermal_foundation:electrum_chestplate",
+          "count": 1
+        },
+        {
+          "equip": "thermal_foundation:electrum_chestplate",
+          "slot": "chest"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "worn_defence"
+        },
+        {
+          "expect_value": "abs($worn_defence - $bare_defence - 4) < 0.01"
+        }
+      ]
+    }
+  ]
+}

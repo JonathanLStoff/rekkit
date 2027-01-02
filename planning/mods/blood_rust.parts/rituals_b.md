@@ -1,0 +1,105 @@
+# Blood Magic rituals AW019-AW036 (slice b)
+
+Source: AlchemicalWizardry#initRituals (key, crystal level, name); BloodMagicConfiguration#syncConfig (costs as [activation, refresh] LP). Period: the framework calls `performEffect` every tick while the stone runs (`TEMasterStone#func_145845_h` -> `performRitual`, read); each effect gates itself, stated per ritual below ("Period: not read" where the body was not opened). Layout entries are [x, y, z, type]; the type meaning is not read. Helper expansions: addCornerRunes, addOffsetRunes, addParallelRunes from RitualEffect (read).
+
+### AW019FallingTower
+- Name: Mark of the Falling Tower; crystal 2; cost 1000000 / 0 LP
+- Period: every tick; the stone's cooldown is reset to 0 each run (`RitualEffectSummonMeteor`, 23-81 read). Meteor at (x+0.5, 257, z+0.5) with vy -1.
+- Effect: Each refresh: essence < refresh cost gives the owner an 80-tick potion (field_76431_k; name not confirmed) and stops. Otherwise takes the first EntityItem in the column above the stone (x..x+1, y+1..y+2) that is a valid paradigm item, spawns an EntityMeteor at (x+0.5, 257, z+0.5) with that paradigm id falling at vy=-1, consumes the item, sets the stone inactive. Terrae, orbis terrae, crystallos, incendium and tenebrae each drain 1000 if present and set the matching meteor flag. Refresh cost syphoned on the non-nausea branch.
+- Layout: 108 components (full list in rituals_b.json)
+
+### AW020BalladOfAlchemy
+- Name: Ballad of Alchemy; crystal 1; cost 20000 / 10 LP
+- Effect: Essence < 6x refresh: nausea. Else reads the altar at (x,y+1,z) slot 0, finds AlchemyRecipeRegistry recipe, finds a TEWritingTable on N/S/E/W with inventories on the other sides. Potentia 2 (if present) sets table acceleration 5 and drains 2 while working. Moves table output slot 6 into the output inventory and refills table slots 1..5 from the input inventories. Every 10 ticks with nothing moved, refills recipe items from input inventory 1 (branch past line 215 not read).
+- Class `RitualEffectAutoAlchemy` (this is AW020's body; there is no separate Crafting body here). `fillToOne = true` and `potentiaDrain = 2` are constants. Lines 215-308 (read): for each recipe slot i with a non-null recipe item, if alchemy-altar slot i+1 is empty (or matches with count < 1), scan input inventory 1 for a matching stack (`areItemStacksEqualWithWildcard`; for a sided inventory the take-side test `func_102008_b` with DOWN must pass). Take one item: an empty slot gets a copy of the recipe stack with count 1; a filled empty slot gets count +1. Input count -1 (cleared at 0). One slot per run (break). If nothing moved and input inventory 2 exists, the same scan runs on input 2 without the side or slot-accept test. If anything moved: block updates at (x, y, z+-1) and (x+-1, y, z), then refresh x flag syphoned. `areItemStacksEqualWithWildcard(recipe, compared)`: `recipe.isItemEqual(compared)` or meta 32767 on the recipe with the same item.
+- Layout: 16 components (full list in rituals_b.json)
+
+### AW021Expulsion
+- Name: Aura of Expulsion; crystal 1; cost 1000000 / 1000 LP
+- Period: every tick (`RitualEffectExpulsion` 36-135 read). Flags: a non-owner, non-creative player with no owned bindable item in the block above is teleported (the `break` exits to the teleport); owner or creative players are skipped.
+- Effect: Essence < refresh cost: nausea. Else range 25 (50 with potentia), teleport distance 100 (300 with virtus). Owner and creative players are never moved. Other players are teleported randomly unless the block above (IInventory) holds a bindable item owned by them. If any moved: virtus 10 and potentia 10 drained if present, refresh cost syphoned. Tenebrae 5 with network >= 1000: non-player living entities in range are teleported the same way; if any moved, virtus 10, potentia 10, tenebrae 5 drained and 1000 syphoned.
+- Layout: 48 components (full list in rituals_b.json)
+
+### AW022Supression
+- Name: Dome of Supression; crystal 1; cost 10000 / 2 LP
+- Period: every tick (`RitualEffectSupression` 25-83 read). Effect: block below sets cost modifier (`getCostModifier` returns 1 for every block) and radius (`getRadiusForReagents`: aether and aquasalus 30; aether only 20; aquasalus only 15; neither 10). Aquasalus 15 and aether 15 reagents are tested once per run and drained every 100 world ticks. Each run covers one horizontal layer (j = worldTime % (2r+1) - r) of the sphere while the shell is full; while `var1 < radius + 1` the whole sphere is covered and `var1` grows one step per run. Each run replaces fluid blocks and spectral containers inside a sphere with TESpectralContainer (duration 3 x master radius); radius grows one step per run up to full. Essence < refresh x cost modifier: nausea. Syphons refresh x cost modifier per run.
+- Layout: 12 components (full list in rituals_b.json)
+
+### AW023Zephyr
+- Name: Call of the Zephyr; crystal 1; cost 25000 / 5 LP
+- Period: every tick (`RitualEffectItemSuction` 24-76 read). Effect: needs an IInventory above (x,y+1,z) with slots. Essence < refresh x 100: nausea. Else pulls EntityItems within 10 blocks into that inventory (insert DOWN). Reductus 1 (if present) gates pickup: item only taken once its age >= 60 ticks, drains 1 per item. Syphons refresh x min(count, 100) when count > 0.
+- Layout: 12 components (full list in rituals_b.json)
+
+### AW024Harvest
+- Name: Reap of the Harvest Moon; crystal 1; cost 20000 / 20 LP
+- Period: see Effect (the earlier read recorded every 5 ticks; not re-opened here).
+- Effect: Essence < refresh x 100: owner gets an 80-tick potion. Else every 5 world ticks (the period is as stated in the earlier read; `performEffect` body not opened here): range from the modifier block below (`getRadiusForModifierBlock`: null 4, `field_150484_ah` 15, `field_150340_R` 10, `field_150339_S` 6, else 4), vertical +-4; calls HarvestRegistry.harvestBlock on each position, max 100 per run. Syphons refresh x min(100, harvested).
+- Layout: 24 components (full list in rituals_b.json)
+
+### AW025Conduit
+- Name: Cry of the Eternal Soul; crystal 2; cost 2000000 / 0 LP
+- Effect: Every tick (no time gate; `RitualEffectLifeConduit#performEffect` 20-66). Scans x+-5, z+-5, y-10..+10 (2541 cells, no break): the last IBloodAltar in scan order is taken; if it is not an IFluidHandler nothing happens. Owner player (name match) within 15 horizontal and 20 vertical: fill = min(essence/2, altar.fill(life essence 10000, simulate)); the fill is then applied; if owner health > 2 and fill > 0, owner health is set to 2 (lowered only); syphons 2 x fill (0 when nothing fills). No nausea branch. Port: the 2541-cell scan is an area scan, budget it per tick.
+- Layout: 76 components (full list in rituals_b.json)
+
+### AW026Ellipsoid
+- Name: Focus of the Ellipsoid; crystal 1; cost 25000 / 0 LP
+- Period: every tick, no world-time gate (`RitualEffectEllipsoid` 25-160 read). Cost 5 essence per placed block. Effect: needs an IInventory above with >= 3 slots: stack sizes in slots 0,1,2 give xSize, ySize, zSize. Essence < 5: owner potion 80 ticks. Else takes ItemBlocks from the inventory below (y-1) and places them into air cells of an ellipsoid shell (between inner and outer boundaries), up to 10 cells per run, 5 essence each, resuming from a stored last position.
+- Layout: 36 components (full list in rituals_b.json)
+
+### AW027Evaporation
+- Name: Song of Evaporation; crystal 1; cost 20000 / 0 LP
+- Effect: Essence < 0 never true, so always active. Period: every tick (`RitualEffectEvaporation` 21-127 read). Range from the block below (`getRadiusForModifierBlock`: null 10, `field_150484_ah` 30, `field_150340_R` 20, `field_150339_S` 15, else 10). Flood-fills from the centre through air and spectral-container cells inside a (2r+1) cube; removes every spectral container reached; syphons refresh cost once and sets the stone inactive (one shot).
+- Layout: 36 components (full list in rituals_b.json)
+
+### AW028SpawnWard
+- Name: Ward of Sacrosanctity; crystal 1; cost 150000 / 15 LP
+- Effect: Essence < refresh: nausea. Else registers this stone in AlchemicalWizardryEventHooks.respawnMap for its dimension with range 32 horizontal / 32 vertical (replacing an old entry at the same coords); syphons refresh cost each run. Consumer (read): `AlchemicalWizardryEventHooks#onLivingSpawnEvent` (CheckSpawn, lines 253-322). For `EntityMob` only: the map entry for the spawn's dimension is used if the stone at the coords is a running `TEMasterStone` whose current ritual is `AW028SpawnWard`; a spawn with x, z in (cx-r, cx+r) and y in (cy-v, cy+v) gets its result moved one step toward denial (ALLOW becomes DEFAULT, DEFAULT becomes DENY, DENY stays). Entries whose stone is gone or not running with that ritual are removed. Not the same map as `onPlayerRespawnEvent` (which only gives the Soul Fray potion, 6000 ticks, when `respawnWithDebuff` is set): the name is misleading and that handler does not read the map. performEffect (`RitualEffectSpawnWard` 17-60): no period gate, every tick; the map list for the dimension is created if missing; an equal entry is left alone, otherwise an entry at the same coords is removed and the new one added; syphons refresh once per run.
+- Layout: 32 components (full list in rituals_b.json)
+
+### AW029VeilOfEvil
+- Name: Veil of Evil; crystal 1; cost 150000 / 20 LP
+- Effect: Essence < refresh: nausea. Else registers this stone in AlchemicalWizardryEventHooks.forceSpawnMap for its dimension with range 32 / 32 (same pattern as the ward); syphons refresh cost each run. Consumer (read): the same `onLivingSpawnEvent` (lines 288-320) after the ward block, for every mob except `EntityCreeper`. Entry used if its stone is a running `TEMasterStone` whose current ritual is `AW029VeilOfEvil` and the spawn is inside the same box (range 32 / 32): result ALLOW (or any other value) returns unchanged; DEFAULT becomes ALLOW; DENY becomes DEFAULT. Stale entries are removed. The loop returns at the first matching entry (the list is not checked further). performEffect (`RitualEffectVeilOfEvil` 17-60): identical to the ward apart from the map (forceSpawnMap).
+- Layout: 56 components (full list in rituals_b.json)
+
+### AW030FullStomach
+- Name: Requiem of the Satiated Stomach; crystal 1; cost 100000 / 100 LP
+- Effect: Every 20 world ticks (`worldTime % 20 == 0`, `RitualEffectFullStomach#performEffect` 22-78): players within 16 horizontal and 16 vertical of the stone centre. Essence < refresh x player count: nausea. Else the inventory at (x, y+1, z) is used if it is an IInventory, else (x, y-1, z). Each player eats at most one ItemFood per run: the first stack with saturation x heal x 2 + current saturation <= 20 loses one item, and the saturation is set to that sum. The code sets only foodSaturationLevel, so the hunger bar is not raised (quirk, keep). Syphons refresh x items eaten.
+- Layout: 28 components (full list in rituals_b.json)
+
+### AW031Convocation
+- Name: Convocation of the Damned; crystal 10 if isDemonRitualCreativeOnly else 2; cost 15000000 / 0 LP
+- Effect: Essence < refresh: nausea. Else for each reagent in the reagents list (list not read) with stored amount < 16000 in the ritual tag, drains up to 50 per run (one reagent per run, lightning 1 in 10). When all reagents are full and checkCreatePortal (not read) passes: places blockDemonPortal at y+1, calls TEDemonPortal.start, sets stone inactive. Syphons refresh cost per run. Class `RitualEffectDemonPortal`. Reagents, in order (the `reagents` constant): aether, aquasalus, terrae, incendium, sanctus, tenebrae, magicales, potentia. `neededAmount = 16000`, `drainRate = 50`. Per run: the first reagent (in that order) below 16000 in the tag is topped up by `min(50, 16000 - amount)` if `canDrainReagent` allows it (1 in 10 chance of a random lightning at the stone), then the loop stops (one reagent per run). Tag stores the amount under `ReagentRegistry.getKeyForReagent`. Portal completes only when all eight are at 16000 and `checkCreatePortal` passes: the block at y+1 is `IBloodAltar` with `hasDemonBlood()`, and y+2 is air. Then `blockDemonPortal` is placed at (x, y+1, z), `TEDemonPortal.start()` is called, and the stone is set inactive. Refresh is syphoned each run. `checkJars` (used by `startRitual`, which returns false with chat `message.ritualdemonportal.missingjar` when a jar is missing): eight `TEBellJar` tiles at (4,5,4), (-4,5,4), (4,5,-4), (-4,5,-4), (0,5,6), (0,5,-6), (6,5,0), (-6,5,0) relative to the stone. The jars are not drained by performEffect (their contents are read only as a check; the tag holds the reagents). Startup gate: the ritual cannot start without all eight jars.
+- Layout: 128 components (full list in rituals_b.json)
+
+### AW032Symmetry
+- Name: Symmetry of the Omega; crystal 2; cost 15000000 / 0 LP
+- Effect: Every 200 world ticks: OmegaStructureHandler.getStructureStabilityFactor(5 radius, up) gives stability, enchantability, enchantmentLevel (structure rules not read). If stability > 0 and one reagent totals >= 32000 across the 4 jars (class `RitualEffectOmegaTest`, `performEffect` lines 37-126 read): the test runs only when `worldTime % 200 == 0` (full world time, not `% 24000`). Jars (`getJarLocation`, relative to the stone): (-3,0,0), (3,0,0), (0,0,-3), (0,0,3); each `IReagentHandler`'s contents (side UP) are summed per reagent, and the first reagent with total >= 32000 is chosen. `tickDuration = 18000 + (int)(18000.0 * Math.sqrt(stab / 700))` (`stab / 700` is integer division, then sqrt). Players in the box x+0.5, y+1.5, z+0.5 (range 0.5): for the first player whose `OmegaRegistry` paradigm for the reagent `convertPlayerArmour(...)` accepts: set their reagent amount and max to tickDuration, reagent type, additional max HP from the paradigm, send the reagent bar packet; then drain up to 32000 from the jars in order (lightning and block update on each drained jar), set the stone inactive, and stop. `drainTotal = 32000`, `isTesting = false`. Structure: `OmegaStructureHandler.getStructureStabilityFactor(world, x, y, z, 5, UP)` returns `stability`, `enchantability`, `enchantmentLevel` (its body is not read); `getStructureStabilityFactor` is called every run, not gated by essence (no nausea branch in this method). For a player on the stone (0.5 box at y+1.5) whose omega paradigm converts their armour: sets reagent amount, max, type and additional max HP, sends the reagent bar packet, drains 32000 from the jars with lightning, sets stone inactive.
+- Layout: 116 components (full list in rituals_b.json)
+
+### AW033Stalling
+- Name: Duet of the Fused Souls; crystal 2; cost 15000000 / 5000 LP
+- Effect: Every 20 world ticks (`worldTime % 20 == 0`, `RitualEffectOmegaStalling#performEffect` 22-51). Beacon at (x, y+5, z) must be a TileEntityBeacon with levels >= 4. For each player within 100 horizontal and 100 vertical: if the network can syphon refresh (silent skip otherwise, no nausea), gets the reagent's omega paradigm (skipped when none) and sets omega stalling 100; syphons (int) refresh x min(paradigm cost per tick, 1).
+- Layout: 124 components (full list in rituals_b.json)
+
+### AW034Crafting
+- Name: Rhythm of the Beating Anvil; crystal 1; cost 15000 / 10 LP
+- Effect: Runs every tick if potentia present, else every 4 ticks. Essence < refresh: nausea. Reads 3x3 grid items from inventories around the stone at slot slotDesignation (ritual tag) via getSlotPositionForDirection (not read); a failed craft sets didLastCraftFail and the next run advances the slot. Output side is chosen by stone direction 1 south, 2 west, 3 north, 4 east at 2 blocks off; other sides are inputs; virtus adds output to inputs. Requires the output to accept the whole stack. Class `RitualEffectCrafting` (lines 34-269 of the class; 180-269 read). Syphon loop (187-250, read): for each recipe slot n, search the input inventories (the list, plus the output inventory when virtus is present) for a matching stack (`areItemsEqualForCrafting`) by slot; a slot is used once per item-count; a stack is taken via `syphonMap`. If any recipe slot finds no item: `didLastCraftFail = true` and return. Otherwise `CraftingManager` result (3x3 `InventoryCrafting`) is inserted into the output (`SpellHelper.insertStackIntoInventory`, DOWN), then the syphon map is applied: container items (`hasContainerItem`) are replaced by their container, others lose one per use, cleared at 0. Virtus 2 drains when the output doubled as an input; refresh syphoned; potentia 2 drained if present. Block updates at (x, y-1, z+-2) and (x+-2, y-1, z). The grid position helper `getSlotPositionForDirection(slot, dir)`: `x = slot % 3 - 1`, `z = slot / 3 - 1`; dir 1 gives (x, 2, z), 2 gives (z, 2, -x), 3 gives (-x, 2, -z), 4 gives (-z, 2, x), other (0, 0, 0). `areItemsEqualForCrafting` and the wildcard test: not read (the same wildcard helper as AW020 is at `RitualEffectCrafting#areItemStacksEqualWithWildcard`, body not read).
+- Layout: 26 components (full list in rituals_b.json)
+
+### AW035PhantomHands
+- Name: Orchestra of the Phantom Hands; crystal 1; cost 10000 / 0 LP
+- Effect: Every 20 world ticks: up to 4 output-focus buffer chests (getOutputBufferChestLocation, not read) are scanned for OutputRoutingFocus items; each focus group defines a RoutingFocusParadigm. Input buffer chests (getInputBufferChestLocation, not read) feed InputRoutingFocus items; items matching the paradigm are moved to the output chest with maximumAmount limits. Class `RitualEffectItemRouting` (`performEffect` 30-168 read in full). Gate: `worldTime % 20 == 0`; no essence check and no syphon in performEffect (`getCostPerRefresh`, lines 201-203, not read). Output buffer chests (`getOutputBufferChestLocation`, relative to the stone): (2,0,2), (-2,0,2), (2,0,-2), (-2,0,-2); each `IInventory` found is a focus inventory. Per focus inventory: a `RoutingFocusParadigm` is built from consecutive `OutputRoutingFocus` stacks (position and facing, logic; the paradigm is cleared when a focus follows a non-focus stack). For each non-focus key stack, the output chest is the first `IInventory` at one of the focus locations. Input buffer chests (`getInputBufferChestLocation`: (1,0,0), (-1,0,0), (0,0,1), (0,0,-1)): each `InputRoutingFocus` stack in them names a source chest (`xCoord/yCoord/zCoord(stack)`) and a set direction; that source's slots are filtered by its `ISidedInventory` slot list and the take-side test, then each stack matching `parad.doesItemMatch(key, stack)` is inserted into the output chest (`SpellHelper.insertStackIntoInventory`, limited to `parad.maximumAmount` when > 0) and the remainder is written back. Notes: the leftover size variable (`size = newStack.count`) is written but unused; `newStack` is dereferenced at line 143 without a null test. Virtus, potentia, and other reagents: none in this method.
+- Layout: 24 components (full list in rituals_b.json)
+
+### AW036SphereIsland
+- Name: Blood of the New Moon; crystal 2; cost 10000 / 0 LP
+- Effect: Every tick (`RitualEffectSphereCreator#performEffect` 27-128; `worldTime % 1`). Essence < refresh: nausea. Needs an IInventory at (x, y+1, z) only (no fallback below) with size >= 1: slot 0 stack size is the radius (return if 0; capped at MAX_RADIUS 32); slot 1 stack size an extra vertical offset, raised to radius+3 if smaller. Walks the cells inside radius+0.5 from a cursor kept in the stone's custom tag (flag `hasWorked`, default (-r,-r,-r), `getLastPosition` 135-137). A solid block at yN (y-offset) with air or fluid at yP (y+offset) is swapped (BlockTeleposer.swapBlocks, flag 2) and syphons refresh; terrae 1 drained (canDrainReagent) turns the emptied yN cell into dirt. At most one swap per run: after a swap the next in-sphere cell stores the cursor and returns. When the walk ends the stone is set inactive and the cursor is stored at (r+1, -r, -r). A later run clamps that cursor to r, so with the same radius only the x = r slice is swept unless the custom tag is cleared on activation (not read: check the base class before the contract).
+- Layout: 16 components (full list in rituals_b.json)
+
+### Alpha Pact and Apiary Overclock
+- RitualEffectAlphaPact and RitualEffectApiaryOverclock: both class files exist, but no other file in the decompiled tree names either class (`grep -rl`, file names only) and AlchemicalWizardry#initRituals does not register them. Unreachable in the original: no ticket; the contract notes them as unreachable.
+
+
+### Gaia cooldown (AW017, rituals_a) and the ritual diviner
+- Gaia: `RitualEffectBiomeChanger` overrides `getInitialCooldown()` to 200 ticks (244-246, the only override; no period override). `getCostPerRefresh()` = `AlchemicalWizardry.ritualCostGaia[1]` (239-241); the config default is {1000000, 0}, so [0] is the activation LP and [1] the refresh cost (default 0). Blacklist key "Ritual of Gaia's Transformation" (BloodMagicConfiguration 157, 393).
+- ItemRitualDiviner (`common/items/ItemRitualDiviner.java` 33-41): constructor `setEnergyUsed(100)` and `maxMetaData = 4`; `getEnergyUsed` is not overridden in the diviner (base getter not read). Port: energy 100, max meta 4.

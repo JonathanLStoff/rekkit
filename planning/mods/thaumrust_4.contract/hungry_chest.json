@@ -1,0 +1,139 @@
+{
+  "id": "hungry_chest",
+  "shape": [
+    1,
+    0,
+    1,
+    15,
+    14,
+    15
+  ],
+  "facing": "none",
+  "faces": {
+    "hungry_chest": "block/hungry_chest.png",
+    "hungry_chest_lid": "block/hungry_chest_lid.png",
+    "particle": "block/hungry_chest.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "for": [
+        "hungry_chest"
+      ],
+      "level": 3,
+      "name": "hungry_chest: a right-click with an empty hand opens its screen",
+      "covers": [
+        "a right-click opens its screen"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_4:hungry_chest"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "hungry_chest_screen"
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\": \"(?!playing)"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "name": "hungry_chest: five coal dropped on it are eaten into its slots",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:hungry_chest"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            2.1,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:coal\",count:5},Motion:[0.0,0.0,0.0]}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s unless entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:coal\"}}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "count: 5"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..8]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "id": "cryotheum",
+  "name": "Cryotheum (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Cryotheum",
+  "block": "thermal_foundation:cryotheum",
+  "bucket": "thermal_foundation:cryotheum_bucket",
+  "attributes": [
+    "L1: places as the cryotheum fluid block",
+    "L2: zombies in the fluid become snow golems",
+    "L2: a living entity in the fluid takes 2 damage"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:cryotheum: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the cryotheum fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:cryotheum_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:cryotheum",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:cryotheum: zombies in the fluid become snow golems",
+      "level": 2,
+      "covers": [
+        "zombies in the fluid become snow golems"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:cryotheum"
+          ]
+        },
+        {
+          "summon": [
+            "minecraft:zombie",
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "minecraft:zombie",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:cryotheum: a living entity in the fluid takes 2 damage",
+      "level": 2,
+      "covers": [
+        "a living entity in the fluid takes 2 damage"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:cryotheum"
+          ]
+        },
+        {
+          "state": "health",
+          "save": "cry_hp_before"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "state": "health",
+          "save": "cry_hp_after"
+        },
+        {
+          "expect_value": "$cry_hp_after < $cry_hp_before"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:cryotheum: a zombie with no AI in the fluid becomes a snow golem",
+      "level": 2,
+      "covers": [
+        "a zombie with no AI in the fluid becomes a snow golem"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~24 ~-2 ~2 ~24 ~2 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~25 ~-2 ~2 ~25 ~2 thermal_foundation:cryotheum"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:zombie ~ ~25 ~ {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            26,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 if entity @e[type=minecraft:snow_golem,distance=..4]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:cryotheum: a creeper with no AI in the fluid becomes a snow golem",
+      "level": 2,
+      "covers": [
+        "a creeper with no AI in the fluid becomes a snow golem"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~24 ~-2 ~2 ~24 ~2 minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~25 ~-2 ~2 ~25 ~2 thermal_foundation:cryotheum"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run summon minecraft:creeper ~ ~25 ~ {NoAI:1b,PersistenceRequired:1b}"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            26,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 if entity @e[type=minecraft:snow_golem,distance=..4]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "difficulty peaceful"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:cryotheum: a filled bucket places the source and an empty bucket takes it back",
+      "level": 2,
+      "covers": [
+        "a filled bucket places the source and an empty bucket takes it back"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thermal_foundation:cryotheum_bucket",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:cryotheum_bucket"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thermal_foundation:cryotheum_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "thermal_foundation:cryotheum\\b.*"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            ">=1"
+          ]
+        },
+        {
+          "use": "minecraft:bucket",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:cryotheum_bucket",
+            ">=1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "cryotheum"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

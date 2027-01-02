@@ -1,0 +1,90 @@
+{
+  "id": "armor_helmet_wood",
+  "name": "Wood Helmet",
+  "type": "item",
+  "shape": "item",
+  "sprite": "armor/wood_helmet.png",
+  "max_stack": 1,
+  "durability": 22,
+  "scenarios": [
+    {
+      "name": "tconstruct:armor_helmet_wood: protection and durability from its material",
+      "level": 2,
+      "covers": [
+        "protection and durability from its material"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_helmet_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "equip": "tconstruct:armor_helmet_wood",
+          "slot": "head"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.head tconstruct:armor_helmet_wood[minecraft:max_damage=22]"
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:armor_helmet_wood: wears with its texture on each slot",
+      "level": 3,
+      "covers": [
+        "wears with its texture on each slot"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:armor_helmet_wood"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "photo": "a"
+        },
+        {
+          "equip": "tconstruct:armor_helmet_wood",
+          "slot": "head"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "tconstruct:armor_helmet_wood_worn",
+            "diff_from": "a",
+            "no_magenta": true
+          }
+        }
+      ],
+      "partial": "third-person worn look is a photo diff against the bare-player photo; the perspective switch is not set by this step"
+    }
+  ],
+  "decisions": [
+    "Wood helmet: protection 1 and durability 22 from the wood armour material (vanilla base 11/16/15/13 times factor 2, damage reduction 1/2/2/1)"
+  ]
+}

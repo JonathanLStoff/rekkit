@@ -1,0 +1,240 @@
+{
+ "tickets": [
+  {
+   "key": "machines-test-a",
+   "title": "Contracts (contract): recheck the four files",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 80,
+   "covers": [
+    "rotary_macerator",
+    "singularity_compressor",
+    "centrifuge_extractor",
+    "refined_iron_dust"
+   ],
+   "files": [
+    "planning/mods/advanced_rustchines.contract/rotary_macerator.json",
+    "planning/mods/advanced_rustchines.contract/singularity_compressor.json",
+    "planning/mods/advanced_rustchines.contract/centrifuge_extractor.json",
+    "planning/mods/advanced_rustchines.contract/refined_iron_dust.json"
+   ],
+   "spec": [
+    "2.1 Speed, progress and energy",
+    "2.5 Upgrades",
+    "2.3 Supplements (Rotary Macerator)",
+    "3. Machines / devices"
+   ],
+   "java": [
+    "TileEntityAdvancedMachine#n_",
+    "TileEntityAdvancedMachine#operate",
+    "TileEntityAdvancedMachine#setOverclockRates",
+    "TileEntityRotaryMacerator#getSpecialResultFor"
+   ],
+   "after": [],
+   "description": "The spec step wrote these files with a scenario for every attribute. Check every number against the Java and correct what differs. Done: make contract-check names only 'not in the port', make test-gaps names nothing."
+  },
+  {
+   "key": "machines-test-b",
+   "title": "Contracts (contract_b): an independent second set",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 120,
+   "covers": [
+    "rotary_macerator",
+    "singularity_compressor",
+    "centrifuge_extractor",
+    "refined_iron_dust"
+   ],
+   "files": [
+    "planning/mods/advanced_rustchines.contract_b/rotary_macerator.json",
+    "planning/mods/advanced_rustchines.contract_b/singularity_compressor.json",
+    "planning/mods/advanced_rustchines.contract_b/centrifuge_extractor.json",
+    "planning/mods/advanced_rustchines.contract_b/refined_iron_dust.json"
+   ],
+   "spec": [
+    "2.1 Speed, progress and energy",
+    "2.5 Upgrades",
+    "2.3 Supplements (Rotary Macerator)",
+    "3. Machines / devices"
+   ],
+   "java": [
+    "TileEntityAdvancedMachine#n_",
+    "TileEntityAdvancedMachine#operate",
+    "TileEntityAdvancedMachine#setOverclockRates",
+    "TileEntityRotaryMacerator#getSpecialResultFor"
+   ],
+   "after": [],
+   "description": "Write the four contract files from the Java and the outline without reading the first set (advanced_rustchines.contract). Fixes of section 8 and the defaults of section 11 count as the original. Done: every attribute covered; make contract-compare runs."
+  },
+  {
+   "key": "machines-scaffold",
+   "title": "Scaffold the mod: crate, manifest, hooks crate",
+   "role": "scaffolder",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [],
+   "files": [
+    "mods/advanced_rustchines/Cargo.toml",
+    "mods/advanced_rustchines/horizon-registry.toml",
+    "mods/advanced_rustchines/content/horizon-mod.toml",
+    "mods/advanced_rustchines/hooks/Cargo.toml",
+    "mods/advanced_rustchines/hooks/src/lib.rs",
+    "mods/advanced_rustchines/src/lib.rs"
+   ],
+   "spec": [
+    "1. Overview & Version Target"
+   ],
+   "java": [],
+   "after": [],
+   "description": "The skeleton, copied from mods/example_mod. Namespace advanced_rustchines, depends on inrustrialcraft_2. Done: the crates build."
+  },
+  {
+   "key": "machines-assets",
+   "title": "Extract the original's textures",
+   "role": "asset-smith",
+   "step": 5,
+   "effort_k": 60,
+   "covers": [
+    "refined_iron_dust"
+   ],
+   "files": [
+    "mods/advanced_rustchines/asset-map.json"
+   ],
+   "spec": [
+    "3. Machines / devices",
+    "4. Tools, armor, items"
+   ],
+   "java": [],
+   "after": [
+    "machines-scaffold"
+   ],
+   "description": "Slice ic2/sprites/block_advmachine.png (columns 0 to 2, rows 0 to 11) and take refinedIronDust.png and the three GUI sheets. Done: every face and sprite the contracts name has a file."
+  },
+  {
+   "key": "machines-content",
+   "title": "Blocks, item, models, recipes, loot, lang",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "rotary_macerator",
+    "singularity_compressor",
+    "centrifuge_extractor",
+    "refined_iron_dust",
+    "recipes"
+   ],
+   "files": [
+    "mods/advanced_rustchines/gen_all.py"
+   ],
+   "spec": [
+    "3. Machines / devices",
+    "6. Complete registry",
+    "7. Recipes"
+   ],
+   "java": [
+    "mod_IC2AdvancedMachines#modsLoaded"
+   ],
+   "after": [
+    "machines-test-a",
+    "machines-test-b",
+    "machines-scaffold",
+    "machines-assets"
+   ],
+   "description": "Three horizontal machines with an active state, the dust, three shaped recipes, the smelting recipe, tags c:dusts and pickaxe-mineable. Loot: IC2's advanced_machine_block; the wrench gives the machine. Done: make contract-check is clean on faces, shape and items."
+  },
+  {
+   "key": "machines-domain",
+   "title": "Speed, upgrades, supplements: the machine's rules",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "speed_machine",
+    "supplements"
+   ],
+   "files": [
+    "mods/advanced_rustchines/src/lib.rs",
+    "mods/advanced_rustchines/src/machine.rs",
+    "mods/advanced_rustchines/src/supplement.rs"
+   ],
+   "spec": [
+    "2.1 Speed, progress and energy",
+    "2.2 Energy input",
+    "2.3 Supplements (Rotary Macerator)",
+    "2.4 Operation and outputs",
+    "2.5 Upgrades"
+   ],
+   "java": [
+    "TileEntityAdvancedMachine#n_",
+    "TileEntityAdvancedMachine#canOperate"
+   ],
+   "after": [
+    "machines-test-a",
+    "machines-test-b",
+    "machines-scaffold"
+   ],
+   "description": "The tick, rates, outputs, charge slot rules and supplement count as pure Rust over a small trait for the world. The fixes 8.1 to 8.4 of the outline are part of it: the supplement count is saved, a recipe's whole input is used, speed never passes the top speed, a missing supplement is no crash. Done: the crate builds and gives the numbers in the table of 2.1."
+  },
+  {
+   "key": "machines-hooks",
+   "title": "Block entities, EU, GUI, sided slots, wrench",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "rotary_macerator",
+    "singularity_compressor",
+    "centrifuge_extractor"
+   ],
+   "files": [
+    "mods/advanced_rustchines/hooks/src/lib.rs",
+    "mods/advanced_rustchines/hooks/src/glue/mod.rs",
+    "mods/advanced_rustchines/hooks/src/glue/machines.rs",
+    "mods/advanced_rustchines/hooks/src/glue/wrench.rs"
+   ],
+   "spec": [
+    "3. Machines / devices",
+    "9. Hooks needed",
+    "10. Uses from rekkit_core",
+    "8.5 Items lost on removal"
+   ],
+   "java": [
+    "BlockAdvancedMachines#getBlockDropped",
+    "GuiRotaryMacerator#a"
+   ],
+   "after": [
+    "machines-content",
+    "machines-domain"
+   ],
+   "description": "Wire the three machines after mods/inrustrialcraft_2/hooks/src/glue/machines.rs: NBT names energy, speed, progress, eu_capacity, Items and the supplement count, EU by all six sides, the three GUIs with their gauges and speed text, wrench and drops. Done: every scenario of the three contracts passes."
+  },
+  {
+   "key": "machines-sounds",
+   "title": "Loop and interrupt sounds, smoke, sound config",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 70,
+   "covers": [
+    "sounds",
+    "config"
+   ],
+   "files": [
+    "mods/advanced_rustchines/hooks/src/glue/effects.rs",
+    "mods/advanced_rustchines/hooks/src/glue/machines.rs",
+    "mods/advanced_rustchines/hooks/src/lib.rs"
+   ],
+   "spec": [
+    "2.6 Sound, faces and smoke",
+    "2.7 Config"
+   ],
+   "java": [
+    "TileEntityAdvancedMachine#onNetworkEvent",
+    "BlockAdvancedMachines:159-173"
+   ],
+   "after": [
+    "machines-hooks"
+   ],
+   "description": "IC2's operation loops while active, the interrupt sound when the speed reaches 0, smoke on the active Rotary Macerator and Singularity Compressor, and the three sound keys in the config. Done: it builds and runs without a log error; a person listens to the sounds."
+  }
+ ]
+}

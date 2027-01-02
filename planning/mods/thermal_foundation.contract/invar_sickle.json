@@ -1,0 +1,448 @@
+{
+  "id": "invar_sickle",
+  "name": "Invar Sickle",
+  "java": "Equipment Invar (tool.sickle)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/invar/InvarSickle.png",
+  "durability": 450,
+  "attack_damage": 3.0,
+  "mining_speed": 7.0,
+  "mining_level": 2,
+  "enchantability": 16,
+  "repair": "rekkit_materials:invar_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "invar_sickle"
+      ],
+      "name": "invar_sickle has 450 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 450 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_sickle",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 450\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_sickle"
+      ],
+      "name": "invar_sickle has enchantability 16 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 16"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:invar_sickle",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_sickle"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:invar_sickle[minecraft:enchantable={value:16}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_sickle"
+      ],
+      "name": "invar_sickle crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"rekkit_materials:invar_ingot\",count:1},{Slot:5b,id:\"rekkit_materials:invar_ingot\",count:1},{Slot:6b,id:\"minecraft:stick\",count:1},{Slot:7b,id:\"rekkit_materials:invar_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:invar_sickle",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_sickle"
+      ],
+      "name": "invar_sickle clears a 7x7 area of leaves and no more (2)",
+      "level": 2,
+      "covers": [
+        "7x7 area at the same Y, nothing beyond"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill -3 1 -3 3 1 3 minecraft:oak_leaves[persistent=true]"
+        },
+        {
+          "command": "setblock 4 1 0 minecraft:oak_leaves[persistent=true]"
+        },
+        {
+          "give": "thermal_foundation:invar_sickle",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_sickle"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 0 1 0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block -3 1 -3 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 3 1 3 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 4 1 0 minecraft:oak_leaves[persistent=true]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    },
+    {
+      "for": [
+        "invar_sickle"
+      ],
+      "name": "tf-sickle: invar_sickle level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 450",
+        "attack speed 7.0",
+        "attack damage 3.0",
+        "enchantability 16",
+        "repaired with ore dictionary ingotInvar",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:invar_sickle",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_sickle"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:invar_sickle[minecraft:max_damage=450,minecraft:enchantable={value:16},minecraft:repairable={items:\"rekkit_materials:invar_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 7.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 3.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "invar_sickle"
+      ],
+      "name": "tf-sickle: invar_sickle clears a 7x7 area at one height, one durability per click",
+      "level": 2,
+      "covers": [
+        "start of a break clears a 7x7 area at the same height (1 durability per click)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "fill -1 1 -1 5 1 5 minecraft:oak_leaves[persistent=true]"
+        },
+        {
+          "command": "setblock 6 1 2 minecraft:oak_leaves[persistent=true]"
+        },
+        {
+          "command": "setblock 2 2 2 minecraft:oak_leaves[persistent=true]"
+        },
+        {
+          "give": "thermal_foundation:invar_sickle",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:invar_sickle"
+        },
+        {
+          "tp": [
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "break": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 449\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 2 1 2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block -1 1 -1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 5 1 5 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block -1 1 5 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 5 1 -1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 6 1 2 minecraft:oak_leaves[persistent=true]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block 2 2 2 minecraft:oak_leaves[persistent=true]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        10,
+        10
+      ]
+    }
+  ]
+}

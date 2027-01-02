@@ -1,0 +1,91 @@
+local GPS_CHANNEL = 65534
+local args = { ... }
+
+local function usage()
+    print("Usages:")
+    print("gps host")
+    print("gps host <x> <y> <z>")
+    print("gps locate")
+end
+
+if args[1] == "locate" then
+    gps.locate(2, true)
+    return
+end
+
+if args[1] ~= "host" or (#args ~= 1 and #args ~= 4) then
+    usage()
+    return
+end
+
+local modem
+for _, s in ipairs(redstone.getSides()) do
+    if peripheral.getType(s) == "modem" then
+        modem = s
+        break
+    end
+end
+if not modem then
+    print("No modem attached")
+    return
+end
+
+local opened = false
+if not peripheral.call(modem, "isOpen", GPS_CHANNEL) then
+    print("Opening GPS channel on " .. modem .. " modem")
+    peripheral.call(modem, "open", GPS_CHANNEL)
+    opened = true
+end
+
+local function closeChannel()
+    if opened then
+        print("Closing GPS channel")
+        peripheral.call(modem, "close", GPS_CHANNEL)
+    end
+end
+
+local x, y, z
+if #args == 4 then
+    x, y, z = tonumber(args[2]), tonumber(args[3]), tonumber(args[4])
+    if not (x and y and z) then
+        closeChannel()
+        usage()
+        return
+    end
+    print("Position is " .. x .. "," .. y .. "," .. z)
+else
+    x, y, z = gps.locate(2, true)
+    if not x then
+        print('Run "gps host <x> <y> <z>" to set position manually')
+        closeChannel()
+        return
+    end
+end
+
+local reply = textutils.serialize({ x, y, z })
+local _, width = term.getSize()
+print("Serving GPS requests. Press Q to quit")
+
+local count = 0
+while true do
+    local event, side, channel, replyChannel, message = os.pullEvent()
+    if event == "modem_message" and side == modem and channel == GPS_CHANNEL and message == "PING" then
+        peripheral.call(modem, "transmit", replyChannel, GPS_CHANNEL, reply)
+        count = count + 1
+        local text = count .. " GPS Requests served"
+        if count == 1 then
+            print(text)
+        else
+            -- rewrite the count line in place; the cursor sits on the line below it
+            local cx, cy = term.getCursorPos()
+            term.setCursorPos(1, cy - 1)
+            term.write(text .. string.rep(" ", width - #text))
+            term.setCursorPos(cx, cy)
+        end
+    elseif event == "key" and side == keys.q then
+        os.pullEvent("char")
+        break
+    end
+end
+
+closeChannel()

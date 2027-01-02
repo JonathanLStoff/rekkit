@@ -1,0 +1,235 @@
+{
+  "id": "slime_grass_tall",
+  "name": "Tall Slime Grass",
+  "type": "block",
+  "java": "SlimeTallGrass",
+  "shape": [
+    1.6,
+    0,
+    1.6,
+    14.4,
+    12.8,
+    14.4
+  ],
+  "facing": "none",
+  "faces": {},
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "minecraft:grass_block",
+  "attributes": [
+    "L1: places as a cross plant",
+    "L2: breaking drops grass seed at 1 in 8",
+    "L2: shearing drops itself"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:slime_grass_tall: places as a cross plant",
+      "level": 1,
+      "covers": [
+        "places as a cross plant"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_grass_tall"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_grass_tall\\b.*"
+          ]
+        }
+      ],
+      "partial": "cross shape is not read by a block check; only presence is checked"
+    },
+    {
+      "name": "tconstruct:slime_grass_tall: breaking drops grass seed, 1 in 8",
+      "level": 2,
+      "covers": [
+        "breaking drops grass seed at 1 in 8"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_grass_tall"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "partial": "1 in 8 roll: one break cannot prove the seed drop; this checks the plant is removed"
+    },
+    {
+      "name": "tconstruct:slime_grass_tall: shearing drops itself",
+      "level": 2,
+      "covers": [
+        "shearing drops itself"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_grass_tall"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "minecraft:shears"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:slime_grass_tall",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

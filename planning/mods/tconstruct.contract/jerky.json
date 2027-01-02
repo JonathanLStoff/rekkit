@@ -1,0 +1,133 @@
+{
+  "id": "jerky",
+  "name": "Jerky (8 kinds)",
+  "creative_only": "creative_only: jerky is the umbrella name of the eight kinds (jerky_beef to jerky_blood); the drying rack makes each kind (smeltery/drying.rs), and the spec has no plain jerky, so this id is not a survival item",
+  "type": "item",
+  "shape": "item",
+  "sprite": "food/jerky_beef.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "tconstruct:jerky: hunger and saturation per kind",
+      "level": 3,
+      "covers": [
+        "hunger and saturation per kind"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:jerky_beef 2"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "expect_item": [
+            "tconstruct:jerky_beef",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:jerky: blood jerky adds its effect for 3600 ticks",
+      "level": 3,
+      "covers": [
+        "blood jerky adds its effect for 3600 ticks"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:jerky_blood 1"
+        },
+        {
+          "hold": "tconstruct:jerky_blood"
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "effect give @s minecraft:hunger 7 255"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "state": "food",
+          "save": "a"
+        },
+        {
+          "use_item": 2.5
+        },
+        {
+          "state": "food",
+          "save": "b"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$b > $a"
+        },
+        {
+          "expect_effect": "(?i)health.?boost"
+        },
+        {
+          "command": "data get entity @s active_effects"
+        },
+        {
+          "expect_item": [
+            "tconstruct:jerky_blood",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ]
+}

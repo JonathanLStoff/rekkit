@@ -1,0 +1,408 @@
+{
+  "id": "transposer",
+  "name": "Fluid Transposer",
+  "java": "BlockMachine meta 5 (TileTransposer)",
+  "shape": "full",
+  "facing": "horizontal",
+  "faces": {
+    "bottom": "thermalexpansion/textures/blocks/machine/Machine_Bottom.png",
+    "top": "thermalexpansion/textures/blocks/machine/Machine_Top.png",
+    "side": "thermalexpansion/textures/blocks/machine/Machine_Side.png",
+    "front": "thermalexpansion/textures/blocks/machine/Machine_Face_Transposer.png"
+  },
+  "gui": {
+    "slots": [
+      [
+        44,
+        19
+      ],
+      [
+        80,
+        19
+      ],
+      [
+        80,
+        49
+      ],
+      [
+        8,
+        53
+      ]
+    ],
+    "tanks": [
+      [
+        152,
+        9,
+        16,
+        60
+      ]
+    ]
+  },
+  "scenarios": [
+    {
+      "for": [
+        "transposer"
+      ],
+      "name": "transposer keeps its input and its process through a chunk reload (5)",
+      "level": 5,
+      "covers": [],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:transposer{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1}],fluids:[{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "wait": 480
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:mossy_cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "transposer"
+      ],
+      "name": "GUI: transposer's Empty button turns a coal bucket into coal in its tank (3)",
+      "level": 3,
+      "covers": [
+        "reverse mode turns items into fluid (extract) instead"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:transposer"
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            126,
+            57
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_rustpansion:coal_bucket\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "coal\\D{0,20}1000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "transposer"
+      ],
+      "name": "transposer: input sides fill slot 0; output sides take the processed ite (6)",
+      "level": 6,
+      "covers": [
+        "input sides fill slot 0; output sides take the processed item from slot 2"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:transposer{fluids:[{Fluid:\"minecraft:water\",Amount:1000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:hopper"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "insert": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            1
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            0,
+            0,
+            "minecraft:mossy_cobblestone",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "transposer"
+      ],
+      "name": "transposer: fill mode moves a fluid container's fluid into its tank, or  (3)",
+      "level": 3,
+      "covers": [
+        "fill mode moves a fluid container's fluid into its tank, or fills a container from the tank"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thermal_rustpansion:transposer{fluids:[{Fluid:\"thermal_rustpansion:redstone\",Amount:2000}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thermal_rustpansion:cell_creative"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"minecraft:bucket\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 thermal_rustpansion:redstone_bucket"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\D{0,20}1000\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "minecraft:stick",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 8
+        },
+        {
+          "click_at": [
+            126,
+            57
+          ],
+          "size": [
+            284,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {Items:[{Slot:0b,id:\"thermal_rustpansion:redstone_bucket\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.2 minecraft:bucket"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "redstone\\D{0,20}2000\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

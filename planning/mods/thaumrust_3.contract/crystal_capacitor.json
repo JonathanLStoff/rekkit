@@ -1,0 +1,2927 @@
+{
+  "id": "crystal_capacitor",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/ss_world.png#112"
+  },
+  "gui": null,
+  "energy": null,
+  "notes": "BlockCrystalRenderer: a full cube of ss_world.png#112, whose faces are drawn again on the inside. TileCrystalCapacitorRenderer: in it eight cubes of 0.3 block on crystalcapacitor.png, bobbing, tinted (1, 1 - 0.8 x stored / 100, 1): white when empty, magenta when full; the item shows them at 50. Vis is no block energy, so energy is null. Item tooltip when it holds some: 'Holds N vis' (BlockCrystalItem#a:43-48).",
+  "scenarios": [
+    {
+      "name": "crystal capacitor takes 1 vis every 100 ticks from an overfull node, down to its base",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "java": "TileCrystalCapacitor#g:23-57: 1 vis per 5000 ms (100 ticks in the port), only while level > baseLevel. A change to a node is queued, so it may show one step late",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t0",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "a0"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "time query gametime",
+          "save": {
+            "name": "t1",
+            "regex": "(?i)time[^\\d\"]*(\\d+)"
+          }
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "a1"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "save": "l1"
+        },
+        {
+          "expect_value": "$t1 - $t0 >= 900"
+        },
+        {
+          "expect_value": "abs(($a1 - $a0) - ($t1 - $t0) / 100) <= 1.1"
+        },
+        {
+          "expect_value": "abs($a1 + $l1 - 60) <= 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:0s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 43 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "save": "lb"
+        },
+        {
+          "expect_value": "$b == 3"
+        },
+        {
+          "expect_value": "$lb == 40"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor stops at 100 vis and goes on when it has room",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level",
+        "gives vis to nodes below their base level"
+      ],
+      "proves": [
+        "stall"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "java": "TileCrystalCapacitor:15 (maxVis 100), #g:36 (storedVis < maxVis), #g:43-48",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:98s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 98"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 50 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "full"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "save": "lf"
+        },
+        {
+          "expect_value": "$full == 100"
+        },
+        {
+          "expect_value": "$lf == 48"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 30 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "room"
+        },
+        {
+          "expect_value": "$room <= 97"
+        },
+        {
+          "expect_value": "$room >= 94"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 50 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 800
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "again"
+        },
+        {
+          "expect_value": "$again == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor feeds a low node up to its base, and nothing once empty",
+      "level": 4,
+      "covers": [
+        "gives vis to nodes below their base level"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "java": "TileCrystalCapacitor#g:43-48 (level < baseLevel and storedVis > 0). The node may regain 1 by itself (1200 ticks, spec Aura regeneration)",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:5s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 20 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 250
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m <= 4"
+        },
+        {
+          "expect_value": "$m >= 1"
+        },
+        {
+          "wait": 550
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "empty"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "save": "le"
+        },
+        {
+          "expect_value": "$empty == 0"
+        },
+        {
+          "expect_value": "$le >= 25"
+        },
+        {
+          "expect_value": "$le <= 26"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "save": "le2"
+        },
+        {
+          "expect_value": "$le2 <= 26"
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "empty2"
+        },
+        {
+          "expect_value": "$empty2 == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "remove": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:20s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 37 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "rest"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "save": "lr"
+        },
+        {
+          "expect_value": "$lr == 40"
+        },
+        {
+          "expect_value": "$rest >= 17"
+        },
+        {
+          "expect_value": "$rest <= 18"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor reaches a node as far as the node's base level, no farther",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "java": "AuraManager#getAurasWithin:235-242: influence = baseLevel blocks (not base / 4, which only the draining methods use). A node of base 4: 6 blocks up is out of reach, 3 blocks up is in",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 9 4"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "far"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ],
+          "save": "lf"
+        },
+        {
+          "expect_value": "$far == 0"
+        },
+        {
+          "expect_value": "$lf == 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            6,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 9 4"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 700
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "near"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ],
+          "save": "ln"
+        },
+        {
+          "expect_value": "$near == 5"
+        },
+        {
+          "expect_value": "$ln == 4"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor keeps its vis over a chunk reload in the middle of work",
+      "level": 5,
+      "covers": [
+        "keeps its vis when its chunk reloads"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "java": "TileCrystalCapacitor#a:59-62, #b:64-67 (storedVis)",
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:42s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 40"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "wait": 350
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "s0"
+        },
+        {
+          "expect_value": "$s0 >= 45"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "expect_value": "$s1 >= $s0"
+        },
+        {
+          "expect_value": "$s1 <= $s0 + 2"
+        },
+        {
+          "wait": 350
+        },
+        {
+          "data": [
+            1,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "expect_value": "$s2 >= $s1 + 2"
+        },
+        {
+          "expect_value": "$s2 <= $s1 + 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor drops as one item with its vis and is placed with it",
+      "level": 2,
+      "covers": [],
+      "area": [
+        4,
+        4
+      ],
+      "java": "BlockCrystal#a:171-187 (one item, tag 'amount' when it holds vis; #getBlockDropped:103 adds nothing), BlockCrystalItem#placeBlockAt:32-38",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:37s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:crystal_capacitor",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "amount",
+            "regex": "\\bamount\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amount == 37"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:crystal_capacitor[custom_data={amount:37}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:crystal_capacitor",
+          "on": [
+            1,
+            0,
+            1
+          ],
+          "face": "up",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crystal_capacitor\\b"
+          ]
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "placed"
+        },
+        {
+          "expect_value": "$placed == 37"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: takes 1 vis every 100 ticks from a node above its base [b]",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level"
+      ],
+      "area": [
+        6,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 230 200 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$s1 >= 1"
+        },
+        {
+          "expect_value": "$s1 <= 2"
+        },
+        {
+          "expect_value": "abs($n1 + $s1 - 230) <= 1"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$s2 - $s1 >= 9"
+        },
+        {
+          "expect_value": "$s2 - $s1 <= 11"
+        },
+        {
+          "expect_value": "abs($n2 + $s2 - 230) <= 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: takes a node down to its base and no lower [b]",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level"
+      ],
+      "area": [
+        6,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 103 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 100
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$s == 3"
+        },
+        {
+          "expect_value": "$n == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: full at 100 it takes no more; with room again it goes on by itself [b]",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level"
+      ],
+      "area": [
+        6,
+        10
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:98s}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 210 200 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$s1 == 100"
+        },
+        {
+          "expect_value": "$n1 == 208"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$s2 == 100"
+        },
+        {
+          "expect_value": "$n2 == 208"
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {storedVis:97s}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 500
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n3"
+        },
+        {
+          "expect_value": "$s3 == 100"
+        },
+        {
+          "expect_value": "$n3 == 205"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: gives 1 vis every 100 ticks to a node below its base [b]",
+      "level": 4,
+      "covers": [
+        "gives vis to nodes below their base level"
+      ],
+      "area": [
+        6,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:50s}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 200 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$s1 >= 48"
+        },
+        {
+          "expect_value": "$s1 <= 49"
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$s1 - $s2 >= 9"
+        },
+        {
+          "expect_value": "$s1 - $s2 <= 11"
+        },
+        {
+          "expect_value": "($n2 - $n1) - ($s1 - $s2) >= -1"
+        },
+        {
+          "expect_value": "($n2 - $n1) - ($s1 - $s2) <= 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: fills a node to its base and no higher, and an empty one gives nothing [b]",
+      "level": 4,
+      "covers": [
+        "gives vis to nodes below their base level"
+      ],
+      "area": [
+        6,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:20s}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 95 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 == 100"
+        },
+        {
+          "expect_value": "$s1 >= 15"
+        },
+        {
+          "expect_value": "$s1 <= 16"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {storedVis:2s}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 50 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$s2 == 0"
+        },
+        {
+          "expect_value": "$n2 >= 52"
+        },
+        {
+          "expect_value": "$n2 <= 53"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: moves the vis of an overfull node to one below its base [b]",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level",
+        "gives vis to nodes below their base level"
+      ],
+      "area": [
+        6,
+        12
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            -7
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 43 40 normal"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 37 40 normal"
+          ],
+          "at": [
+            1,
+            1,
+            -7
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ],
+          "save": "h"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            -7
+          ],
+          "save": "l"
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$h == 40"
+        },
+        {
+          "expect_value": "$l == 40"
+        },
+        {
+          "expect_value": "$s <= 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            -7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: reaches a node as many blocks away as its base level, not farther [b]",
+      "level": 4,
+      "covers": [
+        "stores up to 100 vis taken from nodes above their base level"
+      ],
+      "area": [
+        6,
+        34
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 45 40 normal"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "wait": 350
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$s1 >= 3"
+        },
+        {
+          "expect_value": "$s1 <= 4"
+        },
+        {
+          "expect_value": "abs($n1 + $s1 - 45) <= 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 25 20 normal"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "wait": 350
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ],
+          "save": "n3"
+        },
+        {
+          "expect_value": "$s3 == $s2"
+        },
+        {
+          "expect_value": "$n3 == 25"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: after a chunk reload it holds the same vis and still gives it [b]",
+      "level": 5,
+      "covers": [
+        "keeps its vis when its chunk reloads"
+      ],
+      "area": [
+        6,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:42s}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "expect_value": "$s1 == 42"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 50 100 normal"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "wait": 350
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$s2 >= 38"
+        },
+        {
+          "expect_value": "$s2 <= 39"
+        },
+        {
+          "expect_value": "$n >= 53"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s3"
+        },
+        {
+          "expect_value": "$s3 <= $s2"
+        },
+        {
+          "expect_value": "$s3 >= $s2 - 1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            7
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor B: mined, it drops one of itself that still holds its vis when placed again [b]",
+      "level": 5,
+      "covers": [
+        "keeps its vis when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            31
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:37s}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:crystal_capacitor",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "storedVis"
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 37"
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:crystal_capacitor",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor broken in creative drops one item with its vis",
+      "level": 4,
+      "covers": [],
+      "area": [
+        4,
+        4
+      ],
+      "java": "BlockCrystal:171-187 (breakBlock drops it, whoever breaks it)",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_3:crystal_capacitor{storedVis:37s}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "break",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "."
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:crystal_capacitor",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "amount",
+            "regex": "\\bamount\\W+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$amount == 37"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

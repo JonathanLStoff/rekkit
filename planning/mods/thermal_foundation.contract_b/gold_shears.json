@@ -1,0 +1,118 @@
+{
+  "id": "gold_shears",
+  "name": "Gold Shears",
+  "type": "item",
+  "java": "Equipment Gold (tool.shears)",
+  "shape": "item",
+  "faces": {
+    "all": "thermalfoundation/textures/items/tool/gold/GoldShears.png"
+  },
+  "stack_size": 1,
+  "max_stack": 1,
+  "durability": null,
+  "attributes": [
+    "L2: shears a sheep and gives wool",
+    "L2: loses 1 durability per sheep"
+  ],
+  "scenarios": [
+    {
+      "name": "gold_shears: shears a sheep and gives wool, loses 1 durability per sheep",
+      "level": 2,
+      "covers": [
+        "shears a sheep and gives wool",
+        "loses 1 durability per sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:sheep]"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-3 0 ~-6 ~3 0 ~3 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{NoAI:1b,Color:0b}"
+        },
+        {
+          "give": "thermal_foundation:gold_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:gold_shears"
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d0",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:white_wool",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "\"damage\": (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d1 - $d0 == 1"
+        }
+      ],
+      "for": [
+        "gold_shears"
+      ]
+    }
+  ],
+  "partial": "shears durability is not in spec output; the 1-per-sheep cost is the rule, the value is unchecked"
+}

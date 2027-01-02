@@ -1,0 +1,113 @@
+{
+  "id": "color_modifiers",
+  "name": "Colour modifier symbols",
+  "java": "ModifierColor, ModifierGradient, SymbolData",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "red then blue sky averages to purple at noon",
+      "level": 4,
+      "covers": [
+        "L4: colour average per channel (previous + own) / 2"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_color_red\", \"mod_color_blue\", \"color_sky\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "look": [
+            0,
+            -45
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "avg",
+            "region": [
+              0,
+              0,
+              1,
+              0.3
+            ],
+            "mean": {
+              "r": [
+                80,
+                200
+              ],
+              "g": [
+                0,
+                90
+              ],
+              "b": [
+                80,
+                200
+              ]
+            }
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "photo_mean"
+      ]
+    }
+  ],
+  "decisions": [
+    "L4 gradient symbol adds the popped colour: proven by color_sunset.json scenario 'sunset sky differs from the flat base age' (appends the gradient colours into the sunset gradient)"
+  ],
+  "not_observable": {
+    "L3: eight colour symbols with rarity 0.98 and words Transform, Image, Weave, <name>": "tried: book round trip in age_saved_data form; it stores any page string, so registration is not visible. Code: mods/mystcraft/src/symbols/colour.rs mod_color_*"
+  }
+}

@@ -1,0 +1,3014 @@
+{
+  "id": "spell_fx_earth",
+  "name": "Spell effects: earth",
+  "for": [
+    "melee_aggregator",
+    "tool_forger",
+    "particle_generator",
+    "self_augmentator"
+  ],
+  "java": [
+    "common/spell/complex/effect/impactEffects/earth/*.java (all 14 bodies)",
+    "api/spell/MeleeSpellCenteredWorldEffect.java:15-20",
+    "common/spell/complex/effect/SpellHelper.java:306-354",
+    "api/items/ItemSpellMultiTool.java:79-159",
+    "common/spell/complex/effect/cse/earth/*.java getCostOfEffect"
+  ],
+  "notes": "Quirk: the melee centre is truncated toward zero (int cast), so at negative world coordinates it shifts one block. Range is 3P+2. Tool break effects run only in survival (ItemSpellMultiTool.java:117). Melee environmental needs a dust registered by another mod (SpellHelper.java:346-349). Assumed ids: blood_rust:heavy_heart, field_76434_w = health_boost, field_76437_t = weakness. No ToolDefault or ToolDefensive body exists.",
+  "attributes": [
+    "L3: earth_melee_default: every breakable non-air block without a tile entity in a cube of radius Q becomes a falling block entity; the source block is cleared (the falling block takes it)",
+    "L3: earth_melee_defensive: swaps a row of half-width Q+1 down column by column, depth int(2+0.5Q^2+0.5Q), from the look direction",
+    "L3: earth_melee_environmental: in a cube of radius Q, blocks with a dust form drop 3 x dust at the hit point and are set to air",
+    "L3: earth_melee_offensive: smashes only stone to cobblestone, cobblestone to gravel, gravel to sand, in a cube of radius Q around the hit point",
+    "L3: earth_tool_environmental: on a block hit, breaks a box of half-width P across the face and depth 2Q into the block; returns 0",
+    "L3: earth_tool_offensive: drops filter: keeps only ItemBlock drops not in the mundane list (stone, cobblestone and four others); other drops are removed"
+  ],
+  "scenarios": [
+    {
+      "name": "earth melee default: blocks in the air fall, outside the cube stays",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_default: every breakable non-air block without a tile entity in a cube of radius Q becomes a falling block entity; the source block is cleared (the falling block takes it)"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              2,
+              2,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              2,
+              2,
+              "minecraft:chest"
+            ],
+            [
+              5,
+              2,
+              2,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:melee_aggregator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:default_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_block": [
+            2,
+            2,
+            2,
+            "air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "stone"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            2,
+            2,
+            "chest"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            2,
+            2,
+            "stone"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 781"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth melee defensive: the row of half-width 2 sinks three blocks",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_defensive: swaps a row of half-width Q+1 down column by column, depth int(2+0.5Q^2+0.5Q), from the look direction"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "build": [
+            [
+              0,
+              4,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              4,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              4,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              4,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              4,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              4,
+              2,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:melee_aggregator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:defensive_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            2,
+            4,
+            1,
+            2,
+            "minecraft:stone",
+            "==5"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            4,
+            2,
+            4,
+            4,
+            2,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            4,
+            2,
+            "stone"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 14"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth melee offensive: one step down the stone chain, only inside the cube",
+      "for": [
+        "melee_aggregator"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_melee_offensive: smashes only stone to cobblestone, cobblestone to gravel, gravel to sand, in a cube of radius Q around the hit point"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              1,
+              0,
+              5,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              5,
+              "minecraft:gravel"
+            ],
+            [
+              2,
+              0,
+              6,
+              "minecraft:oak_planks"
+            ],
+            [
+              4,
+              0,
+              5,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:melee_aggregator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:offensive_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              4,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            5,
+            "cobblestone"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            5,
+            "gravel"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            5,
+            "sand"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            6,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            5,
+            "minecraft:stone\\b"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 390"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth tool environmental: a 3x3x3 hole, breaking costs no LP",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_tool_environmental: on a block hit, breaks a box of half-width P across the face and depth 2Q into the block; returns 0"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:tool_forger{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:environmental_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              4,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 364"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              0,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              0,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              2,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              0,
+              2,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              0,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              0,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              2,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              2,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              1,
+              2,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              0,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              0,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              2,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              2,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              2,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              2,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              2,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              0,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              0,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              0,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              2,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              2,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              2,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              2,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              3,
+              2,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              0,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              0,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              0,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              0,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              1,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              1,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              1,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              1,
+              4,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              2,
+              0,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              2,
+              1,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              2,
+              2,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              2,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              4,
+              2,
+              4,
+              "minecraft:dirt"
+            ]
+          ]
+        },
+        {
+          "tp": [
+            2,
+            3,
+            2
+          ]
+        },
+        {
+          "look": [
+            0,
+            90
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            4,
+            2,
+            4,
+            "minecraft:dirt",
+            "==48"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            2,
+            "dirt"
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$after == $end"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth tool offensive: dirt drops are removed, a log still drops",
+      "for": [
+        "tool_forger"
+      ],
+      "level": 3,
+      "covers": [
+        "earth_tool_offensive: drops filter: keeps only ItemBlock drops not in the mundane list (stone, cobblestone and four others); other drops are removed"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:tool_forger{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:offensive_spell_modifier{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$before - $after == 1000"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              3,
+              "minecraft:dirt"
+            ],
+            [
+              2,
+              0,
+              3,
+              "minecraft:obsidian"
+            ]
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            3,
+            "air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            3
+          ]
+        },
+        {
+          "break": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 8
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth projectile default body: the impact removes a cube of radius 1",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              1,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              4,
+              6,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:particle_generator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:default_spell_modifier{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            6,
+            5,
+            4,
+            6,
+            "minecraft:stone",
+            "==16"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 270"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth projectile defensive body: the impact smashes part of the box to cobblestone",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              1,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              1,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              4,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              2,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              3,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              5,
+              4,
+              6,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:particle_generator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:defensive_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              4,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            6,
+            4,
+            2,
+            6,
+            "minecraft:cobblestone",
+            ">=1"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            4,
+            6,
+            "stone"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 81"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth projectile environmental body: breaks six blocks in flight, then stops",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              4,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              5,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              7,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              8,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              9,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              10,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              11,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:particle_generator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:environmental_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            4,
+            1,
+            2,
+            4,
+            1,
+            11,
+            "minecraft:stone",
+            "==4"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 13"
+        }
+      ],
+      "area": [
+        12,
+        16
+      ]
+    },
+    {
+      "name": "earth projectile offensive body: removes the ground under the struck mob",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              2,
+              0,
+              5,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              7,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              5,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              7,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              5,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              6,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              7,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            3,
+            1,
+            6
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:particle_generator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:offensive_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            5,
+            4,
+            0,
+            7,
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 40"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth self default body: the ground rises to the block under the player",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              4,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:obsidian"
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:self_augmentator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:default_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            4,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            2,
+            3,
+            2,
+            4,
+            3,
+            4,
+            "minecraft:stone",
+            "==8"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            2,
+            "air"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 125"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth self defensive body: health boost and heavy heart",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:self_augmentator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:defensive_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_effect": "health_boost"
+        },
+        {
+          "expect_effect": "heavy_heart"
+        },
+        {
+          "expect_value": "$before - $after == 1125"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    },
+    {
+      "name": "earth self environmental body: weakness near, none far",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            5,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            11,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:self_augmentator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:environmental_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              4,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:pig,limit=1,sort=nearest] at @s if data entity @s active_effects[{id:\"minecraft:weakness\"}] run summon minecraft:marker"
+        },
+        {
+          "expect_entity": [
+            "minecraft:marker",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[type=minecraft:marker]"
+        },
+        {
+          "command": "execute as @e[type=minecraft:cow,limit=1,sort=nearest] at @s if data entity @s active_effects[{id:\"minecraft:weakness\"}] run summon minecraft:marker"
+        },
+        {
+          "expect_entity": [
+            "minecraft:marker",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_value": "$before - $after == 3025"
+        }
+      ],
+      "area": [
+        16,
+        12
+      ]
+    },
+    {
+      "name": "earth self offensive body: smashes the ground under the player",
+      "for": [
+        "self_augmentator"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "build": [
+            [
+              2,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              4,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              2,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              3,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              1,
+              4,
+              "minecraft:stone"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "build": [
+            [
+              7,
+              0,
+              0,
+              "blood_rust:self_augmentator{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              1,
+              0,
+              "blood_rust:earth_former{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              2,
+              0,
+              "blood_rust:offensive_spell_modifier{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              3,
+              0,
+              "blood_rust:demonic_spell_empowerer{inputFace:0,outputFace:1}"
+            ],
+            [
+              7,
+              4,
+              0,
+              "blood_rust:demonic_spell_augmentor{inputFace:0,outputFace:1}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            7,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network set {player} 100000"
+        },
+        {
+          "tp": [
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": 0.2
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            2,
+            4,
+            1,
+            4,
+            "minecraft:cobblestone",
+            ">=6"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            1,
+            3,
+            "stone"
+          ]
+        },
+        {
+          "expect_value": "$before - $after == 180"
+        }
+      ],
+      "area": [
+        12,
+        12
+      ]
+    }
+  ],
+  "untested": {
+    "earth_melee_environmental: in a cube of radius Q, blocks with a dust form drop 3 x dust at the hit point and are set to air": "SpellHelper.java:334-343 drops only ores whose name contains an allowed entry; the default (BloodMagicConfiguration.java:131-134) is iron, gold, copper, tin, lead, silver, osmium, so oreRedstone returns null, and no vanilla dustIron/dustGold exists"
+  }
+}

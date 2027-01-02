@@ -1,0 +1,186 @@
+{
+  "type": "item",
+  "id": "crumble_horn",
+  "max_stack": 1,
+  "durability": 1024,
+  "sprite": "twilightforest/items.png#28",
+  "scenarios": [
+    {
+      "name": "crumble_horn stacks to 1",
+      "level": 2,
+      "covers": [
+        "stack 1"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:crumble_horn",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "twilight_forust:crumble_horn",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "twilight_forust:crumble_horn",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crumble_horn has durability 1024",
+      "level": 2,
+      "covers": [
+        "durability 1024"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:crumble_horn",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:crumble_horn"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "twilight_forust:crumble_horn"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 1024"
+        }
+      ]
+    },
+    {
+      "name": "crumble horn cracks stone bricks in the box 3 ahead",
+      "level": 2,
+      "covers": [
+        "4x4x4 box 3 ahead every 5 ticks"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 1 (ItemTFCrumbleHorn): from tick 10, every 5 ticks, a 4x4x4 box 3 blocks ahead; stone brick meta 0 becomes meta 2 at 1/5.",
+      "area": [
+        6,
+        8
+      ],
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "twilight_forust:crumble_horn",
+          "count": 1
+        },
+        {
+          "hold": "twilight_forust:crumble_horn"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB"
+              ],
+              [
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB"
+              ],
+              [
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB"
+              ],
+              [
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB"
+              ],
+              [
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB",
+                "BBBBB"
+              ]
+            ],
+            "key": {
+              "B": "minecraft:stone_bricks"
+            },
+            "at": [
+              -2,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": 3.0
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            0,
+            2,
+            4,
+            4,
+            "minecraft:cracked_stone_bricks",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

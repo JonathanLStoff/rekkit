@@ -1,0 +1,281 @@
+{
+  "id": "petrotheum",
+  "name": "Petrotheum (fluid)",
+  "type": "fluid",
+  "java": "BlockFluid Petrotheum",
+  "block": "thermal_foundation:petrotheum",
+  "bucket": "thermal_foundation:petrotheum_bucket",
+  "attributes": [
+    "L1: places as the petrotheum fluid block",
+    "L2: haste, night vision and resistance pulses for entities in the fluid",
+    "L2: stone in contact turns to cobblestone"
+  ],
+  "scenarios": [
+    {
+      "name": "thermal_foundation:petrotheum: places as a fluid block of its own",
+      "level": 1,
+      "covers": [
+        "places as the petrotheum fluid block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thermal_foundation:petrotheum_bucket",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "thermal_foundation:petrotheum",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "petrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:petrotheum: haste, night vision and resistance pulses for entities in the fluid",
+      "level": 2,
+      "covers": [
+        "haste, night vision and resistance pulses for entities in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:petrotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "minecraft:haste"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "petrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:petrotheum: stone in contact turns to cobblestone",
+      "level": 2,
+      "covers": [
+        "stone in contact turns to cobblestone"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:petrotheum"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "minecraft:stone\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "petrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:petrotheum: contact gives haste to a living entity in the fluid",
+      "level": 2,
+      "covers": [
+        "contact gives haste to a living entity in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:petrotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:haste\"}]}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "petrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:petrotheum: contact gives night_vision to a living entity in the fluid",
+      "level": 2,
+      "covers": [
+        "contact gives night_vision to a living entity in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:petrotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:night_vision\"}]}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "petrotheum"
+      ]
+    },
+    {
+      "name": "thermal_foundation:petrotheum: contact gives resistance to a living entity in the fluid",
+      "level": 2,
+      "covers": [
+        "contact gives resistance to a living entity in the fluid"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thermal_foundation:petrotheum"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @s[nbt={active_effects:[{id:\"minecraft:resistance\"}]}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "for": [
+        "petrotheum"
+      ]
+    }
+  ],
+  "decisions": [
+    "Effects are written from the behaviour spec parts/fluids.md; numbers not in the spec are not tested."
+  ]
+}

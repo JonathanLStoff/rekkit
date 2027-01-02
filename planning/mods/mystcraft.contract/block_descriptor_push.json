@@ -1,0 +1,165 @@
+{
+  "id": "block_descriptor_push",
+  "name": "block descriptor push",
+  "java": "descriptor push",
+  "scenarios": [
+    {
+      "name": "no_sea pushes air for the sea band",
+      "level": 4,
+      "covers": [
+        "no_sea block descriptor replaces the sea band with air"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"no_sea\", \"terrain_gen_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "fill -16 40 -16 15 71 15 minecraft:gold_block replace minecraft:water"
+          ],
+          "expect": "No blocks were filled"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        }
+      ],
+      "proves": [
+        "fill_census"
+      ]
+    },
+    {
+      "name": "block material page puts netherrack where the control has stone",
+      "level": 4,
+      "covers": [
+        "block_netherrack pushed before terrain_gen_normal supplies the ground block instead of stone"
+      ],
+      "proves": [
+        "fill_census"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"block_netherrack\", \"terrain_gen_normal\"]'}]"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": "mystcraft:agebook"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:netherrack"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless block {x} {y} {z} minecraft:stone"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "block descriptor is pushed to the client for sky symbols": "drawn only: the client draws the sky from the age spec it was sent; no observable state for this attribute in the harness"
+  }
+}

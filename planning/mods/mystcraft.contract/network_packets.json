@@ -1,0 +1,129 @@
+{
+  "id": "network_packets",
+  "name": "Network packets (dimensions, configs, particles, messages, GUI, windows, activation, age data, explosions, lightning)",
+  "java": "MPacket and its subclasses, MystcraftPacketHandler, NetworkHelper",
+  "version": "0.10.1.00",
+  "scenarios": [
+    {
+      "name": "network_packets: a flag clicked on the open link modifier is kept in the book after close and reopen",
+      "level": 4,
+      "covers": [
+        "clicks on the open GUI are sent to the server and written into the book's link"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:linkmodder"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mystcraft:linkbook[minecraft:custom_data={mystcraft_link:\"{\\\"dimension\\\":\\\"minecraft:overworld\\\",\\\"disarm\\\":false,\\\"generate_platform\\\":true,\\\"intra_linking\\\":false,\\\"maintain_momentum\\\":false,\\\"op_tp\\\":false}\"}] 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Link Modifier"
+        },
+        {
+          "click_at": [
+            137,
+            25
+          ],
+          "size": [
+            176,
+            166
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "Link Modifier"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 mystcraft:linkbook[minecraft:custom_data={mystcraft_link:\"{\\\"dimension\\\":\\\"minecraft:overworld\\\",\\\"disarm\\\":false,\\\"generate_platform\\\":true,\\\"intra_linking\\\":true,\\\"maintain_momentum\\\":false,\\\"op_tp\\\":false}\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "the click is read through the item after the screen closes and reopens; packet transport itself is not observed"
+    }
+  ],
+  "not_observable": {
+    "all packet kinds except the click path": "transport only; the click path is read through the item's link after reopening, no packet check exists"
+  }
+}

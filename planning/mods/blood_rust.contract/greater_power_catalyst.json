@@ -1,0 +1,156 @@
+{
+  "id": "greater_power_catalyst",
+  "name": "Greater Power Catalyst",
+  "java": "potion.GreaterPowerCatalyst (super(3))",
+  "sprite": "textures/items/GreaterPowerCatalyst.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "Power catalyst: concentration tier 3 for the writing table's flask craft",
+  "attributes": [
+    "L3: power tier 3: sets the concentration of the flask's held effect to 3 (writing table)"
+  ],
+  "notes": "PowerCatalyst.java:17-30: getCatalystLevel returns the ctor value 3 and isConcentration is true; the effect is the table's, not read here. UNTESTED [catalyst tier 3 (effect not read)]: the writing table's potion and recipe branches need items placed in numbered slots and a read of the output slot; the insert step fills the first free slot only, so the branch is not driven here",
+  "scenarios": [
+    {
+      "name": "stack holds 64, the one past it starts a second stack [greater_power_catalyst]",
+      "for": [
+        "greater_power_catalyst"
+      ],
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "give": "blood_rust:greater_power_catalyst",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "blood_rust:greater_power_catalyst",
+            "==64"
+          ]
+        }
+      ],
+      "notes": "PowerCatalyst.java:17-20 sets no size: the vanilla default 64 applies; the inventory reply must show a stack of 64."
+    },
+    {
+      "name": "power tier 3 sets the flask's effect to level 3 [greater_power_catalyst]",
+      "for": [
+        "greater_power_catalyst"
+      ],
+      "level": 3,
+      "covers": [
+        "power tier 3: sets the concentration of the flask's held effect to 3 (writing table)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:alchemic_chemistry_set"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:apprentice_blood_orb",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:potion_flask",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:standard_binding_agent",
+            1
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "minecraft:speed"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "concentration\\W+0"
+          ]
+        },
+        {
+          "ctl": ["command", "item replace block {x} {y} {z} container.1 from block {x} {y} {z} container.6"]
+        },
+        {
+          "ctl": ["command", "item replace block {x} {y} {z} container.6 with minecraft:air"]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "minecraft:sugar",
+            1
+          ]
+        },
+        {
+          "insert": [
+            0,
+            0,
+            0,
+            "blood_rust:greater_power_catalyst",
+            1
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "concentration\\W+3"
+          ]
+        }
+      ]
+    }
+  ]
+}

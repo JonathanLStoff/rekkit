@@ -1,0 +1,189 @@
+{
+  "id": "hide_horizon",
+  "name": "Hide Horizon (age symbol)",
+  "java": "symbol hide_horizon",
+  "version": "0.10.1.00",
+  "attributes": {
+    "horizon": "horizon height set to 0",
+    "horizon_draw": "horizon not drawn",
+    "void_draw": "void not drawn",
+    "rarity": "0.84",
+    "instability": "0"
+  },
+  "scenarios": [
+    {
+      "name": "hide horizon: an age with the symbol has no horizon band in the sky",
+      "level": 4,
+      "for": [
+        "hide_horizon"
+      ],
+      "covers": [
+        "horizon",
+        "horizon_draw",
+        "void_draw"
+      ],
+      "partial": "needs two ages built in game: one with the symbol and a plain terrain_gen_flat age, same view and time; the photos differ in the horizon band",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\", \"hide_horizon\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "no_horizon_age"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"terrain_gen_flat\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "time set 6000"
+        },
+        {
+          "command": "weather clear"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "horizon_plain"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s 1200 64 1200"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_photo": {
+            "name": "no_horizon_age",
+            "diff_from": "horizon_plain",
+            "region": [
+              0.0,
+              0.4,
+              1.0,
+              0.6
+            ],
+            "min_changed": 50
+          }
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "rarity": "the symbol's rarity is a generation weight; the harness does not roll ages",
+    "instability": "a sky symbol adds no instability; the harness does not read the score"
+  }
+}

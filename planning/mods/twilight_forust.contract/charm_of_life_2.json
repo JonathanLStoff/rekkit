@@ -1,0 +1,126 @@
+{
+  "type": "item",
+  "id": "charm_of_life_2",
+  "sprite": "twilightforest/items.png#41",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "life II full heal and used up on save",
+      "level": 2,
+      "covers": [
+        "full heal",
+        "used up on save"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4: charm_of_life_2 saves the player from a lethal hit (100 damage here).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with twilight_forust:charm_of_life_2 2"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* twilight_forust:charm_of_life_2"
+          ],
+          "expect": "Count: 1\\b"
+        }
+      ]
+    },
+    {
+      "name": "life II gives Regeneration 4, Resistance 1, Fire Resistance 1 for 600 ticks",
+      "level": 2,
+      "covers": [
+        "Regeneration 4, Resistance 1, Fire Resistance 1 for 600 ticks"
+      ],
+      "text": "planning/mods/twilight_forust.partB.md section 4: charm_of_life_2 saves the player from a lethal hit (100 damage here).",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s inventory.5 with twilight_forust:charm_of_life_2 2"
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "damage @s 100 minecraft:generic"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "duration: (57[0-9]|58[0-9]|59[0-9]|600), show_icon: 1b, amplifier: 3b, id: .{0,2}minecraft:regeneration"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "show_icon: 1b, id: .{0,2}minecraft:resistance"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "show_icon: 1b, id: .{0,2}minecraft:fire_resistance"
+        }
+      ]
+    }
+  ]
+}

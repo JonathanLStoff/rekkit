@@ -1,0 +1,110 @@
+-- Snake: steer the worm with the arrow keys, eat the fruit, and keep off the walls and the worm itself.
+
+local fruitChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@$%#&!?+*~"
+local speed = 0.3 -- seconds per step; fixed, the original reads it from settings
+
+local colour = term.isColour()
+local width, height = term.getSize()
+
+local function setColour(c)
+    if colour then
+        term.setTextColour(c)
+    end
+end
+
+local function centre(y, text, c)
+    setColour(c)
+    term.setCursorPos(math.floor((width - #text) / 2) + 1, y)
+    write(text)
+end
+
+local function startScreen()
+    term.clear()
+    centre(math.floor(height / 2) - 1, "WORM", colors.yellow)
+    centre(math.floor(height / 2) + 1, "Press any key to start", colors.white)
+    os.pullEvent("key")
+end
+
+local function gameOver(score)
+    term.clear()
+    centre(math.floor(height / 2) - 1, "Game over", colors.red)
+    centre(math.floor(height / 2), "Score: " .. score, colors.white)
+    centre(math.floor(height / 2) + 2, "Press any key to exit", colors.white)
+    os.pullEvent("key")
+end
+
+local function play()
+    local body = { { x = math.floor(width / 2), y = math.floor(height / 2) } }
+    local dx, dy = 1, 0
+    local score = 0
+    local fruit, fruitX, fruitY
+
+    local function isBody(x, y)
+        for _, part in ipairs(body) do
+            if part.x == x and part.y == y then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function placeFruit()
+        repeat
+            fruitX = math.random(1, width)
+            fruitY = math.random(2, height)
+        until not isBody(fruitX, fruitY)
+        fruit = fruitChars:sub(math.random(#fruitChars), math.random(#fruitChars))
+    end
+
+    local function draw()
+        term.clear()
+        setColour(colors.yellow)
+        term.setCursorPos(1, 1)
+        write("Score: " .. score)
+        setColour(colors.red)
+        term.setCursorPos(fruitX, fruitY)
+        write(fruit)
+        setColour(colors.lime)
+        for _, part in ipairs(body) do
+            term.setCursorPos(part.x, part.y)
+            write("o")
+        end
+    end
+
+    placeFruit()
+    local timer = os.startTimer(speed)
+    while true do
+        draw()
+        local event, arg = os.pullEvent()
+        if event == "key" then
+            if arg == keys.up and dy ~= 1 then
+                dx, dy = 0, -1
+            elseif arg == keys.down and dy ~= -1 then
+                dx, dy = 0, 1
+            elseif arg == keys.left and dx ~= 1 then
+                dx, dy = -1, 0
+            elseif arg == keys.right and dx ~= -1 then
+                dx, dy = 1, 0
+            end
+        elseif event == "timer" and arg == timer then
+            local head = body[1]
+            local nx, ny = head.x + dx, head.y + dy
+            if nx < 1 or nx > width or ny < 2 or ny > height or isBody(nx, ny) then
+                return score
+            end
+            table.insert(body, 1, { x = nx, y = ny })
+            if nx == fruitX and ny == fruitY then
+                score = score + 1
+                placeFruit()
+            else
+                table.remove(body)
+            end
+            timer = os.startTimer(speed)
+        end
+    end
+end
+
+math.randomseed(os.time())
+startScreen()
+gameOver(play())
+setColour(colors.white)

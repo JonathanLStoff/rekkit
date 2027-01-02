@@ -1,0 +1,108 @@
+{
+  "id": "air_signal",
+  "name": "Signal Air",
+  "java": "BlockAirSignal",
+  "facing": "none",
+  "gui": null,
+  "shape": null,
+  "faces": {},
+  "scenarios": [
+    {
+      "for": [
+        "air_signal"
+      ],
+      "name": "air_signal: powers a lamp beside it and goes with its plate (3)",
+      "level": 3,
+      "covers": [
+        "air (nothing drawn, no collision, no item) that gives the blocks next to it the strength of the signalum plate that made it, and goes when its plate is broken"
+      ],
+      "steps": [
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thermal_rustpansion:plate_signal[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            16,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run summon minecraft:pig ~0.5 ~ ~0.5 {NoAI:1b}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:redstone_lamp[lit=true]"
+          ],
+          "at": [
+            1,
+            16,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            16,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:pig,distance=..24]"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        }
+      ]
+    }
+  ]
+}

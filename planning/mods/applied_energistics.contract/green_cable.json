@@ -1,0 +1,167 @@
+{
+  "id": "green_cable",
+  "name": "ME Cable - Green",
+  "java": "BlockCable (TileCable)",
+  "shape": [
+    5.12,
+    5.12,
+    5.12,
+    10.88,
+    10.88,
+    10.88
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "appeng/gfx/block.png#111"
+  },
+  "gui": null,
+  "energy": {
+    "role": "conductor"
+  },
+  "attributes": [
+    "L3: carries power and network to a machine",
+    "L5: joins its network again when its chunk loads"
+  ],
+  "scenarios": [
+    {
+      "for": [
+        "green_cable"
+      ],
+      "name": "green_cable: carries power and network to a machine (3)",
+      "level": 3,
+      "covers": [
+        "carries power and network to a machine"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:green_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:access_terminal[facing=north,color=green]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "\\[.*powered=false"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "green_cable"
+      ],
+      "name": "green_cable: joins its network again when its chunk loads (5)",
+      "level": 5,
+      "covers": [
+        "joins its network again when its chunk loads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} applied_energistics:controller{power:\"9000000.0\"}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "applied_energistics:green_cable"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "applied_energistics:access_terminal[facing=north,color=green]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "\\[.*powered=true"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ]
+}

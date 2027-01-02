@@ -1,0 +1,813 @@
+{
+  "id": "vile_sword",
+  "type": "item",
+  "sprite": "soulshards-i.png#50",
+  "max_stack": 1,
+  "durability": 250,
+  "held": {
+    "minecraft:attack_damage": 6
+  },
+  "use": "nothing",
+  "scenarios": [
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: 6 attack damage in the hand, and a cow loses 6 (2)",
+      "level": 2,
+      "covers": [
+        "deals 6 attack damage"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "save": "bare"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "save": "held"
+        },
+        {
+          "expect_value": "$bare == 1"
+        },
+        {
+          "expect_value": "$held == 6"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f,Tags:[\"sword_cow\"]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,tag=sword_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,tag=sword_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$before == 10"
+        },
+        {
+          "expect_value": "abs($before - $after - 6) < 0.01"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: a hit wears it by 1, the 250th breaks it (2)",
+      "level": 2,
+      "covers": [
+        "lasts 250 uses, one a hit"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*1\\b)(?=(?:(?!\"slot\":).)*\"max_damage\":\\s*250\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*0\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=248] 1"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:vile_sword",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*249\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*0\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:10f}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:vile_sword",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: an anvil mends a quarter with a corrupted ingot, nothing with an iron ingot (2)",
+      "level": 2,
+      "covers": [
+        "an anvil repairs it with corrupted ingots, not with iron ingots"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "experience set @s 30 levels"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with oxidized_shards:corrupted_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*138\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*650\\b"
+        },
+        {
+          "click_slot": 650
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*138\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:vile_sword\"(?:(?!\"slot\":).)*\"slot\":\\s*5\\b"
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:corrupted_ingot",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?s)\\{(?:(?!\"slot\":).)*\"item\":\\s*\"minecraft:iron_ingot\"(?:(?!\"slot\":).)*\"slot\":\\s*601\\b"
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "(?s)\"item\":\\s*null,\\s*\"slot\":\\s*650\\b|\"slot\":\\s*650,\\s*\"item\":\\s*null"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: attack damage 1 bare, 6 with it in the hand, and a cow loses 6 (2) [b]",
+      "level": 2,
+      "covers": [
+        "deals 6 attack damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare"
+        },
+        {
+          "hold": "oxidized_shards:vile_sword"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "held"
+        },
+        {
+          "expect_value": "$bare == 1"
+        },
+        {
+          "expect_value": "$held == 6"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"sword_cow\"]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,tag=sword_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:cow,tag=sword_cow,limit=1]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$before == 10"
+        },
+        {
+          "expect_value": "abs($before - $after - 6) < 0.01"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: a hit wears it by 1 of 250; with 2 left it survives a hit, with 1 left it breaks (2) [b]",
+      "level": 2,
+      "covers": [
+        "lasts 250 uses, one a hit"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=0] 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+250\\b"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+249\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=248] 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+2\\b"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+1\\b"
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=249] 1"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+1\\b"
+        },
+        {
+          "summon": "minecraft:cow",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "attack": "minecraft:cow"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:vile_sword",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:cow,distance=..8]"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "for": [
+        "vile_sword"
+      ],
+      "name": "vile_sword: in an anvil an iron ingot does nothing, a corrupted ingot mends 62 of 250 (2) [b]",
+      "level": 2,
+      "covers": [
+        "an anvil repairs it with corrupted ingots, not with iron ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:iron_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-600\"(?=(?:(?!\"slot-).){0,600}?oxidized_shards:vile_sword)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-601\"(?=(?:(?!\"slot-).){0,600}?minecraft:iron_ingot)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"[^{}]*\"stack\"\\W+null"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:vile_sword[damage=200] 1"
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with oxidized_shards:corrupted_ingot 1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-600\"(?=(?:(?!\"slot-).){0,600}?oxidized_shards:vile_sword)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-601\"(?=(?:(?!\"slot-).){0,600}?oxidized_shards:corrupted_ingot)"
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "slot-650\"(?=(?:(?!\"slot-).){0,600}?oxidized_shards:vile_sword)(?=(?:(?!\"slot-).){0,600}?\"durability_left\"\\W+112\\b)"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    }
+  ]
+}

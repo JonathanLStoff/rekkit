@@ -1,0 +1,314 @@
+{
+  "id": "golem_dart",
+  "notes": "An arrow (extends the vanilla one) with its own model: no health or armour. Damage dealt = ceil(speed x damage), damage 2 unless set; the Iron Golem Guardian sets 0.4 x its strength at speed 1.6 (EntityGolemWarrior#attackEntityWithRangedAttack:241-247). Saved key: damage (double), as an arrow's.",
+  "scenarios": [
+    {
+      "name": "golem dart hurts for its speed times its damage",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "java": "EntityDart#j_:61 (the arrow's own hit: ceil(speed x damage)); ceil(1.5 x 1.6) = 3, ceil(1.5 x 3.9) = 6",
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            1,
+            0,
+            5
+          ],
+          "nbt": "{NoAI:1b,Tags:[\"gd_a\"]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gd_a,limit=1]",
+            "path": "Health"
+          },
+          "save": "a0"
+        },
+        {
+          "summon": "thaumrust_3:golem_dart",
+          "at": [
+            1,
+            1,
+            2
+          ],
+          "nbt": "{NoGravity:1b,Tags:[\"gd_d1_6d\"]}"
+        },
+        {
+          "command": "data merge entity @e[tag=gd_d1_6d,limit=1] {damage:1.6d,Motion:[0.0d,0.0d,1.5d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gd_a,limit=1]",
+            "path": "Health"
+          },
+          "save": "a1"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:golem_dart",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=gd_a]"
+        },
+        {
+          "expect_value": "$a0 - $a1 == 3"
+        }
+      ]
+    },
+    {
+      "name": "golem dart in the ground stays there under a player who picks up an arrow beside it",
+      "level": 4,
+      "covers": [
+        "cannot be picked up"
+      ],
+      "java": "EntityDart:16-41 (never sets the arrow's canBePickedUp, 0)",
+      "area": [
+        7,
+        7
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "thaumrust_3:golem_dart",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{Motion:[0.0d,-0.5d,0.0d]}"
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            3,
+            1,
+            3
+          ],
+          "nbt": "{Motion:[0.0d,-0.5d,0.0d],pickup:1b}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:golem_dart",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "tp": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:arrow",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:golem_dart",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\\A(?![\\s\\S]*thaumrust_3:)"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart]"
+        }
+      ]
+    },
+    {
+      "name": "golem_dart at speed 1.6 takes 4 health and is spent [b]",
+      "level": 4,
+      "covers": [
+        "hurts what it hits"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"gd_hit\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gd_hit,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:golem_dart",
+          "at": [
+            0,
+            1.3,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,1.6d]}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=gd_hit,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 == 4"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:golem_dart",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "command": "kill @e[tag=gd_hit]"
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "golem_dart stuck in the floor stays there when walked over; an arrow is picked up [b]",
+      "level": 4,
+      "covers": [
+        "cannot be picked up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "thaumrust_3:golem_dart",
+          "at": [
+            0,
+            1.5,
+            3
+          ],
+          "nbt": "{}"
+        },
+        {
+          "summon": "minecraft:arrow",
+          "at": [
+            0,
+            1.5,
+            3
+          ],
+          "nbt": "{pickup:1b}"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:golem_dart",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            "==1"
+          ],
+          "radius": 16
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "minecraft:arrow",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:arrow",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:golem_dart",
+            "==1"
+          ],
+          "radius": 16
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    }
+  ],
+  "java": "EntityDart",
+  "attributes_values": {}
+}

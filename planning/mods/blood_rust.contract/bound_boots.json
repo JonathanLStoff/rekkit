@@ -1,0 +1,1224 @@
+{
+  "id": "bound_boots",
+  "name": "Bound Boots",
+  "java": "BoundArmour(3)",
+  "sprite": "textures/items/BoundBoots.png",
+  "max_stack": 1,
+  "durability": 1000,
+  "use": "feet slot; as bound helmet",
+  "attributes": [
+    "L3: cannot be combined on an anvil (any BoundArmour input cancels the anvil)",
+    "L2: durability 1000",
+    "L2: sprite BoundBoots",
+    "L3: feet slot, 9-slot internal inventory",
+    "L2: a new piece is not enchantable and has no repair item",
+    "L2: tooltip reads \"Devilish Protection\"",
+    "L2: worn, it is drawn with the original's own armour model and texture, not a vanilla armour's",
+    "L3: worn, its wear is repaired at once for 75 LP a point from its owner's network",
+    "L3: takes nothing off a hit unless all four slots hold bound or omega pieces; the full set takes 0.9 off",
+    "L3: worn, it runs its upgrades every tick, as many as its blood shard's level (weak 1, demon 2), and pays their LP every 200 ticks"
+  ],
+  "notes": "The gold material gives no protection of its own: BoundArmour is an ISpecialArmor, so only getProperties counts (0.225 a piece, times 0.9 for a hit that goes past armour, 0 for drowning, and for the void without a void sigil), and only with four bound or omega pieces worn. `armor` is what the HUD shows (getArmorDisplay). Soul Harden and Soul Fray change the reduction. A short network hurts the wearer.",
+  "armor": 3,
+  "toughness": 0,
+  "armor_slot": "feet",
+  "enchantability": 0,
+  "repair_item": null,
+  "tooltip": [
+    "Devilish Protection",
+    "Current Owner: <name> (once bound)",
+    "Item in slot <n>: <upgrade> (one line for each upgrade)"
+  ],
+  "scenarios": [
+    {
+      "name": "bound_boots L3 forge: every socket upgrade goes into the dropped piece and the worn piece",
+      "level": 3,
+      "covers": [
+        "feet slot, 9-slot internal inventory"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            2,
+            "blood_rust:weak_blood_shard",
+            1
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            2,
+            "blood_rust:weak_blood_shard",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            3,
+            "blood_rust:weak_blood_shard",
+            1
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            3,
+            "blood_rust:weak_blood_shard",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "execute as @e[type=item] run data get entity @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=item,distance=..8] run tp @s @p"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* blood_rust:bound_boots[minecraft:custom_data~{upgrade0:\"blood_rust:weak_blood_shard\",upgrade1:\"blood_rust:weak_blood_shard\",upgrade2:\"blood_rust:weak_blood_shard\",upgrade3:\"blood_rust:weak_blood_shard\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "blood_rust:bound_boots"
+        },
+        {
+          "command": "item replace entity @s armor.feet from entity @s weapon.mainhand"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute if items entity @s armor.feet blood_rust:bound_boots[minecraft:custom_data~{upgrade0:\"blood_rust:weak_blood_shard\",upgrade1:\"blood_rust:weak_blood_shard\",upgrade2:\"blood_rust:weak_blood_shard\",upgrade3:\"blood_rust:weak_blood_shard\"}]",
+          "save": {
+            "name": "conv",
+            "regex": "[Cc]ount: (\\d+)"
+          }
+        },
+        {
+          "expect_value": "$conv == 1"
+        }
+      ],
+      "area": [
+        7,
+        6,
+        8
+      ]
+    },
+    {
+      "name": "bound_boots L2: durability 1000",
+      "level": 2,
+      "steps": [
+        {
+          "give": "blood_rust:bound_boots",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:bound_boots"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "blood_rust:bound_boots"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 1000"
+        }
+      ],
+      "covers": [
+        "durability 1000"
+      ]
+    },
+    {
+      "name": "bound_boots L2 sprite",
+      "level": 2,
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:bound_boots",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:bound_boots"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "covers": [
+        "sprite BoundBoots"
+      ]
+    },
+    {
+      "name": "full bound set takes less damage than bare",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 10,
+          "type": "generic",
+          "save": "bare"
+        },
+        {
+          "give": "blood_rust:bound_helmet",
+          "count": 1
+        },
+        {
+          "equip": "blood_rust:bound_helmet",
+          "slot": "head"
+        },
+        {
+          "give": "blood_rust:bound_plate",
+          "count": 1
+        },
+        {
+          "equip": "blood_rust:bound_plate",
+          "slot": "chest"
+        },
+        {
+          "give": "blood_rust:bound_leggings",
+          "count": 1
+        },
+        {
+          "equip": "blood_rust:bound_leggings",
+          "slot": "legs"
+        },
+        {
+          "give": "blood_rust:bound_boots",
+          "count": 1
+        },
+        {
+          "equip": "blood_rust:bound_boots",
+          "slot": "feet"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "damage": 10,
+          "type": "generic",
+          "save": "set"
+        },
+        {
+          "expect_value": "abs($set - $bare * 0.19) < 0.3"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L3 anvil control: plain iron_boots combines with a protection book",
+      "level": 3,
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "minecraft:iron_boots",
+          "count": 1
+        },
+        {
+          "give": "minecraft:enchanted_book[stored_enchantments={\"minecraft:protection\":1}]",
+          "count": 1
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            650,
+            "minecraft:iron_boots",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L3 anvil refusal: bound piece on the right input gives no result",
+      "level": 3,
+      "covers": [
+        "cannot be combined on an anvil (any BoundArmour input cancels the anvil)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:anvil"
+          ]
+        },
+        {
+          "give": "minecraft:enchanted_book[stored_enchantments={\"minecraft:protection\":1}]",
+          "count": 1
+        },
+        {
+          "give": "blood_rust:bound_boots",
+          "count": 1
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 600
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 601
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            600,
+            "blood_rust:bound|minecraft:enchanted_book",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "menu"
+          ],
+          "expect": "^(?!.*\\\"slot\\\": 650, \\\"stack\\\": \\{).*\\\"station\\\": \\\"Anvil\\\""
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L3 forge control: empty sockets give the piece with no upgrade",
+      "level": 3,
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=item,distance=..8] run tp @s @p"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "blood_rust:bound_boots",
+            ">=1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s container.* blood_rust:bound_boots[minecraft:custom_data~{upgrade0:\"blood_rust:weak_blood_shard\"}]"
+          ],
+          "expect": "Test failed"
+        }
+      ],
+      "area": [
+        7,
+        6,
+        8
+      ]
+    },
+    {
+      "name": "bound_boots L2 a new piece is not enchantable or repairable, iron_boots is",
+      "level": 2,
+      "covers": [
+        "a new piece is not enchantable and has no repair item"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:iron_boots"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand minecraft:iron_boots[minecraft:enchantable]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand minecraft:iron_boots[minecraft:repairable]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with blood_rust:bound_boots"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand blood_rust:bound_boots"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand blood_rust:bound_boots[minecraft:enchantable]"
+          ],
+          "expect": "Test failed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand blood_rust:bound_boots[minecraft:repairable]"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L2 tooltip has its own line, iron_boots of the same name has not",
+      "level": 2,
+      "covers": [
+        "tooltip reads \"Devilish Protection\""
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with minecraft:iron_boots[item_name=\"Bound Boots\",attribute_modifiers=[]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "name_only"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with blood_rust:bound_boots[attribute_modifiers=[]]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "open-inventory"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            "141",
+            "187",
+            "1"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "tooltip",
+            "diff_from": "name_only",
+            "region": [
+              0.36,
+              0.78,
+              0.62,
+              0.86
+            ],
+            "min_changed": 600
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "notes": "The lines are the lang file's tooltip.boundarmor.devprotect, then tooltip.owner.currentowner with the owner once it is bound. No step reads the text."
+    },
+    {
+      "name": "bound_boots L2 worn art differs from iron_boots on a stand",
+      "level": 2,
+      "covers": [
+        "worn, it is drawn with the original's own armour model and texture, not a vanilla armour's"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "summon": "minecraft:armor_stand",
+          "at": [
+            0,
+            0,
+            1
+          ],
+          "nbt": "{NoGravity:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "stand"
+        },
+        {
+          "command": "item replace entity @e[type=minecraft:armor_stand,limit=1,sort=nearest] armor.feet with minecraft:iron_boots"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "vanilla_worn",
+            "diff_from": "stand",
+            "region": [
+              0.3,
+              0.05,
+              0.7,
+              0.95
+            ],
+            "no_magenta": true,
+            "min_changed": 150
+          }
+        },
+        {
+          "command": "item replace entity @e[type=minecraft:armor_stand,limit=1,sort=nearest] armor.feet with blood_rust:bound_boots"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "worn",
+            "diff_from": "stand",
+            "region": [
+              0.3,
+              0.05,
+              0.7,
+              0.95
+            ],
+            "no_magenta": true,
+            "min_changed": 150
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "worn_again",
+            "diff_from": "vanilla_worn",
+            "region": [
+              0.3,
+              0.05,
+              0.7,
+              0.95
+            ],
+            "no_magenta": true,
+            "min_changed": 150
+          }
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L3 worn wear costs 75 LP a point and is gone",
+      "level": 3,
+      "covers": [
+        "worn, its wear is repaired at once for 75 LP a point from its owner's network"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network set @s 10000"
+        },
+        {
+          "command": "item replace entity @s armor.feet with blood_rust:bound_boots[damage=10]"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "lp",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$lp == 9250"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet blood_rust:bound_boots"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.feet blood_rust:bound_boots[minecraft:damage=10]"
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L3 the set without it takes a cactus hit whole, with it a tenth",
+      "level": 3,
+      "covers": [
+        "takes nothing off a hit unless all four slots hold bound or omega pieces; the full set takes 0.9 off"
+      ],
+      "steps": [
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network set @s 1000000"
+        },
+        {
+          "damage": 6,
+          "type": "minecraft:cactus",
+          "save": "bare"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 4"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "equip": "blood_rust:bound_helmet",
+          "slot": "head"
+        },
+        {
+          "equip": "blood_rust:bound_plate",
+          "slot": "chest"
+        },
+        {
+          "equip": "blood_rust:bound_leggings",
+          "slot": "legs"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 6,
+          "type": "minecraft:cactus",
+          "save": "three"
+        },
+        {
+          "expect_value": "abs($three - $bare) < 0.1"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 4"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "equip": "blood_rust:bound_boots",
+          "slot": "feet"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 6,
+          "type": "minecraft:cactus",
+          "save": "four"
+        },
+        {
+          "expect_value": "abs($four - $bare * 0.1) < 0.1"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        }
+      ]
+    },
+    {
+      "name": "bound_boots L3 worn: a fast miner sigil beside a weak shard gives Haste for 50 LP each 200 ticks",
+      "level": 3,
+      "covers": [
+        "worn, it runs its upgrades every tick, as many as its blood shard's level (weak 1, demon 2), and pays their LP every 200 ticks"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            2,
+            "blood_rust:sigil_of_the_fast_miner",
+            1
+          ]
+        },
+        {
+          "insert": [
+            4,
+            0,
+            2,
+            "blood_rust:weak_blood_shard",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "execute as @e[type=item] run data get entity @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=item,distance=..8] run tp @s @p"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "blood_rust:bound_boots"
+        },
+        {
+          "command": "item replace entity @s armor.feet from entity @s weapon.mainhand"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_effect": "(?i)haste"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 420
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$a - $b >= 100"
+        },
+        {
+          "expect_value": "$a - $b <= 150"
+        }
+      ],
+      "area": [
+        7,
+        6,
+        8
+      ]
+    },
+    {
+      "name": "bound_boots L3 worn control: the same sigil with no blood shard does nothing",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "blood_rust:soul_armour_forge"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            2,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            3,
+            "blood_rust:filled_socket"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            2,
+            "blood_rust:sigil_of_the_fast_miner",
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "command": "execute as @e[type=item] run data get entity @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "execute as @e[type=item,distance=..8] run tp @s @p"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "blood_rust:bound_boots"
+        },
+        {
+          "command": "item replace entity @s armor.feet from entity @s weapon.mainhand"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s active_effects"
+          ],
+          "expect": "^(?!.*haste)"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 220
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$a == $b"
+        }
+      ],
+      "area": [
+        7,
+        6,
+        8
+      ]
+    }
+  ]
+}

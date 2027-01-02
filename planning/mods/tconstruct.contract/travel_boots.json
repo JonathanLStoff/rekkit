@@ -1,0 +1,653 @@
+{
+  "id": "travel_boots",
+  "name": "Travel boots",
+  "type": "item",
+  "java": "TravelGear (feet)",
+  "sprite": "tinker/textures/items/travelgear/travel_boots.png",
+  "max_stack": 1,
+  "durability": 1035,
+  "use": "worn in the feet slot; durability 1035; wears as boots",
+  "armor": 2,
+  "toughness": 0,
+  "armor_slot": "feet",
+  "worn": {
+    "armor": 2
+  },
+  "attributes": [
+    "L2: base defence 2, max defence 6, durability 1035",
+    "L2: worn in the feet slot; durability 1035",
+    "L3: with the Slimy Soles modifier, falls are divided by (1 + level) for distance and damage",
+    "L2: wears as boots",
+    "L3: its biped model on the feet",
+    "L3: with a Double-Jump modifier level a second jump in the air is allowed once per level",
+    "L3: with the Water Walk modifier, in water and not sneaking, a falling or resting wearer is held (no sinking)",
+    "L3: without Water Walk the wearer sinks in water",
+    "L3: with Lead Boots, +0.4 knockback resistance; in water upward speed halved and downward speed x1.5"
+  ],
+  "scenarios": [
+    {
+      "name": "travel_boots L2: base defence 2, max defence 6, durability 1035",
+      "level": 2,
+      "covers": [
+        "base defence 2, max defence 6, durability 1035",
+        "worn in the feet slot; durability 1035",
+        "wears as boots"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "tconstruct:travel_boots"
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: with Slimy Soles level 1 a 16 block fall leaves Health at 15.5",
+      "level": 3,
+      "covers": [
+        "with the Slimy Soles modifier, falls are divided by (1 + level) for distance and damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10 true"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~20 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[[\"slimy_soles\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            16,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "expect": "15.5f"
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: without Slimy Soles a 16 block fall leaves Health at 8",
+      "level": 3,
+      "covers": [
+        "with the Slimy Soles modifier, falls are divided by (1 + level) for distance and damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10 true"
+        },
+        {
+          "command": "effect clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~20 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            16,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Health"
+          ],
+          "expect": "8.0f"
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: a slime pad put into the tool station with travel boots gives boots with Slimy Soles",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:travel_boots\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"tconstruct:slime_pad\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "slimy_soles"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: worn travel boots draw their biped model on the feet",
+      "level": 3,
+      "covers": [
+        "its biped model on the feet"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "travel_boots_worn",
+            "no_magenta": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: with a Double-Jump modifier level a second press in the air lifts the player 2.0 or more above the start",
+      "level": 3,
+      "covers": [
+        "with a Double-Jump modifier level a second jump in the air is allowed once per level"
+      ],
+      "text": "Same double jump as the wings: the boots count as a double-jump source. Measured 18 ticks after the first press; the threshold is estimated from the physics.",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~20 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[[\"double_jump\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.1",
+          "save": "f"
+        },
+        {
+          "key": "space",
+          "seconds": 0.1
+        },
+        {
+          "wait": 12
+        },
+        {
+          "key": "space",
+          "seconds": 0.1
+        },
+        {
+          "wait": 6
+        },
+        {
+          "state": "position.1",
+          "save": "y"
+        },
+        {
+          "expect_value": "$y - $f >= 2.0"
+        }
+      ],
+      "partial": "the double jump's height is estimated from the physics, not measured in the game"
+    },
+    {
+      "name": "travel_boots L3: with Water Walk the player held in water does not sink (Pos y 0.5 or more)",
+      "level": 3,
+      "covers": [
+        "with the Water Walk modifier, in water and not sneaking, a falling or resting wearer is held (no sinking)"
+      ],
+      "text": "Entry height into the water cell is not fixed, so the check is a lower bound. Java: held only when in water, not sneaking, and vertical speed at or below zero.",
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~1 ~-2 ~2 ~4 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[[\"water_walk\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "Pos.*\\[[^,]+,\\s*(0\\.[5-9]|[1-9])"
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: without Water Walk the player sinks below the water surface (Pos y under 0.5)",
+      "level": 3,
+      "covers": [
+        "without Water Walk the wearer sinks in water"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~1 ~-2 ~2 ~4 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "Pos.*\\[[^,]+,\\s*0\\.[0-4]"
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: with Water Walk, sneaking in water, the player sinks (Pos y under 0.5)",
+      "level": 3,
+      "covers": [
+        "with the Water Walk modifier, in water and not sneaking, a falling or resting wearer is held (no sinking)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:water"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-2 ~1 ~-2 ~2 ~4 ~2 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[[\"water_walk\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "key": "shift",
+          "seconds": 3
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "Pos.*\\[[^,]+,\\s*0\\.[0-4]"
+        }
+      ],
+      "text": "Sneaking drops the hold. Partial: the sneak key is held for 3 seconds after the teleport; timing is not measured in the game.",
+      "partial": "the hold release while sneaking is set by the key timing, not measured in the game"
+    },
+    {
+      "name": "travel_boots L3: two lily pads put into the tool station with travel boots gives Water Walk",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:travel_boots\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"minecraft:lily_pad\",count:2}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "water_walk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: with Lead Boots the wearer has +0.4 knockback resistance",
+      "level": 3,
+      "covers": [
+        "with Lead Boots, +0.4 knockback resistance; in water upward speed halved and downward speed x1.5"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x}.0 {y}.0 {z}.0 run fill ~-1 ~1 ~-1 ~1 ~20 ~1 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "item replace entity @s armor.feet with tconstruct:travel_boots[minecraft:custom_data={tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[[\"lead_boots\",1]],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "attribute @s minecraft:knockback_resistance get"
+          ],
+          "expect": "0.4"
+        }
+      ]
+    },
+    {
+      "name": "travel_boots L3: an iron block put into the tool station with travel boots gives boots with Lead Boots",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:tool_station[facing=north]{Items:[{Slot:1b,id:\"tconstruct:travel_boots\",count:1,components:{\"minecraft:custom_data\":{tconstruct_tool:'{\"kind\":\"travel_boots\",\"materials\":[],\"modifiers\":[],\"free_modifiers\":0,\"damage\":0,\"broken\":false,\"repairs\":0,\"name\":null}'}}},{Slot:2b,id:\"minecraft:iron_block\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "(?i)changed"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "lead_boots"
+          ]
+        }
+      ]
+    }
+  ]
+}

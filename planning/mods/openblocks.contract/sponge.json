@@ -1,0 +1,2112 @@
+{
+  "id": "sponge",
+  "name": "Sponge",
+  "java": "BlockSponge (ctor: Material.sponge, its own step sound, random tick on, setHarvestLevel axe 1; no setHardness, so OpenBlock's 1.0, decision 13). afterBlockPlaced (player placement only, not /setblock): clearupLiquid, then schedule the next tick 100 + nextInt(5) ticks later. func_149674_a (scheduled and random tick): clearupLiquid then reschedule the same way. clearupLiquid (BlockSponge.java 53-74): every block with a liquid material in the cube of Config.spongeRange (default 3, so 7x7x7) is set to air; if one was lava, a block event (id 0) is queued. func_149696_a (block event): client spawns 20 largesmoke particles; server sets the block to fire (Blocks.fire, flags 3). func_149695_a (neighbour update): clearupLiquid only, no schedule. Recipe (Config.java 465-467): shapeless, 1 sponge from minecraft:white_wool and c:slime_balls. Setting: sponge.spongeRange.",
+  "hardness": 1.0,
+  "not_vanilla": "OpenBlocks sponge: shapeless wool + slimeball, not vanilla minecraft:sponge",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "openblocks/textures/blocks/sponge.png"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "sponge clears water in its 7x7x7 cube, corners too, and not at distance 4",
+      "level": 3,
+      "covers": [
+        "range from Config.spongeRange (default 3)",
+        "one clearing is capped at the 7x7x7 cube; a sponge beside water that another sponge takes is set off by the neighbour update"
+      ],
+      "steps": [
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            3,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            3,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            3,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            3,
+            3,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            4,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            3,
+            3,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:sponge(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            4,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            3,
+            3,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ],
+      "area": [
+        8,
+        8,
+        6
+      ]
+    },
+    {
+      "name": "lava in the cube turns the sponge into fire",
+      "level": 3,
+      "covers": [
+        "lava removed: block event replaces the sponge with fire (client: 20 large smoke particles)"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "hold": "openblocks:sponge"
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            0,
+            2,
+            1,
+            0,
+            "minecraft:lava",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "openblocks:sponge",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:fire",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sponge is a full cube that an axe mines and drops [b]",
+      "level": 1,
+      "covers": [
+        "registered, full cube, axe harvest level 1"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:sponge(?![a-z_])"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_axe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "execute at @s run tp @e[type=item,distance=..12] @s"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_item": [
+            "openblocks:sponge",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "scheduled tick clears water 100 to 104 ticks after placement and again on the next tick [b]",
+      "level": 3,
+      "covers": [
+        "placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later"
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "build": [
+            [
+              2,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              -1,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:water"
+            ]
+          ]
+        },
+        {
+          "command": "tick step 98"
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick step 7"
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "command": "tick step 91"
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick step 14"
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "random tick clears water in the sponge's cube before any scheduled tick [b]",
+      "level": 3,
+      "covers": [
+        "placement and every tick (scheduled or random) clear all liquid in the cube by setting air, then schedule the next tick 100 + 0..4 ticks later"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 1000"
+        },
+        {
+          "hold": "openblocks:sponge"
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "neighbour update clears water in the cube and leaves the sponge and the stone [b]",
+      "level": 3,
+      "covers": [
+        "neighbour update clears liquid only and schedules nothing"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:sponge"
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 1
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "sponge(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "stone(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a sponge dries a waterlogged slab and leaves it standing",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom,waterlogged=true]"
+          ]
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "oak_slab.*waterlogged[^a-z]+false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:sponge"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a sponge set by a command clears nothing before its first tick",
+      "level": 3,
+      "covers": [],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "build": [
+            [
+              3,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              -1,
+              "minecraft:stone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:water"
+            ]
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sponge"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "water(?![a-z_])"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "water taken by one sponge sets off a second sponge beside it, which reaches no further than its own cube",
+      "level": 4,
+      "covers": [
+        "one clearing is capped at the 7x7x7 cube; a sponge beside water that another sponge takes is set off by the neighbour update"
+      ],
+      "area": [
+        12,
+        8
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:sponge"
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            -1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "openblocks:sponge"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "water"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            0,
+            "water"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            0,
+            0,
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the sponge off: no recipe of it or the sponge on a stick, a squeegee of slime, and others stay",
+      "level": 4,
+      "covers": [],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sponge",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "settings": {
+            "blocks.sponge": false
+          }
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sponge",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:spongeonastick",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:squeegee",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:squeegee",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:cobblestone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:apple 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:devnull",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "settings": null
+        },
+        {
+          "command": "reload"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:white_wool 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:sponge",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:slime_ball 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:squeegee",
+            "==0"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with openblocks:sponge 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:squeegee",
+            "==1"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "wait": 2
+        }
+      ]
+    },
+    {
+      "name": "a sponge that takes lava is a fire in a cloud of smoke",
+      "for": [
+        "sponge"
+      ],
+      "level": 3,
+      "covers": [
+        "lava removed: block event replaces the sponge with fire (client: 20 large smoke particles)"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "look": [
+            0,
+            5
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "sn_sp_bare"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:lava"
+          ]
+        },
+        {
+          "use": "openblocks:sponge",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "look": [
+            0,
+            5
+          ]
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "sn_sp_fire",
+            "diff_from": "sn_sp_bare",
+            "region": [
+              0.4,
+              0.32,
+              0.6,
+              0.6
+            ],
+            "min_changed": 20000
+          }
+        },
+        {
+          "expect_photo": {
+            "name": "sn_sp_smoke",
+            "diff_from": "sn_sp_bare",
+            "region": [
+              0.35,
+              0,
+              0.65,
+              0.25
+            ],
+            "min_changed": 6000
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    }
+  ]
+}

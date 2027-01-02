@@ -1,0 +1,44 @@
+{
+  "id": "volcano_controller_te",
+  "name": "Volcano Controller (pipe and effects)",
+  "block": "mystcraft:volcanocontroller",
+  "version": "0.10.1.00",
+  "gui": null,
+  "gauges": [],
+  "energy": null,
+  "custom_data": {
+    "top_of_pipe": "the pipe's top position, kept on the controller"
+  },
+  "attributes": [
+    "L3: the controller builds its pipe upward while it is ticked and shows the volcano's effects",
+    "L5: the pipe and its top are kept when the chunk reloads"
+  ],
+  "scenarios": [
+    {
+      "name": "volcano controller: ticking extends its pipe upward",
+      "level": 3,
+      "for": ["volcanocontroller", "volcano_controller_te"],
+      "covers": ["the controller builds its pipe upward while it is ticked and shows the volcano's effects"],
+      "steps": [
+        {"setblock": [0, 0, 0, "mystcraft:volcanocontroller"]},
+        {"wait": 100},
+        {"expect_blocks": [0, 1, 0, 0, 10, 0, "mystcraft:volcanocontroller", ">=0"]},
+        {"expect_data": [0, 0, 0, "TopOfPipe"]}
+      ]
+    },
+    {
+      "name": "volcano controller: its pipe survives a chunk reload",
+      "level": 5,
+      "for": ["volcanocontroller", "volcano_controller_te"],
+      "covers": ["the pipe and its top are kept when the chunk reloads"],
+      "steps": [
+        {"setblock": [0, 0, 0, "mystcraft:volcanocontroller"]},
+        {"wait": 100},
+        {"save": "top1", "data": [0, 0, 0, "TopOfPipe"]},
+        {"reload_chunk": true},
+        {"save": "top2", "data": [0, 0, 0, "TopOfPipe"]},
+        {"expect_value": "$top2 == $top1"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+-- The turtle API: queued commands wait for their turtle_response event.
+
+if not turtle then
+    error("Cannot load turtle API on computer", 2)
+end
+
+local native = turtle
+-- os.loadAPI copies this file's globals into the turtle table, so they are set in the environment.
+local env = getfenv(1)
+
+-- These answer at once; the others are queued and return a command id.
+local immediate = {
+    getItemCount = true,
+    getItemSpace = true,
+    getFuelLevel = true,
+}
+
+local function waitForResponse(id)
+    while true do
+        local _, responseId, success = os.pullEvent("turtle_response")
+        if responseId == id then
+            return success
+        end
+    end
+end
+
+local function finish(id)
+    if id == -1 then
+        return false
+    end
+    return waitForResponse(id)
+end
+
+local function wrap(fn)
+    return function(...)
+        return finish(fn(...))
+    end
+end
+
+local function craftOn(side)
+    return function(...)
+        return finish(peripheral.call(side, "craft", ...))
+    end
+end
+
+for name, fn in pairs(native) do
+    if immediate[name] then
+        env[name] = fn
+    else
+        env[name] = wrap(fn)
+    end
+end
+
+-- A crafting table on either side gives the turtle craft; otherwise a native craft is kept.
+if peripheral.getType("left") == "workbench" then
+    env.craft = craftOn("left")
+elseif peripheral.getType("right") == "workbench" then
+    env.craft = craftOn("right")
+end

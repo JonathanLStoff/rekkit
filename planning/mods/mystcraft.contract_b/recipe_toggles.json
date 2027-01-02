@@ -1,0 +1,42 @@
+{
+  "id": "recipe_toggles",
+  "name": "Recipe toggles (config options.crafting.<name>.enabled)",
+  "java": "RecipesMyst",
+  "version": "0.10.1.00",
+  "attributes": [
+    "one toggle per gated recipe: linkbook, notebook, receptacle, lectern, bookstand, desk, binder; default true",
+    "the ink vial recipe has no toggle and is always registered",
+    "with a toggle off its recipe is not registered; the item and block still exist"
+  ],
+  "toggles": {
+    "section": "general",
+    "key": "options.crafting.<name>.enabled",
+    "default": true,
+    "names": ["linkbook", "notebook", "receptacle", "lectern", "bookstand", "desk", "binder"]
+  },
+  "scenarios": [
+    {
+      "name": "recipe toggles: with the notebook toggle off the notebook item still exists",
+      "level": 3,
+      "for": ["recipe_toggles"],
+      "covers": [
+        "with a toggle off its recipe is not registered; the item and block still exist"
+      ],
+      "steps": [
+        {"settings": {"options.crafting.notebook.enabled": false}},
+        {"command": "clear @s"},
+        {"command": "give @s mystcraft:notebook"},
+        {"wait": 5},
+        {
+          "ctl": ["command", "execute if items entity @s container.* mystcraft:notebook"],
+          "expect": "Test passed"
+        },
+        {"settings": {"options.crafting.notebook.enabled": true}}
+      ]
+    }
+  ],
+  "not_observable": {
+    "one toggle per gated recipe: linkbook, notebook, receptacle, lectern, bookstand, desk, binder; default true": "the harness has no craft step (no contract crafts in a grid), so a recipe being registered or absent cannot be seen",
+    "the ink vial recipe has no toggle and is always registered": "same: the recipe cannot be crafted in a harness scenario"
+  }
+}

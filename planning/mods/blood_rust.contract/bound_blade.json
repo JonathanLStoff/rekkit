@@ -1,0 +1,163 @@
+{
+  "id": "bound_blade",
+  "name": "Bound Blade",
+  "java": "EnergySword (bound material: attack modifier +12, enchantability 30)",
+  "sprite": [
+    "textures/items/BoundSword_activated.png",
+    "textures/items/SheathedItem.png"
+  ],
+  "max_stack": 1,
+  "durability": 100,
+  "use": "Use binds an unowned blade; sneak-use switches it on or off. Active: attack modifier +12, each hit draws 50 LP and gives the target Weakness III for 60 ticks; 50 LP every 100 ticks. Passive: hits nothing. It never wears.",
+  "attributes": [
+    "L2: durability 100",
+    "L3: sword that draws 50 LP per use"
+  ],
+  "notes": "Durability 100 from the Java; no hit wears it. A holder whose owner is short of LP loses 0.5 health and the weakness still lands. The dig speed is a sword's, active or not. UNTESTED: Weakness on a struck player (the engine tells a weapon only of hits on mobs) and blocking with the blade. The sheathed look of a passive blade needs the texture sheathed_item, not drawn yet: until then the active icon is always shown",
+  "scenarios": [
+    {
+      "name": "bound_blade L2: durability 100",
+      "level": 2,
+      "steps": [
+        {
+          "give": "blood_rust:bound_blade",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:bound_blade"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "select",
+            "blood_rust:bound_blade"
+          ],
+          "save": {
+            "name": "max",
+            "path": "held.max_damage"
+          }
+        },
+        {
+          "expect_value": "$max == 100"
+        }
+      ],
+      "covers": [
+        "durability 100"
+      ]
+    },
+    {
+      "name": "bound_blade L3: 50 LP per hit",
+      "level": 3,
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "blood_rust:bound_blade",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:bound_blade"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand *[minecraft:custom_data~{isActive:\"true\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "dmg"
+        },
+        {
+          "expect_value": "$dmg >= 12.9 and $dmg <= 13.1"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            2,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "attack": "minecraft:iron_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a == 50"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:iron_golem,distance=..8,nbt={active_effects:[{id:\"minecraft:weakness\",amplifier:2b}]}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=minecraft:iron_golem,distance=..8]"
+        }
+      ],
+      "covers": [
+        "sword that draws 50 LP per use"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1564 @@
+{
+  "id": "pedometer",
+  "name": "Pedometer",
+  "java": "ItemPedometer, creative tab OpenBlocks (ctor: setMaxStackSize 1, tabOpenBlocks). func_94581_a registers openblocks:pedometer_moving and openblocks:pedometer_still. getIcon: the player's motionX squared + motionY squared + motionZ squared above 0.01 gives moving, else still. func_77659_a: on the client, sneaking resets the tracking and sends \"Tracking reset\"; else it starts tracking when not running (\"Tracking started\") or prints the data lines when running; on the server it plays openblocks:pedometer.use at the player. func_77663_a: on the client, for slot < 9, updates the running state (PedometerHandler).",
+  "sprite": [
+    "openblocks/textures/items/pedometer_still.png",
+    "openblocks/textures/items/pedometer_moving.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click in air starts tracking from the player's feet position (one decimal per coordinate); a right-click while tracking prints the data as chat lines on the client only (Start point, Speed, Average speed, Total distance, Total time in ticks); sneak right-click resets tracking; the server plays openblocks:pedometer.use at the player (volume 1.0, pitch 1.0) on every right-click",
+  "scenarios": [
+    {
+      "name": "pedometer is registered, stacks to 1, in the OpenBlocks tab",
+      "level": 1,
+      "covers": [
+        "registered, max stack 1, creative tab OpenBlocks, icons moving and still"
+      ],
+      "steps": [
+        {
+          "give": "openblocks:pedometer"
+        },
+        {
+          "give": "openblocks:pedometer"
+        },
+        {
+          "expect_item": [
+            "openblocks:pedometer",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "openblocks:pedometer[\\s\\S]*openblocks:pedometer"
+        }
+      ]
+    },
+    {
+      "name": "pedometer icon turns to moving while the player walks",
+      "level": 3,
+      "covers": [
+        "icon is moving when velocity squared is above 0.01"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "tp": [
+            0,
+            60,
+            0
+          ]
+        },
+        {
+          "look": [
+            0,
+            -90
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "photo": "still"
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "still_later",
+            "diff_from": "still",
+            "region": [
+              0.7,
+              0.5,
+              1.0,
+              1.0
+            ],
+            "min_changed": 0,
+            "max_changed": 1000
+          }
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.02"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "moving"
+        },
+        {
+          "command": "tick step 3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "moving_later",
+            "diff_from": "moving",
+            "region": [
+              0.7,
+              0.5,
+              1.0,
+              1.0
+            ],
+            "min_changed": 3000
+          }
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        }
+      ]
+    },
+    {
+      "name": "pedometer right-click in the air starts tracking and says so",
+      "level": 2,
+      "covers": [
+        "right click starts tracking; sneak right click resets; running right click shows the data lines"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Tracking started"
+        }
+      ]
+    },
+    {
+      "name": "pedometer recipe www / rcr / www with planks, redstone and a clock",
+      "level": 5,
+      "covers": [
+        "recipe www / rcr / www with plankWood, dustRedstone and a clock"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:oak_planks 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:oak_planks 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:oak_planks 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:clock 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:redstone 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:oak_planks 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:oak_planks 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:oak_planks 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:pedometer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pedometer sneak right-click resets tracking [b]",
+      "level": 3,
+      "covers": [
+        "right click starts tracking; sneak right click resets; running right click shows the data lines",
+        "the server plays openblocks:pedometer.use at the player; the lines are chat on the client only"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard0",
+            "regex": "(?:openblocks:pedometer\\.use\\W+|(?![\\s\\S]*openblocks:pedometer\\.use)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "expect_message": "Tracking reset"
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "save": {
+            "name": "heard1",
+            "regex": "(?:openblocks:pedometer\\.use\\W+|(?![\\s\\S]*openblocks:pedometer\\.use)[\\s\\S]*?\\\"user\\\"\\W+)(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$heard1 - $heard0 >= 1"
+        }
+      ]
+    },
+    {
+      "name": "pedometer running right-click shows the data lines after walking twenty blocks [b]",
+      "level": 3,
+      "area": [
+        30,
+        6
+      ],
+      "covers": [
+        "right click starts tracking; sneak right click resets; running right click shows the data lines"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            22,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Total distance: (19|20|21) m"
+        },
+        {
+          "expect_message": "Speed: \\d+\\.\\d\\d m/tick"
+        },
+        {
+          "expect_message": "Total time: \\d+ ticks"
+        }
+      ]
+    },
+    {
+      "name": "pedometer counts the distance walked while held in the hotbar [b]",
+      "level": 4,
+      "area": [
+        30,
+        6
+      ],
+      "covers": [
+        "client tick updates the state for a stack in hotbar slots 0-8"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            8,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "Total distance: 6 m"
+        }
+      ]
+    },
+    {
+      "name": "the pedometer starts at the eyes, 1.62 above the feet",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "-?\\d+\\.\\d \\d+\\.6 -?\\d+\\.\\d"
+        }
+      ]
+    },
+    {
+      "name": "a pedometer in the hand starts at none of the screens it opens, and at the first click in the air",
+      "for": [
+        "pedometer"
+      ],
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            -30
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "[Rr]eset"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoanvil"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:autoenchantmenttable"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:block_placer"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:drawingtable"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:item_dropper"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:paintmixer"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:projector"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:sprinkler[axis=z]"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            42
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:vacuumhopper"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:xpbottler"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            32
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "look": [
+            0,
+            29
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "screen"
+          ],
+          "expect": "\"screen\"\\W+(container|station|mod|book)\\b"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "look": [
+            0,
+            -30
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_message": "Tracking started"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "the pedometer's data lines stand in the chat on the screen",
+      "for": [
+        "pedometer"
+      ],
+      "level": 3,
+      "covers": [
+        "right click starts tracking; sneak right click resets; running right click shows the data lines"
+      ],
+      "area": [
+        30,
+        6
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:pedometer"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            22,
+            0,
+            2
+          ]
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "command": "gamerule send_command_feedback false"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatScale",
+            "1.0"
+          ]
+        },
+        {
+          "wait": 240
+        },
+        {
+          "photo": "sn_ped_quiet"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "sn_ped_lines",
+            "diff_from": "sn_ped_quiet",
+            "region": [
+              0,
+              0.6,
+              0.45,
+              0.93
+            ],
+            "min_changed": 5000
+          }
+        },
+        {
+          "expect_message": "Total distance: (19|20|21) m"
+        },
+        {
+          "ctl": [
+            "options-set",
+            "chatScale",
+            "0.0"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "sn_ped_off",
+            "diff_from": "sn_ped_quiet",
+            "region": [
+              0,
+              0.6,
+              0.45,
+              0.93
+            ],
+            "max_changed": 100
+          }
+        },
+        {
+          "command": "gamerule send_command_feedback true"
+        }
+      ]
+    }
+  ],
+  "untested": {
+    "L3: the server plays openblocks:pedometer.use at the player; the lines are chat on the client only": "a sound: the harness has none (a person listens; named in use). The chat-only half needs a server-side check that no chat reaches a second player: no step reads another player's chat"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "id": "basalz_rod",
+  "name": "Basalz Rod",
+  "java": "ItemBase meta 1028 (ore dict rodBasalz)",
+  "max_stack": 64,
+  "sprite": "thermalfoundation/textures/items/material/RodBasalz.png",
+  "rarity": "common",
+  "tags": [
+    "c:rods/basalz"
+  ],
+  "scenarios": [
+    {
+      "name": "basalz_rod: basalz recipe (input)",
+      "for": [
+        "basalz_rod"
+      ],
+      "level": 2,
+      "covers": [
+        "basalz recipe (input)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_foundation:basalz_rod\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "rekkit_materials:basalz_dust",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "basalz_rod"
+      ],
+      "name": "tf-material: basalz_rod common rarity",
+      "level": 1,
+      "covers": [
+        "common rarity"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:basalz_rod",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:basalz_rod"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:basalz_rod[minecraft:rarity=common]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:basalz_rod[minecraft:rarity=epic]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "basalz_rod"
+      ],
+      "name": "tf-material: basalz_rod ore dictionary rodBasalz",
+      "level": 1,
+      "covers": [
+        "ore dictionary rodBasalz"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:basalz_rod",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:basalz_rod"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:rods/basalz"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand #c:rods/basalz"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test failed"
+        }
+      ]
+    },
+    {
+      "name": "basalz_rod: stack size and tooltip name",
+      "for": [
+        "basalz_rod"
+      ],
+      "level": 2,
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s thermal_foundation:basalz_rod 65"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thermal_foundation:basalz_rod",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "thermal_foundation:basalz_rod",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_tooltip": {
+            "slot": 0,
+            "lines": 1,
+            "text": "Basalz Rod"
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        }
+      ]
+    }
+  ]
+}

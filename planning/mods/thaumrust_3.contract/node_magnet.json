@@ -1,0 +1,1977 @@
+{
+  "id": "node_magnet",
+  "java": "TileCrystalCore:31-170; TileCrystalCapacitor:23-67; TileCrystal:20-40; WandManager:103-146; AuraManager:216-333",
+  "facts": {
+    "a": {
+      "build": {
+        "cost_vis": 300,
+        "research": "CRYSTALCORE",
+        "pillars": "obsidian totems at the four corners one and two below the core",
+        "rest_of_3x3x3": "air"
+      },
+      "spin": {
+        "up_per_tick": "0.001 + speed / 100",
+        "max": 1.0,
+        "down_per_tick": 0.01,
+        "works_above": 0.9,
+        "ticks_to_work": 232
+      },
+      "pull": {
+        "range_blocks": 24,
+        "every_ticks": 20,
+        "blocks": 0.05,
+        "max_step": 0.25,
+        "takes_in_under_blocks": 0.2
+      },
+      "running_cost": {
+        "vis": 1,
+        "every_ticks": 80,
+        "from": "the closest node whose base / 4 reaches the core"
+      },
+      "lost_node_check_ticks": 100,
+      "core_saved": [
+        "active",
+        "speed",
+        "node"
+      ],
+      "capacitor": {
+        "max_vis": 100,
+        "vis": 1,
+        "every_ms": 5000,
+        "every_ticks": 100,
+        "range": "the node's base level in blocks",
+        "saved": "storedVis"
+      },
+      "crystal_cluster": {
+        "vis": 1,
+        "every_ms": 300000,
+        "every_ticks": 6000,
+        "limit": "110% of the node's base",
+        "saved": "orientation"
+      }
+    },
+    "b": {
+      "pillars": "a BlockCosmeticSolid (obsidian totem, obsidian tile) at the four corners, 1 and 2 below the core (TileCrystalCore:31-40)",
+      "spin_up": "speed + 0.001 + speed/100 a tick to 1.0; above 0.9 after about 231 ticks (TileCrystalCore:46-50)",
+      "spin_down": "speed - 0.01 a tick (TileCrystalCore:52-53)",
+      "check": "every 20 ticks, only while active and above 0.9: pillars, then node (TileCrystalCore:93-114)",
+      "range": 24,
+      "pull": "1/20 block every 20 ticks, straight at the core's centre (TileCrystalCore:136-145)",
+      "arrival": "a node under 0.2 blocks away is moved onto the centre and the core stops (TileCrystalCore:129-134)",
+      "cost": "1 vis every 80 ticks from the closest node that has the core within base/4 blocks; it need not be the pulled one (TileCrystalCore:119-121, AuraManager:259-333)",
+      "locked_nodes": "not picked (AuraManager:195)",
+      "capacitor_max": 100,
+      "capacitor_interval_ticks": 100,
+      "capacitor_step": "1 vis with the first node in range that is above its base (while under its maximum) or below it (while over 0) (TileCrystalCapacitor:33-50)",
+      "capacitor_range": "the node's base level in blocks (AuraManager:235-242)"
+    }
+  },
+  "notes": "The capacitor shows how far the magnet has pulled: it reaches a node only within the node's base level in blocks. Drawing only, not read by a scenario: the beams to the node, the runes on the pillars, the core rising by its speed.",
+  "scenarios": [
+    {
+      "name": "node magnet pulls the closest node into a capacitor's reach and leaves the farther one",
+      "level": 4,
+      "covers": [
+        "an active core pulls the closest node within 24 blocks toward itself"
+      ],
+      "area": [
+        18,
+        5
+      ],
+      "java": "TileCrystalCore#g:92-149, AuraManager#getAurasWithin:235-242. Node A (base 8) starts 9.5 blocks from the core, node B 13.5. The capacitor is 9.8 from A and 11.7 from B, and either reaches 8: A must come about 2 blocks nearer, 40 pulls or 800 ticks after 232 of spin. B stands at its base and is read at its own place, which it reaches by 2 blocks",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            12,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "T.T",
+                "...",
+                "T.T"
+              ],
+              [
+                "T.T",
+                "...",
+                "T.T"
+              ],
+              [
+                "...",
+                ".C.",
+                "..."
+              ]
+            ],
+            "at": [
+              1,
+              0,
+              1
+            ],
+            "key": {
+              "T": "thaumrust_3:obsidian_totem",
+              "C": "thaumrust_3:crystal_core"
+            }
+          }
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            4,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give CRYSTALCORE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 14 8"
+          ],
+          "at": [
+            2,
+            12,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 8 8"
+          ],
+          "at": [
+            16,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 400
+        },
+        {
+          "data": [
+            2,
+            2,
+            4,
+            "storedVis"
+          ],
+          "save": "idle"
+        },
+        {
+          "expect_value": "$idle == 0"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            2,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "active"
+          ],
+          "save": "on"
+        },
+        {
+          "expect_value": "$on == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "data": [
+            2,
+            2,
+            4,
+            "storedVis"
+          ],
+          "save": "early"
+        },
+        {
+          "expect_value": "$early == 0"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "data": [
+            2,
+            2,
+            4,
+            "storedVis"
+          ],
+          "save": "pulled"
+        },
+        {
+          "expect_value": "$pulled >= 3"
+        },
+        {
+          "expect_value": "$pulled <= 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            2,
+            2
+          ],
+          "save": "other"
+        },
+        {
+          "expect_value": "$other == 8"
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "active"
+          ],
+          "save": "still"
+        },
+        {
+          "expect_value": "$still == 1"
+        },
+        {
+          "remove": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            10,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            6,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node magnet with a broken pillar pulls no more until it is mended and built again",
+      "level": 4,
+      "covers": [
+        "the core stops when a pillar is broken",
+        "an active core pulls the closest node within 24 blocks toward itself"
+      ],
+      "proves": [
+        "stall"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "java": "TileCrystalCore#isValidStructure:31-40, #g:98-114. The same magnet, node and capacitor as in the pulling scenario: broken after about 3 pulls, the node stays out of the capacitor's reach",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            12,
+            2
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "T.T",
+                "...",
+                "T.T"
+              ],
+              [
+                "T.T",
+                "...",
+                "T.T"
+              ],
+              [
+                "...",
+                ".C.",
+                "..."
+              ]
+            ],
+            "at": [
+              1,
+              0,
+              1
+            ],
+            "key": {
+              "T": "thaumrust_3:obsidian_totem",
+              "C": "thaumrust_3:crystal_core"
+            }
+          }
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            4,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give CRYSTALCORE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 14 8"
+          ],
+          "at": [
+            2,
+            12,
+            2
+          ]
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            2,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 295
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "active"
+          ],
+          "save": "runs"
+        },
+        {
+          "expect_value": "$runs == 1"
+        },
+        {
+          "break": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            3,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "active"
+          ],
+          "save": "broken"
+        },
+        {
+          "expect_value": "$broken == 0"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "data": [
+            2,
+            2,
+            4,
+            "storedVis"
+          ],
+          "save": "held"
+        },
+        {
+          "expect_value": "$held == 0"
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "active"
+          ],
+          "save": "mended"
+        },
+        {
+          "expect_value": "$mended == 0"
+        },
+        {
+          "tp": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            2,
+            2,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "active"
+          ],
+          "save": "again"
+        },
+        {
+          "expect_value": "$again == 1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "data": [
+            2,
+            2,
+            4,
+            "storedVis"
+          ],
+          "save": "pulled"
+        },
+        {
+          "expect_value": "$pulled >= 3"
+        },
+        {
+          "expect_value": "$pulled <= 6"
+        },
+        {
+          "remove": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            10,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            8,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            6,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crystal capacitor between an overfull node and a low one brings both to their base",
+      "level": 4,
+      "covers": [
+        "a capacitor takes vis from a node above its base and gives it to one below"
+      ],
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        17,
+        4
+      ],
+      "java": "TileCrystalCapacitor#g:33-50. Nodes 14 blocks apart that reach 5 leave each other alone (AuraManager#generateNodeNeighbours:108-113). Ten vis in and out take at most 20 turns of 100 ticks; the low node may regain up to 3 by itself (1 per 1200 ticks, spec Aura regeneration), and as many then stay in the capacitor",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            8,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            15,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 30 20"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 10 20"
+          ],
+          "at": [
+            15,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "save": "high0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            15,
+            0,
+            1
+          ],
+          "save": "low0"
+        },
+        {
+          "expect_value": "$high0 == 30"
+        },
+        {
+          "expect_value": "$low0 <= 11"
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "command": "tick rate 200"
+        },
+        {
+          "wait": 2600
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ],
+          "save": "high1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            15,
+            0,
+            1
+          ],
+          "save": "low1"
+        },
+        {
+          "data": [
+            8,
+            0,
+            1,
+            "storedVis"
+          ],
+          "save": "stored"
+        },
+        {
+          "expect_value": "$high1 == 20"
+        },
+        {
+          "expect_value": "$low1 == 20"
+        },
+        {
+          "expect_value": "$stored <= 3"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            15,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node magnet B: the node 8 blocks away comes nearer and the one 11 blocks away stays; before the wand neither moves [b]",
+      "level": 4,
+      "covers": [
+        "L4: an active core pulls the closest node within 24 blocks toward itself"
+      ],
+      "area": [
+        24,
+        6
+      ],
+      "steps": [
+        {
+          "setblock": [
+            11,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            11,
+            1,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            13,
+            1,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            12,
+            2,
+            2,
+            "thaumrust_3:crystal_core"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            12,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            20,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            18,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 8 8 normal"
+          ],
+          "at": [
+            20,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 5 5 normal"
+          ],
+          "at": [
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give CRYSTALCORE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            10,
+            2,
+            2
+          ],
+          "save": "idle"
+        },
+        {
+          "expect_value": "$idle == 5"
+        },
+        {
+          "expect_data": [
+            12,
+            2,
+            2,
+            "active\"?: ?(0b|false)"
+          ]
+        },
+        {
+          "tp": [
+            12,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            11,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            12,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 250
+        },
+        {
+          "expect_data": [
+            12,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            10,
+            2,
+            2
+          ],
+          "save": "pulled"
+        },
+        {
+          "expect_value": "$pulled == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            12,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            20,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            18,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            3,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node magnet B: with its only node 26 blocks away the core spins up, finds nothing and stops [b]",
+      "level": 4,
+      "covers": [
+        "L4: an active core pulls the closest node within 24 blocks toward itself"
+      ],
+      "area": [
+        6,
+        32
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "thaumrust_3:crystal_core"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            18
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            28
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 8 8 normal"
+          ],
+          "at": [
+            2,
+            2,
+            28
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give CRYSTALCORE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "wait": 230
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(0b|false)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node magnet B: a lower pillar block taken away stops the running core; put back, it waits for the wand [b]",
+      "level": 4,
+      "covers": [
+        "L4: the core stops when a pillar is broken"
+      ],
+      "area": [
+        6,
+        12
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "thaumrust_3:crystal_core"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            -6
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 8 8 normal"
+          ],
+          "at": [
+            2,
+            2,
+            10
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give CRYSTALCORE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "remove": [
+            3,
+            0,
+            3
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(0b|false)"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "thaumrust_3:obsidian_totem"
+          ]
+        },
+        {
+          "wait": 130
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(0b|false)"
+          ]
+        },
+        {
+          "data": [
+            2,
+            2,
+            2,
+            "speed"
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "abs($s) < 0.02"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give CRYSTALCORE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 1000"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_thaumaturge",
+          "on": [
+            1,
+            1,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "wait": 300
+        },
+        {
+          "expect_data": [
+            2,
+            2,
+            2,
+            "active\"?: ?(1b|true)"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            10
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "node magnet B: a capacitor takes the 5 vis a node has over its base, then gives them to a node 10 below its base [b]",
+      "level": 4,
+      "covers": [
+        "L4: a capacitor takes vis from a node above its base and gives it to one below"
+      ],
+      "area": [
+        6,
+        12
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            26
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            16,
+            1,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            -14,
+            1,
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:crystal_capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 45 40 normal"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s1"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ],
+          "save": "n1"
+        },
+        {
+          "expect_value": "$n1 == 40"
+        },
+        {
+          "expect_value": "$s1 >= 4"
+        },
+        {
+          "expect_value": "$s1 <= 5"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 30 40 normal"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        },
+        {
+          "wait": 450
+        },
+        {
+          "data": [
+            1,
+            1,
+            1,
+            "storedVis"
+          ],
+          "save": "s2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node level {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ],
+          "save": "n2"
+        },
+        {
+          "expect_value": "$s1 - $s2 >= 3"
+        },
+        {
+          "expect_value": "$n2 - 30 >= $s1 - $s2 - 1"
+        },
+        {
+          "expect_value": "$n2 <= 40"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            1,
+            9
+          ]
+        }
+      ]
+    }
+  ]
+}

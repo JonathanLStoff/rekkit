@@ -1,0 +1,1730 @@
+{
+  "id": "arcane_door",
+  "name": "Arcane Door",
+  "java": "BlockArcaneDoor (TileOwned)",
+  "shape": "door",
+  "facing": "horizontal",
+  "faces": {
+    "all": "thaumcraft/resources/ss_core.png#41"
+  },
+  "upper_half": "thaumcraft/resources/ss_core.png#25",
+  "sprite": "thaumcraft/resources/ss_core.png#26",
+  "max_stack": 1,
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "arcane door: the player who placed it opens it from the lower half and closes it from the upper",
+      "level": 3,
+      "covers": [
+        "the owner opens and closes it by hand"
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "arcane_door\\[.*half=upper"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: it faces the way its placer looks, and hinges on the side with more blocks or away from its twin",
+      "level": 1,
+      "covers": [],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*facing=south"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*hinge=left"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            -1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "arcane_door\\[.*hinge=right"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            3,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "arcane_door\\[.*hinge=right"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: one that is not the player's says it refuses to budge and stays shut",
+      "level": 3,
+      "covers": [
+        "refuses strangers with a message"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: an iron key linked to it is spent to let a stranger in, and does nothing at another door",
+      "level": 4,
+      "covers": [
+        "opens for a player let in with a key"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:iron_arcane_key"
+          ]
+        },
+        {
+          "interact": [
+            2,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "The key is not linked to this\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:iron_arcane_key"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "You can now open this door\\."
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:iron_arcane_key",
+            "==0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: its owner's plate beside it opens it when pressed and shuts it when let go",
+      "level": 4,
+      "covers": [
+        "opens for an arcane pressure plate of the same owner"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_pressure_plate",
+          "on": [
+            1,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            0.2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_lamp\\[lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_lamp\\[lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: a pressed plate that is not its owner's neither opens nor shuts it",
+      "level": 4,
+      "covers": [
+        "opens for an arcane pressure plate of the same owner"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:arcane_pressure_plate"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            0.2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_lamp\\[lit=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "redstone_lamp\\[lit=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: the plate of a player let in with a key opens it too",
+      "level": 4,
+      "covers": [
+        "opens for an arcane pressure plate of the same owner",
+        "opens for a player let in with a key"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:iron_arcane_key",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_pressure_plate",
+          "on": [
+            1,
+            -1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            0.2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:iron_arcane_key"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "You can now open this door\\."
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            1,
+            0.2,
+            0
+          ],
+          "nbt": "{Item:{id:\"minecraft:stone\",count:1},PickupDelay:32767s}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: a redstone block that works an iron door leaves it shut, and leaves it open",
+      "level": 4,
+      "covers": [
+        "ignores redstone"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:iron_door[half=lower,facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:iron_door[half=upper,facing=south]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "iron_door\\[.*open=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "iron_door\\[.*open=false"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: 100 ticks of a netherite pickaxe leave it whole in survival, one creative hit takes both halves",
+      "level": 3,
+      "covers": [
+        "survival players cannot break it"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:iron_door[half=lower,facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:iron_door[half=upper,facing=south]"
+          ]
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe"
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*half=lower"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "arcane_door\\[.*half=upper"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "arcane door: taken away by a command, it is back a moment later, still open and still its owner's",
+      "level": 4,
+      "covers": [
+        "survival players cannot break it"
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "arcane_door\\[.*half=upper"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: it stays when the block under it is dug away",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "arcane_door\\[.*half=lower"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "arcane_door\\[.*half=lower"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            2,
+            0,
+            "arcane_door\\[.*half=upper"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: its owner's casting wand on either half takes both and gives one door back",
+      "level": 4,
+      "covers": [
+        "the owner takes it back with a casting wand"
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_door",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_door",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: a stranger's casting wand does not take it",
+      "level": 4,
+      "covers": [
+        "the owner takes it back with a casting wand"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*half=lower"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "arcane_door\\[.*half=upper"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 5
+        }
+      ]
+    },
+    {
+      "name": "arcane door: after a chunk reload its owner still works it and a stranger still does not",
+      "level": 5,
+      "covers": [
+        "keeps its owner and access when its chunk reloads"
+      ],
+      "area": [
+        8,
+        4
+      ],
+      "steps": [
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "The door refuses to budge\\."
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arcane door: a player let in with a gold key is still let in, by both halves, after a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its owner and access when its chunk reloads",
+        "opens for a player let in with a key"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "use": "thaumrust_3:arcane_door",
+          "on": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:gold_arcane_key",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_message": "The key has been linked to this arcane door\\."
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_door[half=lower,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:arcane_door[half=upper,facing=south,open=false,hinge=left]"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:gold_arcane_key"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_message": "You can now open this door\\. You can also grant others access\\."
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=true"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "arcane_door\\[.*open=false"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "id": "slime_sapling",
+  "name": "Slime Sapling",
+  "type": "block",
+  "java": "SlimeSapling",
+  "shape": [
+    1.6,
+    0,
+    1.6,
+    14.4,
+    12.8,
+    14.4
+  ],
+  "facing": "none",
+  "faces": {},
+  "gui": null,
+  "energy": null,
+  "hardness": 0.0,
+  "sound": "minecraft:grass_block",
+  "attributes": [
+    "L1: places as a sapling on grass, dirt, slime grass or crafted soil, hardness 0.0",
+    "L3: random tick at 1 in 10 in light 9 or more sets stage 1; the next stage grows a slime tree",
+    "L3: bone meal grows it at once; creative players too",
+    "L2: breaking drops itself"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:slime_sapling: places on grass and crafted soil",
+      "level": 1,
+      "covers": [
+        "places as a sapling on grass, dirt, slime grass or crafted soil, hardness 0.0"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:dirt"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:crafted_soil"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_sapling\\b.*"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "tconstruct:slime_sapling\\b.*"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "tconstruct:slime_sapling\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:slime_sapling: breaking drops itself",
+      "level": 2,
+      "covers": [
+        "breaking drops itself"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:slime_sapling",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:slime_sapling: random tick at 1 in 10 in light 9 or more sets stage 1",
+      "level": 3,
+      "covers": [
+        "random tick at 1 in 10 in light 9 or more sets stage 1; the next stage grows a slime tree"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "gamerule random_tick_speed 300"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:slime_sapling\\[.*stage=1.*\\]"
+          ]
+        }
+      ],
+      "partial": "tree shape not verified; the trunk is tconstruct:congealed_slime (sapling worldgen)"
+    },
+    {
+      "name": "tconstruct:slime_sapling: bone meal grows it at once, creative too",
+      "level": 3,
+      "covers": [
+        "bone meal grows it at once; creative players too"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "minecraft:bone_meal",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:bone_meal"
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            8,
+            2,
+            "tconstruct:congealed_slime",
+            ">=2"
+          ]
+        }
+      ],
+      "partial": "tree shape not verified; counts congealed_slime cells in a 5x9x5 box above the sapling"
+    },
+    {
+      "name": "tconstruct:slime_sapling: bone meal in survival grows it at once and uses one",
+      "level": 3,
+      "covers": [
+        "bone meal grows it at once; creative players too"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} tconstruct:slime_sapling"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "minecraft:bone_meal",
+          "count": 2
+        },
+        {
+          "hold": "minecraft:bone_meal"
+        },
+        {
+          "use": "minecraft:bone_meal",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            -2,
+            2,
+            8,
+            2,
+            "tconstruct:congealed_slime",
+            ">=2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bone_meal",
+            "==1"
+          ]
+        }
+      ],
+      "partial": "tree shape not verified; counts congealed_slime cells in a 5x9x5 box above the sapling; the survival use is one right-click, not held"
+    }
+  ]
+}

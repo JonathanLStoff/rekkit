@@ -1,0 +1,87 @@
+pub mod bear_trap;
+pub mod bigbutton;
+pub mod bigbutton_screen;
+pub mod target;
+pub mod village_highlighter;
+pub mod village_highlighter_draw;
+
+use mod_api::*;
+use ox::base::facing::towards_player;
+
+use crate::base::carries::carries;
+
+#[derive(Clone, Copy)]
+struct Side {
+    name: &'static str,
+    side: Direction,
+    face: BlockFace,
+    step: [i32; 2],
+}
+
+const SIDES: [Side; 4] = [
+    Side {
+        name: "north",
+        side: Direction::North,
+        face: BlockFace::North,
+        step: [0, -1],
+    },
+    Side {
+        name: "south",
+        side: Direction::South,
+        face: BlockFace::South,
+        step: [0, 1],
+    },
+    Side {
+        name: "west",
+        side: Direction::West,
+        face: BlockFace::West,
+        step: [-1, 0],
+    },
+    Side {
+        name: "east",
+        side: Direction::East,
+        face: BlockFace::East,
+        step: [1, 0],
+    },
+];
+
+impl Side {
+    fn named(name: &str) -> Option<Self> {
+        SIDES.into_iter().find(|side| side.name == name)
+    }
+
+    fn of(direction: Direction) -> Option<Self> {
+        SIDES.into_iter().find(|side| side.side == direction)
+    }
+
+    fn towards_player(yaw: f32) -> Self {
+        Self::named(towards_player(yaw)).unwrap_or(SIDES[0])
+    }
+
+    fn opposite(self) -> Self {
+        let [x, z] = self.step;
+        let back = |side: &Self| side.step == [-x, -z];
+        SIDES.into_iter().find(back).unwrap_or(self)
+    }
+
+    fn next(self, [x, y, z]: [i32; 3]) -> [i32; 3] {
+        [x + self.step[0], y, z + self.step[1]]
+    }
+}
+
+fn on_solid(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos) -> bool {
+    carries(level, [x, y - 1, z], BlockFace::Up)
+}
+
+fn on_wall(level: &dyn LevelHost, BlockPos { x, y, z }: BlockPos, facing: Side) -> bool {
+    let wall = facing.opposite().next([x, y, z]);
+    carries(level, wall, facing.face)
+}
+
+fn fallen(level: &dyn LevelHost, air: BlockKey) -> Option<BlockState> {
+    BlockState::of(&level.block_states(), air, &[]).ok()
+}
+
+fn truth(value: bool) -> &'static str {
+    if value { "true" } else { "false" }
+}

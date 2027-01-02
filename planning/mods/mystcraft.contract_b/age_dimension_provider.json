@@ -1,0 +1,85 @@
+{
+  "id": "age_dimension_provider",
+  "name": "Age dimension provider (world provider)",
+  "java": "ChunkProviderMyst world provider for age dimensions",
+  "version": "0.10.1.00",
+  "dimension_height": 64,
+  "coordinate_scale": 1.0,
+  "surface_world": false,
+  "cloud_renderer": false,
+  "chunk_presence": "every chunk is reported present, so the engine never asks it to unload or regenerate a chunk",
+  "save_folder": "DIM_MYST<id>",
+  "scenarios": [
+    {
+      "name": "age dimension provider: the age's height is 64",
+      "level": 3,
+      "for": [
+        "age_dimension_provider"
+      ],
+      "covers": [
+        "fixed height value 64"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block ~ 100 ~ minecraft:air"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "checks only that y 100 is outside the age; the cloud layer is not checked"
+    }
+  ],
+  "not_observable": {
+    "every chunk reported present": "chunk presence is internal to the engine and no command reports it",
+    "no cloud renderer": "cloud rendering is client-side and no step reads the screen for it"
+  }
+}

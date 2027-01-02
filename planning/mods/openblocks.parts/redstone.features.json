@@ -1,0 +1,100 @@
+{
+  "blocks": [
+    {
+      "id": "bigbutton",
+      "name": "Big Button",
+      "java": "openblocks.common.block.BlockBigButton",
+      "tile_entity": "openblocks.common.tileentity.TileEntityBigButton",
+      "screen": "bigbutton_screen",
+      "attributes": [
+        "L1: placed on a wall face (SURFACE placement, FOUR_DIRECTIONS rotation), only where the wall behind is solid; not opaque, not a cube; box 0.0625 to 0.9375 wide, 0.125 deep raised and 0.0625 pressed",
+        "L3: right-click presses it for getTickTime() ticks (its one slot's stack count, 1 when empty; a 0 count must hold 1 tick, see the bug note); click sounds random.click 0.3 at 0.6 and 0.5",
+        "L3: weak power 15 on every side while pressed; strong power 15 only on the wall side",
+        "L3: sneak + right-click opens the screen (canOpenGui is false, so the screen opens only through sneak)",
+        "L4: powers the block it is attached to and the wire beside it through bluewire while pressed",
+        "L5: the slot's contents and the pressed state save and sync to clients"
+      ]
+    },
+    {
+      "id": "target",
+      "name": "Target",
+      "java": "openblocks.common.block.BlockTarget",
+      "tile_entity": "openblocks.common.tileentity.TileEntityTarget",
+      "attributes": [
+        "L1: sits on top of a solid block, FOUR_DIRECTIONS rotation; a 1 by 1 by 0.1 board when powered, a flat 1 by 0.1 by 1 plate when not; the model's board turns 0 or -90 degrees",
+        "L3: enabled exactly when powered (neighbour changes and placement); the enable sends openblocks:target.open, the disable openblocks:target.close, volume 0.5",
+        "L3: an arrow that enters the board counts on its second collision in a row; strength 15 - min(15, floor(distance * 32)) from the bullseye, 0 at 0.47 blocks or more",
+        "L3: strength is weak and strong power on all sides for 10 ticks after a hit, then 0",
+        "L3: arrows stuck in the target drop as items when it closes (the fake player collects them first; a failed collision drops an arrow item)",
+        "L4: a target hit powers a neighbouring redstone lamp for its 10 ticks",
+        "L5: the enabled state and the board's rotation save and sync to clients (the strength does neither)"
+      ]
+    },
+    {
+      "id": "bear_trap",
+      "name": "Bear Trap",
+      "java": "openblocks.common.block.BlockBearTrap",
+      "tile_entity": "openblocks.common.tileentity.TileEntityBearTrap",
+      "attributes": [
+        "L1: sits on top of a solid block, TWO_DIRECTIONS rotation; outline 0.1 to 0.9 wide and 0.4 high; the walk-on box is the whole top 0.1 high; not opaque, not a cube",
+        "L3: a mob (EntityCreature only) that walks onto it, while unlocked, shut and past 15 ticks since its block entity was made (placed or loaded; opening it does not reset them), closes it on its UUID: sound openblocks:beartrap.close 0.5",
+        "L3: while shut, the mob is pinned to the block centre with zero velocity and fall distance every server tick; a dead or unloaded mob opens the trap",
+        "L3: right-click opens it (openblocks:beartrap.open 0.5); redstone power locks it open, and a locked trap does not close",
+        "L3: comparator output 1 + the trapped mob's creature attribute ordinal, 0 when empty; no redstone power out",
+        "L3: the jaws open over 15 ticks (1.4 radians shut, max(0, 1.4 - ticks/15) open) and draw open in the inventory",
+        "L5: shut state, trapped UUID and lock save and sync (saving not checked, see open questions)"
+      ]
+    },
+    {
+      "id": "village_highlighter",
+      "name": "Village Highlighter",
+      "java": "openblocks.common.block.BlockVillageHighlighter",
+      "tile_entity": "openblocks.common.tileentity.TileEntityVillageHighlighter",
+      "attributes": [
+        "L1: FOUR_DIRECTIONS rotation, default placement, not opaque, drawn by its block entity with ModelVillage (main 16 by 14 by 14, step, roof)",
+        "L3: every 10 server ticks marks the chunk sections around it (at most 9 by 5 by 9) that level_is_village calls villages, synced to clients (the port's one difference: no village records)",
+        "L3: redstone signal 15 (weak and strong) while the block stands in a village, else 0; the neighbours update when this changes",
+        "L3: the client draws the outer edges of each marked section as thin boxes while powered, one colour",
+        "L4: powers a comparator, wire or door beside it through bluewire while the block stands in a village",
+        "L5: the marked sections sync to clients every 10 ticks; the view distance is 256 blocks"
+      ]
+    }
+  ],
+  "items": [],
+  "entities": [],
+  "features": [
+    {
+      "id": "arrow_target_hit",
+      "name": "Arrow hit on a target",
+      "java": "openblocks.common.block.BlockTarget#func_149670_a, onTargetHit",
+      "attributes": [
+        "L3: a hit's strength falls with its distance from the bullseye; the last-hit record is per block position in the port (the Java shares one field)"
+      ]
+    },
+    {
+      "id": "village_scan",
+      "name": "Village scan for a block",
+      "java": "openblocks.common.tileentity.TileEntityVillageHighlighter#func_145845_h, canVillagersBreed",
+      "attributes": [
+        "L3: every 10 server ticks, the chunk sections around the block (9 by 5 by 9 at most) that level_is_village marks; no village records are read"
+      ]
+    },
+    {
+      "id": "mob_pin",
+      "name": "Pin a mob in a trap",
+      "java": "openblocks.common.tileentity.TileEntityBearTrap#immobilizeEntity",
+      "attributes": [
+        "L3: a shut trap keeps its mob at the block centre every server tick (entity_teleport_to, entity_set_velocity zero)"
+      ]
+    },
+    {
+      "id": "village_draw",
+      "name": "Village section edges drawing",
+      "java": "openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRenderer#func_147500_a, drawBox",
+      "attributes": [
+        "L3: client only, drawn while powered; the outer edges of each marked section as thin boxes"
+      ]
+    }
+  ],
+  "multiblocks": []
+}

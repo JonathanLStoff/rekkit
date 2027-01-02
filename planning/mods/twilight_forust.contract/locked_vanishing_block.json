@@ -1,0 +1,358 @@
+{
+  "type": "block",
+  "id": "locked_vanishing_block",
+  "facing": "none",
+  "gui": null,
+  "java": "BlockTFTowerDevice meta 4 locked (sprite 148), meta 5 unlocked (sprite 149)",
+  "faces_by_meta": {
+    "4": "twilightforest/terrain.png#148",
+    "5": "twilightforest/terrain.png#149"
+  },
+  "shape": "full",
+  "faces": {
+    "side": "twilightforest/terrain.png#148"
+  },
+  "scenarios": [
+    {
+      "name": "locked_vanishing_block places as a block",
+      "level": 1,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:locked_vanishing_block: a tnt blast beside it leaves the block and removes the dirt control",
+      "level": 2,
+      "covers": [
+        "blast 6000000"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x}.5 {y} {z}.5 {fuse:1}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[locked=true\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:locked_vanishing_block: a locked block two blocks away stops the vanishing block",
+      "level": 3,
+      "covers": [
+        "blocks vanish activation within 2 blocks"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block[locked=true]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            0,
+            "twilight_forust:vanishing_block"
+          ]
+        },
+        {
+          "interact": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            -1,
+            1,
+            0,
+            "\\[active=false\\]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:locked_vanishing_block: the tower key unlocks it and the key is kept",
+      "level": 3,
+      "covers": [
+        "result of unlock"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "twilight_forust:tower_key"
+        },
+        {
+          "use": "twilight_forust:tower_key",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[locked=false\\]"
+          ]
+        },
+        {
+          "expect_item": [
+            "twilight_forust:tower_key",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twilight_forust:locked_vanishing_block: an unlocked block activates like a vanishing block",
+      "level": 3,
+      "covers": [
+        "behaves as vanish block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "twilight_forust:tower_key"
+        },
+        {
+          "use": "twilight_forust:tower_key",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "\\[locked=false\\]"
+          ]
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use": "twilight_forust:tower_key",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "twilight_forust:(locked_)?vanishing_block\\[active=true"
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        }
+      ]
+    },
+    {
+      "name": "locked vanishing block survives a strong blast that destroys stone",
+      "level": 3,
+      "covers": [
+        "blast 6000000"
+      ],
+      "for": [
+        "locked_vanishing_block"
+      ],
+      "text": "planning/mods/twilight_forust.md: a strong explosion beside the block leaves it standing while a stone block at the same distance is destroyed, so its blast resistance is above stone's.",
+      "steps": [
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..24]"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt {x}.5 {y} {z}.5 {fuse:1}"
+          ],
+          "at": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            3,
+            "twilight_forust:locked_vanishing_block"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            3,
+            "\\[locked=true\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            5,
+            "minecraft:air"
+          ]
+        }
+      ]
+    }
+  ]
+}

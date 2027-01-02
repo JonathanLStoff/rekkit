@@ -1,0 +1,60 @@
+{
+  "id": "cmd_toggle_instability",
+  "name": "Command myst-toggleworldinstability: age instability on or off",
+  "java": "CommandToggleWorldInstability",
+  "version": "0.10.1.00",
+  "command": "myst-toggleworldinstability",
+  "aliases": ["myst-twi"],
+  "usage": "/myst-toggleworldinstability <true|false> [dimId]",
+  "permission_level": 2,
+  "arguments": [
+    {"name": "value", "type": "true or false", "optional": true, "default": "the opposite of the age's current setting"},
+    {"name": "dimension", "type": "dimension id", "optional": true, "default": "the sender's dimension; a non-player must give one"}
+  ],
+  "attributes": [
+    "a non-player sender without a dimension gets the error 'No dimension to change the instability of.'",
+    "a dimension that is not a Mystcraft age is refused with '<dimension> is not an age.'",
+    "true or false sets the age's instability flag, and the reply names the new state",
+    "the reply reads 'Age instability in <dimension> is now <state>.'"
+  ],
+  "scenarios": [
+    {
+      "name": "myst-toggleworldinstability: false then true sets an age's instability",
+      "level": 3,
+      "for": ["cmd_toggle_instability"],
+      "covers": [
+        "true or false sets the age's instability flag, and the reply names the new state",
+        "the reply reads 'Age instability in <dimension> is now <state>.'"
+      ],
+      "steps": [
+        {"command": "myst-create 7 77"},
+        {"wait": 10},
+        {"ctl": ["command", "myst-toggleworldinstability false mystcraft:age_7"], "expect": "Age instability in mystcraft:age_7 is now false\\."},
+        {"wait": 5},
+        {"ctl": ["command", "myst-toggleworldinstability true mystcraft:age_7"], "expect": "Age instability in mystcraft:age_7 is now true\\."}
+      ]
+    },
+    {
+      "name": "myst-toggleworldinstability: a non-Mystcraft dimension is refused",
+      "level": 3,
+      "for": ["cmd_toggle_instability"],
+      "covers": [
+        "a dimension that is not a Mystcraft age is refused with '<dimension> is not an age.'"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-toggleworldinstability false minecraft:overworld"], "expect": "minecraft:overworld is not an age\\."}
+      ]
+    },
+    {
+      "name": "myst-toggleworldinstability: from the console with no dimension the command is refused",
+      "level": 3,
+      "for": ["cmd_toggle_instability"],
+      "covers": [
+        "a non-player sender without a dimension gets the error 'No dimension to change the instability of.'"
+      ],
+      "steps": [
+        {"ctl": ["command", "myst-toggleworldinstability false"], "expect": "No dimension to change the instability of\\."}
+      ]
+    }
+  ]
+}

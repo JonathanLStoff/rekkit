@@ -1,0 +1,118 @@
+{
+  "id": "aura_node",
+  "facing": "none",
+  "faces": {},
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "aura_node: a wand held on it moves whole vis from the node into the wand",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumcraft research @s reset"
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} thaumrust_4:aura_node{Node:'{\"kind\":\"Normal\",\"modifier\":\"Fading\",\"aspects\":[[\"ignis\",20]],\"base\":[[\"ignis\",20]],\"count\":0,\"wait\":0,\"lock\":0}'}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "expect": "Changed the block"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_4:wand[minecraft:custom_data={thaumrust_4:'{\"wand\":{\"cap\":\"iron\",\"rod\":\"wood\",\"sceptre\":false,\"vis\":[0,0,0,0,0,0],\"focus\":null}}'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.5
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem.components.\"minecraft:custom_data\""
+          ],
+          "save": {
+            "name": "got",
+            "regex": "vis\\\\*\":\\[\\d+,\\d+,(\\d+)"
+          }
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Node"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": {
+            "name": "left",
+            "regex": "ignis\\\\*\",(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$got >= 500"
+        },
+        {
+          "expect_value": "$got / 100 + $left == 20"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Node"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "save": {
+            "name": "later",
+            "regex": "ignis\\\\*\",(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$later >= $left"
+        }
+      ]
+    }
+  ]
+}

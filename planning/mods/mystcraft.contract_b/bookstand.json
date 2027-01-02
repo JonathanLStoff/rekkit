@@ -1,0 +1,499 @@
+{
+  "shape": [
+    2,
+    0,
+    2,
+    14,
+    12,
+    14
+  ],
+  "facing": "all",
+  "faces": {
+    "all": "drawn by the original's code"
+  },
+  "gui": {
+    "size": [
+      176,
+      166
+    ],
+    "title": "Book Stand",
+    "slots": [
+      [
+        80,
+        35
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "bookstand: placed turned to face the placer in eight steps of 45 degrees",
+      "level": 1,
+      "covers": [
+        "turns to face the placer in eight steps (45 degree increments)"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "give @s mystcraft:bookstand"
+        },
+        {
+          "hold": "mystcraft:bookstand"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:bookstand\\[facing=[a-z_]+\\]"
+          ]
+        }
+      ],
+      "partial": "a real placement by the player at yaw 180 onto the stone top; the stored value is checked as one of eight steps, not the exact step for that yaw"
+    },
+    {
+      "name": "bookstand: an empty hand holding a linking book inserts it",
+      "level": 3,
+      "covers": [
+        "an empty hand holding a linking book inserts it"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:bookstand"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:bookstand if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "bookstand: sneaking with an empty hand takes the book back",
+      "level": 3,
+      "covers": [
+        "sneaking with an empty hand takes the book back"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:bookstand"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with minecraft:air"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "use": "minecraft:air",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:bookstand unless data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "bookstand: any other right-click opens its book GUI",
+      "level": 3,
+      "covers": [
+        "any other right-click opens its book GUI"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:stone",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:stone"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:bookstand"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "minecraft:stone",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:stone",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bookstand: breaking it drops its book",
+      "level": 2,
+      "covers": [
+        "breaking it drops its book"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:bookstand"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:air destroy"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": ""
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "mystcraft:linkbook",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bookstand: its book and rotation survive a chunk reload",
+      "level": 5,
+      "covers": [
+        "keeps its book and rotation on chunk reload"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mystcraft:bookstand[facing=south_west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s mystcraft:linkbook[minecraft:custom_data={mystcraft_link:'{\"dimension\":\"minecraft:overworld\",\"name\":\"Test\",\"pos\":[5.5,1.0,0.5],\"yaw\":0.0,\"generate_platform\":false,\"intra_linking\":false,\"disarm\":false,\"maintain_momentum\":false,\"op_tp\":false}'}]"
+        },
+        {
+          "hold": "mystcraft:linkbook"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true,
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} mystcraft:bookstand[facing=south_west] if data block {x} {y} {z} Held"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "name": "bookstand: hardness 2.0, resistance 2.0, timed dig still there at 42 ticks, gone at 83",
+      "level": 1,
+      "covers": [
+        "hardness 2.0, resistance 2.0"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2.0,
+            2.0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "mystcraft:bookstand"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            45
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 42
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "mystcraft:bookstand\\b"
+          ]
+        },
+        {
+          "wait": 41
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "bookstand",
+  "name": "Book Stand",
+  "java": "BlockBookstand",
+  "attributes": [
+    "L1: turns to face the placer in eight steps (45 degree increments)",
+    "L3: an empty hand holding a linking book inserts it",
+    "L3: sneaking with an empty hand takes the book back",
+    "L3: any other right-click opens its book GUI",
+    "L2: breaking it drops its book",
+    "L5: keeps its book and rotation on chunk reload",
+    "L1: hardness 2.0, resistance 2.0"
+  ],
+  "hardness": 2.0,
+  "notes": [
+    "Java ctor box 2,0,2 to 14,12,14; turns in 8 steps from meta & 7",
+    "GUI slot and title not located in the Java"
+  ]
+}

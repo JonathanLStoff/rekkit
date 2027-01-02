@@ -1,0 +1,7961 @@
+{
+  "id": "infusion_altar",
+  "name": "Infusion Workbench",
+  "java": "BlockInfusionWorkbench (TileInfusionWorkbench) meta 1-4",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "top": "thaumcraft/resources/ss_core.png#48",
+    "bottom": "thaumcraft/resources/ss_core.png#48",
+    "front": "thaumcraft/resources/ss_core.png#53",
+    "right": "thaumcraft/resources/ss_core.png#53",
+    "back": "thaumcraft/resources/ss_core.png#52",
+    "left": "thaumcraft/resources/ss_core.png#52"
+  },
+  "gui": {
+    "size": [
+      176,
+      187
+    ],
+    "slots": [
+      [
+        132,
+        28
+      ],
+      [
+        132,
+        61
+      ],
+      [
+        36,
+        8
+      ],
+      [
+        56,
+        8
+      ],
+      [
+        76,
+        8
+      ],
+      [
+        36,
+        28
+      ],
+      [
+        56,
+        28
+      ],
+      [
+        76,
+        28
+      ],
+      [
+        36,
+        48
+      ],
+      [
+        56,
+        48
+      ],
+      [
+        76,
+        48
+      ]
+    ],
+    "gauges": []
+  },
+  "energy": null,
+  "notes": [
+    "Faces are part 1's (metadata 1); here front = north, back = south, left = west, right = east.",
+    "All parts, ss_core.png, top and bottom / north, south, west, east (BlockInfusionWorkbench:31-84): 1 north-west 48 / 53 52 52 53; 2 north-east 49 / 52 52 53 53; 3 south-west 50 / 52 52 53 53; 4 south-east 51 / 52 53 53 52.",
+    "Formed parts also draw ss_world.png#18 on every side in colour 12583104, inverted and again 0.02 inside the faces (BlockInfusionWorkbenchRenderer:23-34).",
+    "Container order: output (inventory slot 9), wand (10), grid (0-8). The screen draws no title and no gauge; aspect icons and vis texts are computed (GuiInfusionWorkbench:58-147).",
+    "The altar has no item: each part drops an Arcane Stone Block. Hardness 4, blast resistance 100, stone.",
+    "Part 4 touches part 1 only by its corner: when it goes, parts 2 and 3 turn back first and part 1 follows them (BlockInfusionWorkbench:145-196).",
+    "A crucible that is taken from spills the rest the next tick (TileCrucible:88-92, 307-315); jar and alembic keep it."
+  ],
+  "multiblocks": [
+    {
+      "id": "infusion_altar",
+      "name": "Infusion Altar",
+      "rotations": [
+        0
+      ],
+      "java": "WandManager#createInfusionWorkbench:242-265, #fitInfusionWorkbench:267-276, BlockInfusionWorkbench#a:145-196",
+      "before": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..32]"
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "command": "thaumrust_3 vis @s 250"
+        },
+        {
+          "wait": 2
+        }
+      ],
+      "build": {
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "layers": [
+          [
+            "SS",
+            "SS"
+          ]
+        ],
+        "key": {
+          "S": "thaumrust_3:arcane_stone_block"
+        }
+      },
+      "trigger": [
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        }
+      ],
+      "wait": 10,
+      "formed": [
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:emerald 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "break": [
+        0,
+        0,
+        0
+      ],
+      "broken": [
+        {
+          "wait": 3
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==3"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} if entity @e[type=minecraft:item,distance=..8,nbt={{Item:{{id:\"minecraft:emerald\",count:3}}}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "omit": [
+        1,
+        0,
+        1
+      ],
+      "incomplete": [
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==3"
+          ]
+        }
+      ],
+      "covers": [
+        "turns back into arcane stone blocks and drops its contents when one part is broken"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "infusion altar: each of the four parts opens the same grid and wand slot",
+      "level": 3,
+      "covers": [
+        "right-clicking any of its four parts opens one GUI with a 3x3 grid, a wand slot and an output"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:emerald 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with thaumrust_3:wand_of_the_apprentice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:emerald",
+            "==3"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:emerald",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            1,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:emerald",
+            "==3"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:emerald",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:emerald",
+            "==3"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:emerald",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:emerald",
+            "==3"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:emerald",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: the screen is 176x187 with its cells where the original draws them",
+      "level": 3,
+      "covers": [
+        "right-clicking any of its four parts opens one GUI with a 3x3 grid, a wand slot and an output"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:diamond",
+          "count": 3
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_at": [
+            44,
+            16
+          ],
+          "size": [
+            176,
+            187
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            84,
+            56
+          ],
+          "size": [
+            176,
+            187
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "click_at": [
+            64,
+            16
+          ],
+          "size": [
+            176,
+            187
+          ],
+          "right": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.8 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.1 minecraft:diamond"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.4 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_at": [
+            140,
+            69
+          ],
+          "size": [
+            176,
+            187
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.10 thaumrust_3:wand_of_the_apprentice"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: the wand slot takes each of the three casting wands and nothing else",
+      "level": 3,
+      "covers": [
+        "right-clicking any of its four parts opens one GUI with a 3x3 grid, a wand slot and an output"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:stick"
+        },
+        {
+          "give": "thaumrust_3:wand_of_excavation"
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_thaumaturge"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:stick",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.10 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "expect_slot": [
+            1,
+            "thaumrust_3:wand_of_excavation",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.10 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.10 thaumrust_3:wand_of_the_apprentice"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.10 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.10 thaumrust_3:wand_of_the_adept"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.10 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.10 thaumrust_3:wand_of_the_thaumaturge"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.10 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: shift-click moves a wand from the inventory to its slot, from the hotbar only to the inventory",
+      "level": 3,
+      "covers": [
+        "right-clicking any of its four parts opens one GUI with a 3x3 grid, a wand slot and an output"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "give": "minecraft:diamond"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.10 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_slot": [
+            9,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 9,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.10 thaumrust_3:wand_of_the_apprentice"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_slot": [
+            9,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 1,
+          "shift": true
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_slot": [
+            9,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.0 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.4 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.8 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: three logs give twelve planks with no wand in it",
+      "level": 3,
+      "covers": [
+        "crafts vanilla and arcane recipes"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:oak_log 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:oak_planks",
+            "==12"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: a cake costs no vis and gives its three empty buckets to the player",
+      "level": 3,
+      "covers": [
+        "crafts vanilla and arcane recipes"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 9"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:milk_bucket 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:sugar 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:egg 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:sugar 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:wheat 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:wheat 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:wheat 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:cake",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 9
+        },
+        {
+          "expect_slot": [
+            9,
+            "minecraft:cake",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bucket",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.0 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.1 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.2 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.3 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.4 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.5 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.6 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.7 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless items block {x} {y} {z} container.8 *"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 9"
+        }
+      ],
+      "java": "SlotCraftingInfusionWorkbench#a:58-64: a container item goes to the inventory first, to the grid only when that is full"
+    },
+    {
+      "name": "infusion altar: 14 vis pay for two enchanted fabrics of 5 vis, not a third",
+      "level": 3,
+      "covers": [
+        "crafts vanilla and arcane recipes"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 14"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "command": "thaumrust_3 research @s give ENCHFABRIC"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:white_wool 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:enchanted_fabric",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:enchanted_fabric",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:enchanted_fabric",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:enchanted_fabric",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "minecraft:string",
+            "==6"
+          ]
+        },
+        {
+          "expect_slot": [
+            305,
+            "minecraft:string",
+            "==6"
+          ]
+        },
+        {
+          "expect_slot": [
+            307,
+            "minecraft:string",
+            "==6"
+          ]
+        },
+        {
+          "expect_slot": [
+            309,
+            "minecraft:string",
+            "==6"
+          ]
+        },
+        {
+          "expect_slot": [
+            306,
+            "minecraft:white_wool",
+            "==6"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 4"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: infuses 12 Motion from a warded jar, which keeps the rest",
+      "level": 4,
+      "covers": [
+        "infuses with aspects from jars, alembics and crucibles within 12 blocks",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 20"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 8"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: infuses 12 Motion from an arcane alembic, which keeps the rest",
+      "level": 4,
+      "covers": [
+        "infuses with aspects from jars, alembics and crucibles within 12 blocks",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:arcane_alembic"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 15"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 3"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: infuses 12 Motion from a crucible, which then spills the other 8 as flux",
+      "level": 4,
+      "covers": [
+        "infuses with aspects from jars, alembics and crucibles within 12 blocks",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 20"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100 normal"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "before"
+        },
+        {
+          "expect_value": "$before == 20"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node flux {x} {y} {z} motion 0"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ],
+          "save": "flux"
+        },
+        {
+          "expect_value": "$flux == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: a jar 12 blocks south of its north-west part is found, one 13 away is not",
+      "level": 4,
+      "covers": [
+        "infuses with aspects from jars, alembics and crucibles within 12 blocks"
+      ],
+      "area": [
+        6,
+        30
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            13,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            0,
+            0,
+            13
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            13,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            12,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            0,
+            0,
+            12
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: 8 and 8 Motion in two jars are not 12; with 8 and 13 only the fuller jar pays",
+      "level": 4,
+      "covers": [
+        "gives no result when no single source holds enough of an aspect",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 8"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 8"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "thaumrust_3:golem_animation_core_basic",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 13"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a == 8"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b == 1"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: Mirrored Glass needs both its aspects, 4 Crystal and 4 Vision, from a jar each",
+      "level": 4,
+      "covers": [
+        "gives no result when no single source holds enough of an aspect",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 10"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give MIRROR"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:quicksilver 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:glass_pane 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} crystal 10"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} vision 3"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:mirrored_glass",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} vision 10"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:mirrored_glass",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:mirrored_glass",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} crystal"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "c"
+        },
+        {
+          "expect_value": "$c == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} vision"
+          ],
+          "at": [
+            4,
+            0,
+            0
+          ],
+          "save": "s"
+        },
+        {
+          "expect_value": "$s == 6"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: a speed core needs a wand with 20 vis: none and 19 give nothing and take nothing",
+      "level": 3,
+      "covers": [
+        "gives no infusion result when the wand's charge is too low"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 19"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 3
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "thaumrust_3:golem_animation_core_basic",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "thaumrust_3:air_shard",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 12"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 301
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: goggles and robes lower the 20 vis to 18, not to 17",
+      "level": 3,
+      "covers": [
+        "gives no infusion result when the wand's charge is too low",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "equip": "thaumrust_3:goggles_of_revealing",
+          "slot": "head"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_robe",
+          "slot": "chest"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_leggings",
+          "slot": "legs"
+        },
+        {
+          "equip": "thaumrust_3:thaumaturges_boots",
+          "slot": "feet"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 17"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 18"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: 30 Motion and 60 vis make two of three cores; refilled with the screen open, it offers the third",
+      "level": 4,
+      "covers": [
+        "gives no result when no single source holds enough of an aspect",
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "proves": [
+        "repeat",
+        "stall"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 60"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 30"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "thaumrust_3:golem_animation_core_basic",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "thaumrust_3:air_shard",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 6"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 45
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "expect_slot": [
+            1,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "thaumrust_3:golem_animation_core_basic",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "n"
+        },
+        {
+          "expect_value": "$n == 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 0"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: a creative player keeps the vis but pays the aspects and items",
+      "level": 3,
+      "covers": [
+        "takes the aspects from their sources and the vis from the wand"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 20"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "thaumrust_3:golem_animation_core_basic",
+            "==0"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "thaumrust_3:air_shard",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect get {x} {y} {z} motion"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ],
+          "save": "m"
+        },
+        {
+          "expect_value": "$m == 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 20"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: nothing can be put in the output slot, empty or full",
+      "level": 3,
+      "covers": [
+        "output slot refuses input"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "minecraft:diamond"
+        },
+        {
+          "give": "minecraft:oak_log"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:diamond",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 302
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_slot": [
+            302,
+            "minecraft:oak_log",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: an Apprentice wand in it gains 1 vis every 10 ticks from a node, none without",
+      "level": 3,
+      "covers": [
+        "recharges the wand lying in it"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "dry",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$dry == 0"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 200 normal"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v >= 18"
+        },
+        {
+          "expect_value": "$v <= 30"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: the wand charges in it until an arcane result shows in the open screen",
+      "level": 3,
+      "covers": [
+        "recharges the wand lying in it"
+      ],
+      "proves": [
+        "stall"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 0"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "command": "thaumrust_3 research @s give ENCHFABRIC"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with minecraft:string 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:white_wool 8"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:enchanted_fabric",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 200 200 normal"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:enchanted_fabric",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: keeps grid, wand and vis over a reload and finds its jar again",
+      "level": 5,
+      "covers": [
+        "keeps its grid and wand when its chunk reloads"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 33"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "command": "thaumrust_3 research @s give GOLEMFAST"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with thaumrust_3:golem_animation_core_basic 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:air_shard 2"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.8 with minecraft:emerald 7"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "thaumrust_3:warded_jar"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 aspect set {x} {y} {z} motion 12"
+          ],
+          "at": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            302,
+            "thaumrust_3:golem_animation_core_basic",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            303,
+            "thaumrust_3:air_shard",
+            "==2"
+          ]
+        },
+        {
+          "expect_slot": [
+            310,
+            "minecraft:emerald",
+            "==7"
+          ]
+        },
+        {
+          "expect_slot": [
+            301,
+            "thaumrust_3:wand_of_the_adept",
+            "==1"
+          ]
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==0"
+          ]
+        },
+        {
+          "click_slot": 310
+        },
+        {
+          "click_slot": 5
+        },
+        {
+          "wait": 3
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_animation_core_speed",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand from block {x} {y} {z} container.10"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v == 13"
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: with the north-west part mined all is arcane stone again and grid and wand lie there, not the output",
+      "level": 3,
+      "covers": [
+        "turns back into arcane stone blocks and drops its contents when one part is broken"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:oak_log 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with thaumrust_3:wand_of_the_apprentice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==3"
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_stone_block",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: with the north-east part mined all is arcane stone again and grid and wand lie there, not the output",
+      "level": 3,
+      "covers": [
+        "turns back into arcane stone blocks and drops its contents when one part is broken"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:oak_log 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with thaumrust_3:wand_of_the_apprentice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==3"
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_stone_block",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: with the south-west part mined all is arcane stone again and grid and wand lie there, not the output",
+      "level": 3,
+      "covers": [
+        "turns back into arcane stone blocks and drops its contents when one part is broken"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:oak_log 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with thaumrust_3:wand_of_the_apprentice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            3.5
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==3"
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_stone_block",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: with the south-east part mined all is arcane stone again and grid and wand lie there, not the output",
+      "level": 3,
+      "covers": [
+        "turns back into arcane stone blocks and drops its contents when one part is broken"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              0,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              0,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              1,
+              0,
+              1,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:oak_log 5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with thaumrust_3:wand_of_the_apprentice 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            1,
+            0,
+            3.5
+          ]
+        },
+        {
+          "hold": "minecraft:diamond_pickaxe"
+        },
+        {
+          "break": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_stone_block",
+            "==3"
+          ]
+        },
+        {
+          "command": "tp @e[type=minecraft:item,distance=..12] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_log",
+            "==5"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:arcane_stone_block",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:infusion_altar",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "infusion altar: hoppers on every side of its four parts neither fill nor empty it",
+      "level": 6,
+      "covers": [
+        "hoppers move nothing in or out"
+      ],
+      "area": [
+        8,
+        8
+      ],
+      "proves": [
+        "sides"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -0.5
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s give MAGBLOCK"
+        },
+        {
+          "build": [
+            [
+              2,
+              1,
+              2,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              3,
+              1,
+              2,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              2,
+              1,
+              3,
+              "thaumrust_3:arcane_stone_block"
+            ],
+            [
+              3,
+              1,
+              3,
+              "thaumrust_3:arcane_stone_block"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_apprentice"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 25"
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_apprentice",
+          "on": [
+            2,
+            1,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            2,
+            3,
+            1,
+            3,
+            "thaumrust_3:infusion_altar",
+            "==4"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:oak_log 3"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 with thaumrust_3:wand_of_the_apprentice 1"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "interact": [
+            2,
+            1,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            3,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            3,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            2,
+            2,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            2,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            3,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            2,
+            3,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            2,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            2,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            2,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            3,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            3,
+            2,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:hopper[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            1,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:hopper[facing=south]"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            1,
+            1,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            3,
+            1,
+            1,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            4,
+            "minecraft:hopper[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            4,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            2,
+            1,
+            4,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            4,
+            "minecraft:hopper[facing=north]"
+          ]
+        },
+        {
+          "insert": [
+            3,
+            1,
+            4,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            3,
+            1,
+            4,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:hopper[facing=east]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            1,
+            2,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            1,
+            1,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:hopper[facing=east]"
+          ]
+        },
+        {
+          "insert": [
+            1,
+            1,
+            3,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            1,
+            1,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            2,
+            "minecraft:hopper[facing=west]"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            1,
+            2,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            4,
+            1,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            3,
+            "minecraft:hopper[facing=west]"
+          ]
+        },
+        {
+          "insert": [
+            4,
+            1,
+            3,
+            "minecraft:diamond",
+            1
+          ]
+        },
+        {
+          "insert": [
+            4,
+            1,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            1
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_container": [
+            2,
+            2,
+            2,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            2,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            2,
+            3,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            2,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            2,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            3,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            2,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            1,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            1,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            1,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            4,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            4,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            4,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            1,
+            4,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            2,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            3,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            1,
+            1,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            2,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            2,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            3,
+            "minecraft:diamond",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            4,
+            1,
+            3,
+            "thaumrust_3:wand_of_the_thaumaturge",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            2,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            3,
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            3,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            0,
+            3,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            2,
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            2,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            2,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            3,
+            "minecraft:oak_log",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            3,
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            3,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==0"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            2,
+            "minecraft:oak_log",
+            "==3"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            2,
+            "thaumrust_3:wand_of_the_apprentice",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            2,
+            1,
+            2,
+            "minecraft:diamond",
+            "==0"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {
+      "part_faces": {
+        "1 north-west": {
+          "top": "thaumcraft/resources/ss_core.png#48",
+          "bottom": "thaumcraft/resources/ss_core.png#48",
+          "north": "thaumcraft/resources/ss_core.png#53",
+          "south": "thaumcraft/resources/ss_core.png#52",
+          "west": "thaumcraft/resources/ss_core.png#52",
+          "east": "thaumcraft/resources/ss_core.png#53"
+        },
+        "2 north-east": {
+          "top": "thaumcraft/resources/ss_core.png#49",
+          "bottom": "thaumcraft/resources/ss_core.png#49",
+          "north": "thaumcraft/resources/ss_core.png#52",
+          "south": "thaumcraft/resources/ss_core.png#52",
+          "west": "thaumcraft/resources/ss_core.png#53",
+          "east": "thaumcraft/resources/ss_core.png#53"
+        },
+        "3 south-west": {
+          "top": "thaumcraft/resources/ss_core.png#50",
+          "bottom": "thaumcraft/resources/ss_core.png#50",
+          "north": "thaumcraft/resources/ss_core.png#52",
+          "south": "thaumcraft/resources/ss_core.png#52",
+          "west": "thaumcraft/resources/ss_core.png#53",
+          "east": "thaumcraft/resources/ss_core.png#53"
+        },
+        "4 south-east": {
+          "top": "thaumcraft/resources/ss_core.png#51",
+          "bottom": "thaumcraft/resources/ss_core.png#51",
+          "north": "thaumcraft/resources/ss_core.png#52",
+          "south": "thaumcraft/resources/ss_core.png#53",
+          "west": "thaumcraft/resources/ss_core.png#53",
+          "east": "thaumcraft/resources/ss_core.png#52"
+        }
+      }
+    },
+    "b": {}
+  }
+}

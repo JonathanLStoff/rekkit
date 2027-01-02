@@ -1,0 +1,35 @@
+{
+  "id": "effect_decay_black",
+  "name": "Black decay (instability effect)",
+  "java": "EffectDecayBlack (ProviderDecayBlack)",
+  "version": "0.10.1.00",
+  "attributes": [
+    "L3: at instability 700 or more, each populated chunk rolls for one black decay block, with a chance that rises with instability",
+    "L3: the black decay block is placed in the bottom 12 layers, at a random height; it sinks down through air until it finds a solid block",
+    "L3: black decay is metadata 0"
+  ],
+  "custom_data": {
+    "provider": "decay_black: stabilization 500, minimum instability 700, max level 1 (no maximum), weight 1",
+    "roll": "1 in 1000 below the score, as the basic decay roll",
+    "height": "random y in 0 to 11, then down while the cell is air"
+  },
+  "scenarios": [
+    {
+      "name": "black decay: at instability 700 a populated chunk gets black decay low in the world",
+      "level": 3,
+      "for": ["age"],
+      "covers": [
+        "at instability 700 or more, each populated chunk rolls for one black decay block, with a chance that rises with instability",
+        "the black decay block is placed in the bottom 12 layers, at a random height; it sinks down through air until it finds a solid block"
+      ],
+      "steps": [
+        {"ctl": ["instability", "set", "{x} {y} {z}", "score", "1000"], "at": [0, 0, 0]},
+        {"ctl": ["instability", "enable", "{x} {y} {z}", "effect", "decay_black"], "at": [0, 0, 0]},
+        {"reload_chunk": true},
+        {"wait": 200},
+        {"expect_blocks": {"from": [0, 0, 0], "to": [15, 11, 15], "block": "mystcraft:decay", "meta": 0, "min": 1}},
+        {"expect_blocks": {"from": [0, 12, 0], "to": [15, 255, 15], "block": "mystcraft:decay", "count": 0}}
+      ]
+    }
+  ]
+}

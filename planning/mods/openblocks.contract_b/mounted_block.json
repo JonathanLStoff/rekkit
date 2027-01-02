@@ -1,0 +1,395 @@
+{
+  "id": "mounted_block",
+  "name": "Mounted Block",
+  "java": "EntityMountedBlock (OpenBlocks.java 345: registry MountedBlock, entity id 704, tracking range 64, update 1, velocity on). extends openmods.entity.EntityBlock (OpenModsLib-1.7.10-0.10.1) implements IMagnetAware. Constructor size 0.925 (library). Library: hasGravity false, hasAirResistance true (motion x, y, z times 0.98 each tick). Tick (EntityBlock.func_70071_h_, 140-177): y < -500 -> removed without a drop; else gravity (off), air resistance, move by motion; then, server only and WorldServer, when shouldPlaceBlock (EntityMountedBlock 13-15: rider null and server) -> tryPlaceBlock at floor(x), floor(y), floor(z), failing that dropBlock; then removed. tryPlaceBlock (183-214): PLACE_DIRECTIONS in order UNKNOWN (own cell), UP, NORTH, SOUTH, WEST, EAST, DOWN; the first air cell gets BlockManipulator.place(block, meta); on success a stored tile entity is read by the placed tile entity. dropBlock (216-229): ItemStack(block, 1, meta) at 0.1 speed, then the stored contents only if tileEntity instanceof IInventory, which is never true: the contents are dropped by the fix. Damage (func_70097_a 263-270, any source, server and not dead): dropBlock, removed, returns false. Pick (EntityBlock.create, from EntityMagnet.createBlockEntity 197-221): reads name and meta, saves the tile entity NBT, removes the block silently (no drop, no contents). Release (EntityMagnet.toggleMagnet 149-179, canRelease): the cell floor(x), floor(y), floor(z) must be air. Save (EntityBlock 116-138): BlockName, BlockMeta, TileEntity. Spawn data: hasGravity; the block's registry name and meta in data slots 11 and 12. Drawing: EntityBlockRenderer, translate (x, y + 0.5, z), the block as an item-style cube at full brightness with the terrain atlas.",
+  "entity_id": 704,
+  "attributes_values": {},
+  "use": "A block the player's magnet has lifted: the control's left click removes it silently (no item, no copy), and it lives on as this entity: size 0.925, no gravity, air drag 0.98 a tick on each axis. It keeps its block state and its block entity's NBT (a chest keeps its contents) and is drawn as an item-style cube of that state at (x, y + 0.5, z), full brightness, terrain atlas; a half chest is drawn as one chest. While it rides it is never placed. It is released by the control's left click (its cell floor(x), floor(y), floor(z) must be air) or when the magnet ends (backpack off, death, logout, dimension change, chunk unload): the server's next tick places it in the first air cell of its own cell, then up, north, south, west, east, down, with its state fitted to its new neighbours and its NBT restored. When no cell is free it is dropped as its item at 0.1 speed, with its stored contents (the Java drops none: a fix). Damage from any source (server) drops it the same way and removes it, returning no hurt. Below y -500 it is removed without a drop. No sound.",
+  "scenarios": [
+    {
+      "name": "lifted stone is drawn as a block in the magnet, not on the ground",
+      "level": 1,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "drawn as an item-style cube of its carried block state at (x, y + 0.5, z), full brightness, terrain atlas; a half chest is drawn as a single chest"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "stone"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "carried"
+        },
+        {
+          "expect_photo": {
+            "name": "carried",
+            "diff_from": "stone",
+            "min_changed": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "lifted chest is released by the control's click into its own cell with its apples, none doubled",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "taking it out of the world reads the state and the block entity's data, removes the block without side effects (no content drop), once; a failed spawn puts the block back; nothing is lost or doubled, the items are counted before, during and after (answer 7)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:apple 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air[^a-z]"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            ">=1"
+          ],
+          "radius": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "minecraft:apple",
+            "==3"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 3
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "lifted stone is placed once after a death",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "lifted stone is placed once after a relog",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "a lifted stone is placed once when its player leaves the world",
+      "level": 4,
+      "for": [
+        "mounted_block",
+        "crane_control",
+        "crane_backpack"
+      ],
+      "covers": [
+        "a carried block is released exactly once when its magnet ends (backpack off, death, logout, dimension change, magnet removed, chunk unload): placed or dropped, never left floating (fix; the Java leaves it floating)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:crane_control"
+        },
+        {
+          "equip": "openblocks:crane_backpack",
+          "slot": "chest"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            -1,
+            2,
+            2,
+            2,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:mounted_block",
+            "==0"
+          ],
+          "radius": 3
+        }
+      ]
+    }
+  ]
+}

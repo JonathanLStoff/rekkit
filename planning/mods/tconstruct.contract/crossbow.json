@@ -1,0 +1,501 @@
+{
+  "id": "crossbow",
+  "name": "Crossbow",
+  "type": "item",
+  "java": "Crossbow",
+  "shape": "item",
+  "faces": {
+    "all": "tinker:crossbow"
+  },
+  "stack_size": 1,
+  "durability": null,
+  "attributes": [
+    "L2: a full draw from the inventory loads one bolt into the item; the next use fires that loaded bolt; no bolt is loaded without one in the inventory; creative takes no bolt"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:crossbow: given and held in the inventory",
+      "level": 2,
+      "covers": [
+        "a full draw from the inventory loads one bolt into the item; the next use fires that loaded bolt; no bolt is loaded without one in the inventory; creative takes no bolt"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:crossbow"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_item": [
+            "tconstruct:crossbow",
+            ">=1"
+          ]
+        }
+      ],
+      "partial": "checks the item is given with its data and held in the inventory; the load and shot are run by the next scenarios"
+    },
+    {
+      "name": "tconstruct:crossbow: holding use for the draw time loads one bolt; the next use shoots it",
+      "level": 2,
+      "covers": [
+        "a full draw from the inventory loads one bolt into the item; the next use fires that loaded bolt; no bolt is loaded without one in the inventory; creative takes no bolt"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:crossbow"
+        },
+        {
+          "command": "give @s tconstruct:bolt 4"
+        },
+        {
+          "hold": "tconstruct:crossbow"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            -2
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 < $h1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the first release takes one bolt and fires nothing (golem Health h1 equals h0); the second release fires the loaded bolt (h2 below h1); the bolt count stays 3 after the shot; read from the saved values h0, h1, h2"
+    },
+    {
+      "name": "tconstruct:crossbow: loaded bolt kept after changing the held slot",
+      "level": 2,
+      "covers": [
+        "a full draw from the inventory loads one bolt into the item; the next use fires that loaded bolt; no bolt is loaded without one in the inventory; creative takes no bolt"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with tconstruct:crossbow"
+        },
+        {
+          "command": "give @s tconstruct:bolt 4"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "2"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==3"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "one full draw (60 ticks, over the 40-tick crossbow draw) loads one bolt from the inventory (4 to 3); after switching to slot 2 and back, the bolt count stays 3; the loaded state itself is read by the next use, not by a screen"
+    },
+    {
+      "name": "tconstruct:crossbow: no bolts, nothing loads or fires",
+      "level": 2,
+      "covers": [
+        "a full draw from the inventory loads one bolt into the item; the next use fires that loaded bolt; no bolt is loaded without one in the inventory; creative takes no bolt"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:crossbow"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "tconstruct:crossbow",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==0"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "two full draws with no bolt in the inventory: the crossbow stays in the inventory and no bolt appears; no projectile is checked"
+    },
+    {
+      "name": "tconstruct:crossbow: a loaded bolt with its own data keeps it",
+      "level": 2,
+      "covers": [
+        "a full draw from the inventory loads one bolt into the item; the next use fires that loaded bolt; no bolt is loaded without one in the inventory; creative takes no bolt"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s tconstruct:crossbow"
+        },
+        {
+          "command": "give @s tconstruct:bolt[minecraft:custom_data={tconstruct_ammo_durability:\"777\"}] 4"
+        },
+        {
+          "hold": "tconstruct:crossbow"
+        },
+        {
+          "look": [
+            -90,
+            5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tc_t]"
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            3,
+            0,
+            -2
+          ],
+          "nbt": "{Tags:[\"tc_t\"],NoAI:1b,PersistenceRequired:1b}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "up"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "tconstruct:bolt",
+            "==3"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tc_t,limit=1]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 < $h1"
+        },
+        {
+          "expect_entity": [
+            "minecraft:iron_golem",
+            ">=1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ],
+      "partial": "the loaded bolt keeps its own data when fired: the first release takes one bolt and fires nothing (golem Health h1 equals h0); the second release fires it (h2 below h1); the bolt count stays 3. The carried data itself is not read by the harness: changed, not seen in game"
+    }
+  ],
+  "shared_with": "ferris_weaponry",
+  "not_vanilla": "tconstruct crossbow is a bolt-firing tool with part-set draw time, not the vanilla crossbow",
+  "max_stack": 1,
+  "sprite": [
+    "crossbow/_crossbow_binding.png",
+    "crossbow/_crossbow_body.png",
+    "crossbow/_crossbow_bow.png",
+    "crossbow/_crossbow_bow_1.png",
+    "crossbow/_crossbow_bow_2.png",
+    "crossbow/_crossbow_bow_3.png",
+    "crossbow/_crossbow_string.png",
+    "crossbow/_crossbow_string_1.png",
+    "crossbow/_crossbow_string_2.png",
+    "crossbow/_crossbow_string_3.png"
+  ]
+}

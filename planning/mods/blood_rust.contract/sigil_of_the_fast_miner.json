@@ -1,0 +1,379 @@
+{
+  "id": "sigil_of_the_fast_miner",
+  "name": "Sigil of the Fast Miner",
+  "java": "SigilOfTheFastMiner (isActive toggle)",
+  "sprite": [
+    "textures/items/MiningSigil_deactivated.png",
+    "textures/items/MiningSigil_activated.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "Toggle. While on: vanilla haste, amplifier 1 (Haste II), ambient, 2 ticks long and renewed every tick (SigilOfTheFastMiner.java:89-107). It breaks no area. Works from any inventory slot and from inside the sigil of holding. Binds on first use; a sneaking use only binds. Switching on takes the cost once; with too little LP the shortfall is paid in health. While on, the cost is taken again every 200 ticks, not from a creative holder; a payment that fails switches it off. sigilFastMinerCost default 100.",
+  "attributes": [
+    "L2: sprites MiningSigil_deactivated, MiningSigil_activated",
+    "L2: right-click toggles active and syphons LP once",
+    "L3: active toggle, draws LP while active (sigilFastMinerCost)",
+    "L3: getEnergyForTenSeconds 50 (tooltip figure); draws 100 per 200 ticks (sigilFastMinerCost)"
+  ],
+  "notes": "getEnergyForTenSeconds 50 is a figure only the armour upgrade reads. No scenario reads the haste effect.",
+  "scenarios": [
+    {
+      "name": "right-click on sigil_of_the_fast_miner syphons LP once [sigil_of_the_fast_miner]",
+      "for": [
+        "sigil_of_the_fast_miner"
+      ],
+      "level": 2,
+      "covers": [
+        "right-click toggles active and syphons LP once"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "SigilOfTheFastMiner.java:75 syphons on activation. A sigil that does nothing keeps the 5000 LP."
+    },
+    {
+      "name": "active sigil_of_the_fast_miner draws LP while held [sigil_of_the_fast_miner]",
+      "for": [
+        "sigil_of_the_fast_miner"
+      ],
+      "level": 3,
+      "covers": [
+        "active toggle, draws LP while active (sigilFastMinerCost)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 220
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a > 0"
+        }
+      ],
+      "notes": "Active draws LP over 100 ticks (the brief's 'draws LP while active'). Active state by the isActive NBT key (the energy items' key; not read per sigil)."
+    },
+    {
+      "name": "passive sigil_of_the_fast_miner draws no LP while held [sigil_of_the_fast_miner]",
+      "for": [
+        "sigil_of_the_fast_miner"
+      ],
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 1000"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a == 0"
+        }
+      ],
+      "notes": "The passive state must not draw. The toggle click itself is not tested."
+    },
+    {
+      "name": "sigil_of_the_fast_miner: L2: sprites MiningSigil_deactivated, MiningSigil_activated [w]",
+      "for": [
+        "sigil_of_the_fast_miner"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites MiningSigil_deactivated, MiningSigil_activated"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_fast_miner",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "deactivated",
+            "diff_from": "bare",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        },
+        {
+          "photo": "deact"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "act"
+        },
+        {
+          "expect_photo": {
+            "name": "activated",
+            "diff_from": "deact",
+            "no_magenta": true,
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fast miner sigil draws 100 LP per 200 ticks while active [sigil_of_the_fast_miner]",
+      "for": [
+        "sigil_of_the_fast_miner"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 50 (tooltip figure); draws 100 per 200 ticks (sigilFastMinerCost)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 90"
+        },
+        {
+          "expect_value": "$b - $a < 111"
+        }
+      ],
+      "notes": "getEnergyForTenSeconds 50 is the tooltip figure (SigilOfTheFastMiner charges getEnergyUsed()). The interval cost 100 is the glue's Kind::FastMiner (sigil.rs)."
+    },
+    {
+      "name": "fast miner sigil draws 100 LP per 200 ticks while active [sigil_of_the_fast_miner]",
+      "for": [
+        "sigil_of_the_fast_miner"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 50 (tooltip figure); draws 100 per 200 ticks (sigilFastMinerCost)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_fast_miner"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "tick rate 60"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 90"
+        },
+        {
+          "expect_value": "$b - $a < 111"
+        }
+      ],
+      "notes": "getEnergyForTenSeconds 50 is the tooltip figure (SigilOfTheFastMiner charges getEnergyUsed()). The interval cost 100 is the glue's Kind::FastMiner table (sigil.rs)."
+    }
+  ]
+}

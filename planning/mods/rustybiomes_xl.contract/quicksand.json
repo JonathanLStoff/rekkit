@@ -1,0 +1,102 @@
+{
+  "id": "quicksand",
+  "java": "BlockQuicksand",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "extrabiomes/extrabiomes.png#1"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 4.0,
+  "no_collision": true,
+  "scenarios": [
+    {
+      "name": "Quicksand: placed by a player on grass",
+      "for": [
+        "quicksand"
+      ],
+      "level": 1,
+      "covers": [
+        "placed by a player on grass"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "give": "rustybiomes_xl:quicksand",
+          "count": 1
+        },
+        {
+          "use": "rustybiomes_xl:quicksand",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "rustybiomes_xl:quicksand"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quicksand: a player inside slows down and sinks",
+      "for": [
+        "quicksand"
+      ],
+      "level": 3,
+      "covers": [
+        "a player inside slows down and sinks"
+      ],
+      "steps": [
+        {
+          "walk_speed": 3,
+          "save": "bare"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~ ~4 rustybiomes_xl:quicksand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "walk_speed": 3,
+          "save": "sink"
+        },
+        {
+          "expect_value": "$sink < $bare * 0.5"
+        }
+      ]
+    }
+  ]
+}

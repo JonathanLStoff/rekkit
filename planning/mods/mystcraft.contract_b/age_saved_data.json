@@ -1,0 +1,130 @@
+{
+  "id": "age_saved_data",
+  "name": "Age record (world-saved data per age)",
+  "block": null,
+  "version": "0.10.1.00",
+  "gui": null,
+  "gauges": [],
+  "energy": null,
+  "custom_data": {
+    "symbols": "the age's symbol list, the source of its terrain, sky, weather and instability",
+    "seed": "the age's seed, drawn once"
+  },
+  "attributes": [
+    "L5: an age is generated once from its symbols and its record is kept across restarts",
+    "L4: a book bound to an age opens that same age every time it is travelled with"
+  ],
+  "scenarios": [
+    {
+      "name": "age record: an age bound by a book stays the same age after a chunk reload",
+      "level": 5,
+      "for": [
+        "age_saved_data"
+      ],
+      "covers": [
+        "an age is generated once from its symbols and its record is kept across restarts"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\"]'}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            196,
+            88
+          ],
+          "size": [
+            256,
+            180
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "wait": 100
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}] unless entity @s[nbt={Dimension:\"minecraft:the_nether\"}] unless entity @s[nbt={Dimension:\"minecraft:the_end\"}]"
+          ],
+          "expect": "Test passed"
+        }
+      ],
+      "partial": "checks that the player stays in the age after a reload; the age number is not printed"
+    },
+    {
+      "name": "age record: a book bound to an age opens that age on each travel",
+      "level": 4,
+      "for": [
+        "agebook",
+        "age_saved_data"
+      ],
+      "covers": [
+        "a book bound to an age opens that same age every time it is travelled with"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "give @s mystcraft:agebook[minecraft:custom_data={mystcraft_age:1}]"
+        },
+        {
+          "hold": "mystcraft:agebook"
+        },
+        {
+          "use_item": 1
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_dimension": "mystcraft:age_*",
+          "save": "first",
+          "other": [
+            "overworld"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_observable": {
+    "age number kept after reload": "the age number is not printed by any command or GUI text in the contract"
+  }
+}

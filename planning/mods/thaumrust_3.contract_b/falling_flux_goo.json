@@ -1,0 +1,540 @@
+{
+  "id": "falling_flux_goo",
+  "name": "Falling flux goo",
+  "java": "EntityFallingFluxGoo:57-112 (j_), BlockFluxGoo:105-112 (tick), :138-159 (tryToFall), :165-182 (canFallBelow), :29-31 (b, always false)",
+  "notes": [
+    "The scenarios name the goo's state `layers`, 1 to 8: the original's metadata 0 to 7 plus one, as the spec counts them.",
+    "Goo ticks 5 ticks after it is placed or changes (BlockFluxGoo:98, :162) and lets one layer go each time, so 7 layers need about 35 ticks to leave.",
+    "The entity gains 0.04 a tick and keeps 0.98 of its speed: 5 blocks take about 16 ticks.",
+    "A layer is added only to goo that is there already: canPlaceBlockAt (BlockFluxGoo:29) is always false, so on bare ground and on full goo the layer is lost.",
+    "The entity has no attributes (health, armour) and drops nothing."
+  ],
+  "scenarios": [
+    {
+      "name": "falling flux goo: 7 layers in the air leave one by one, and the 1 layer 6 blocks below ends with 8",
+      "level": 4,
+      "covers": [
+        "unsupported goo falls one layer at a time",
+        "adds a layer to the goo it lands on"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=1]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            6,
+            0,
+            "thaumrust_3:flux_goo[layers=7]"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            0,
+            6,
+            0,
+            "flux_goo\\[.*layers=[1-6]\\b"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            0,
+            6,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            "thaumrust_3:flux_goo",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "falling flux goo: one layer makes 3 layers 4, goo lying straight on goo sinks into it, and goo beside them gains nothing",
+      "level": 4,
+      "covers": [
+        "adds a layer to the goo it lands on"
+      ],
+      "area": [
+        6,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=2]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=3\\b"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "thaumrust_3:flux_goo[layers=1]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=4\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "flux_goo\\[.*layers=3\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "flux_goo\\[.*layers=5\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "falling flux goo: goo stops at 8 layers; the layer that comes after is lost and leaves no goo on top",
+      "level": 4,
+      "covers": [
+        "adds a layer to the goo it lands on"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=7]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "thaumrust_3:flux_goo[layers=2]"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            0,
+            5,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            "thaumrust_3:flux_goo",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "falling flux goo: layers that fall on bare ground are lost",
+      "level": 4,
+      "covers": [
+        "unsupported goo falls one layer at a time"
+      ],
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            6,
+            1,
+            "thaumrust_3:flux_goo[layers=7]"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            1,
+            6,
+            1,
+            "flux_goo\\[.*layers=[1-6]\\b"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            6,
+            2,
+            "thaumrust_3:flux_goo",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "falling flux goo: goo on stone or on full goo stays whole, and falls once the stone is gone",
+      "level": 4,
+      "covers": [
+        "unsupported goo falls one layer at a time"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=1]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "flux_goo\\[.*layers=3\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "flux_goo\\[.*layers=3\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            0,
+            4,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=4\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            1,
+            0,
+            "flux_goo\\[.*layers=3\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "falling flux goo: a layer held up by a cobweb is still there after 200 ticks and gone after its 300, with nothing added below",
+      "level": 4,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=2]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:cobweb"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            3,
+            0,
+            "thaumrust_3:flux_goo[layers=1]"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            0,
+            3,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 160
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:cobweb"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=2\\b"
+          ]
+        }
+      ]
+    }
+  ]
+}

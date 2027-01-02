@@ -1,0 +1,2476 @@
+{
+  "id": "golem_iron_plating",
+  "sprite": "thaumcraft/resources/ss_core.png#235",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click an iron golem guardian: fitted and used up; armour +4 and speed x0.88; refused and kept when it already wears Iron Plating or a Bowtie; any other golem opens its screen instead (straw does nothing)",
+  "notes": "ItemGolemDecoration meta 6, saved in the golem's Decoration as P. EntityGolemWarrior#aW: armour 8, +4 with P (13 with a Visor too; the cap of 20 is never reached). EntityGolemBase#aF: x0.88. A hit of 10 does 8.8 at armour 8 and 7.2 at 12 by today's armour rule. The walk is measured over 50 ticks; the ratio can be 0.88 or near its square (a mob's speed also sets its forward input), so 0.7 to 0.95 passes. The worn look is not tested here.",
+  "scenarios": [
+    {
+      "name": "iron plating gives a guardian 4 more armour, so a hit hurts it less",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "java": "EntityGolemWarrior#customInteraction:45-47, #aW:135-150 (8, 12 with P)",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "scoreboard objectives add tchp dummy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[tag=tciron,limit=1] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "a00h"
+        },
+        {
+          "command": "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "a00i"
+        },
+        {
+          "command": "execute store result entity @e[tag=tciron,limit=1] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($a00h - $a00i))) - (8)) < 0.1"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "bh0"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Applied"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "bh1"
+        },
+        {
+          "expect_value": "$bh0 - $bh1 > 5"
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[tag=tciron,limit=1] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "a11h"
+        },
+        {
+          "command": "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "a11i"
+        },
+        {
+          "command": "execute store result entity @e[tag=tciron,limit=1] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($a11h - $a11i))) - (12)) < 0.1"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "ph0"
+        },
+        {
+          "ctl": [
+            "command",
+            "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Applied"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "ph1"
+        },
+        {
+          "expect_value": "$ph0 - $ph1 > 0"
+        },
+        {
+          "expect_value": "$ph0 - $ph1 <= 0.87 * ($bh0 - $bh1)"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "iron plating makes a guardian walk home slower",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "java": "EntityGolemBase#aF:50-57 (x0.88 with P), AIReturnHome#c:53-59 (walks at #aF)",
+      "area": [
+        5,
+        21
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tciron,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            18
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az0"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "ax1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "az1"
+        },
+        {
+          "expect_value": "$az0 - $az1 > 2"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[tag=tciron,limit=1] {x} {y} {z}"
+          ],
+          "at": [
+            2,
+            0,
+            18
+          ],
+          "expect": "Teleported"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx0"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz0"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "bx1"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "bz1"
+        },
+        {
+          "expect_value": "$bz0 - $bz1 > 1"
+        },
+        {
+          "expect_value": "sqrt(($bx0 - $bx1) * ($bx0 - $bx1) + ($bz0 - $bz1) * ($bz0 - $bz1)) <= 0.95 * sqrt(($ax0 - $ax1) * ($ax0 - $ax1) + ($az0 - $az1) * ($az0 - $az1))"
+        },
+        {
+          "expect_value": "sqrt(($bx0 - $bx1) * ($bx0 - $bx1) + ($bz0 - $bz1) * ($bz0 - $bz1)) >= 0.7 * sqrt(($ax0 - $ax1) * ($ax0 - $ax1) + ($az0 - $az1) * ($az0 - $az1))"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "iron plating is refused by the seven other golems and taken by the iron guardian",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "java": "EntityGolemBase#customInteraction:414-469 (fits metas 0-3 only; meta 6 falls through to the golem's screen and is kept), EntityGolemWarrior#customInteraction:38-51",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:wood_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:wood_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:wood_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:clay_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:clay_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:stone_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:stone_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:tallow_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:tallow_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:tallow_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:straw_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:straw_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:advanced_clay_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:advanced_clay_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:advanced_clay_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon thaumrust_3:advanced_stone_golem {x} {y} {z} {NoAI:1b,HomeX:{x},HomeY:{y},HomeZ:{z},Tags:[\"tcacc\",\"tcother\"]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Summoned"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:advanced_stone_golem"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tcother,type=thaumrust_3:advanced_stone_golem]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless entity @e[tag=tcother,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[tag=tcother]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "iron plating and bowtie exclude each other",
+      "level": 4,
+      "covers": [],
+      "java": "EntityGolemBase#addDecoration:395 (B and P)",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "scoreboard objectives add tchp dummy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "thaumrust_3:golem_bowtie"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_bowtie",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[tag=tciron,limit=1] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "x12h"
+        },
+        {
+          "command": "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "x12i"
+        },
+        {
+          "command": "execute store result entity @e[tag=tciron,limit=1] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($x12h - $x12i))) - (12)) < 0.1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:golem_bowtie"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_bowtie",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"B\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"B\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[tag=tciron,limit=1] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "x23h"
+        },
+        {
+          "command": "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "x23i"
+        },
+        {
+          "command": "execute store result entity @e[tag=tciron,limit=1] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($x23h - $x23i))) - (8)) < 0.1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "iron plating stays on over a chunk reload",
+      "level": 5,
+      "covers": [],
+      "java": "EntityGolemBase#b(bq):224, #a(bq):253-254",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "scoreboard objectives add tchp dummy"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "thaumrust_3:golem_iron_plating"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[tag=tciron,limit=1] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "r4h"
+        },
+        {
+          "command": "damage @e[tag=tciron,limit=1] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[tag=tciron,limit=1]",
+            "path": "Health"
+          },
+          "save": "r4i"
+        },
+        {
+          "command": "execute store result entity @e[tag=tciron,limit=1] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($r4h - $r4i))) - (12)) < 0.1"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "iron plating stacks to 64, does nothing on a block, and a guardian takes only one",
+      "level": 2,
+      "covers": [],
+      "java": "ItemGolemDecoration:10-17 (64), EntityGolemBase#addDecoration:388-412 (a second one is refused and kept)",
+      "proves": [
+        "repeat"
+      ],
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "difficulty normal"
+        },
+        {
+          "command": "time set noon"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            -1,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run tag @e[type=thaumrust_3:iron_golem_guardian,distance=..3,limit=1,sort=nearest] add tciron"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Added tag"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "thaumrust_3:golem_iron_plating",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "thaumrust_3:golem_iron_plating",
+            "==64"
+          ]
+        },
+        {
+          "use": "thaumrust_3:golem_iron_plating",
+          "on": [
+            3,
+            0,
+            2
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==64"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            2,
+            "stone"
+          ]
+        },
+        {
+          "ctl": [
+            "select",
+            "thaumrust_3:golem_iron_plating"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==63"
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==63"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[tag=tciron,nbt={Decoration:\"P\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:iron_golem_guardian,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=thaumrust_3:golem_dart,distance=..60]"
+        },
+        {
+          "command": "kill @e[tag=tcacc]"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..60]"
+        },
+        {
+          "command": "kill @e[type=minecraft:experience_orb,distance=..60]"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "Iron Plating gives an iron guardian 4 armour, so a hit takes less, and bars the Bowtie [b]",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "scoreboard objectives add tchp dummy"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "bare5h"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "bare5i"
+        },
+        {
+          "command": "execute store result entity @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($bare5h - $bare5i))) - (8)) < 0.1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h0 - $h1 > 0"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "command": "execute store result score #h tchp run data get entity @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] Health 10"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "plated6h"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "plated6i"
+        },
+        {
+          "command": "execute store result entity @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] Health float 0.1 run scoreboard players get #h tchp"
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_value": "abs((5 + 2.5 * (10 - ($plated6h - $plated6i))) - (12)) < 0.1"
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h2"
+        },
+        {
+          "command": "damage @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] 10 minecraft:mob_attack"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "h3"
+        },
+        {
+          "expect_value": "$h2 - $h3 > 0"
+        },
+        {
+          "expect_value": "$h2 - $h3 < $h0 - $h1"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==1"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_bowtie 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_bowtie",
+            "==1"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Iron Plating makes an iron guardian walk home at 0.88 times its speed [b]",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        28,
+        8
+      ],
+      "steps": [
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:iron_golem_guardian",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] ~22 ~ ~2"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "a0"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "b0"
+        },
+        {
+          "expect_value": "$a0 - $b0 > 2"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 1"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:iron_golem_guardian"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tp @e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest] ~22 ~ ~2"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "a1"
+        },
+        {
+          "wait": 50
+        },
+        {
+          "data": {
+            "entity": "@e[type=thaumrust_3:iron_golem_guardian,limit=1,sort=nearest]",
+            "path": "Pos[0]"
+          },
+          "save": "b1"
+        },
+        {
+          "expect_value": "$a1 - $b1 > 2"
+        },
+        {
+          "wait": 250
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:iron_golem_guardian",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "expect_value": "($a1 - $b1) <= ($a0 - $b0) * 0.96"
+        },
+        {
+          "expect_value": "($a1 - $b1) >= ($a0 - $b0) * 0.75"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:iron_golem_guardian,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    },
+    {
+      "name": "Iron Plating does not fit a straw golem and is not used up [b]",
+      "level": 4,
+      "covers": [
+        "right-click fits it to a golem and gives its effect, on an iron guardian only"
+      ],
+      "area": [
+        12,
+        14
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "use": "thaumrust_3:straw_golem_worker",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:straw_golem",
+            "==1"
+          ],
+          "radius": 10
+        },
+        {
+          "remove": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "item replace entity @s weapon.mainhand with thaumrust_3:golem_iron_plating 2"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "interact_entity": "thaumrust_3:straw_golem"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:golem_iron_plating",
+            "==2"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "command": "execute as @e[type=thaumrust_3:straw_golem,distance=..40] run kill @s"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "command": "execute as @e[type=minecraft:item,distance=..40] run kill @s"
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a": {},
+    "b": {
+      "use_text": "right-click an iron guardian without Iron Plating or a Bowtie: fitted, one used up. Its armour goes from 8 to 12 (13 with a Visor too, 20 at most) and its speed is 0.88 times as high. Any other golem refuses it"
+    }
+  },
+  "name": "Accessory: Iron Plating",
+  "java": "ItemGolemDecoration meta 6; EntityGolemWarrior#customInteraction, #aW; EntityGolemBase#aF, #addDecoration (letter P)"
+}

@@ -1,0 +1,48 @@
+local args = { ... }
+
+if #args < 2 then
+    print("Usage: monitor <side> <program> <arguments>")
+    return
+end
+
+local side = args[1]
+if peripheral.getType(side) ~= "monitor" then
+    print("No monitor on " .. side .. " side")
+    return
+end
+
+local programPath = shell.resolveProgram(args[2])
+if not programPath then
+    print("No such program: " .. args[2])
+    return
+end
+
+local programArgs = {}
+for i = 3, #args do
+    table.insert(programArgs, args[i])
+end
+
+print("Running " .. args[2] .. " on " .. side .. " monitor")
+term.redirect(peripheral.wrap(side))
+
+local co = coroutine.create(function()
+    os.run({}, programPath, unpack(programArgs))
+end)
+
+local ok, filter = coroutine.resume(co)
+while coroutine.status(co) ~= "dead" do
+    local event = { os.pullEventRaw() }
+    -- a touch on the monitor reaches the program as a left click
+    if event[1] == "monitor_touch" and event[2] == side then
+        event = { "mouse_click", 1, event[3], event[4] }
+    end
+    if filter == nil or filter == event[1] or event[1] == "terminate" then
+        ok, filter = coroutine.resume(co, unpack(event))
+        if not ok then
+            printError(filter)
+            break
+        end
+    end
+end
+
+term.restore()

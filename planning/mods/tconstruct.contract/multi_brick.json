@@ -1,0 +1,360 @@
+{
+  "id": "multi_brick",
+  "name": "Multi Brick",
+  "type": "block",
+  "java": "BlockSmelteryBrickMulti (variants by metadata 0, 4, 5)",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "blocks/bricks/brick_obsidian.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": null,
+  "sound": "stone",
+  "attributes": [
+    "L1: places as a full brick block",
+    "L1: variant 4 iron brick, 5 gold brick, 0 obsidian brick, each with its own sprite",
+    "L2: breaking drops itself as the same variant",
+    "L1: the variant's item places that variant and uses one up",
+    "L1: breaking a variant returns the same variant's item"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:multi_brick: places as a full brick block",
+      "level": 1,
+      "covers": [
+        "places as a full brick block"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick\\b.*"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:multi_brick: breaking drops the item",
+      "level": 2,
+      "covers": [
+        "breaking drops itself as the same variant"
+      ],
+      "area": [
+        4,
+        4
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "clear @s"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:multi_brick",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:multi_brick: variant 4 iron brick, 5 gold brick, 0 obsidian brick, each with its own sprite",
+      "level": 1,
+      "covers": [
+        "variant 4 iron brick, 5 gold brick, 0 obsidian brick, each with its own sprite"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick[variant=4]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            1,
+            "tconstruct:multi_brick[variant=5]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "tconstruct:multi_brick[variant=0]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick\\[variant=4\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            1,
+            "tconstruct:multi_brick\\[variant=5\\]"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            2,
+            "tconstruct:multi_brick\\[variant=0\\]"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:multi_brick: the variant's item places that variant and uses one up",
+      "level": 1,
+      "covers": [
+        "the variant's item places that variant and uses one up"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "look": [
+            180,
+            57.3
+          ]
+        },
+        {
+          "hold": "tconstruct:multi_brick_4"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick\\[variant=4\\].*"
+          ]
+        },
+        {
+          "expect_item": [
+            "tconstruct:multi_brick_4",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tconstruct:multi_brick: breaking a variant returns the same variant's item",
+      "level": 1,
+      "covers": [
+        "breaking a variant returns the same variant's item"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:multi_brick[variant=5]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "look": [
+            180,
+            3.4
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:multi_brick_5",
+            "==1"
+          ]
+        },
+        {
+          "command": "tick rate 60"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    "Variants 1-15 each get an item (multi_brick_N) that places variant N; variant 0 keeps the plain multi_brick item. Breaking drops the matching item via block_state_property loot.",
+    "Original brick variants come from chiseling the base block and from smeltery melting; those are not built here, so each variant has a stonecutting recipe from its base block (variant 0 too). Base for 11 is blue ice (no vanilla blue slime block); 13 and 15 reuse obsidian and stone bricks.",
+    "Pictures are generated from scratch (mods/tconstruct/art/multi_brick_variants.py), one 16x16 brick pattern per variant. The old colour textures multi_brick_red/brown/grey/ash are no longer referenced.",
+    "Stonecutting is not covered by a scenario (the stonecutter screen is not driven)."
+  ]
+}

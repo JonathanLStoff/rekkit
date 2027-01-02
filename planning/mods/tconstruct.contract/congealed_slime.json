@@ -1,0 +1,218 @@
+{
+  "id": "congealed_slime",
+  "name": "Congealed Slime",
+  "type": "block",
+  "java": "",
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    10,
+    16
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "blocks/slimeblock_blue.png"
+  },
+  "gui": null,
+  "energy": null,
+  "hardness": 0.5,
+  "sound": "minecraft:slime_block",
+  "attributes": [
+    "L1: places as a 10-pixel-high slab of congealed slime with the blue slime sprite on every face, no GUI",
+    "L1: hardness 0.5",
+    "L2: landing on it bounces entities upward with no fall damage",
+    "L2: breaking drops itself"
+  ],
+  "scenarios": [
+    {
+      "name": "tconstruct:congealed_slime: places as a block",
+      "level": 1,
+      "covers": [
+        "places as a 10-pixel-high slab of congealed slime with the blue slime sprite on every face, no GUI",
+        "hardness 0.5"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:congealed_slime"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "tconstruct:congealed_slime\\b.*"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:congealed_slime: breaking drops the block (hardness 0.5)",
+      "level": 2,
+      "covers": [
+        "hardness 0.5",
+        "breaking drops itself"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:congealed_slime"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "hold": "minecraft:iron_pickaxe"
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "command": "tp @e[type=item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "tconstruct:congealed_slime",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:congealed_slime: landing on it bounces entities upward with no fall damage",
+      "level": 2,
+      "covers": [
+        "landing on it bounces entities upward with no fall damage"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "tconstruct:congealed_slime"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            10,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp == 20.0"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "tconstruct:congealed_slime: stone (no bounce) takes fall damage",
+      "level": 2,
+      "covers": [],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "tp": [
+            0,
+            10,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "data": {
+            "entity": "@p",
+            "path": "Health"
+          },
+          "save": "hp"
+        },
+        {
+          "expect_value": "$hp < 20.0"
+        }
+      ],
+      "area": [
+        4,
+        4
+      ]
+    }
+  ]
+}

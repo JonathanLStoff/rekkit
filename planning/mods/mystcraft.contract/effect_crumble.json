@@ -1,0 +1,29 @@
+{
+  "id": "effect_crumble",
+  "name": "effect crumble",
+  "java": "EffectCrumble, MystcraftEventHandler#registerOre",
+  "scenarios": [
+    {
+      "name": "effect_crumble: ore blocks in a 16x128x16 column turn to stone within a bounded time",
+      "level": 3,
+      "covers": [
+        "chunk ticks replace a random ore or gem/dust block with stone, 1 roll in 2"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"dense_ores\", \"villages\", \"env_meteor\", \"env_scorch\", \"env_explosions\", \"weather_storm\", \"caves\", \"huge_trees\", \"block_stone\"]', mystcraft_seed:'3'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"ctl": ["command", "fill ~-8 0 ~-8 ~7 127 ~7 minecraft:iron_ore"], "expect": "filled 32768 block"},
+        {"wait": 600},
+        {"ctl": ["command", "fill ~-8 0 ~-8 ~7 127 ~7 minecraft:gold_block replace minecraft:iron_ore"], "expect": "filled (\\d{1,4}|[12]\\d{4}|3[01]\\d{3}|32[0-6]\\d{2}|327[0-5]\\d|3276[0-7]) block"}
+      ],
+      "partial": "a random chunk-tick roll picks one column and one y of the chunk: the 32768 ore blocks only fall if the 16x128x16 box covers that chunk; the box may straddle chunks. The count replaces the remaining iron ore with gold so the number is the ore left after the wait: anything below 32768 proves a crumble. Age seed 3 (mystcraft_seed) with pages plus block_stone gives score 500, the crumble minimum; the page list without block_stone scores 450 and crumble is never drawn in 100000 seeds. Seed 3 draws crumble at level 1 (seed probe in target/fleet/scratch/myst_seed_probe). Remaining chance: the box may fall in chunks that are not ticked during the 600-tick wait (not measured)."
+    }
+  ],
+  "not_observable": {}
+}

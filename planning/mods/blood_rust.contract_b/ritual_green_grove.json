@@ -1,0 +1,1540 @@
+{
+  "id": "ritual_green_grove",
+  "name": "Ritual of the Green Grove",
+  "for": [
+    "master_ritual_stone"
+  ],
+  "java": "RitualEffectGrowth.java:24-84,105-111",
+  "key": "AW003GreenGrove",
+  "crystal": 1,
+  "activation_lp": 1000,
+  "refresh_lp": 20,
+  "layout": [
+    [
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      -1,
+      1
+    ],
+    [
+      -1,
+      0,
+      1,
+      3
+    ],
+    [
+      1,
+      0,
+      1,
+      3
+    ],
+    [
+      -1,
+      0,
+      -1,
+      3
+    ],
+    [
+      1,
+      0,
+      -1,
+      3
+    ]
+  ],
+  "notes": "Needs essence >= 9 x 20 (:31). Acts when world time % speed == 0: 30, terrae 20, orbisTerrae 15, both 10 (:105-111). aquasalus 10: hydrates y+1 in range 1, 4 with virtus (:42-52). Every IPlantable/IGrowable at y+2 in range 1 (4 with virtus) gets one updateTick, 20 LP each; reagents drained once per cycle (:54-82).",
+  "attributes": [
+    "L2: starts from its 8-stone layout for 1000 LP with a level 1 activation crystal",
+    "L3: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh."
+  ],
+  "scenarios": [
+    {
+      "name": "ritual_green_grove: starts for exactly 1000 LP",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_green_grove: starts from its 8-stone layout for 1000 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              0,
+              0,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              -1,
+              0,
+              0,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              0,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              0,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              0,
+              0,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Active:\\s*1b"
+          ]
+        },
+        {
+          "expect_value": "$before == 1000"
+        },
+        {
+          "expect_value": "$after == 0"
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: one LP short is refused",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_green_grove: starts from its 8-stone layout for 1000 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              0,
+              0,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              -1,
+              0,
+              0,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              0,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              0,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              0,
+              0,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 999"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: one stone missing is refused",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 2,
+      "covers": [
+        "ritual_green_grove: starts from its 8-stone layout for 1000 LP with a level 1 activation crystal"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              1,
+              0,
+              0,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              -1,
+              0,
+              0,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              0,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              0,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              -1,
+              0,
+              -1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              0,
+              0,
+              0,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "Active:\\s*0b"
+          ]
+        },
+        {
+          "expect_value": "$before == $after"
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: charges 20 LP per plant and stops below 180",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_green_grove: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh."
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            3,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            3,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              3,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              0,
+              2,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1360"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 0"
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: ticks the wheat above so it grows",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_green_grove: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh."
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            1,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            3,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            3,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            3,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            1,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            2,
+            3,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              3,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              0,
+              2,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 31000"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "expect_blocks": [
+            1,
+            2,
+            1,
+            3,
+            2,
+            3,
+            "minecraft:wheat[age=0]",
+            "<=4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: does not reach a plant 3 out without virtus",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_green_grove: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh."
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              3,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              0,
+              2,
+              "blood_rust:master_ritual_stone"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1200"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 200"
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: virtus reaches a plant 3 out",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_green_grove: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh."
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "command": "gamerule random_tick_speed 0"
+        },
+        {
+          "setblock": [
+            5,
+            1,
+            2,
+            "minecraft:farmland[moisture=7]"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            2,
+            2,
+            "minecraft:wheat"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              3,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              0,
+              2,
+              "blood_rust:master_ritual_stone{reagentTanks:[{Reagent:\"virtus\",amount:1000,capacity:16000}]}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1200"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 100
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "end",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$end == 180"
+        }
+      ]
+    },
+    {
+      "name": "ritual_green_grove: aquasalus hydrates dirt one level up",
+      "for": [
+        "master_ritual_stone"
+      ],
+      "level": 3,
+      "covers": [
+        "ritual_green_grove: Ticks plants and growables at y+2 in range 1 (4 with virtus); hydrates soil at y+1 with aquasalus; costs terrae 20, orbis terrae 20, virtus 10 and refresh per plant; needs essence >= 9 x refresh."
+      ],
+      "area": [
+        10,
+        10
+      ],
+      "steps": [
+        {
+          "setblock": [
+            3,
+            1,
+            2,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "gamerule advance_time true"
+        },
+        {
+          "build": [
+            [
+              3,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              2,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              2,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=1]"
+            ],
+            [
+              1,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              3,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              1,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              3,
+              0,
+              1,
+              "blood_rust:ritual_stone[meta=3]"
+            ],
+            [
+              2,
+              0,
+              2,
+              "blood_rust:master_ritual_stone{reagentTanks:[{Reagent:\"aquasalus\",amount:1000,capacity:16000}]}"
+            ]
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "give": "blood_rust:weak_activation_crystal",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:weak_activation_crystal"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "command": "bloodmagic network set {player} 1200"
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "before",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "tp": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:weak_activation_crystal",
+          "on": [
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "bloodmagic network get {player}",
+          "save": {
+            "name": "after",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 35
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            2,
+            "farmland"
+          ]
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            "minecraft:farmland",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ]
+}

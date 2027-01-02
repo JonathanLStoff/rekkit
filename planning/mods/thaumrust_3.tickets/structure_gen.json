@@ -1,0 +1,239 @@
+{
+ "tickets": [
+  {
+   "key": "sg-test-wizard-a",
+   "title": "Wizard villager and tower: contract A",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 110,
+   "covers": [
+    "wizard_villager",
+    "wizard_tower"
+   ],
+   "files": [
+    "planning/mods/thaumrust_3.contract/wizard_villager.json",
+    "planning/mods/thaumrust_3.contract/wizard_tower.json"
+   ],
+   "spec": [
+    "Wizard tower structure",
+    "Wizard villager trades",
+    "Wizard villager look"
+   ],
+   "java": [
+    "ComponentWizardTower#a",
+    "VillageManager#manipulateTradesForVillager"
+   ],
+   "after": [],
+   "description": "Write one contract file per id from the Java: for every outlined attribute at least one scenario at its level that names it in covers. World generation is tested by placing the feature, template or structure and expecting its blocks. Take every number from the spec sections and Java, never from the port. Do not read the other contract folder. Done: the files follow make contract-check SCHEMA=1 and every attribute has a scenario. Test commands: use only these forms, all under `thaumrust_3`: `node add <x y z> <level> <base> [normal|pure|dark|unstable]`; `node clear <x y z>`; `node level <x y z>`; `node flux <x y z> <aspect> <amount>`; `node info <x y z>`; `node drain <x y z> <amount>`; `flux_event <x y z> <aspect> minor|moderate|major`; `config get|set <option> [value]`; `aspect set|get <x y z> <aspect> [amount]`; `vis <player> <amount>`; `research <player> give|take|list <key|all>`. For anything else use vanilla commands; if none does it, do not invent one: write `COMMAND NEEDED: <what>` in your report's notes. Aspect names are the lower-case EnumTag constants. Recipe NBT is proven by unit tests, not in play. Layout, so the two contracts compare: always write `id` (the outline's id); no `type` key and no copy of the outline's `attributes` list (a scenario's `covers` names them); leave out keys whose value is empty or the engine's default; `gui.slots` in the container's own slot order; for a subsystem put every table or number in `facts`, and remarks or COMMAND NEEDED in `notes`, no other keys of your own. Rules that need a second player, a rejoin, a tooltip's text or a sound's name: unit tests, say so in `notes`."
+  },
+  {
+   "key": "sg-test-wizard-b",
+   "title": "Wizard villager and tower: contract B",
+   "role": "test-smith",
+   "step": 2,
+   "effort_k": 110,
+   "covers": [
+    "wizard_villager",
+    "wizard_tower"
+   ],
+   "files": [
+    "planning/mods/thaumrust_3.contract_b/wizard_villager.json",
+    "planning/mods/thaumrust_3.contract_b/wizard_tower.json"
+   ],
+   "spec": [
+    "Wizard tower structure",
+    "Wizard villager trades",
+    "Wizard villager look"
+   ],
+   "java": [
+    "ComponentWizardTower#a",
+    "VillageManager#manipulateTradesForVillager"
+   ],
+   "after": [],
+   "description": "Write one contract file per id from the Java: for every outlined attribute at least one scenario at its level that names it in covers. World generation is tested by placing the feature, template or structure and expecting its blocks. Take every number from the spec sections and Java, never from the port. Do not read the other contract folder. Done: the files follow make contract-check SCHEMA=1 and every attribute has a scenario. Test commands: use only these forms, all under `thaumrust_3`: `node add <x y z> <level> <base> [normal|pure|dark|unstable]`; `node clear <x y z>`; `node level <x y z>`; `node flux <x y z> <aspect> <amount>`; `node info <x y z>`; `node drain <x y z> <amount>`; `flux_event <x y z> <aspect> minor|moderate|major`; `config get|set <option> [value]`; `aspect set|get <x y z> <aspect> [amount]`; `vis <player> <amount>`; `research <player> give|take|list <key|all>`. For anything else use vanilla commands; if none does it, do not invent one: write `COMMAND NEEDED: <what>` in your report's notes. Aspect names are the lower-case EnumTag constants. Recipe NBT is proven by unit tests, not in play. Layout, so the two contracts compare: always write `id` (the outline's id); no `type` key and no copy of the outline's `attributes` list (a scenario's `covers` names them); leave out keys whose value is empty or the engine's default; `gui.slots` in the container's own slot order; for a subsystem put every table or number in `facts`, and remarks or COMMAND NEEDED in `notes`, no other keys of your own. Rules that need a second player, a rejoin, a tooltip's text or a sound's name: unit tests, say so in `notes`."
+  },
+  {
+   "key": "sg-tex-wizard",
+   "title": "Texture: wizard villager",
+   "role": "asset-smith",
+   "step": 5,
+   "effort_k": 40,
+   "covers": [],
+   "files": [
+    "mods/thaumrust_3/content/assets/thaumrust_3/textures/entity/villager/profession/wizard.png"
+   ],
+   "spec": [
+    "Wizard villager look"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Bring thaumcraft/resources/wizard.png of the archive to the villager profession layer: compare its layout with the current villager skin and keep it opaque wherever the original skin is. Note the source. The licence of the original art is an open question in the spec: keep to what it says then. Done: the file is in place and make check-mods reports no missing texture for it. When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done."
+  },
+  {
+   "key": "sg-villager-profession",
+   "title": "Wizard villager profession",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "wizard_villager"
+   ],
+   "files": [
+    "mods/thaumrust_3/hooks/src/glue/worldgen/villager.rs"
+   ],
+   "spec": [
+    "Engine support",
+    "Wizard villager trades"
+   ],
+   "java": [
+    "Thaumcraft#load"
+   ],
+   "after": [
+    "sg-test-wizard-a",
+    "sg-test-wizard-b",
+    "og-modules-sites"
+   ],
+   "description": "Register the profession thaumrust_3:wizard with register_villager_professions, without a work block, and keep a wizard from losing it (give him experience or a level when he is made, or stop the reset). Give a function that spawns a wizard, for the tower. Done: a summoned wizard keeps his profession after a day and a chunk reload. Also write the unit tests that the `notes` of your covered contracts ask for (what no scenario can show: tooltips, formulas, caps, chances, a second player). When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done. The horizon-hooks skill in your brief describes an older engine: where it differs, the engine reference is right. Engine reference: read `planning/mods/thaumrust_3.engine/world.md` and `entities.md` (whole, they are short) before anything of the engine; its other files are blocks, items, entities, screens, render, world. Its examples were not all compiled: when a line proves wrong or one marked UNCONFIRMED is settled, correct that line in the file yourself. As soon as you had to look up a call in horizon/, add it to the fitting file in one or two lines (exact signature, side, trap), at that moment and not at the end: the next ticket then need not look for it. A file may grow to 16,000 characters; its length is never a reason for partial. Search horizon/ only for what they do not answer, one name at a time, and put what you found in the report. Wiring: connect your code yourself. What `register` reaches goes through your glue module; for a hook of the whole mod add your line to its method in mods/thaumrust_3/hooks/src/lib.rs as the comment at its top says. A glue file that no mod.rs declares is not compiled: check that yours is declared in its parent's mod.rs and add the line if not. Other tickets do the same at the same time: read the few lines again just before the edit, change only your own. Write and compile your function first and its line in lib.rs after it, so that the crate builds for everyone at any moment. When the crate does not build because of another ticket's file, go on with something else and try again a minute or two later, up to three times; do not end partial for it at once. Left for this ticket by others (detail in issues/<name>/item.md): the tower needs the wizard profession and three loot items registered (thaumcraft-3-tower). Work order: write the code early. Read the reference and the nearest finished file of ours of the same kind, write every file in a first version by your tenth turn, then let the compiler tell you which engine call to look up, one at a time. Do not collect engine calls beforehand: two agents filled their context that way and wrote nothing."
+  },
+  {
+   "key": "sg-trades-a",
+   "title": "Wizard trades: emerald purchases",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 70,
+   "covers": [
+    "wizard_villager"
+   ],
+   "files": [
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/buy_fragment.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/buy_alumentum.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/buy_nitor.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/buy_shards.json"
+   ],
+   "spec": [
+    "Engine support",
+    "Wizard villager trades"
+   ],
+   "java": [
+    "VillageManager#manipulateTradesForVillager"
+   ],
+   "after": [
+    "sg-test-wizard-a",
+    "sg-test-wizard-b",
+    "sg-villager-profession"
+   ],
+   "description": "Write offers of the wizard villager in the engine's villager_trade data (its docs give the format; Engine support names it). Amounts are rolled per villager within the ranges of the trade table. This ticket: the four offers bought with an emerald; the shard offer picks one of five kinds. Done: the files load without an error. When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done. Fifth list left for it (detail in issues/<name>/item.md): trade_set/wizard.json must exist before the mod is next run in a world (thaumcraft-3-trade); unit test that the chicken nugget offer has twice the weight (thaumcraft-3-unit-30)."
+  },
+  {
+   "key": "sg-trades-b",
+   "title": "Wizard trades: the others and the set",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "wizard_villager"
+   ],
+   "files": [
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/sell_quicksilver.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/sell_amber.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/sell_chicken_nuggets.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/bookshelves_for_fragment.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/villager_trade/wizard/wand_for_fragments.json",
+    "mods/thaumrust_3/content/data/thaumrust_3/trade_set/wizard.json"
+   ],
+   "spec": [
+    "Engine support",
+    "Wizard villager trades"
+   ],
+   "java": [
+    "VillageManager#manipulateTradesForVillager"
+   ],
+   "after": [
+    "sg-test-wizard-a",
+    "sg-test-wizard-b",
+    "sg-trades-a"
+   ],
+   "description": "Write offers of the wizard villager in the engine's villager_trade data (its docs give the format; Engine support names it). Amounts are rolled per villager within the ranges of the trade table. This ticket: the five offers that take something else than an emerald, and the trade set listing all nine, the chicken nugget offer at twice the weight, one offer to start with and more as he trades. Done: the trade scenarios of wizard_villager pass. When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done."
+  },
+  {
+   "key": "sg-villager-look",
+   "title": "Wizard villager: drawn with his skin",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 90,
+   "covers": [
+    "wizard_villager"
+   ],
+   "files": [
+    "mods/thaumrust_3/hooks/src/glue/worldgen/villager_look.rs"
+   ],
+   "spec": [
+    "Engine support",
+    "Wizard villager look"
+   ],
+   "java": [],
+   "after": [
+    "sg-test-wizard-a",
+    "sg-test-wizard-b",
+    "sg-villager-profession",
+    "sg-tex-wizard"
+   ],
+   "description": "Make a wizard villager show the original skin on the vanilla villager body, in every biome type. First check whether the engine draws a mod profession's texture by itself; if so this file stays an empty register function. If not, draw it with register_entity_renderers for wizards only, and report the gap as a follow_up (horizon: ...). Done: the skin scenario passes and a screenshot shows no biome robe through it. Also write the unit tests that the `notes` of your covered contracts ask for (what no scenario can show: tooltips, formulas, caps, chances, a second player). When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done. The horizon-hooks skill in your brief describes an older engine: where it differs, the engine reference is right. Engine reference: read `planning/mods/thaumrust_3.engine/world.md` and `entities.md` (whole, they are short) before anything of the engine; its other files are blocks, items, entities, screens, render, world. Its examples were not all compiled: when a line proves wrong or one marked UNCONFIRMED is settled, correct that line in the file yourself. As soon as you had to look up a call in horizon/, add it to the fitting file in one or two lines (exact signature, side, trap), at that moment and not at the end: the next ticket then need not look for it. A file may grow to 16,000 characters; its length is never a reason for partial. Search horizon/ only for what they do not answer, one name at a time, and put what you found in the report. Wiring: connect your code yourself. What `register` reaches goes through your glue module; for a hook of the whole mod add your line to its method in mods/thaumrust_3/hooks/src/lib.rs as the comment at its top says. A glue file that no mod.rs declares is not compiled: check that yours is declared in its parent's mod.rs and add the line if not. Other tickets do the same at the same time: read the few lines again just before the edit, change only your own. Write and compile your function first and its line in lib.rs after it, so that the crate builds for everyone at any moment. When the crate does not build because of another ticket's file, go on with something else and try again a minute or two later, up to three times; do not end partial for it at once. Work order: write the code early. Read the reference and the nearest finished file of ours of the same kind, write every file in a first version by your tenth turn, then let the compiler tell you which engine call to look up, one at a time. Do not collect engine calls beforehand: two agents filled their context that way and wrote nothing."
+  },
+  {
+   "key": "sg-tower-template",
+   "title": "Wizard tower: template and loot",
+   "role": "content-author",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "wizard_tower"
+   ],
+   "files": [
+    "mods/thaumrust_3/content/data/thaumrust_3/structure/wizard_tower.nbt",
+    "mods/thaumrust_3/content/data/thaumrust_3/loot_table/chests/wizard_tower.json"
+   ],
+   "spec": [
+    "Wizard tower structure"
+   ],
+   "java": [
+    "ComponentWizardTower:10-20",
+    "ComponentWizardTower#a"
+   ],
+   "after": [
+    "sg-test-wizard-a",
+    "sg-test-wizard-b"
+   ],
+   "description": "Build the tower as a structure template, block for block from the build method, with its chest naming the loot table: the entries and weights of towerChestContents, 4 to 9 stacks. Doors, ladder, trapdoor and stair face as the original places them. Done: placing the template gives the outlined blocks and the chest scenario passes. When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done."
+  },
+  {
+   "key": "sg-tower-village",
+   "title": "Wizard tower: in villages, with its wizard",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "wizard_tower"
+   ],
+   "files": [
+    "mods/thaumrust_3/hooks/src/glue/worldgen/tower.rs",
+    "mods/thaumrust_3/content/data/thaumrust_3/worldgen/template_pool/village_houses.json"
+   ],
+   "spec": [
+    "Engine support",
+    "Wizard tower structure"
+   ],
+   "java": [
+    "VillageManager#getVillagePieceWeight",
+    "ComponentWizardTower:22-35"
+   ],
+   "after": [
+    "sg-test-wizard-a",
+    "sg-test-wizard-b",
+    "sg-tower-template",
+    "sg-villager-profession"
+   ],
+   "description": "Make villages generate the tower as one of their houses: weight 15 among the houses, at most one in an ordinary village, on the ground, and spawn one wizard with it. Use the engine's pool addition, what Lithostitched's add_template_pool_elements does: a template pool file in the mod's own namespace with \"horizon:add_to\" naming the vanilla village house pools (minecraft:village/<plains, desert, savanna, snowy, taiga>/houses) and \"elements\" holding the tower with its weight (horizon/docs/modding/src/how-to/content-mods.md:1317-1330). Never replace the vanilla pool files. A pool weight does not cap the number per village: count towers in a few located villages and report it if one has more than one. Done: a located village contains the tower and a wizard; its scenarios pass. Also write the unit tests that the `notes` of your covered contracts ask for (what no scenario can show: tooltips, formulas, caps, chances, a second player). When to report done: your own files are complete and their unit tests, clippy and the checks pass. Scenarios are played in step 8, once the whole mod is wired up: one that cannot run yet, or a caller in a file you do not own, is a follow_up, not a reason for partial. A check that fails only on files another ticket owns is a follow_up too: name the file, and report done. The horizon-hooks skill in your brief describes an older engine: where it differs, the engine reference is right. Engine reference: read `planning/mods/thaumrust_3.engine/world.md` and `blocks.md` (whole, they are short) before anything of the engine; its other files are blocks, items, entities, screens, render, world. Its examples were not all compiled: when a line proves wrong or one marked UNCONFIRMED is settled, correct that line in the file yourself. As soon as you had to look up a call in horizon/, add it to the fitting file in one or two lines (exact signature, side, trap), at that moment and not at the end: the next ticket then need not look for it. A file may grow to 16,000 characters; its length is never a reason for partial. Search horizon/ only for what they do not answer, one name at a time, and put what you found in the report. Wiring: connect your code yourself. What `register` reaches goes through your glue module; for a hook of the whole mod add your line to its method in mods/thaumrust_3/hooks/src/lib.rs as the comment at its top says. A glue file that no mod.rs declares is not compiled: check that yours is declared in its parent's mod.rs and add the line if not. Other tickets do the same at the same time: read the few lines again just before the edit, change only your own. Write and compile your function first and its line in lib.rs after it, so that the crate builds for everyone at any moment. When the crate does not build because of another ticket's file, go on with something else and try again a minute or two later, up to three times; do not end partial for it at once. Left for this ticket by others (detail in issues/<name>/item.md): add wizard_tower to the village house pools (thaumcraft-3-add-3); wizard tower foundation, clearing above and conditional stair (thaumcraft-3-wizard-9). Work order: write the code early. Read the reference and the nearest finished file of ours of the same kind, write every file in a first version by your tenth turn, then let the compiler tell you which engine call to look up, one at a time. Do not collect engine calls beforehand: two agents filled their context that way and wrote nothing."
+  }
+ ]
+}

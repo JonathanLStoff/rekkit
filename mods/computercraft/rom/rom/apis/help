@@ -1,0 +1,38 @@
+-- Help topics: files in the folders named by the path, split on ":".
+
+local helpPath = "/rom/help"
+
+function path()
+    return helpPath
+end
+
+function setPath(p)
+    helpPath = p
+end
+
+function lookup(topic)
+    for entry in string.gmatch(helpPath, "[^:]+") do
+        local file = fs.combine(entry, topic)
+        if fs.exists(file) and not fs.isDir(file) then
+            return file
+        end
+    end
+    return nil
+end
+
+function topics()
+    local seen, list = {}, {}
+    for entry in string.gmatch(helpPath, "[^:]+") do
+        if fs.isDir(entry) then
+            for _, name in ipairs(fs.list(entry)) do
+                local full = fs.combine(entry, name)
+                if name:sub(1, 1) ~= "." and not fs.isDir(full) and not seen[name] then
+                    seen[name] = true
+                    table.insert(list, name)
+                end
+            end
+        end
+    end
+    table.sort(list)
+    return list
+end

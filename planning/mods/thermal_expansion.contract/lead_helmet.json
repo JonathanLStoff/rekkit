@@ -1,0 +1,166 @@
+{
+  "id": "lead_helmet",
+  "name": "Lead Helmet",
+  "java": "Equipment Lead (armor.helmet)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/armor/lead/LeadHelmet.png",
+  "durability": 165,
+  "scenarios": [
+    {
+      "for": [
+        "lead_helmet"
+      ],
+      "name": "lead_helmet has 165 durability and 2 armour when worn (2)",
+      "level": 2,
+      "covers": [
+        "durability multiplier 15; damage reduction 2"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:lead_helmet",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 165\\b"
+        },
+        {
+          "equip": "thermal_expansion:lead_helmet",
+          "slot": "head"
+        },
+        {
+          "attribute": "minecraft:armor",
+          "target": "@s",
+          "save": "armor"
+        },
+        {
+          "expect_value": "$armor == 2"
+        }
+      ]
+    },
+    {
+      "for": [
+        "lead_helmet"
+      ],
+      "name": "hand craft: lead_helmet, crafted from 5 lead ingots (2)",
+      "level": 2,
+      "covers": [
+        "crafted from 5 lead ingots"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:1b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:2b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:3b,id:\"thermal_expansion:lead_ingot\",count:1},{Slot:5b,id:\"thermal_expansion:lead_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_expansion:lead_helmet",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "lead_helmet"
+      ],
+      "name": "lead_helmet has enchantability 9 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 9"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:lead_helmet",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:lead_helmet",
+          "slot": "head"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s armor.head thermal_expansion:lead_helmet[minecraft:enchantable={value:9}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "lead_helmet"
+      ],
+      "name": "lead_helmet gives knockback resistance and lower movement speed when worn (2)",
+      "level": 2,
+      "covers": [
+        "knockback resistance +0.25 and movement speed -0.15 when worn"
+      ],
+      "steps": [
+        {
+          "give": "thermal_expansion:lead_helmet",
+          "count": 1
+        },
+        {
+          "equip": "thermal_expansion:lead_helmet",
+          "slot": "head"
+        },
+        {
+          "attribute": "minecraft:knockback_resistance",
+          "target": "@s",
+          "save": "kb"
+        },
+        {
+          "attribute": "minecraft:movement_speed",
+          "target": "@s",
+          "save": "speed"
+        },
+        {
+          "expect_value": "$kb == 0.25"
+        },
+        {
+          "expect_value": "$speed < 0.1"
+        }
+      ]
+    }
+  ]
+}

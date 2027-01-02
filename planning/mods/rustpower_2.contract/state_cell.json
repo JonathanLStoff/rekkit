@@ -1,0 +1,304 @@
+{
+  "shape": [
+    0,
+    0,
+    0,
+    16,
+    2,
+    16
+  ],
+  "facing": "horizontal",
+  "faces": {
+    "top": "eloraam/logic/logic1.png#48",
+    "side": "eloraam/logic/logic1.png#0",
+    "bottom": "eloraam/logic/logic1.png#0"
+  },
+  "scenarios": [
+    {
+      "name": "configurable active duration via GUI",
+      "for": [
+        "state_cell"
+      ],
+      "level": 3,
+      "covers": [
+        "configurable active duration via GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "rustpower_2:state_cell[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "click-at",
+            "260",
+            "139"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "interval: \"?60\\b"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "keeps timer configuration and state when its chunk reloads",
+      "for": [
+        "state_cell"
+      ],
+      "level": 5,
+      "covers": [
+        "keeps timer configuration and state when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "rustpower_2:state_cell[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "click-at",
+            "260",
+            "139"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "interval: \"?60\\b"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_data": [
+            1,
+            0,
+            1,
+            "interval: \"?60\\b"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    },
+    {
+      "name": "configurable active duration via GUI",
+      "for": [
+        "state_cell"
+      ],
+      "level": 1,
+      "covers": [
+        "configurable active duration via GUI"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "rustpower_2:state_cell"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "rustpower_2:state_cell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "monostable pulse timer emitting signal for set duration after trigger pulse",
+      "for": [
+        "state_cell"
+      ],
+      "level": 4,
+      "covers": [
+        "monostable pulse timer emitting signal for set duration after trigger pulse"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_lamp"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "rustpower_2:state_cell[facing=west]"
+          ]
+        },
+        {
+          "command": "data merge block ~1 ~ ~3 {interval:\"60\"}"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "rustpower_2:ejector[facing=east]"
+          ]
+        },
+        {
+          "insert": [
+            2,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            32
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            1,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "redstone_lamp.*lit[^a-z]+true"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==0"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "redstone_lamp.*lit[^a-z]+false"
+          ]
+        },
+        {
+          "expect_container": [
+            3,
+            0,
+            1,
+            "minecraft:iron_ingot",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        8,
+        6
+      ]
+    }
+  ],
+  "gui": {
+    "size": [
+      228,
+      82
+    ],
+    "title": "State Cell",
+    "slots": []
+  }
+}

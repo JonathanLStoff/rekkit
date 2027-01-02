@@ -1,0 +1,55 @@
+{
+  "id": "tasty_clay",
+  "name": "Tasty Clay",
+  "java": "ItemTastyClay (openblocks.common.item, extends ItemFood): super(1, 0.1F, false) = food 1, saturation 0.1, not wolf food; setAlwaysEdible; tab tabOpenBlocks; stack size 64 and food time 32 ticks are the item defaults (the class sets neither). The eaten hook (no side check) adds one to BrickManager.BowelContents.brickCount of the player's 'Bowels' property (BrickManager.getProperty). Recipe (Config.java 789-792): shapeless clay_ball + milk_bucket + brown dye (ColorMeta.BROWN of dye, minecraft:brown_dye), yields 2. Registry 'tasty_clay', texture 'yum_yum'.",
+  "sprite": "openblocks/textures/items/yum_yum.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": "right-click and hold to eat (32 ticks, the item's default); always edible, even at full food; one is consumed; food 1, saturation 0.1, not wolf food; eating adds one to the player's brick count (BrickManager's brickCount, NBT 'Bricks' in the 'Bowels' property), and each brick is dropped on death, up to 16",
+  "scenarios": [
+    {
+      "name": "eating one tasty clay adds exactly one brick to the player's count",
+      "level": 3,
+      "covers": ["eaten, the player's brick count goes up by one"],
+      "steps": [
+        {"hold": "openblocks:tasty_clay"},
+        {"command": "data get entity @s", "save": {"name": "bricks_before", "regex": "Bricks\\W+(\\d+)"}},
+        {"use_item": 2},
+        {"wait": 10},
+        {"command": "data get entity @s", "save": {"name": "bricks_after", "regex": "Bricks\\W+(\\d+)"}},
+        {"expect_value": "$bricks_after == $bricks_before + 1"}
+      ]
+    },
+    {
+      "name": "clay ball, milk bucket and brown dye craft two tasty clay, kept after a chunk reload",
+      "level": 5,
+      "covers": ["recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:brown_dye 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:tasty_clay", "==2"]},
+        {"reload_chunk": true},
+        {"expect_container": [0, 0, 0, "openblocks:tasty_clay", "==2"]}
+      ]
+    },
+    {
+      "name": "clay ball and milk bucket alone craft no tasty clay",
+      "level": 2,
+      "covers": ["recipe shapeless clay_ball + milk_bucket + brown dye, yields 2"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:clay_ball 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:milk_bucket 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:tasty_clay", "==0"]}
+      ]
+    }
+  ]
+}

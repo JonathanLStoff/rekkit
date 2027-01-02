@@ -1,0 +1,2461 @@
+{
+  "id": "flag",
+  "name": "Flag",
+  "java": "BlockFlag (SIX_DIRECTIONS, SURFACE placement, TESR_ONLY, no collision, not opaque; registerBlockIcons sets the block icon to planks_oak (BlockFlag.func_149651_a), the drawing uses flagpole.png and flag.png). TileEntityFlag (IPlaceAwareTile, IActivateAwareTile; SyncableFloat angle, SyncableByte colorIndex; colour = item damage & 15). ItemFlagBlock: onItemUse returns false when sneaking (nothing placed); onItemRightClick in the air adds 1 to damage mod 16. Shape: setupDimensionsFromCenter takes HALF sizes. Standing (facing=up, orientation down() == DOWN): half 1/16 on x and z, height 16: 2/16 x 2/16 post [7,0,7,9,16,9]. Wall facing north or south (and the default facing=down, metadata 0, which setblock places): 2/16 wide, 10/16 deep: [7,0,3,9,16,13]. Wall facing east or west: 10/16 wide, 2/16 deep: [3,0,7,13,16,9]. Drawing (TileEntityFlagRenderer): translate to x+0.5, y, z+0.5, rotate by -angle around y; when facing is not up, rotate 45 degrees about x and move (0,-0.2,-0.7). Pole: ModelFlag, one box 1 x 16 x 1 pixels, textured openblocks/textures/models/flagpole.png. Cloth: openblocks/textures/models/flag.png, one 1 x 1 block quad drawn on both sides (z 0 and -0.001), tinted glColor3ub(COLORS[colorIndex & 15]). COLORS in order 0..15: (20,198,0) (41,50,156) (221,0,0) (255,174,201) (185,122,87) (181,230,29) (0,162,232) (128,0,64) (255,242,0) (255,127,39) (255,45,45) (255,23,151) (195,195,195) (163,73,164) (0,0,0) (255,255,255). Placement (BlockFlag.checkBlock): facing=down (XN_YN) is refused; facing=up accepts a fence below (Blocks.field_150422_aJ), a standing flag below, or a solid block below; other facings need the block on the orientation's down side solid. Neighbour change (func_149695_a): when checkBlock fails, world.func_147480_a(x,y,z,true) breaks it and drops the item. Angle (TileEntityFlag.onBlockPlacedBy): ang = player yaw only when orientation up() is DOWN (facing=down, which a player cannot place); otherwise ang = -BlockUtils.getRotationFromDirection(side.opposite()), with OpenModsLib getRotationFromDirection NORTH 0, SOUTH 180, WEST 90, EAST -90, DOWN -90, UP 90: clicked top gives 90, clicked north face gives -180. Right click (TileEntityFlag.onBlockActivated, server only): sneaking returns true (nothing); a standing flag (orientation down() == DOWN) adds 10 to angle, syncs and returns false (the click falls through to the held item); a wall flag returns true (nothing). Recipe (Config 422-426): shaped scc / sc / s, c = any carpet (c:carpets), s = stick, output 3 flags. Display name Flag (tile.openblocks.flag.name).",
+  "tile_entity": "TileEntityFlag",
+  "shape": [
+    7,
+    0,
+    3,
+    9,
+    16,
+    13
+  ],
+  "facing": "all",
+  "faces": {
+    "side": "drawn by the original's code",
+    "front": "drawn by the original's code",
+    "back": "drawn by the original's code"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: registered, placeable on a surface in six directions, creative tab with one item, colour 0",
+    "L1: 16 colours kept as state (colour index = metadata & 15); the item list shows one flag, a click in the air changes its colour",
+    "L3: no collision; selection box a 2/16 x 2/16 post when standing, 2/16 wide and 10/16 deep on a north or south wall, 10/16 wide and 2/16 deep on an east or west wall (half sizes in the Java)",
+    "L3: placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails",
+    "L3: right click on a standing flag (not sneaking) turns it 10 degrees per click and does NOT use up the click (the held item still acts on the server); sneaking, or a flag on a wall, uses up the click and turns nothing",
+    "L3: placed with the angle of the clicked face, never the player's yaw: 90 on a top face, minus the rotation of the opposite side on a wall",
+    "L3: use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it",
+    "L3: not opaque, no model: drawn by the tile entity (pole 1/16 wide, cloth 1 x 1 block, double sided, tinted)",
+    "L3: recipe: 3 flags from carpet (any colour) and a wooden rod in the shape scc / sc / s",
+    "L4: a flag's colour and angle survive save and load (tile entity sync fields)"
+  ],
+  "scenarios": [
+    {
+      "name": "flag placed by a player on a stone top stands up",
+      "level": 1,
+      "covers": [
+        "registered, placeable on a surface in six directions, creative tab with one item, colour 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flag placed by a player on a stone's north face faces the player's side",
+      "level": 1,
+      "covers": [
+        "registered, placeable on a surface in six directions, creative tab with one item, colour 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            -1,
+            "facing[^a-z]+north"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "standing flag stays on a fence",
+      "level": 3,
+      "covers": [
+        "placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            7
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flag breaks and drops when the stone under it is removed",
+      "level": 3,
+      "covers": [
+        "placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+up"
+          ]
+        },
+        {
+          "command": "gamemode spectator @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            ">=1"
+          ],
+          "radius": 3
+        }
+      ]
+    },
+    {
+      "name": "placed flag takes the angle of the face it is clicked on",
+      "level": 3,
+      "covers": [
+        "placed with the angle of the clicked face, never the player's yaw: 90 on a top face, minus the rotation of the opposite side on a wall"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+90\\.0"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            3,
+            1,
+            -1,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_data": [
+            3,
+            1,
+            -1,
+            "angle\\W+-180\\.0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sneaking with use on a stone top places no flag",
+      "level": 3,
+      "covers": [
+        "use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "minecraft:air(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flag keeps the colour of the item it was placed from",
+      "level": 1,
+      "covers": [
+        "16 colours kept as state (colour index = metadata & 15); the item list shows one flag, a click in the air changes its colour"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag[custom_model_data={floats:[5.0f]}]"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "use": "openblocks:flag[custom_model_data={floats:[5.0f]}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "colorIndex\\W+5[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flag colour and angle survive a chunk reload",
+      "level": 4,
+      "covers": [
+        "a flag's colour and angle survive save and load (tile entity sync fields)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag[custom_model_data={floats:[5.0f]}]"
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "use": "openblocks:flag[custom_model_data={floats:[5.0f]}]",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "colorIndex\\W+5[^0-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+90\\.0"
+          ]
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "colorIndex\\W+5[^0-9]"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+90\\.0"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crafter makes three flags from carpets and sticks in scc / sc / s",
+      "level": 3,
+      "covers": [
+        "recipe: 3 flags from carpet (any colour) and a wooden rod in the shape scc / sc / s"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:white_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.2 with minecraft:red_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with minecraft:blue_carpet 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.6 with minecraft:stick 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:flag",
+            "==3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "six facings: each flag keeps the facing it is set to [b]",
+      "level": 1,
+      "covers": [
+        "registered, placeable on a surface in six directions, creative tab with one item, colour 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            3,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            3,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            2,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "openblocks:flag[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "openblocks:flag[facing=south]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            2,
+            "openblocks:flag[facing=east]"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "openblocks:flag[facing=west]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "openblocks:flag[facing=down]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            2,
+            "facing[^a-z]+up"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            2,
+            "facing[^a-z]+north"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "facing[^a-z]+south"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            2,
+            "facing[^a-z]+east"
+          ]
+        },
+        {
+          "expect_block": [
+            -1,
+            0,
+            0,
+            "facing[^a-z]+west"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            2,
+            0,
+            "facing[^a-z]+down"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a standing flag on a standing flag survives a neighbour change [b]",
+      "level": 3,
+      "covers": [
+        "placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a standing flag on a fence survives a neighbour change [b]",
+      "level": 3,
+      "covers": [
+        "placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "facing[^a-z]+up"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right click turns a standing flag 10 degrees per click (10, then 20); sneaking turns nothing [b]",
+      "level": 3,
+      "covers": [
+        "right click on a standing flag (not sneaking) turns it 10 degrees per click and does NOT use up the click (the held item still acts on the server); sneaking, or a flag on a wall, uses up the click and turns nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+0\\.0"
+          ]
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            7
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+10[^0-9]"
+          ]
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+20[^0-9]"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "angle\\W+20[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a flag on a wall turns nothing on right click [b]",
+      "level": 3,
+      "covers": [
+        "right click on a standing flag (not sneaking) turns it 10 degrees per click and does NOT use up the click (the held item still acts on the server); sneaking, or a flag on a wall, uses up the click and turns nothing"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "openblocks:flag[facing=north]"
+          ]
+        },
+        {
+          "tp": [
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            2,
+            1,
+            0,
+            "angle\\W+0\\.0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "16 air clicks wrap the colour: the 16th click gives colour 0 (metadata + 1 mod 16) [b]",
+      "level": 3,
+      "covers": [
+        "use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "use_item": true
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "look": [
+            -90,
+            32
+          ]
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            1,
+            0,
+            "colorIndex\\W+0[^0-9]"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flag is drawn in the world: the photo changes where the flag stands [b]",
+      "level": 3,
+      "covers": [
+        "not opaque, no model: drawn by the tile entity (pole 1/16 wide, cloth 1 x 1 block, double sided, tinted)"
+      ],
+      "steps": [
+        {
+          "photo": "empty"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "flag",
+            "diff_from": "empty",
+            "region": [
+              0.3,
+              0.2,
+              0.7,
+              1.0
+            ],
+            "min_changed": 150
+          }
+        }
+      ]
+    },
+    {
+      "name": "a player falls through a flag; the outline is a thin post, on a wall flat across it",
+      "level": 3,
+      "covers": [
+        "no collision; selection box a 2/16 x 2/16 post when standing, 2/16 wide and 10/16 deep on a north or south wall, 10/16 wide and 2/16 deep on an east or west wall (half sizes in the Java)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=up]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x}.5 102 {z}.5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "expect": "100\\.0d"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "expect_photo": {
+            "name": "post"
+          }
+        },
+        {
+          "look": [
+            -4,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=north]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            -4,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            -83,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            -97,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            -75,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        }
+      ]
+    },
+    {
+      "name": "the outline of a flag on an east or west wall is 10 pixels wide and 2 deep, and one on a wall stops nobody",
+      "level": 3,
+      "covers": [
+        "no collision; selection box a 2/16 x 2/16 post when standing, 2/16 wide and 10/16 deep on a north or south wall, 10/16 wide and 2/16 deep on an east or west wall (half sizes in the Java)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=west]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            6,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            -6,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            13,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "look": [
+            -13,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "tp": [
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            -90,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            -86,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "look": [
+            -94,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=east]"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            6,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            -6,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\"\\W[^}]*flag"
+        },
+        {
+          "look": [
+            13,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "look": [
+            -13,
+            31
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "status"
+          ],
+          "expect": "\\\"target\\\": ?(null|(?![^}]*flag))"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "openblocks:flag[facing=north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s {x}.5 102 {z}.5"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Pos"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "100\\.0d"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "openblocks:flag(?=.*facing=north)"
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "infl"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the creative tab lists the blocks, the items and the books in the original's order, each kind once and the flag in one colour",
+      "level": 1,
+      "covers": [
+        "registered, placeable on a surface in six directions, creative tab with one item, colour 0"
+      ],
+      "steps": [
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            10,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-900\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:ladder\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:guide\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:builder_guide\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[1\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[2\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[3\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[4\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[5\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[6\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[7\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[8\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[9\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[10\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[11\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[12\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[13\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[14\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*floats:\\[15\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[1\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[2\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[3\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[4\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[5\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[6\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[7\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[8\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[9\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[10\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[11\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[12\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[13\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[14\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*floats:\\[15\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:elevator_rotating\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:heal\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:target\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:grave\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:flag\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:tank\"(?:(?!\"item\")[\\s\\S])*entity\\W+Wolf\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Chicken\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Cow\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Creeper\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Skeleton\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\""
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_tab_0",
+            "region": [
+              0.3063,
+              0.2593,
+              0.7021,
+              0.6667
+            ],
+            "min_colors": 20,
+            "no_magenta": true
+          }
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-900\"(?:(?!\"item\")[\\s\\S])*entity\\W+PigZombie\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Bat\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Zombie\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Witch\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Villager\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Ozelot\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Sheep\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Blaze\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Silverfish\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Spider\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+CaveSpider\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Slime\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Ghast\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Enderman\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+LavaSlime\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Squid\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+MushroomCow\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+VillagerGolem\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+SnowMan\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*entity\\W+Pig\\W(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:trophy\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:bear_trap\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sprinkler\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:cannon\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:vacuumhopper\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sponge\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:bigbutton\"(?:(?!\"item\")[\\s\\S])*Uses:10(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:1973019(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:11743532(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:3887386(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:5320730(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:2437522(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:8073150(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:2651799(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:11250603(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:4408131(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:14188952(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:4312372(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:14602026(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:6719955(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:12801229(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:15435844(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*Color:15790320(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:imaginary\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:fan\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:xpbottler\""
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_tab_1",
+            "region": [
+              0.3063,
+              0.2593,
+              0.7021,
+              0.6667
+            ],
+            "min_colors": 20,
+            "no_magenta": false
+          }
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-900\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:village_highlighter\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:path\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:autoanvil\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:autoenchantmenttable\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:xpdrain\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:blockbreaker\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:block_placer\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:item_dropper\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:ropeladder\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:donation_station\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintmixer\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:canvas\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:1973019(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:11743532(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:3887386(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:5320730(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:2437522(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:8073150(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:2651799(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:11250603(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:4408131(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:14188952(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:4312372(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:14602026(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:6719955(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:12801229(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:15435844(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*amount:30b?,color:15790320(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paintcan\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:projector\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:drawingtable\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sky\"(?:(?!\"item\")[\\s\\S])*inverted:1(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sky\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:xpshower\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:goldenegg\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:scaffolding\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:hangglider\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:gliderwing\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:beam\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crane_engine\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crane_magnet\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:line\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:map_controller\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:map_memory\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:assistant_base\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:unprepared_stencil\""
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_tab_2",
+            "region": [
+              0.3063,
+              0.2593,
+              0.7021,
+              0.6667
+            ],
+            "min_colors": 20,
+            "no_magenta": false
+          }
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-900\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sketching_pencil\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:luggage\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sonicglasses\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:pencil_glasses\"(?:(?!\"item\")[\\s\\S])*Color:1973019(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:11743532(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:3887386(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:5320730(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:2437522(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:8073150(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:2651799(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:11250603(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:4408131(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:14188952(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:4312372(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:14602026(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:6719955(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:12801229(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:15435844(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*Color:15790320(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crayon_glasses\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:technicolor_glasses\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:serious_glasses\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crane_control\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:crane_backpack\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:slimalyzer\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:filledbucket\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:sleeping_bag\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:1973019(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:11743532(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:3887386(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:5320730(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:2437522(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:8073150(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:2651799(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:11250603(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:4408131(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:14188952(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:4312372(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:14602026(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:6719955(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:12801229(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:15435844(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*color:15790320(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:paint_brush\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\""
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_tab_3",
+            "region": [
+              0.3063,
+              0.2593,
+              0.7021,
+              0.6667
+            ],
+            "min_colors": 20,
+            "no_magenta": false
+          }
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -5
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "\"slot-900\"(?:(?!\"item\")[\\s\\S])*floats:\\[1\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[2\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[3\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[4\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[5\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[6\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[7\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[8\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[9\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[10\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[11\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[12\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[13\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*floats:\\[14\\.0f(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:stencil\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:squeegee\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:0b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:1b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:2b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:3b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:cartographer\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:tasty_clay\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:golden_eye\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:golden_eye\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:pointer\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:cursor\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:info_book\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:devnull\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:spongeonastick\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:pedometer\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:epic_eraser\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:wrench\"(?:(?!\"item\")[\\s\\S])*openblocks:explosive\\W+1(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:explosive\\W+2(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:explosive\\W+3(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:last_stand\\W+1(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:last_stand\\W+2(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:flim_flam\\W+1(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:flim_flam\\W+2(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:flim_flam\\W+3(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?:(?!\"item\")[\\s\\S])*openblocks:flim_flam\\W+4(?!\\d)(?:(?!\"item\")[\\s\\S])*\"item\": \"minecraft:enchanted_book\"(?![\\s\\S]*\"slot-9(?:4[1-4])\", \"kind\": \"slot\", \"stack\": \\{)"
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_tab_4",
+            "region": [
+              0.3063,
+              0.2593,
+              0.7021,
+              0.6667
+            ],
+            "min_colors": 20,
+            "no_magenta": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "flag stands on a whole opaque block, an upper slab, stairs upside down and redstone, not on glass, ice, glowstone, leaves or a lower slab",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:ice"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glowstone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_leaves[persistent=true]"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=bottom]"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_slab[type=top]"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:flag(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_stairs[facing=north,half=top]"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:flag(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:flag(?![a-z_])"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag"
+        },
+        {
+          "use": "openblocks:flag",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:flag(?![a-z_])"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a flag clicked at a ceiling or on glass is not placed, and the hand holds the next colour",
+      "level": 3,
+      "covers": [
+        "use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "hold": "openblocks:flag[custom_model_data={floats:[5.0f]}]"
+        },
+        {
+          "use": "openblocks:flag[custom_model_data={floats:[5.0f]}]",
+          "on": [
+            0,
+            2,
+            0
+          ],
+          "face": "down"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "floats\\W+6(?![0-9])"
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:glass"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:flag[custom_model_data={floats:[5.0f]}]"
+        },
+        {
+          "use": "openblocks:flag[custom_model_data={floats:[5.0f]}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "air(?![a-z_])"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "expect": "floats\\W+6(?![0-9])"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_fence"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:flag[custom_model_data={floats:[5.0f]}]"
+        },
+        {
+          "use": "openblocks:flag[custom_model_data={floats:[5.0f]}]",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "up"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "openblocks:flag"
+          ]
+        }
+      ]
+    }
+  ]
+}

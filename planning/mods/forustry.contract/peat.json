@@ -1,0 +1,243 @@
+{
+  "type": "item",
+  "id": "peat",
+  "java": "coreItems.peat (ItemForustry)",
+  "sprite": "forustry/textures/items/peat.png",
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "for": [
+        "peat"
+      ],
+      "name": "peat fuels a furnace for 2000 ticks (3)",
+      "level": 3,
+      "covers": [
+        "furnace fuel, 2000 burn ticks (PluginCore FuelHandler); smelts to ash"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:furnace{Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:8},{Slot:1b,id:\"forustry:peat\",count:1}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "lit_total_time\\D+2000\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "peat"
+      ],
+      "name": "the peat engine burns peat (2)",
+      "level": 2,
+      "covers": [
+        "fuel item for the Peat-fired Engine (10 RF/t for 5000 ticks)"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_peat{Items:[{Slot:0b,id:\"forustry:peat\",count:2}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:peat",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "peat"
+      ],
+      "name": "the peat engine takes one peat at a time (3)",
+      "level": 3,
+      "covers": [
+        "consumed one at a time from the engine's fuel slot; leaves ash behind"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} forustry:engine_peat{Items:[{Slot:0b,id:\"forustry:peat\",count:2}]}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "forustry:peat",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "peat"
+      ],
+      "name": "a hopper feeds peat to the engine (6)",
+      "level": 6,
+      "covers": [
+        "burnt in the peat-fired engine (engine slice)"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:engine_peat"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"forustry:peat\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            1,
+            0,
+            "forustry:peat",
+            "==0"
+          ]
+        },
+        {
+          "expect_data": [
+            0,
+            0,
+            0,
+            "peat|[Bb]urn"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "peat"
+      ],
+      "name": "peat soil drops peat and dirt (2)",
+      "level": 2,
+      "covers": [
+        "dropped by peat soil (with dirt)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @a"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "forustry:soil_peat"
+          ]
+        },
+        {
+          "hold": "minecraft:iron_shovel"
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "forustry:peat",
+            ">=1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

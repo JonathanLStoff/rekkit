@@ -1,0 +1,72 @@
+{
+  "id": "assistant_base",
+  "name": "Assistant's base",
+  "java": "openblocks.common.item.ItemOBGeneric (MetasGeneric.assistantBase, MetaGeneric 'assistant_base'): ItemOBGeneric's constructor sets max stack 64 and creative tab tabOpenBlocks; no right-click use of its own. Recipe iei/iri (i ingotIron, e minecraft:ender_pearl, r dustRedstone) with newItemStack(): one item",
+  "sprite": "openblocks/textures/items/assistant_base.png",
+  "max_stack": 64,
+  "durability": null,
+  "scenarios": [
+    {
+      "name": "assistant base is registered and stacks to 64",
+      "level": 1,
+      "covers": ["registered as assistant_base, creative tab tabOpenBlocks, max stack 64, sprite assistant_base"],
+      "steps": [
+        {"command": "give @s openblocks:assistant_base 65"}, {"wait": 5},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+64\\b"},
+        {"ctl": ["inventory"], "expect": "\"count\"\\W+1\\b"},
+        {"expect_item": ["openblocks:assistant_base", "==65"]}
+      ]
+    },
+    {
+      "name": "assistant base recipe: iron, ender pearl, redstone in iei/iri makes one",
+      "level": 4,
+      "covers": ["recipe \"iei/iri\", result 1; i = c:ingots/iron, e = minecraft:ender_pearl, r = c:dusts/redstone"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:assistant_base", "==1"]}
+      ]
+    },
+    {
+      "name": "assistant base recipe fails with an ender eye in place of the ender pearl",
+      "level": 4,
+      "covers": ["recipe \"iei/iri\", result 1; i = c:ingots/iron, e = minecraft:ender_pearl, r = c:dusts/redstone"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:ender_eye 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:assistant_base", "==0"]}
+      ]
+    },
+    {
+      "name": "assistant base recipe fails with gold ingots in place of the iron",
+      "level": 4,
+      "covers": ["recipe \"iei/iri\", result 1; i = c:ingots/iron, e = minecraft:ender_pearl, r = c:dusts/redstone"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:ender_pearl 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:redstone 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:gold_ingot 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]}, {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:assistant_base", "==0"]}
+      ]
+    }
+  ]
+}

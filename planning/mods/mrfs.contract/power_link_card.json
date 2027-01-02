@@ -1,0 +1,271 @@
+{
+  "max_stack": 1,
+  "sprite": "chb/mods/mrfs/sprites/items.png#17",
+  "scenarios": [
+    {
+      "name": "power_link_card: a blank card used on a capacitor becomes a power link card",
+      "level": 2,
+      "for": [
+        "power_link_card"
+      ],
+      "covers": [],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "give": "mrfs:blank_card",
+          "count": 1
+        },
+        {
+          "use": "mrfs:blank_card",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "mrfs:power_link_card",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "power link card: linked to a capacitor it powers a projector's field",
+      "level": 3,
+      "covers": [
+        "linked to a power source by right-click; reads and moves FE through the link"
+      ],
+      "steps": [
+        {
+          "tp": [
+            6,
+            1,
+            2
+          ]
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            -2,
+            0,
+            -2,
+            "mrfs:capacitor"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {\"mrfs:stored\":\"1000000\",\"mrfs:switch_mode\":\"2\",\"mrfs:switch_value\":\"1\"}"
+          ],
+          "at": [
+            -2,
+            0,
+            -2
+          ],
+          "expect": "(?i)modified"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "give": "mrfs:blank_card",
+          "count": 1
+        },
+        {
+          "tp": [
+            -1,
+            1,
+            -1
+          ]
+        },
+        {
+          "use": "mrfs:blank_card",
+          "on": [
+            -2,
+            0,
+            -2
+          ]
+        },
+        {
+          "tp": [
+            6,
+            1,
+            2
+          ]
+        },
+        {
+          "expect_item": [
+            "mrfs:power_link_card",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_cube 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items block {x} {y} {z} container.0 mrfs:power_link_card"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "mrfs:force_field(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "power link card: with no storage linked it reads zero and draws nothing",
+      "level": 3,
+      "covers": [
+        "reads zero when no storage is linked"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "mrfs:projector[facing=north]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with mrfs:power_link_card 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with mrfs:module_cube 1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?i)replaced"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "minecraft:air(\\[.*\\])?"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6555 @@
+{
+  "id": "wand_of_equal_trade",
+  "name": "Wand of Equal Trade",
+  "java": "ItemWandTrade",
+  "sprite": "thaumcraft/resources/ss_core.png#135",
+  "max_stack": 1,
+  "durability": 1500,
+  "use": "sneak + right-click a block without a block entity: the wand remembers it; right-click: that block and the same exposed blocks touching it, 3 + Potency steps out, turn into the remembered one from the inventory, one a tick, 1 wear each; left-click: that block alone",
+  "facts": {
+    "a": {
+      "enchantability": 5,
+      "rarity": "rare",
+      "anvil_repair": false,
+      "steps": 3,
+      "steps_per_potency": 1,
+      "steps_left_click": 0,
+      "swaps_per_tick_per_dimension": 1,
+      "wear_per_swap": 1,
+      "charging_interval_ticks": 50,
+      "charging_vis": 1,
+      "charging_wear": 4,
+      "frugal_spared_per_level": 0.2,
+      "sound": "wand",
+      "sound_volume": 0.25
+    },
+    "b": {
+      "use_text": "sneak right-click a block without a block entity: the wand remembers it; right-click: that block and the same blocks touching it (26 ways, with an open face, 3 + Potency steps) become the remembered one, one a tick, paid from the inventory; left-click: only the block hit"
+    }
+  },
+  "notes": "Unit tests: the sound, one swap a tick for each dimension, a swap dropped when the wand has left its slot or the block has changed, a full block state remembered. By eye: the remembered block over its hotbar slot, sparkles and the break effect. Wear starts at 100 in the scenarios so the damage component is always there to read.",
+  "scenarios": [
+    {
+      "name": "wand_of_equal_trade: remembers the sneak-clicked block, not a chest clicked after it",
+      "level": 2,
+      "covers": [
+        "remembers a block on sneak right-click"
+      ],
+      "java": "ItemWandTrade#onItemUseFirst:26-33 (only a block without a block entity), #storePickedBlock:63-66",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 4
+        },
+        {
+          "give": "minecraft:chest",
+          "count": 4
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:chest",
+            "==4"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: a wand that remembers nothing changes nothing and breaks nothing",
+      "level": 2,
+      "covers": [
+        "remembers a block on sneak right-click",
+        "swaps one block on left-click"
+      ],
+      "java": "ItemWandTrade#getPickedBlock:68-70 (null), #onBlockStartBreak:54-61 (always true: the block is never broken)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 4
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "down"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "dirt"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 100"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: right-click swaps a line of 7 as far as 3 steps, one plank and one wear each",
+      "level": 2,
+      "covers": [
+        "swaps connected exposed blocks up to 3 steps away for remembered ones from the inventory",
+        "wears 1 a block and stops when the blocks run out"
+      ],
+      "java": "ItemWandTrade#onItemUseFirst:38 (3 steps), WorldTicker#swapTicks:119-156",
+      "area": [
+        8,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            6,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            0,
+            "cobblestone"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==60"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 104"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: swaps only the same block, across corners",
+      "level": 2,
+      "covers": [
+        "swaps connected exposed blocks up to 3 steps away for remembered ones from the inventory"
+      ],
+      "java": "WorldTicker#swapTicks:140-151 (all 26 neighbours, same id and metadata)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:bricks"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            2,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            0,
+            "bricks"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==61"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: leaves the hidden heart of a 3x3x3 cube",
+      "level": 2,
+      "covers": [
+        "swaps connected exposed blocks up to 3 steps away for remembered ones from the inventory"
+      ],
+      "java": "Utils#isBlockExposed:658-660 (one side at least is not a full block); the cube's far side is 2 steps away",
+      "area": [
+        5,
+        5
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~2 ~2 ~2 minecraft:cobblestone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "tp": [
+            1,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "cobblestone"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            2,
+            1,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            2,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            2,
+            2,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            2,
+            "minecraft:oak_planks",
+            "==17"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: left-click swaps the struck block alone",
+      "level": 2,
+      "covers": [
+        "swaps one block on left-click",
+        "wears 1 a block and stops when the blocks run out"
+      ],
+      "java": "ItemWandTrade#onBlockStartBreak:54-61 (0 steps)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 8
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==7"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 101"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: stone comes back as cobblestone",
+      "level": 2,
+      "covers": [
+        "gives the player what the swapped blocks drop"
+      ],
+      "java": "WorldTicker#swapTicks:120-127 (getBlockDropped)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            2,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 8
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            "minecraft:oak_planks",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: with Wand Fortune III gravel always comes back as flint",
+      "level": 2,
+      "covers": [
+        "gives the player what the swapped blocks drop"
+      ],
+      "java": "WorldTicker#swapTicks:118-120 (getTreasure as fortune; gravel at fortune 3 always gives flint)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100,enchantments={\"thaumrust_3:wandfortune\":3}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:gravel"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 8
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:flint",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gravel",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: with a full inventory the drop falls to the ground",
+      "level": 2,
+      "covers": [
+        "gives the player what the swapped blocks drop"
+      ],
+      "java": "WorldTicker#swapTicks:123-125",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "give": "minecraft:dirt",
+          "count": 2176
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..40]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: stops when the third and last plank is used",
+      "level": 2,
+      "covers": [
+        "wears 1 a block and stops when the blocks run out"
+      ],
+      "java": "WorldTicker#swapTicks:115-116 (no remembered block carried: nothing happens)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 3
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==3"
+          ]
+        },
+        {
+          "expect_block": [
+            3,
+            0,
+            0,
+            "cobblestone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 103"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: breaks on its 1500th use and swaps no more",
+      "level": 2,
+      "covers": [
+        "wears 1 a block and stops when the blocks run out"
+      ],
+      "java": "WorldTicker#swapTicks:112-114, 129-134",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=1498]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 8
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_equal_trade",
+            "==0"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==6"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: leaves a spawner, bedrock and the remembered block itself",
+      "level": 2,
+      "covers": [
+        "refuses block entities and unbreakable blocks"
+      ],
+      "java": "ItemWandTrade#onItemUseFirst:37, #onBlockStartBreak:56 (block entity); WorldTicker#addSwapper:170 (hardness below 0, same block)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 8
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:spawner"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "spawner"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:bedrock"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "bedrock"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==8"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 100"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 8
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: Potency I reaches 4 steps, Potency III 6",
+      "level": 2,
+      "covers": [
+        "Potency spreads it further"
+      ],
+      "java": "ItemWandTrade#onItemUseFirst:38 (3 + getPotency)",
+      "area": [
+        10,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100,enchantments={\"thaumrust_3:potency\":1}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==5"
+          ]
+        },
+        {
+          "expect_block": [
+            5,
+            0,
+            0,
+            "cobblestone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100,enchantments={\"thaumrust_3:potency\":3}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            5,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            7,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            0,
+            "minecraft:cobblestone"
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==7"
+          ]
+        },
+        {
+          "expect_block": [
+            7,
+            0,
+            0,
+            "cobblestone"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: Frugal III spares about 60% of 49 swaps' wear, Frugal I about 20%",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "java": "ItemWandBasic#damageWand:47-57, EnchantmentFrugal#doDamage:34-37 (chance 1 - level/5); expected 19.6 and 39.2, bounds over 3 standard deviations",
+      "area": [
+        8,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100,enchantments={\"thaumrust_3:frugal\":3}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~6 ~0 minecraft:cobblestone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            6,
+            6,
+            0,
+            "minecraft:oak_planks",
+            "==49"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==15"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d3",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~6 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:oak_planks"
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100,enchantments={\"thaumrust_3:frugal\":1}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "down"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 6
+        },
+        {
+          "ctl": [
+            "key",
+            "shift",
+            "up"
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~6 ~0 minecraft:cobblestone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "tp": [
+            3,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            6,
+            6,
+            0,
+            "minecraft:oak_planks",
+            "==49"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==15"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s SelectedItem"
+          ],
+          "save": {
+            "name": "d1",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~6 ~6 ~0 minecraft:air"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_value": "$d3 - 100 >= 7"
+        },
+        {
+          "expect_value": "$d3 - 100 <= 32"
+        },
+        {
+          "expect_value": "$d1 - 100 >= 28"
+        },
+        {
+          "expect_value": "$d1 - 100 <= 48"
+        },
+        {
+          "expect_value": "$d3 < $d1"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade: Charging mends 4 every 50 ticks in a bag slot, from a node only",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "java": "ItemWandTrade#a:12-21 (4, not 5), AuraManager#decreaseClosestAura:259 (a node within base/4 blocks)",
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 60 60 normal"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "command": "item replace entity @s inventory.4 with thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "plain",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$plain == 100"
+        },
+        {
+          "command": "item replace entity @s inventory.4 with thaumrust_3:wand_of_equal_trade[damage=100,enchantments={\"thaumrust_3:charging\":1}]"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "damage\\D+(64|60|56)\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            1,
+            3,
+            1
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "left",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "still",
+            "regex": "damage\\D+(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$still == $left"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade does nothing before it remembers a block, then swaps for the one it was shown, then for a new one [b]",
+      "level": 2,
+      "covers": [
+        "remembers a block on sneak right-click"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:bricks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 5
+        },
+        {
+          "give": "minecraft:bricks",
+          "count": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            0,
+            -2,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w0"
+        },
+        {
+          "expect_value": "$w0 == 100"
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bricks",
+            "==5"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            3,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:bricks",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:bricks",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==5"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade reaches 3 steps along a line, uses one remembered block and 1 wear for each [b]",
+      "level": 2,
+      "covers": [
+        "swaps connected exposed blocks up to 3 steps away for remembered ones from the inventory",
+        "wears 1 a block and stops when the blocks run out",
+        "gives the player what the swapped blocks drop"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              5,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              6,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              7,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_blocks": [
+            4,
+            0,
+            0,
+            7,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==16"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==4"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 104"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade goes over corners, not over a gap nor into another kind of block [b]",
+      "level": 2,
+      "covers": [
+        "swaps connected exposed blocks up to 3 steps away for remembered ones from the inventory"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              1,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            3,
+            1,
+            1,
+            3,
+            1,
+            1,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            "minecraft:stone",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==18"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade leaves the blocks of a cube that have no open face [b]",
+      "level": 2,
+      "covers": [
+        "swaps connected exposed blocks up to 3 steps away for remembered ones from the inventory"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              -1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              1,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              1,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              1,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              2,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              2,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              2,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              1,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              1,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              1,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              2,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              2,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              2,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              1,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              1,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              1,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              2,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              2,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              2,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 40
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            0,
+            1,
+            2,
+            2,
+            "minecraft:oak_planks",
+            "==25"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 125"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade left-click swaps only the block hit, and breaks nothing before it remembers one [b]",
+      "level": 2,
+      "covers": [
+        "swaps one block on left-click"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 101"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade gives what the block drops, not the block: cobblestone for stone, nothing for glass [b]",
+      "level": 2,
+      "covers": [
+        "gives the player what the swapped blocks drop"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              1,
+              0,
+              "minecraft:stone"
+            ],
+            [
+              2,
+              1,
+              0,
+              "minecraft:glass"
+            ],
+            [
+              -2,
+              1,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}",
+            "north"
+          ],
+          "at": [
+            -2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}",
+            "north"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}",
+            "north"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            2,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            1,
+            0,
+            2,
+            1,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:stone",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:glass",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==3"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade drops the items on the ground when the inventory is full [b]",
+      "level": 2,
+      "covers": [
+        "gives the player what the swapped blocks drop"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.1 with minecraft:oak_planks 5"
+        },
+        {
+          "command": "item replace entity @s hotbar.2 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.3 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.4 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.5 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.6 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.7 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s hotbar.8 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.0 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.1 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.2 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.3 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.4 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.5 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.6 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.7 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.8 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.9 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.10 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.11 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.12 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.13 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.14 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.15 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.16 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.17 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.18 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.19 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.20 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.21 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.22 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.23 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.24 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.25 with minecraft:stick 64"
+        },
+        {
+          "command": "item replace entity @s inventory.26 with minecraft:stick 64"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:cobblestone",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==1"
+          ],
+          "radius": 6
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade Treasure 3 makes every swapped gravel give flint [b]",
+      "level": 2,
+      "covers": [
+        "gives the player what the swapped blocks drop"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:gravel"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:gravel"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:gravel"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:gravel"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:wandfortune\":3},damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 10
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:flint",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:gravel",
+            "==0"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade stops when the remembered blocks run out [b]",
+      "level": 2,
+      "covers": [
+        "wears 1 a block and stops when the blocks run out"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==2"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==0"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 102"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade breaks at 1500 wear and swaps no further [b]",
+      "level": 2,
+      "covers": [
+        "wears 1 a block and stops when the blocks run out"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=1498]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 10
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==2"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:wand_of_equal_trade",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==8"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade neither swaps nor remembers a block entity [b]",
+      "level": 2,
+      "covers": [
+        "refuses block entities and unbreakable blocks"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:jukebox"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "give": "minecraft:jukebox",
+          "count": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:jukebox",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==5"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:jukebox",
+            "==2"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade leaves bedrock and a block that is already the remembered one [b]",
+      "level": 2,
+      "covers": [
+        "refuses block entities and unbreakable blocks"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:bedrock"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "look-at-block",
+            "{x}",
+            "{y}",
+            "{z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 15
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "minecraft:bedrock",
+            "==1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==5"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade Potency 1 reaches 4 steps [b]",
+      "level": 2,
+      "covers": [
+        "Potency spreads it further"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              5,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              6,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              7,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:potency\":1},damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            7,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==5"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            7,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==3"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade Potency 3 reaches 6 steps [b]",
+      "level": 2,
+      "covers": [
+        "Potency spreads it further"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              5,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              6,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              7,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:potency\":3},damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 20
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            -2,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            7,
+            0,
+            0,
+            "minecraft:oak_planks",
+            "==7"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            7,
+            0,
+            0,
+            "minecraft:cobblestone",
+            "==1"
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade with Charging regains wear beside a node, and none without one [b]",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "none"
+        },
+        {
+          "expect_value": "$none == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "abs($w - 94) == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade without Charging regains nothing beside a node [b]",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[damage=100]"
+        },
+        {
+          "wait": 120
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w == 100"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade with Charging regains wear in any slot [b]",
+      "level": 4,
+      "covers": [
+        "with Charging regains wear from the aura"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node add {x} {y} {z} 100 100"
+          ]
+        },
+        {
+          "hold": "minecraft:stick"
+        },
+        {
+          "command": "item replace entity @s inventory.5 with thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:charging\":1},damage=100]"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "Inventory[{id:\"thaumrust_3:wand_of_equal_trade\"}].components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "abs($w - 94) == 2"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade Frugal 1 spares part of the wear of 49 swaps [b]",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              -2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              1,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:potency\":3,\"thaumrust_3:frugal\":1},damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            3,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            0,
+            4,
+            0,
+            6,
+            "minecraft:oak_planks",
+            "==49"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==15"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w >= 125"
+        },
+        {
+          "expect_value": "$w <= 148"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "wand_of_equal_trade Frugal 3 spares part of the wear of 49 swaps [b]",
+      "level": 2,
+      "covers": [
+        "Frugal spares wear 20% of the time a level"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "build": [
+            [
+              -2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              -2,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              -1,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              0,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              1,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              2,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              0,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              1,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              2,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              3,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              4,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              5,
+              "minecraft:cobblestone"
+            ],
+            [
+              4,
+              0,
+              6,
+              "minecraft:cobblestone"
+            ],
+            [
+              3,
+              1,
+              0,
+              "minecraft:oak_planks"
+            ]
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_equal_trade[enchantments={\"thaumrust_3:potency\":3,\"thaumrust_3:frugal\":3},damage=100]"
+        },
+        {
+          "give": "minecraft:oak_planks",
+          "count": 64
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            3,
+            1,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "use": "thaumrust_3:wand_of_equal_trade",
+          "on": [
+            1,
+            0,
+            0
+          ],
+          "face": "north",
+          "keep": true
+        },
+        {
+          "wait": 90
+        },
+        {
+          "expect_blocks": [
+            -2,
+            0,
+            0,
+            4,
+            0,
+            6,
+            "minecraft:oak_planks",
+            "==49"
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_planks",
+            "==15"
+          ]
+        },
+        {
+          "data": {
+            "entity": "@s",
+            "path": "SelectedItem.components.\"minecraft:damage\""
+          },
+          "save": "w"
+        },
+        {
+          "expect_value": "$w >= 106"
+        },
+        {
+          "expect_value": "$w <= 133"
+        }
+      ],
+      "area": [
+        16,
+        16
+      ]
+    }
+  ]
+}

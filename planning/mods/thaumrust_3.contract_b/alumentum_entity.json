@@ -1,0 +1,333 @@
+{
+  "java": "EntityAlumentum",
+  "attributes_values": {},
+  "scenarios": [
+    {
+      "name": "alumentum entity blows a small hole in the dirt it hits and hurts what stands by",
+      "level": 4,
+      "covers": [
+        "explodes where it hits"
+      ],
+      "steps": [
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -1,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"alu_on\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=alu_on,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==27"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:alumentum",
+          "at": [
+            0,
+            1.3,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,0.75d]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:alumentum",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "data": {
+            "entity": "@e[tag=alu_on,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "command": "kill @e[tag=alu_on]"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            5,
+            "minecraft:dirt",
+            "<18"
+          ]
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            6,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==9"
+          ]
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "alumentum entity with mobGriefing off hurts but breaks no block",
+      "level": 4,
+      "covers": [
+        "spares blocks when mobGriefing is off",
+        "explodes where it hits"
+      ],
+      "steps": [
+        {
+          "command": "gamerule mob_griefing false"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ],
+              [
+                "DDD",
+                "DDD",
+                "DDD"
+              ]
+            ],
+            "key": {
+              "D": "minecraft:dirt"
+            },
+            "at": [
+              -1,
+              0,
+              4
+            ]
+          }
+        },
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            2,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"alu_off\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=alu_off,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==27"
+          ]
+        },
+        {
+          "summon": "thaumrust_3:alumentum",
+          "at": [
+            0,
+            1.3,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,0.75d]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "command": "gamerule mob_griefing true"
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:alumentum",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "data": {
+            "entity": "@e[tag=alu_off,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "command": "kill @e[tag=alu_off]"
+        },
+        {
+          "expect_blocks": [
+            -1,
+            0,
+            4,
+            1,
+            2,
+            6,
+            "minecraft:dirt",
+            "==27"
+          ]
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    },
+    {
+      "name": "alumentum entity explodes on a creature",
+      "level": 4,
+      "covers": [
+        "explodes where it hits"
+      ],
+      "steps": [
+        {
+          "summon": "minecraft:iron_golem",
+          "at": [
+            0,
+            0,
+            4
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Tags:[\"alu_hit\"]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[tag=alu_hit,limit=1]",
+            "path": "Health"
+          },
+          "save": "h0"
+        },
+        {
+          "summon": "thaumrust_3:alumentum",
+          "at": [
+            0,
+            1.3,
+            0
+          ],
+          "nbt": "{Motion:[0.0d,0.0d,0.75d]}"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:alumentum",
+            "==0"
+          ],
+          "radius": 16
+        },
+        {
+          "data": {
+            "entity": "@e[tag=alu_hit,limit=1]",
+            "path": "Health"
+          },
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 < $h0"
+        },
+        {
+          "command": "kill @e[tag=alu_hit]"
+        }
+      ],
+      "area": [
+        12,
+        16,
+        6
+      ]
+    }
+  ],
+  "id": "alumentum"
+}

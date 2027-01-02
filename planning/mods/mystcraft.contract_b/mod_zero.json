@@ -1,0 +1,47 @@
+{
+  "id": "mod_zero",
+  "name": "Zero modifier",
+  "java": "ModifierZero, SymbolData",
+  "scenarios": [
+    {
+      "name": "mod_zero: at time 6600 the sun sits differently from the control age with the same sun symbol",
+      "level": 4,
+      "covers": [
+        "L4: pops wavelength and pushes 0 averaged with it"
+      ],
+      "steps": [
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"sun_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6600"},
+        {"look": [0, -45]},
+        {"wait": 40},
+        {"expect_photo": {"name": "control_6600"}},
+        {"command": "clear @s"},
+        {"hold": "mystcraft:agebook[minecraft:custom_data={mystcraft_pages:'[\"mod_zero\", \"sun_normal\"]'}]"},
+        {"wait": 40},
+        {"use_item": "mystcraft:agebook"},
+        {"wait": 20},
+        {"click_at": [196, 88], "size": [256, 180]},
+        {"wait": 60},
+        {"ctl": ["command", "execute unless entity @s[nbt={Dimension:\"minecraft:overworld\"}]"], "expect": "Test passed"},
+        {"wait": 40},
+        {"command": "time set 6600"},
+        {"look": [0, -45]},
+        {"wait": 40},
+        {"expect_photo": {"name": "zero_6600", "diff_from": "control_6600", "min_changed": 10}}
+      ],
+      "proves": ["photo_diff"],
+      "partial": "the photo shows the sun is drawn differently from the control at the same time; the averaged wavelength value is not read off the image. Changed, not seen in game."
+    }
+  ],
+  "not_observable": {
+    "wavelength averaged with 0 and rarity 0.87": "the averaged value and rarity are not printed by any command; only the sun position in the photo shows it"
+  }
+}

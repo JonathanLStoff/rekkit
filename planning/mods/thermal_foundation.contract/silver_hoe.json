@@ -1,0 +1,185 @@
+{
+  "id": "silver_hoe",
+  "name": "Silver Hoe",
+  "java": "Equipment Silver (tool.hoe)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/silver/SilverHoe.png",
+  "durability": 200,
+  "attack_damage": 1.5,
+  "mining_speed": 6.0,
+  "mining_level": 2,
+  "enchantability": 20,
+  "repair": "rekkit_materials:silver_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "silver_hoe"
+      ],
+      "name": "silver_hoe has 200 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 200 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:silver_hoe",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 200\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_hoe"
+      ],
+      "name": "silver_hoe has enchantability 20 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 20"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:silver_hoe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:silver_hoe"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:silver_hoe[minecraft:enchantable={value:20}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_hoe"
+      ],
+      "name": "silver_hoe crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:0b,id:\"rekkit_materials:silver_ingot\",count:1},{Slot:1b,id:\"rekkit_materials:silver_ingot\",count:1},{Slot:4b,id:\"minecraft:stick\",count:1},{Slot:7b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:silver_hoe",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "silver_hoe"
+      ],
+      "name": "tf-cover: silver_hoe level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 200",
+        "attack speed 6.0",
+        "attack damage 1.5",
+        "enchantability 20",
+        "repaired with ore dictionary ingotSilver",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:silver_hoe",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:silver_hoe"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:silver_hoe[minecraft:max_damage=200,minecraft:enchantable={value:20},minecraft:repairable={items:\"rekkit_materials:silver_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 6.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 1.5) < 0.01"
+        }
+      ]
+    }
+  ]
+}

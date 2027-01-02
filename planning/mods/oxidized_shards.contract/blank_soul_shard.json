@@ -1,0 +1,337 @@
+{
+  "id": "blank_soul_shard",
+  "type": "item",
+  "sprite": "soulshards-i.png#0",
+  "max_stack": 64,
+  "durability": null,
+  "use": "nothing",
+  "scenarios": [
+    {
+      "for": [
+        "blank_soul_shard"
+      ],
+      "name": "blank_soul_shard: 65 are a stack of 64 and one more (2)",
+      "level": 2,
+      "covers": [
+        "stacks to 64"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "give @s oxidized_shards:blank_soul_shard 65"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==65"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"count\":\\s*64\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:blank_soul_shard\"(?:(?!\"slot\":).)*\"slot\":\\s*0\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"count\":\\s*1\\b)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:blank_soul_shard\"(?:(?!\"slot\":).)*\"slot\":\\s*1\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "blank_soul_shard"
+      ],
+      "name": "blank_soul_shard: killing a pig turns one of five into a pig shard with 1 soul (4)",
+      "level": 4,
+      "covers": [
+        "a kill takes one from the stack and gives a soul shard of that mob with 1 soul"
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item]"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "item replace entity @s hotbar.0 with oxidized_shards:blank_soul_shard 5"
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1f}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:pig",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==4"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "(?s)\\{(?=(?:(?!\"slot\":).)*\"damage\":\\s*1023\\b)(?=(?:(?!\"slot\":).)*mobtype\\W+minecraft:pig)(?:(?!\"slot\":).)*\"item\":\\s*\"oxidized_shards:soul_shard\"(?:(?!\"slot\":).)*\"slot\":\\s*\\d+\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "blank_soul_shard"
+      ],
+      "name": "blank_soul_shard: 65 of them fill one slot with 64 and leave 1 (2) [b]",
+      "level": 2,
+      "covers": [
+        "stacks to 64"
+      ],
+      "steps": [
+        {
+          "give": "oxidized_shards:blank_soul_shard",
+          "count": 65
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            0,
+            "oxidized_shards:blank_soul_shard",
+            "==64"
+          ]
+        },
+        {
+          "expect_slot": [
+            1,
+            "oxidized_shards:blank_soul_shard",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==65"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "blank_soul_shard"
+      ],
+      "name": "blank_soul_shard: a killed pig takes one of three, then the last one, for a pig shard of 1 soul (4) [b]",
+      "level": 4,
+      "covers": [
+        "a kill takes one from the stack and gives a soul shard of that mob with 1 soul"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "oxidized_shards:blank_soul_shard",
+          "count": 3
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1.0f}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==2"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "mobtype\\W+minecraft:pig\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "^(?!.*specialmob\\W+(1b|true))"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "give": "oxidized_shards:blank_soul_shard",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "select",
+            "1"
+          ]
+        },
+        {
+          "summon": "minecraft:pig",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Health:1.0f}"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "attack": "minecraft:pig"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:blank_soul_shard",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "oxidized_shards:soul_shard",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\"\\W+1\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "mobtype\\W+minecraft:pig\\b"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "^(?!.*specialmob\\W+(1b|true))"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    }
+  ]
+}

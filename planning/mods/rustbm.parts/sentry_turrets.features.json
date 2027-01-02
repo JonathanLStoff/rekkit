@@ -1,0 +1,66 @@
+{
+  "blocks": [
+    {
+      "id": "gun_turret",
+      "attributes": [
+        "L1: placed only on a turret platform block (platform block id 3518 below), refused elsewhere",
+        "L2: its item (ItemBlockTurret) places the gun",
+        "L3: auto targets hostile mobs and unauthorised players within 15 blocks (+10 per platform Capacity upgrade), shoots 3 damage with 90% hit chance, 5-tick cooldown, 10 J per shot",
+        "L3: with no target it sweeps 30 to 89 degrees either side and idles 10 to 59 ticks at each stop",
+        "L4: right-click reaches the platform screen below (the turret has no screen of its own)",
+        "L5: target rotation and hp saved in NBT",
+        "L6: a redstone signal stops it while it is powered; a platform with no power or no ammo does not fire",
+        "L4: destroyed by explosions (hardness 50, blast resistance 100), drops itself, takes the platform's ammo and power"
+      ],
+      "shape": "custom render (renderer id, not in this slice); not opaque, not a normal cube",
+      "facing": "none stored; the platform's deploy side sets the turret's platformDirection",
+      "gui": null,
+      "energy": {"store": null, "draws": "turret_platform wattsReceived", "volts": 120, "per_shot_joules": 10, "cooldown_ticks": 5}
+    },
+    {
+      "id": "railgun",
+      "attributes": [
+        "L1: placed on a turret platform and needs air above for its second block (the upper half is set without a check)",
+        "L2: its item (ItemBlockTurret) places the railgun",
+        "L3: fires a block ray of 2000 blocks after a 70-tick charge, 3,000,000 J spends the whole platform store, explosion size 5 depth 5 (antimatter: 8 and 10)",
+        "L3: antimatter bullet first, else railgun bullet; antimatter removes explosives in a 50-block cube silently",
+        "L4: a rider mounts it through the seat entity and aims with the mouse (packets 1 and 2); the block's own click does not reach it",
+        "L5: target rotation and hp saved in NBT; the rider and charge are not",
+        "L6: a redstone pulse arms one shot; the pulse must be a rising edge into an idle gun",
+        "L3: breaking either half removes both; bedrock is never removed; protected places are skipped"
+      ],
+      "shape": "two blocks: this turret at y, the upper half (RustBMFake, id 3519) at y + 1 (multiblock railgun_shape)",
+      "facing": "none stored; the platform's deploy side sets the turret's platformDirection",
+      "gui": null,
+      "energy": {"store": null, "draws": "turret_platform wattsReceived", "volts": 220, "per_shot_joules": 3000000, "charge_ticks": 70}
+    }
+  ],
+  "items": [
+    {"id": "bullet_shell", "attributes": ["L2: dropped by the gun on 90% of shots, not used as ammunition", "L5: stack of 1, no durability, stacks to 64"]},
+    {"id": "bullet", "attributes": ["L2: the gun's ammunition, one per shot, held in the platform", "L1: found in the RustBM creative tab"]},
+    {"id": "railgun_bullet", "attributes": ["L2: the railgun's ammunition when no antimatter bullet is loaded", "L1: found in the RustBM creative tab"]},
+    {"id": "antimatter_bullet", "attributes": ["L2: used first by the railgun, sets the 8 and 10 explosion", "L1: found in the RustBM creative tab"]}
+  ],
+  "entities": [
+    {"id": "turret_seat", "attributes": [
+      "L1: 1.0 wide, 0.5 high seat spawned only by the railgun's mount, at (x + 0.5, y, z + 0.5)",
+      "L4: the rider is carried by it and does not sit (shouldRiderSit false)",
+      "L5: not saved; dies when its turret tile is gone or invalid",
+      "L3: entity id 57, tracks at 50 blocks, updates every 5 ticks, velocity sent"
+    ]}
+  ],
+  "features": [
+    {"id": "turret_rotation", "attributes": ["L3: turns at 4 degrees per tick toward its target yaw and pitch, pitch clamped to 60 degrees, snaps within 4.1 degrees"]},
+    {"id": "turret_ai", "attributes": ["L3: search, kill and repeat queue on the server, 3 ticks per cycle, players' attackers first, animals never targeted"]},
+    {"id": "turret_patrol", "attributes": ["L3: patrol sweep when no target; random stops drawn when the queue is built"]},
+    {"id": "gun_fire", "attributes": ["L3: each shot costs 10 J and one bullet, 3 damage at 90%, knockback strength 0, shell ejected at 90%"]},
+    {"id": "railgun_charge", "attributes": ["L3: charge 70 ticks from a redstone pulse, then the ray and the explosions, store set to zero"]},
+    {"id": "rider_aim", "attributes": ["L4: the rider's pitch is clamped to -45..30 and yaw copied into the railgun's target each tick"]}
+  ],
+  "multiblocks": [
+    {"id": "railgun_shape", "parts": ["railgun at y", "RustBMFake upper half at y + 1"], "attributes": [
+      "L1: the upper half is placed by the railgun's onCreate, with no check of what was there",
+      "L3: breaking either half removes both (onDestroy sets both to air)"
+    ]}
+  ]
+}

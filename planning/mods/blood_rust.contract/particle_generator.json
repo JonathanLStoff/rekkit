@@ -1,0 +1,1605 @@
+{
+  "id": "particle_generator",
+  "name": "Particle Generator",
+  "java": "BlockSpellParadigm extends BlockOrientable (TESpellParadigmBlock, meta 0)",
+  "shape": [
+    5,
+    5,
+    5,
+    11,
+    11,
+    11
+  ],
+  "facing": "none",
+  "faces": {
+    "all": "textures/models/SpellParadigmProjectile.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L3: paradigm block for projectile; its output passes the paradigm to the next spell block on its output side",
+    "L3: a cast with no effects costs 50 LP",
+    "L3: right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+    "L3: ice_projectile_default: entity hit does nothing; tile hit places ice on the air block on the hit face",
+    "L3: ice_projectile_defensive: tile hit freezes water in a box of radius P+1 (horizontal) and Q (vertical), then places snow on air blocks over a solid block",
+    "L3: ice_projectile_environmental: per tick, freezes water in a box of radius P+1 (horizontal) and Q+1 (vertical) around the projectile",
+    "L3: ice_projectile_offensive: entity hit gives slow for 60(P+1) ticks at amplifier Q; tile hit does nothing",
+    "L3: wind_projectile_default: entity hit copies the projectile's horizontal velocity to the target; tile hit does nothing",
+    "L3: wind_projectile_environmental: per tick, item entities within horizontal P+1 and vertical Q+1 are collected by the shooter (if a player)",
+    "L3: wind_projectile_offensive: entity hit gives heavy heart for 100(2P+1)/(Q+1) ticks (integer division: 0 when Q >= 1), amplifier Q",
+    "L3: the output end of the model points to the output side, and turns with it"
+  ],
+  "notes": "Projectile paradigm (facts sections 2, 3, 4). Per-element proofs for ice and wind; fire and earth are on the effect blocks. UNTESTED [L3: ice_projectile_defensive: tile hit freezes water in a box of radiu]: projectile defensive/environmental/offensive and wind effects not in the facts; Java not read | UNTESTED [L3: ice_projectile_environmental: per tick, freezes water in a box of ]: projectile defensive/environmental/offensive and wind effects not in the facts; Java not read | UNTESTED [L3: ice_projectile_offensive: entity hit gives slow for 60(P+1) ticks ]: projectile defensive/environmental/offensive and wind effects not in the facts; Java not read | UNTESTED [L3: wind_projectile_default: entity hit copies the projectile's horizo]: projectile defensive/environmental/offensive and wind effects not in the facts; Java not read | UNTESTED [L3: wind_projectile_environmental: per tick, item entities within hori]: projectile defensive/environmental/offensive and wind effects not in the facts; Java not read | UNTESTED [L3: wind_projectile_offensive: entity hit gives heavy heart for 100(2P]: projectile defensive/environmental/offensive and wind effects not in the facts; Java not read Original meta 0 (the port has one id per meta, no meta state). Shape: the box of the model's fixed core, the one part that never turns (what contract-check measures); the ends turn around it and reach the block's faces. The hit outline is another box: no setBlockBounds in BlockOrientable or its subclasses, so it is the full cube. Not opaque (func_149662_c false). Facing stays none: nothing turns it to the player as placed (no onBlockPlacedBy); it starts input DOWN, output UP and turns by clicks, and the renderer turns the model's ends with the sides (Model*.render(..., getInputDirection(), getOutputDirection())): the input and output state properties.",
+  "scenarios": [
+    {
+      "name": "projectile cast with no effects costs 50 LP [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "a cast with no effects costs 50 LP"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b1 - $a1) == 50"
+        }
+      ],
+      "notes": "SpellParadigmProjectile.getDefaultCost 50 (SpellParadigmProjectile.java:68-70). The projectile's flight and impacts need a chain: open."
+    },
+    {
+      "name": "projectile cast with no effects costs 50 LP",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "a cast with no effects costs 50 LP",
+        "right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            -60
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a1",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "($b1 - $a1) == 50"
+        }
+      ],
+      "notes": "Cost is SpellParadigm#getTotalCost with no effects: Projectile default 50 (SpellParadigmProjectile.java:68-70). Also proves the crystal link: an unlinked crystal would spend nothing."
+    },
+    {
+      "name": "right-click advances the output side [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "right-click with a Complex Spell Crystal stores this block's x, y, z and dimension on it; otherwise the orientable rule applies",
+        "the output end of the model points to the output side, and turns with it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=up"
+          ]
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o1"
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "data": [
+            0,
+            0,
+            0,
+            "outputFace"
+          ],
+          "save": "o2"
+        },
+        {
+          "expect_value": "$o1 == 1"
+        },
+        {
+          "expect_value": "$o2 == 2"
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "\\[.*output=north"
+          ]
+        }
+      ],
+      "notes": "output DOWN,UP,NORTH,... from UP (TEOrientable, BlockOrientable.java:24-63). Sneak (input side) cannot be sent by the harness: that part is not asserted."
+    },
+    {
+      "name": "block registers and places [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_rust:particle_generator"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        }
+      ],
+      "notes": "existence only"
+    },
+    {
+      "name": "Particle Generator places as its own block [b]",
+      "level": 1,
+      "covers": [
+        "the block registers and places under blood_rust:particle_generator (existence only)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            2,
+            "blood_rust:particle_generator"
+          ]
+        }
+      ],
+      "for": [
+        "particle_generator"
+      ]
+    },
+    {
+      "name": "projectile paradigm passes its output to the ice block [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "paradigm block for projectile; its output passes the paradigm to the next spell block on its output side"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~5 ~1 ~2 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            4,
+            0,
+            1,
+            4,
+            "minecraft:ice",
+            "1"
+          ]
+        }
+      ],
+      "notes": "The ice block only freezes a tile if the projectile paradigm passed the element on: ice on the air at the north face of the wall."
+    },
+    {
+      "name": "ice projectile default: tile hit ice on the air face [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_projectile_default: entity hit does nothing; tile hit places ice on the air block on the hit face"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~5 ~1 ~2 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            4,
+            0,
+            1,
+            4,
+            "minecraft:ice",
+            "1"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            5,
+            "minecraft:stone"
+          ]
+        }
+      ],
+      "notes": "The shot hits the wall at (0,1,5) from the north; ice goes on (0,1,4). The entity-hit half is not in this scenario."
+    },
+    {
+      "name": "ice projectile defensive: water frozen and snow on the air above solid [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_projectile_defensive: tile hit freezes water in a box of radius P+1 (horizontal) and Q (vertical), then places snow on air blocks over a solid block"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:defensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~5 ~1 ~2 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            -1,
+            1,
+            4,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            4,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            4,
+            -1,
+            1,
+            4,
+            "minecraft:ice",
+            ">=1"
+          ]
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            4,
+            1,
+            1,
+            4,
+            "minecraft:snow_block",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "Box radius 1 across and 0 up/down around the hit tile (0,1,5): source water at (-1,1,4) freezes; the air at (1,1,4) above the stone at (1,0,4) gets snow.",
+      "area": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "ice projectile environmental: water frozen in flight [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_projectile_environmental: per tick, freezes water in a box of radius P+1 (horizontal) and Q+1 (vertical) around the projectile"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~5 ~1 ~2 ~5 minecraft:stone"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            3,
+            "minecraft:water"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_blocks": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            3,
+            "minecraft:ice",
+            ">=1"
+          ]
+        }
+      ],
+      "notes": "The flight passes block (0,1,3) at eye height; the per-tick box (radius 1, 2 high) freezes the source water there."
+    },
+    {
+      "name": "ice projectile offensive: zombie slowed [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "ice_projectile_offensive: entity hit gives slow for 60(P+1) ticks at amplifier Q; tile hit does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:ice_maker"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=zombie,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=zombie,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "sd"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$sd > 0 && $sd <= 60"
+        }
+      ],
+      "notes": "Entity hit gives slowness for 60 ticks at amplifier 0 (about 50 left after the first ticks)."
+    },
+    {
+      "name": "wind projectile default: zombie takes the shot's sideways motion [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_projectile_default: entity hit copies the projectile's horizontal velocity to the target; tile hit does nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=zombie,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{IsBaby:0b,PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0},{id:\"minecraft:knockback_resistance\",base:1}]}"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "data": {
+            "entity": "@e[type=zombie,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z0"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "command": "tick step 4"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=zombie,limit=1,sort=nearest]",
+            "path": "Pos[2]"
+          },
+          "save": "z1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "($z1 - $z0) > 0.1"
+        }
+      ],
+      "notes": "The shot flies +z along the look; the zombie in its path gets the +z motion."
+    },
+    {
+      "name": "wind projectile environmental: item in flight path collected [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_projectile_environmental: per tick, item entities within horizontal P+1 and vertical Q+1 are collected by the shooter (if a player)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:environmental_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=item,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:item",
+          "at": [
+            0,
+            1,
+            3
+          ],
+          "nbt": "{NoGravity:1b,Item:{id:\"minecraft:stone\",count:1}}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ]
+        }
+      ],
+      "notes": "The item at (0.5,1,3.5) is within 1 across and 1 up of the flight; the creative shooter takes it."
+    },
+    {
+      "name": "wind projectile offensive: zombie gets heavy heart 100 ticks [particle_generator]",
+      "for": [
+        "particle_generator"
+      ],
+      "level": 3,
+      "covers": [
+        "wind_projectile_offensive: entity hit gives heavy heart for 100(2P+1)/(Q+1) ticks (integer division: 0 when Q >= 1), amplifier Q"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "hold": "blood_rust:complex_spell_crystal"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "blood_rust:particle_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {outputFace:5}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "blood_rust:wind_generator"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "blood_rust:offensive_spell_modifier"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data merge block {x} {y} {z} {inputFace:4,outputFace:5}"
+          ],
+          "at": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run kill @e[type=zombie,distance=..16]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            3
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @s ~ ~ ~ 0 0"
+          ]
+        },
+        {
+          "use": "blood_rust:complex_spell_crystal",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=zombie,limit=1,sort=nearest]",
+            "path": "active_effects[0].duration"
+          },
+          "save": "hd"
+        },
+        {
+          "command": "difficulty peaceful"
+        },
+        {
+          "expect_value": "$hd > 40 && $hd <= 100"
+        }
+      ],
+      "notes": "P=0, Q=0: 100*(2*0+1) = 100 ticks at amplifier 0. Q>=1 gives 0 (integer division), not checked here."
+    }
+  ]
+}

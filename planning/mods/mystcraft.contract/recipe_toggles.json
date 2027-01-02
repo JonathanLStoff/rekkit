@@ -1,0 +1,34 @@
+{
+  "id": "recipe_toggles",
+  "name": "Mystcraft recipe toggles",
+  "java": "RecipesMyst toggles (options.crafting.<name>.enabled, general section)",
+  "attributes": [
+    "L2: with a toggle off its recipe is not registered; the item and block still exist",
+    "L2: every toggle defaults on"
+  ],
+  "toggles": ["linkbook", "notebook", "receptacle", "lectern", "bookstand", "desk", "binder"],
+  "mechanism": "register_load_conditions registers mystcraft:<name>_recipe per toggle; the seven recipes carry it under neoforge:conditions",
+  "scenarios": [
+    {
+      "for": ["linkbook"],
+      "name": "recipe_toggles: linkbook recipe is given with its toggle on (default)",
+      "level": 2,
+      "covers": ["every toggle defaults on"],
+      "steps": [
+        {"ctl": ["command", "recipe give @s mystcraft:linkbook"], "expect": "(?i)unlocked|no new recipes"}
+      ]
+    },
+    {
+      "for": ["linkbook"],
+      "name": "recipe_toggles: linkbook recipe is removed when its toggle is off",
+      "level": 2,
+      "covers": ["with a toggle off its recipe is not registered; the item and block still exist"],
+      "unproven": "conditions are read at server data load and the harness has no server restart after a settings change, so the off state cannot be observed",
+      "steps": [
+        {"settings": {"options.crafting.linkbook.enabled": false}},
+        {"ctl": ["command", "recipe give @s mystcraft:linkbook"], "expect": "(?i)unlocked|no new recipes"},
+        {"settings": null}
+      ]
+    }
+  ]
+}

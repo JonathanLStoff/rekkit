@@ -1,0 +1,32 @@
+{
+  "id": "wrench",
+  "name": "Big Metal Bar",
+  "not_shared": "buildrust's wrench is a different item with the same name; this is OpenBlocks' 'Big Metal Bar' (ItemWrench: its own sneak-only set and iron recipe, turns blocks through OpenModsLib's rotation modes)",
+  "java": "ItemWrench (openblocks.common.item, extends Item), registry 'wrench': setMaxStackSize 1, tab tabOpenBlocks, no setMaxDamage (no durability), held full 3D (isFull3D true), no icon set in the class (the texture is the registry's wrench.png). sneakOnly = BlockLever, BlockButton, BlockChest (vanilla classes). doesSneakBypassUse always true. onItemUseFirst: no block -> false; a sneakOnly block and not sneaking -> false; else the clicked side is the rotation axis when block.getValidRotations contains it and block.rotateBlock(axis) succeeds: the player swings the arm and the method returns !isRemote (consumed on the server only). OpenBlock.rotateBlock (OpenModsLib) returns false unless the block's rotation mode is not NONE. Six directions (SIX_DIRECTIONS, e.g. blockbreaker, blockplacer, flag): calculateToolRotation = directionToOrientation(clicked side), so the clicked side becomes the facing. Four directions (FOUR_DIRECTIONS): a horizontal clicked side sets the facing to that side; UP and DOWN turn about the vertical axis. Recipe (Config.java 833-835): shaped 'iii' / 'iii' with 'ingotIron' (minecraft:iron_ingot), one wrench.",
+  "sprite": "openblocks/textures/items/wrench.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click a block with the wrench: when the block has a rotation mode and the clicked side is one of its rotations, it turns so its facing is that side (blockbreaker: facing=east after a click on its east face), the player swings the arm, and the click is consumed on the server. A lever, button or chest is left to its own right-click without sneaking (the lever toggles, the button presses, the chest opens). Sneaking with the wrench bypasses the block's own right-click, so a sneaking click reaches the wrench first and leaves a lever, button or chest switched and closed as it was. Name: 'Big Metal Bar'.",
+  "scenarios": [
+    {
+      "name": "six iron ingots in two rows of three make one wrench, kept after a chunk reload",
+      "level": 5,
+      "covers": ["recipe iii / iii with ingotIron"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:chest"]},
+        {"setblock": [0, 1, 0, "minecraft:crafter[orientation=down_north]"]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.0 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.1 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.2 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.3 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.4 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"ctl": ["command", "item replace block {x} {y} {z} container.5 with minecraft:iron_ingot 1"], "at": [0, 1, 0]},
+        {"setblock": [1, 1, 0, "minecraft:redstone_block"]},
+        {"wait": 20},
+        {"expect_container": [0, 0, 0, "openblocks:wrench", "==1"]},
+        {"reload_chunk": true},
+        {"expect_container": [0, 0, 0, "openblocks:wrench", "==1"]}
+      ]
+    }
+  ]
+}

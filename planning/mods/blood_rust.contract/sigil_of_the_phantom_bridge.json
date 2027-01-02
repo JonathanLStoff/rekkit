@@ -1,0 +1,200 @@
+{
+  "id": "sigil_of_the_phantom_bridge",
+  "name": "Sigil of the Phantom Bridge",
+  "java": "SigilOfTheBridge (isActive toggle, tickDelay 200)",
+  "sprite": [
+    "textures/items/BridgeSigil_deactivated.png",
+    "textures/items/BridgeSigil_activated.png"
+  ],
+  "max_stack": 1,
+  "durability": null,
+  "use": "Toggle. While on, each tick the holder stands on the ground or sneaks, the 5x5 cells one block below the feet (two below when sneaking) that are air become spectral blocks lasting 100 ticks; spectral blocks already there are renewed to 100 (SigilOfTheBridge.java:92-152). Switching on takes sigilBridgeCost (default 100). Each new block adds 1 LP on a coin toss to a counter kept on the sigil, and every 200 ticks that counter is charged, creative too; a charge that fails switches it off. Works from any slot and from inside the sigil of holding; a sneaking use only binds.",
+  "attributes": [
+    "L2: sprites BridgeSigil_deactivated, BridgeSigil_activated",
+    "L3: active toggle, builds a 5x5 bridge of spectral blocks under the feet",
+    "L3: getEnergyForTenSeconds 100"
+  ],
+  "notes": "Only air is ever replaced, and only where the holder may build (our cap; the original has no check). The later charges are the counter, not 100. getEnergyForTenSeconds 100 is a figure only the armour upgrade reads. No scenario covers the sneaking offset, the expiry after the holder leaves, or the counter's charge.",
+  "scenarios": [
+    {
+      "name": "phantom bridge puts a spectral block beside the feet and takes 100 LP",
+      "for": [
+        "sigil_of_the_phantom_bridge"
+      ],
+      "level": 3,
+      "covers": [
+        "active toggle, builds a 5x5 bridge of spectral blocks under the feet"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "give": "blood_rust:sigil_of_the_phantom_bridge"
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_phantom_bridge"
+        },
+        {
+          "command": "bloodmagic bind"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 220
+        },
+        {
+          "expect_blocks": [
+            -2,
+            5,
+            -2,
+            2,
+            5,
+            2,
+            "blood_rust:spectral_block",
+            ">=1"
+          ]
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "$b - $a >= 100"
+        }
+      ],
+      "notes": "SigilOfTheBridge.java:78-81 syphons getEnergyUsed (sigilBridgeCost 100) on activation; func_77663_a:99-134 places spectral blocks at the feet's level (posY-1, the block under the player) where air, every tick while the holder is on the ground or sneaking. The stone at [0,5,0] is the player's footing, so the air around it is what gets spectral blocks. A bridge that does nothing has no spectral block and keeps the 5000 LP check failing."
+    },
+    {
+      "name": "phantom bridge is given and held",
+      "for": [
+        "sigil_of_the_phantom_bridge"
+      ],
+      "level": 2,
+      "covers": [
+        "sprites BridgeSigil_deactivated, BridgeSigil_activated"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "photo": "bare"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_phantom_bridge",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_phantom_bridge"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_photo": {
+            "name": "held",
+            "diff_from": "bare",
+            "region": [
+              0.28,
+              0.88,
+              0.72,
+              1.0
+            ]
+          }
+        }
+      ],
+      "notes": "A held sigil differs from the empty hand; the sprite pair itself is a pixel compare by contract-check."
+    },
+    {
+      "name": "phantom bridge sigil takes 100 LP when it is switched on [sigil_of_the_phantom_bridge]",
+      "for": [
+        "sigil_of_the_phantom_bridge"
+      ],
+      "level": 3,
+      "covers": [
+        "getEnergyForTenSeconds 100"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "bloodmagic network set @s 5000"
+        },
+        {
+          "give": "blood_rust:sigil_of_the_phantom_bridge",
+          "count": 1
+        },
+        {
+          "hold": "blood_rust:sigil_of_the_phantom_bridge"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "b",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "command": "bloodmagic network get @s",
+          "save": {
+            "name": "a",
+            "regex": "(\\d+)LP"
+          }
+        },
+        {
+          "expect_value": "5000 - $b == 100"
+        },
+        {
+          "expect_value": "$b >= $a"
+        }
+      ],
+      "notes": "Measured over one 200-tick window after activation, so exactly one ten-second syphon falls inside it (SigilOfTheBridge.getEnergyForTenSeconds returns 100, SigilOfTheBridge.java:217-219). Survival mode, since creative skips the syphon. The bridge building itself is not checked."
+    }
+  ]
+}

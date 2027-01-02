@@ -1,0 +1,1308 @@
+{
+  "id": "empty_map",
+  "name": "Empty Map",
+  "java": "ItemEmptyMap (openblocks/common/item/ItemEmptyMap.java): tab tabOpenBlocks; meta 0; the scale is the NBT tag Scale (byte 0 to 4); creative list: four stacks, scales 0, 1, 2, 3 (func_150895_a); tooltip 'Scale: 1:%d' with 1 << Scale (func_77624_a); upgradeToMap (ItemEmptyMap.java:44-49) makes a new map id with MapDataManager.createNewMap(world, scale) (a valid record of that scale, not a stub) and returns new ItemStack(heightMap, 1, newMapId); no durability set; stack size not set (64). No right-click of its own. Recipe (Config.java:772): shaped ' m ', 'mcm', ' m ' with m = map_memory and c = map_controller, result createMap(0). Resize recipe (MapResizeRecipe) is feature map_resize_recipe, not this name.",
+  "sprite": "openblocks/textures/items/empty_map.png",
+  "max_stack": 64,
+  "durability": null,
+  "use": null,
+  "attributes": [
+    "L1: registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)",
+    "L1: creative list holds four stacks, scales 0, 1, 2 and 3",
+    "L3: tooltip Scale 1:N, N = 2 to the power of Scale",
+    "L3: upgradeToMap creates a new map id (MapDataManager.createNewMap at this scale) and gives a height_map stack (count 1, damage = the new id); used by the projector slot and the cartographer",
+    "L4: recipe: four map_memory around one map_controller, result one empty map with Scale 0"
+  ],
+  "scenarios": [
+    {
+      "name": "empty map carries its scale in the NBT tag Scale",
+      "level": 1,
+      "covers": [
+        "registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:2b}]"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Scale\\W+2(?![0-9])"
+        }
+      ]
+    },
+    {
+      "name": "cartographer upgrades a held empty map to a height map of its scale",
+      "level": 3,
+      "for": [
+        "empty_map",
+        "height_map",
+        "cartographer"
+      ],
+      "covers": [
+        "upgradeToMap creates a new map id (MapDataManager.createNewMap at this scale) and gives a height_map stack (count 1, damage = the new id); used by the projector slot and the cartographer"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4207]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:empty_map",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "height_map"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "four map memories around a map controller make an empty map of scale 0",
+      "level": 4,
+      "covers": [
+        "recipe: four map_memory around one map_controller, result one empty map with Scale 0"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:map_controller 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:empty_map",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0].components.\"minecraft:custom_data\".Scale"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])0b"
+        }
+      ]
+    },
+    {
+      "name": "a give of 64 empty maps makes one stack of 64: the default stack size [b]",
+      "level": 1,
+      "covers": [
+        "registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:empty_map 64"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"count\"\\W+64\\b"
+        }
+      ]
+    },
+    {
+      "name": "tooltips of the empty maps and the cartographer in a slot",
+      "level": 3,
+      "covers": [
+        "tooltip Scale 1:N, N = 2 to the power of Scale"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=left]"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:chest[facing=north,type=right]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:empty_map[custom_data={Scale:0b}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:empty_map[custom_data={Scale:0b}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "photo": "iia_e0"
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:empty_map[custom_data={Scale:3b}]"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:empty_map[custom_data={Scale:3b}]"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "iia_e3",
+            "region": [
+              0.3,
+              0.2,
+              0.8,
+              0.8
+            ],
+            "diff_from": "iia_e0",
+            "min_changed": 20
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:cartographer"
+          ],
+          "at": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.22 with openblocks:cartographer"
+          ],
+          "at": [
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "iia_carto",
+            "region": [
+              0.3,
+              0.2,
+              0.8,
+              0.8
+            ],
+            "diff_from": "iia_e0",
+            "min_changed": 200
+          }
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "name": "map memory makes an empty map larger and keeps its name; the largest stays",
+      "level": 4,
+      "covers": [
+        "registered as empty_map, creative tab tabOpenBlocks, no subtypes, meta 0; the scale is the NBT tag Scale (byte 0 to 4)",
+        "result: a copy of the middle empty map, count 1, Scale = min(scale + 1, 4); a scale-4 map does not resize"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:empty_map[custom_data={Scale:2b},custom_name='Home']"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:empty_map",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0].components"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?=[\\s\\S]*Scale\\W+3b)(?=[\\s\\S]*Home)"
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:map_memory"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:empty_map[custom_data={Scale:4b}]"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:empty_map",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the creative tab lists four empty maps, scales 0 to 3, and the third says 1:4",
+      "level": 1,
+      "covers": [
+        "creative list holds four stacks, scales 0, 1, 2 and 3"
+      ],
+      "steps": [
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            10,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -20
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "ui"
+          ],
+          "expect": "(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:squeegee\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:0b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:1b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:2b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*custom_data[\\\\\"]+:\\{Scale:3b?\\}(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:empty_map\"(?:(?!\"item\")[\\s\\S])*\"item\": \"openblocks:cartographer\""
+        },
+        {
+          "photo": "tb6_map_before"
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            303,
+            111,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "tb6_map",
+            "diff_from": "tb6_map_before",
+            "region": [
+              0.6521,
+              0.3593,
+              0.7771,
+              0.4407
+            ],
+            "min_changed": 2000,
+            "no_magenta": false
+          }
+        },
+        {
+          "click_at": [
+            161,
+            44
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            17,
+            120
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "(?=[\\s\\S]*Scale\\W+2b)[\\s\\S]*openblocks:empty_map"
+        }
+      ]
+    },
+    {
+      "name": "a crafted empty map and one from the creative tab are one stack, and so are the next larger ones",
+      "level": 4,
+      "covers": [
+        "recipe: four map_memory around one map_controller, result one empty map with Scale 0",
+        "creative list holds four stacks, scales 0, 1, 2 and 3"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_at": [
+            10,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "click_at": [
+            185,
+            -40
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            13,
+            -12
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "scroll-at",
+            242,
+            77,
+            -20
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "photo": "gt_tab"
+        },
+        {
+          "click_at": [
+            125,
+            44
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            17,
+            120
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            143,
+            44
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "click_at": [
+            35,
+            120
+          ],
+          "size": [
+            195,
+            136
+          ]
+        },
+        {
+          "expect_photo": {
+            "name": "gt_tab_taken",
+            "diff_from": "gt_tab",
+            "min_changed": 300
+          }
+        },
+        {
+          "key": "e"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "expect": "(?=[\\s\\S]*Scale\\W+0b)(?=[\\s\\S]*Scale\\W+1b)[\\s\\S]*openblocks:empty_map"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:map_controller 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:empty_map",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 from entity @s hotbar.0"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            -1,
+            0,
+            "openblocks:empty_map",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot\\W+1b)(?=[\\s\\S]*count\\W+2(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "air"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:map_memory 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with openblocks:map_memory 1"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.3 with openblocks:map_memory 1"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 with openblocks:map_memory 1"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.7 with openblocks:map_memory 1"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.4 with openblocks:map_controller 1"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            3,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run item replace block ~-2 ~ ~ container.4 from block ~ ~-1 ~ container.0"
+          ],
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:empty_map",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items[0].components.\"minecraft:custom_data\".Scale"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "(?<![0-9])1b"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.5 from entity @s hotbar.1"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:hopper[facing=down]"
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_container": [
+            0,
+            -1,
+            0,
+            "openblocks:empty_map",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z} Items"
+          ],
+          "at": [
+            0,
+            -1,
+            0
+          ],
+          "expect": "^(?![\\s\\S]*Slot\\W+1b)(?=[\\s\\S]*count\\W+2(?![0-9]))"
+        },
+        {
+          "setblock": [
+            0,
+            -1,
+            0,
+            "minecraft:stone"
+          ]
+        }
+      ]
+    }
+  ]
+}

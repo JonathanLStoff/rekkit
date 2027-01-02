@@ -1,0 +1,3957 @@
+{
+  "id": "cartographer",
+  "name": "Cartographer",
+  "java": "ItemCartographer (openblocks/common/item/ItemCartographer.java): max stack 1 (setMaxStackSize 1, :22), no durability (:19), subtypes on, tab tabOpenBlocks (:21); one creative stack (AssistantType.VALUES, meta = ordinal 0); icon openblocks:assistant_cartographer (type.iconName, base's texture); use (func_77659_a, :44-58): a creative player keeps the stack, else count minus 1; on the server only, a new EntityCartographer(world, player, stack) is spawned. Entity EntityCartographer (extends EntityAssistant): entity id 705, name Cartographer, tracking range 64, update frequency 8, velocity updates on (OpenBlocks.java:347); size 0.2 x 0.2 (func_70105_a, :63 and :69); collidable (func_70067_L true); no health; spawn position (EntityAssistant.setSpawnPosition, :118): owner.x + 1.0, owner.y + owner.eyeHeight, owner.z; attacked (EntityAssistant.func_70097_a, :80-87): server only, not already dead, drops toItemStack() 0.5 blocks up (writeOwnDataToNBT: MapItem and Dimension when a map is held), then dies, returns true; interact (EntityCartographer.func_130002_c, :155-184): server player, sneaking, within 3.0 blocks; empty hand with a map gives it back to slot 0; held empty map or height map gives one (count 1), upgrades an empty map (ItemEmptyMap.upgradeToMap), starts mapping at the chunk corner; else false. Mapping (EntityCartographer.java:102-104, MapDataBuilder): one chunk job each 6 ticks (countdown starts at 5), a scale 0 map has 16 chunk jobs, so about 96 ticks to finish.",
+  "sprite": "openblocks/textures/items/assistant_cartographer.png",
+  "max_stack": 1,
+  "durability": null,
+  "use": "right-click in the air: spawns an EntityCartographer on the server (creative keeps the stack, else one is taken); the cartographer's NBT is the stack's tag (MapItem, Dimension). Sound: none in the original's use.",
+  "entity_id": 705,
+  "tracking_range": 64,
+  "size": [
+    0.2,
+    0.2
+  ],
+  "attributes": [
+    "L1: registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer",
+    "L3: use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)",
+    "L4: recipe: assistant_base plus minecraft:ender_eye, shapeless, result one cartographer",
+    "L1: entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable",
+    "L1: spawn position: the player's x + 1.0, the player's eye height, z",
+    "L3: any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health",
+    "L3: interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+    "L5: renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+  ],
+  "scenarios": [
+    {
+      "name": "cartographer item is registered and held",
+      "level": 1,
+      "covers": [
+        "registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "cartographer"
+        }
+      ]
+    },
+    {
+      "name": "a summoned cartographer is found by its entity id",
+      "level": 1,
+      "covers": [
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4201]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a cartographer used in the air spawns at the player's x plus 1, eye height and the same z",
+      "level": 1,
+      "covers": [
+        "spawn position: the player's x + 1.0, the player's eye height, z"
+      ],
+      "steps": [
+        {
+          "state": "position.0",
+          "save": "sx"
+        },
+        {
+          "state": "position.1",
+          "save": "sy"
+        },
+        {
+          "state": "position.2",
+          "save": "sz"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:cartographer,limit=1]",
+            "path": "Pos[0]"
+          },
+          "save": "cx"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:cartographer,limit=1]",
+            "path": "Pos[1]"
+          },
+          "save": "cy"
+        },
+        {
+          "data": {
+            "entity": "@e[type=openblocks:cartographer,limit=1]",
+            "path": "Pos[2]"
+          },
+          "save": "cz"
+        },
+        {
+          "expect_value": "($cx - $sx) > 0.9"
+        },
+        {
+          "expect_value": "($cx - $sx) < 1.1"
+        },
+        {
+          "expect_value": "($cy - $sy) > 1.5"
+        },
+        {
+          "expect_value": "($cy - $sy) < 1.7"
+        },
+        {
+          "expect_value": "($cz - $sz) > -0.1"
+        },
+        {
+          "expect_value": "($cz - $sz) < 0.1"
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a sneaking click with a held height map gives it to a cartographer: any hit then drops the cartographer with the map inside",
+      "level": 3,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4202]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[0.0f]}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        }
+      ]
+    },
+    {
+      "name": "a held height map is not taken without sneaking",
+      "level": 3,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4203]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[0.0f]}]"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "an empty hand sneaking at a cartographer that holds a map takes the map back",
+      "level": 3,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4204]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[0.0f]}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "shapeless crafting of an assistant base and an ender eye makes one cartographer",
+      "level": 4,
+      "covers": [
+        "recipe: assistant_base plus minecraft:ender_eye, shapeless, result one cartographer"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:crafter[orientation=down_north]"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with openblocks:assistant_base 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with minecraft:ender_eye 1"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "openblocks:cartographer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a summoned cartographer is drawn and still there after its chunk reloads",
+      "level": 5,
+      "covers": [
+        "renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+      ],
+      "steps": [
+        {
+          "photo": "empty"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4205]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_photo": {
+            "name": "cartographer",
+            "diff_from": "empty",
+            "region": [
+              0.25,
+              0.2,
+              0.68,
+              0.88
+            ],
+            "min_changed": 300
+          }
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "two cartographers given at once are two stacks of 1: max stack 1 [b]",
+      "level": 1,
+      "covers": [
+        "registered as cartographer, creative tab tabOpenBlocks, max stack 1, no durability, one creative stack, icon openblocks:assistant_cartographer"
+      ],
+      "steps": [
+        {
+          "command": "give @s openblocks:cartographer 2"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"count\"\\W+1\\b"
+        }
+      ]
+    },
+    {
+      "name": "a cartographer used in the air in survival is spawned as an entity and the one item is taken [b]",
+      "level": 3,
+      "covers": [
+        "use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a cartographer used in the air in creative is spawned and the stack is kept [b]",
+      "level": 3,
+      "covers": [
+        "use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            ">=1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "a hit on the cartographer kills it and drops one cartographer item at its place [b]",
+      "level": 2,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4206]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "it stays one when its owner leaves and comes back, and follows him",
+      "level": 3,
+      "covers": [
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable",
+        "owner found each server tick by name (player_by_name), cached weakly; no owner: the target is not changed (it keeps hovering where it was)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -24.2
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 12
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "tp": [
+            0,
+            60,
+            0
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "tp": [
+            0,
+            60,
+            12
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 4
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "it stays one when its owner dies, in another dimension and when its chunk unloads",
+      "level": 3,
+      "covers": [
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -24.2
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 8 100 8"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:the_nether run execute if entity @e[type=openblocks:cartographer,distance=..200]"
+          ],
+          "expect": "(?i)fail|no |0"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute in minecraft:overworld run tp @s {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 60
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 8
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 20
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "without an owner it is saved with its chunk",
+      "level": 3,
+      "covers": [
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5002]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "the kill command leaves neither entity nor item",
+      "level": 3,
+      "covers": [
+        "entity id 705, name Cartographer, tracking range 64 blocks, update frequency 8, velocity updates on; size 0.2 x 0.2; collidable"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5003]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..60,nbt={Item:{id:\"openblocks:cartographer\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} unless entity @e[type=item,distance=..60,nbt={Item:{id:\"openblocks:height_map\"}}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "with a full inventory it lies on the ground, once",
+      "level": 3,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5004]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "command": "give @s minecraft:stone 64"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}}]"
+          ],
+          "expect": "(?i)count\\W+1\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}},limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "TNT makes it its item",
+      "level": 3,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5005]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamerule tnt_explodes true"
+        },
+        {
+          "ctl": [
+            "command",
+            "summon minecraft:tnt ~2 ~ ~2 {fuse:5}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=item,nbt={Item:{id:\"openblocks:cartographer\"}},limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ],
+      "area": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "hit it drops with its map, picked up and used it flies with it",
+      "level": 3,
+      "covers": [
+        "use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Owner"
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -24.2
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "execute anchored eyes run rotate @s facing entity @e[type=openblocks:cartographer,sort=nearest,limit=1] eyes"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=item] @s"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "key": "1"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "MapItem[\\s\\S]*height_map"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute anchored eyes run rotate @s facing entity @e[type=openblocks:cartographer,sort=nearest,limit=1] eyes"
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+0b"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "a cactus makes it its item, also without an owner",
+      "level": 3,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:sand"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "minecraft:cactus"
+          ]
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5009]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "five hits make five items, on the ground or picked up",
+      "level": 3,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5010]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5011]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==2"
+          ]
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5012]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==3"
+          ]
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5013]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==4"
+          ]
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,5014]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a map of 16 chunks is finished in the 96th tick",
+      "level": 3,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "when in the mapping dimension and mapping, a countdown of 5 ticks runs down; at 0 one chunk is mapped (the job nearest, compared in the original's way) and the countdown resets to 5",
+        "all chunks loaded takes 96 ticks at scale 0, 384 at 1, 1536 at 2, 6144 at 3 and 24576 at 4"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,6001]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "command",
+            "tick freeze"
+          ]
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 90"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+1b)(?=[\\s\\S]*Bits\\W+B;[^\\]]*[1-9])(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\])"
+        },
+        {
+          "ctl": [
+            "command",
+            "tick step 12"
+          ]
+        },
+        {
+          "wait": 25
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\]"
+        },
+        {
+          "ctl": [
+            "command",
+            "tick unfreeze"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "mapping goes on when its chunk was unloaded",
+      "level": 5,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,6003]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+1b)(?=[\\s\\S]*Bits\\W+B;[^\\]]*[1-9])(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\])"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "wait": 420
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "mapping goes on after a relog",
+      "level": 5,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -24.2
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+1b)(?=[\\s\\S]*Bits\\W+B;[^\\]]*[1-9])(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\])"
+        },
+        {
+          "relog": true
+        },
+        {
+          "wait": 440
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\]"
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==1"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "hit in the middle of its work it goes on where it was",
+      "level": 3,
+      "covers": [
+        "any hit (not dead yet) drops the item with the whole state (map and progress) 0.5 blocks up and dies; a second hit does nothing; no health",
+        "saved with the entity (isMapping, bits, size, scale, MapItem, Dimension) and resumed on load; the item's use gives the entity back with the same bits"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -24.2
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 60
+        },
+        {
+          "command": "attribute @s minecraft:knockback_resistance base set 1"
+        },
+        {
+          "command": "execute anchored eyes run rotate @s facing entity @e[type=openblocks:cartographer,sort=nearest,limit=1] eyes"
+        },
+        {
+          "wait": 1
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "ctl": [
+            "command",
+            "tp @e[type=item] @s"
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "Bits\\W+B;[^\\]]*[1-9]"
+        },
+        {
+          "key": "1"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+1b)(?=[\\s\\S]*Bits\\W+B;[^\\]]*[1-9])(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\])"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "taking the map stops the work, giving it again begins anew",
+      "level": 3,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "progress is one bit per chunk (size = chunks per side, 4 x 2^scale); start resets the record at the centre and makes jobs for every chunk; stop clears the jobs and drops the progress (the record stays); the jobs are never null (fixed)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,6012]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 130
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\]"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+0b)(?![\\s\\S]*MapItem)"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+1b)(?=[\\s\\S]*Bits\\W+B;[^\\]]*[1-9])(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\])"
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "its owner dies in the middle of the work and it goes on",
+      "level": 3,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner",
+        "lost (logged out, other dimension, no name match): not removed, keeps mapping in place if it is in the mapping dimension"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "openblocks:cartographer"
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            -24.2
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 40
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "^(?=[\\s\\S]*isMapping\\W+1b)(?=[\\s\\S]*Bits\\W+B;[^\\]]*[1-9])(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\])"
+        },
+        {
+          "command": "gamerule immediate_respawn true"
+        },
+        {
+          "command": "kill @s"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "wait": 420
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){8}\\W*\\]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "in another dimension it waits with its map",
+      "level": 3,
+      "covers": [
+        "use in the air spawns an EntityCartographer on the server (not in creative: the stack is kept in creative, else one is taken); its NBT is the stack's tag (map, progress, dimension)"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4207]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:empty_map",
+            "==0"
+          ]
+        },
+        {
+          "look": [
+            0,
+            14.6
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "command": "kill @e[type=item]"
+        },
+        {
+          "ctl": [
+            "mouse",
+            "left",
+            "click"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_entity": [
+            "openblocks:cartographer",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "command": "tp @e[type=item,distance=..6] @s"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "openblocks:cartographer",
+            "==1"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0"
+        },
+        {
+          "command": "execute in minecraft:the_nether run tp @s 8 250 8"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "select",
+            "openblocks:cartographer"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=openblocks:cartographer] run data get entity @s"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 150
+        },
+        {
+          "ctl": [
+            "command",
+            "execute as @e[type=openblocks:cartographer] run data get entity @s"
+          ],
+          "expect": "^(?=[\\s\\S]*Dimension\\W+minecraft:overworld)(?=[\\s\\S]*isMapping\\W+1b)(?![\\s\\S]*Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\])"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "execute in minecraft:overworld run tp @s ~ ~ ~"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "command": "attribute @s minecraft:gravity base set 0.08"
+        },
+        {
+          "wait": 200
+        },
+        {
+          "ctl": [
+            "select",
+            "openblocks:cartographer"
+          ]
+        },
+        {
+          "use_item": true
+        },
+        {
+          "wait": 130
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "Bits\\W+B;(\\W*-1[bB],?){2}\\W*\\]"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "the largest map loads no chunks, does not slow the server and goes on when a far chunk is loaded",
+      "level": 5,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,6009]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:4b}]"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "tick query"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "ctl": [
+            "command",
+            "execute at @s run data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1]"
+          ],
+          "expect": "isMapping\\W+1b"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1] \"horizon:attachments\".openblocks.cartographer.value.jobs.Bits[256]"
+          ],
+          "expect": "entity data: 0b\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute unless loaded ~ ~ ~-450 run say far-is-not-loaded"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "far-is-not-loaded"
+        },
+        {
+          "ctl": [
+            "command",
+            "forceload add ~-16 ~-512 ~16 ~-400"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 600
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if loaded ~ ~ ~-450 run say far-is-loaded"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_message": "far-is-loaded"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1] \"horizon:attachments\".openblocks.cartographer.value.jobs.Bits[256]"
+          ]
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1] \"horizon:attachments\".openblocks.cartographer.value.jobs.Bits[256]"
+          ]
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1] \"horizon:attachments\".openblocks.cartographer.value.jobs.Bits[256]"
+          ]
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,sort=nearest,limit=1] \"horizon:attachments\".openblocks.cartographer.value.jobs.Bits[256]"
+          ],
+          "expect": "entity data: (127|-1)b\\b"
+        },
+        {
+          "ctl": [
+            "command",
+            "forceload remove ~-16 ~-512 ~16 ~-400"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "its eye moves between two pictures",
+      "level": 5,
+      "covers": [
+        "renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,6010]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "ggk_a"
+        },
+        {
+          "wait": 40
+        },
+        {
+          "expect_photo": {
+            "name": "ggk_b",
+            "diff_from": "ggk_a",
+            "region": [
+              0.35,
+              0.05,
+              0.65,
+              0.5
+            ],
+            "min_changed": 100
+          }
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "looked at it shows where a map would begin, and while it maps its chunks",
+      "level": 5,
+      "covers": [
+        "renders as the cartographer body, base, arms and the eye, with the mapping view or the label when not mapping (see cartographer_drawing)",
+        "mapping view: a 64 x 64 dynamic texture with one cell per chunk (row x size + column), green 0xFF00FF19 mapped, dark green 0xFF00600B not, drawn as a 0.16 block quad",
+        "not mapping: a 0.25 block quad (cartographer.png uv 0 to 0.5) and the centre text x,z (chunk-aligned), scaled to 12 of 16 units, at most 0.5",
+        "selection overlay when the player looks at it: drawn on 9 frames of 10 (random skip); a 0.09 square and a translucent cyan cone (alpha 0.125) to a 0.25 square",
+        "the owner, position and the sync of changed fields reach every client (the engine's entity sync)",
+        "a map of a loaded area fills in the game (speed one chunk per 5 ticks)"
+      ],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,6011]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "photo": "ggl_text"
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:1b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            8
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            30
+          ]
+        },
+        {
+          "wait": 150
+        },
+        {
+          "expect_photo": {
+            "name": "ggl_chunks",
+            "diff_from": "ggl_text",
+            "region": [
+              0.45,
+              0.58,
+              0.55,
+              0.7
+            ],
+            "min_changed": 2000
+          }
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "command": "kill @e[type=item]"
+        }
+      ]
+    },
+    {
+      "name": "a creative player keeps all three maps after giving one to a cartographer, one in survival has two left",
+      "level": 3,
+      "covers": [
+        "interact on the server: the player sneaks within 3.0 blocks; an empty hand with a map takes the map back; a held empty map or height map gives its map (count 1) and starts mapping at the chunk corner"
+      ],
+      "steps": [
+        {
+          "hold": "openblocks:height_map[custom_model_data={floats:[0.0f]}]"
+        },
+        {
+          "command": "gamemode creative @s"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4301]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with openblocks:height_map[custom_model_data={floats:[0.0f]}] 3"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==3"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,limit=1,sort=nearest]"
+          ],
+          "expect": "height_map"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4302]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace entity @s weapon.mainhand with openblocks:height_map[custom_model_data={floats:[0.0f]}] 3"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @e[type=openblocks:cartographer,limit=1,sort=nearest]"
+          ],
+          "expect": "height_map"
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode creative @s"
+        }
+      ]
+    },
+    {
+      "name": "the game's own empty map is not taken by a cartographer: it becomes the game's own map",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4291]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "minecraft:map"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "minecraft:filled_map",
+            "==1"
+          ]
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==0"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    },
+    {
+      "name": "the mod's empty map given with a sneaking click comes back as a finished height map after five seconds",
+      "level": 3,
+      "covers": [],
+      "steps": [
+        {
+          "summon": "openblocks:cartographer",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "nbt": "{UUID:[I;77,1,2,4291]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "hold": "openblocks:empty_map[custom_data={Scale:0b}]"
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:empty_map",
+            "==0"
+          ]
+        },
+        {
+          "wait": 110
+        },
+        {
+          "key": "shift",
+          "action": "down"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "look": [
+            0,
+            4.9
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "ctl": [
+            "mouse",
+            "right",
+            "click"
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "key": "shift",
+          "action": "up"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "openblocks:height_map",
+            "==1"
+          ]
+        },
+        {
+          "command": "kill @e[type=openblocks:cartographer]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+ "tickets": [
+  {
+   "key": "bee_effects-base",
+   "title": "Bee effects base: throttle, area, armour rule, particles, none and festive easter",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "effect_none",
+    "effect_festive_easter"
+   ],
+   "files": [
+    "mods/forestry/src/bees/effects.rs",
+    "mods/forestry/src/bees/mod.rs",
+    "mods/forestry/hooks/src/glue/bee_effects.rs"
+   ],
+   "spec": [
+    "bee_effects: throttle, area and armour",
+    "bee_effects: particles"
+   ],
+   "java": [
+    "AlleleEffectThrottled#doEffect",
+    "AlleleEffectThrottled#isThrottled",
+    "AlleleEffect#doFX",
+    "AlleleEffect#getFXCoordinates",
+    "AlleleEffect#getModifiedArea",
+    "AlleleEffect#getBounding"
+   ],
+   "after": [
+    "bee_housing-beekeeping-logic",
+    "bee_genetics-bee-mutations",
+    "bee_genetics-bee-variation"
+   ],
+   "description": "Write the shared effect rule in effects.rs: the throttle counter (stored int 0, requires-working check first and not advancing the counter), the modified area (genome territory times the housing territory modifier, each axis at least 1), the bounding box (centred on the housing, -0.5 * area), the armour count helper call and the default swarm particle at the FX point (bee FX coordinates, else block centre). Create the glue file bee_effects.rs with the Hooks side for particles and the base effect hook. effect_none and effect_festive_easter are no-op effects that still draw the base particle; both are in the allele list. Done: make contract-check clean for the effect base; effect_none and effect_festive_easter L3 scenarios pass; the throttle scenario runs the effect exactly every throttle-th call and skips while the housing has errors."
+  },
+  {
+   "key": "bee_effects-hurts",
+   "title": "Bee effects: hurts (aggressive, heroic, misanthrope, ignition, creeper)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "effect_aggressive",
+    "effect_heroic",
+    "effect_misanthrope",
+    "effect_ignition",
+    "effect_creeper"
+   ],
+   "files": [
+    "mods/forestry/src/bees/effects_hurts.rs",
+    "mods/forestry/src/bees/mod.rs",
+    "mods/forestry/hooks/src/glue/bee_effects.rs"
+   ],
+   "spec": [
+    "bee_effects: throttle, area and armour",
+    "bee_effects: hurts"
+   ],
+   "java": [
+    "AlleleEffectAggressive#doEffectThrottled",
+    "AlleleEffectHeroic#doEffectThrottled",
+    "AlleleEffectMisanthrope#doEffectThrottled",
+    "AlleleEffectIgnition#doEffectThrottled",
+    "AlleleEffectIgnition#doFX",
+    "AlleleEffectCreeper#doEffectThrottled"
+   ],
+   "after": [
+    "bee_housing-beekeeping-logic",
+    "bee_effects-base",
+    "bee_genetics-bee-mutations",
+    "bee_genetics-bee-variation"
+   ],
+   "description": "Rules in effects_hurts.rs for the five hurting effects: aggressive (4 minus armour, bee.aggressive), heroic (2.0 to mobs, no armour, bee.heroic), misanthrope (players, 4 minus armour, bee.end), ignition (chance out of 1000 and fire seconds by armour count, setFire; ignition particle on half the calls) and creeper (3-int storage, fuse of two throttled runs, explosion at the housing with the last-player force quirk). Add the hurts arms to glue/bee_effects.rs after the base arms. Done: make contract-check clean for the five effects; their L3 and L4 scenarios pass, including the armour tables (4 pieces immune for aggressive, misanthrope, ignition, creeper; 0 pieces 4 damage for aggressive)."
+  },
+  {
+   "key": "bee_effects-helps",
+   "title": "Bee effects: helps (beatific, drunkard, miasmic, repulsion)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 130,
+   "covers": [
+    "effect_beatific",
+    "effect_drunkard",
+    "effect_miasmic",
+    "effect_repulsion"
+   ],
+   "files": [
+    "mods/forestry/src/bees/effects_helps.rs",
+    "mods/forestry/src/bees/mod.rs",
+    "mods/forestry/hooks/src/glue/bee_effects.rs"
+   ],
+   "spec": [
+    "bee_effects: helps",
+    "bee_effects: particles"
+   ],
+   "java": [
+    "AlleleEffectPotion#doEffectThrottled",
+    "AlleleEffectPotion#doFX",
+    "AlleleEffectPotion#isBadEffect",
+    "AlleleEffectRepulsion#doEffectThrottled",
+    "AlleleEffectRepulsion#isMobAvoidingPlayers"
+   ],
+   "after": [
+    "bee_housing-beekeeping-logic",
+    "bee_effects-hurts",
+    "bee_genetics-bee-mutations",
+    "bee_genetics-bee-variation"
+   ],
+   "description": "Rules in effects_helps.rs: one potion effect rule with three configs (beatific: regeneration 100 ticks, every living non-mob, no armour; drunkard: confusion 100 ticks, bad, armour gives 75/50/25; miasmic: poison 600 ticks, 10% roll per entity, armour gives 450/300/150) and repulsion (permanent avoid-players AI task at priority 3 on mobs without one). Potion particles on half the calls. Add the helps arms to glue/bee_effects.rs after the hurts arms. Done: make contract-check clean for the four effects; their L3 and L4 scenarios pass; the miasmic 1.4.7 rule is NOT implemented here."
+  },
+  {
+   "key": "bee_effects-blocks",
+   "title": "Bee effects: changes blocks (glacial, snowing, radioactive, fertile)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "effect_glacial",
+    "effect_snowing",
+    "effect_radioactive",
+    "effect_fertile"
+   ],
+   "files": [
+    "mods/forestry/src/bees/effects_blocks.rs",
+    "mods/forestry/src/bees/mod.rs",
+    "mods/forestry/hooks/src/glue/bee_effects.rs"
+   ],
+   "spec": [
+    "bee_effects: throttle, area and armour",
+    "bee_effects: changes blocks"
+   ],
+   "java": [
+    "AlleleEffectGlacial#doEffectThrottled",
+    "AlleleEffectSnowing#doEffectThrottled",
+    "AlleleEffectSnowing#doFX",
+    "AlleleEffectRadioactive#doEffectThrottled",
+    "AlleleEffectRadioactive#destroyEnvironment",
+    "AlleleEffectFertile#doEffectThrottled"
+   ],
+   "after": [
+    "bee_housing-beekeeping-logic",
+    "bee_effects-helps",
+    "bee_genetics-bee-mutations",
+    "bee_genetics-bee-variation"
+   ],
+   "description": "Rules in effects_blocks.rs: glacial (10 water-to-ice tries in the RAW territory, skipped in HELLISH, HOT and WARM), snowing (one snow layer step per run in the modified area, snow particle on a third of calls), radioactive (8 minus twice armour harm, then at most one breakable block removed from twice the raw territory, 20 tries, skipping alveary and housings) and fertile (column search in the modified area, scheduleBlockUpdate with delay 5, up to 5 columns). Add the blocks arms to glue/bee_effects.rs after the helps arms. Done: make contract-check clean for the four effects; L3 and L4 scenarios pass, including the glacial and radioactive raw-territory rule and the one-block-per-run rule."
+  },
+  {
+   "key": "bee_effects-makes",
+   "title": "Bee effects: makes things (reanimation, resurrection, mycophilic, exploration)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [
+    "effect_reanimation",
+    "effect_resurrection",
+    "effect_mycophilic",
+    "effect_exploration"
+   ],
+   "files": [
+    "mods/forestry/src/bees/effects_makes.rs",
+    "mods/forestry/src/bees/mod.rs",
+    "mods/forestry/hooks/src/glue/bee_effects.rs"
+   ],
+   "spec": [
+    "bee_effects: makes things"
+   ],
+   "java": [
+    "AlleleEffectResurrection#doEffectThrottled",
+    "AlleleEffectResurrection#resurrectEntity",
+    "AlleleEffectFungification#doEffectThrottled",
+    "AlleleEffectFungification#doBlockEffect",
+    "AlleleEffectFungification#doEntityEffect",
+    "AlleleEffectExploration#doEffectThrottled"
+   ],
+   "after": [
+    "bee_housing-beekeeping-logic",
+    "bee_effects-blocks",
+    "bee_genetics-bee-mutations",
+    "bee_genetics-bee-variation"
+   ],
+   "description": "Rules in effects_makes.rs: reanimation and resurrection (one shared rule with two item lists, shuffled per run, first matching item entity spawns one mob and loses one item; reanimation bone/arrow/rotten_flesh/blaze_rod, resurrection gunpowder/ender_pearl/string/spider_eye/ghast_tear/dragon_egg), mycophilic (2-int storage, block conversion on a random point up to 10 tries, every seventh run converts cows to mooshrooms) and exploration (2 experience per player every 80th run). Add the makes arms to glue/bee_effects.rs after the blocks arms. Done: make contract-check clean for the four effects; L3 scenarios pass, including the list order rule and the seventh-run cow conversion."
+  }
+ ]
+}

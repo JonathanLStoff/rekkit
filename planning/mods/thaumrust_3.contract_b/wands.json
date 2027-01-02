@@ -1,0 +1,1627 @@
+{
+  "id": "wands",
+  "name": "Wands and vis charge",
+  "java": "WandManager:13-101,148-240, ItemWandCasting#onItemUseFirst:132-268, SlotCraftingArcaneWorkbench#a:20-26, ContainerArcaneWorkbench#a:38-52; B: WandManager:13-101, 148-193, 226-240; ItemWandCasting:61-85, 132-268; SlotCraftingArcaneWorkbench:20-26; ItemGoggles:40-42; ItemRobeArmor:44-46",
+  "facts": {
+    "a": {
+      "discounts": [
+        {
+          "item": "thaumrust_3:goggles_of_revealing",
+          "percent": 5
+        },
+        {
+          "item": "thaumrust_3:thaumaturges_robe",
+          "percent": 2
+        },
+        {
+          "item": "thaumrust_3:thaumaturges_leggings",
+          "percent": 2
+        },
+        {
+          "item": "thaumrust_3:thaumaturges_boots",
+          "percent": 1
+        }
+      ],
+      "worn_set_total": 10,
+      "discount_cap": 50,
+      "cost": "round(cost x (100 - min(50, discount)) / 100), a half up; a wand with exactly that much can pay",
+      "creative": "needs the vis, keeps it",
+      "too_little": "The wand does not have enough charge to do that.",
+      "sound": {
+        "id": "thaumrust_3:wand",
+        "volume": 0.5,
+        "pitch": 1.0
+      },
+      "structure_costs": {
+        "crucible": 25,
+        "thaumonomicon": 25,
+        "infusion_altar": 25,
+        "infernal_furnace": 100,
+        "node_magnet": 300,
+        "arcane_worktable": 0
+      }
+    },
+    "b": {
+      "wands": {
+        "thaumrust_3:wand_of_the_apprentice": {
+          "max_vis": 50,
+          "ticks_per_vis": 10
+        },
+        "thaumrust_3:wand_of_the_adept": {
+          "max_vis": 250,
+          "ticks_per_vis": 7
+        },
+        "thaumrust_3:wand_of_the_thaumaturge": {
+          "max_vis": 1000,
+          "ticks_per_vis": 5
+        }
+      },
+      "cost": "round(amount * (100 - min(50, sum of worn discounts)) / 100), half up",
+      "discounts": {
+        "thaumrust_3:goggles_of_revealing": 5,
+        "thaumrust_3:thaumaturges_robe": 2,
+        "thaumrust_3:thaumaturges_leggings": 2,
+        "thaumrust_3:thaumaturges_boots": 1
+      },
+      "max_discount": 50,
+      "most_wearable_discount": 10,
+      "structure_costs": {
+        "thaumonomicon": 25,
+        "crucible": 25,
+        "infusion_altar": 25,
+        "infernal_furnace": 100,
+        "crystal_core": 300
+      },
+      "creative": "needs the vis, keeps it",
+      "message": "The wand does not have enough charge to do that.",
+      "sound": {
+        "id": "thaumcraft.wand",
+        "volume": 0.5,
+        "pitch": 1.0
+      }
+    }
+  },
+  "notes": "The cap of 50% cannot be reached in play: all four discounters together give 10. min(50, sum) needs a unit test (sums of 10, 50 and 60). Costs of 25 vis with discounts are in the Apprentice wand's file, a discounted recipe in the Arcane Worktable's.",
+  "scenarios": [
+    {
+      "name": "wands: 126 vis pay 25 for a crucible, 100 for a furnace and 1 for a candle; an unfinished furnace costs nothing",
+      "level": 4,
+      "covers": [
+        "casting wands pay for structures and crafting with vis"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "java": "WandManager.java:91, 152; SlotCraftingArcaneWorkbench.java:23-26",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "command": "thaumrust_3 research @s give TALLOW"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:cauldron"
+          ]
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 126"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "thaumrust_3:crucible"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "a",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$a == 101"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                " ON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "b",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$b == 101"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "d",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$d == 1"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:arcane_worktable"
+          ]
+        },
+        {
+          "wait": 3
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.10 from entity @s weapon.mainhand"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.0 with minecraft:orange_dye 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "item replace block {x} {y} {z} container.1 with thaumrust_3:tallow_candle 3"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:orange_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 300
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            300,
+            "thaumrust_3:orange_tallow_candle",
+            "==0"
+          ]
+        },
+        {
+          "key": "escape"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:orange_tallow_candle",
+            "==1"
+          ]
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thaumrust_3:tallow_candle",
+            "==2"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get block {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "save": {
+            "name": "e",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$e == 0"
+        }
+      ]
+    },
+    {
+      "name": "wands: a 100 vis furnace costs 95 in goggles, 98 in the robe, 98 in the leggings and 99 in the boots",
+      "level": 4,
+      "covers": [
+        "worn discounts add up to 50% at most"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "java": "WandManager.java:13-27; ItemGoggles.java:41; ItemRobeArmor.java:45",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with thaumrust_3:goggles_of_revealing"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:air"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 94"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "r1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$r1 == 94"
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 5"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with thaumrust_3:thaumaturges_robe"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:air"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 97"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "r2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$r2 == 97"
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 2"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with thaumrust_3:thaumaturges_leggings"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:air"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 97"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "r3",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$r3 == 97"
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v3",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v3 == 2"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with thaumrust_3:thaumaturges_boots"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 98"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "r4",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$r4 == 98"
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v4",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v4 == 1"
+        }
+      ]
+    },
+    {
+      "name": "wands: the four discounts add up, 90 vis for 100, and carried instead of worn they give none",
+      "level": 4,
+      "covers": [
+        "worn discounts add up to 50% at most"
+      ],
+      "area": [
+        13,
+        13
+      ],
+      "java": "WandManager.java:16-20 (armour slots only)",
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "ctl": [
+            "command",
+            "thaumrust_3 node clear {x} {y} {z}"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "thaumrust_3 research @s take all"
+        },
+        {
+          "command": "thaumrust_3 research @s give INFERNALFURNACE"
+        },
+        {
+          "hold": "thaumrust_3:wand_of_the_adept"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with thaumrust_3:goggles_of_revealing"
+        },
+        {
+          "command": "item replace entity @s armor.chest with thaumrust_3:thaumaturges_robe"
+        },
+        {
+          "command": "item replace entity @s armor.legs with thaumrust_3:thaumaturges_leggings"
+        },
+        {
+          "command": "item replace entity @s armor.feet with thaumrust_3:thaumaturges_boots"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 89"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "r1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$r1 == 89"
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v1",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v1 == 10"
+        },
+        {
+          "command": "item replace entity @s inventory.0 with thaumrust_3:goggles_of_revealing"
+        },
+        {
+          "command": "item replace entity @s inventory.1 with thaumrust_3:thaumaturges_robe"
+        },
+        {
+          "command": "item replace entity @s inventory.2 with thaumrust_3:thaumaturges_leggings"
+        },
+        {
+          "command": "item replace entity @s inventory.3 with thaumrust_3:thaumaturges_boots"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ],
+              [
+                "   ",
+                "   ",
+                "   "
+              ]
+            ],
+            "key": {},
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..20]"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "NON",
+                "OOO",
+                "NON"
+              ],
+              [
+                "NBN",
+                "OLO",
+                "NON"
+              ],
+              [
+                "NON",
+                "O O",
+                "NON"
+              ]
+            ],
+            "key": {
+              "N": "minecraft:nether_bricks",
+              "O": "minecraft:obsidian",
+              "B": "minecraft:iron_bars",
+              "L": "minecraft:lava"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "command": "item replace entity @s armor.head with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with minecraft:air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with minecraft:air"
+        },
+        {
+          "wait": 3
+        },
+        {
+          "command": "thaumrust_3 vis @s 99"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==0"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "r2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$r2 == 99"
+        },
+        {
+          "command": "thaumrust_3 vis @s 100"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "use": "thaumrust_3:wand_of_the_adept",
+          "on": [
+            0,
+            1,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            "thaumrust_3:infernal_furnace",
+            "==26"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "data get entity @s Inventory"
+          ],
+          "save": {
+            "name": "v2",
+            "regex": "\\bvis\\b\\W{0,4}(\\d+)"
+          }
+        },
+        {
+          "expect_value": "$v2 == 0"
+        }
+      ]
+    }
+  ]
+}

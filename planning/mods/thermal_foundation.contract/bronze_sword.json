@@ -1,0 +1,185 @@
+{
+  "id": "bronze_sword",
+  "name": "Bronze Sword",
+  "java": "Equipment Bronze (tool.sword)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/bronze/BronzeSword.png",
+  "durability": 500,
+  "attack_damage": 2.0,
+  "mining_speed": 6.0,
+  "mining_level": 2,
+  "enchantability": 15,
+  "repair": "rekkit_materials:bronze_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "bronze_sword"
+      ],
+      "name": "bronze_sword has 500 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 500 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:bronze_sword",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 500\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "bronze_sword"
+      ],
+      "name": "bronze_sword has enchantability 15 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 15"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:bronze_sword",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:bronze_sword"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:bronze_sword[minecraft:enchantable={value:15}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "bronze_sword"
+      ],
+      "name": "bronze_sword crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"rekkit_materials:bronze_ingot\",count:1},{Slot:4b,id:\"rekkit_materials:bronze_ingot\",count:1},{Slot:7b,id:\"minecraft:stick\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:bronze_sword",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "bronze_sword"
+      ],
+      "name": "tf-cover: bronze_sword level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 500",
+        "attack speed 6.0",
+        "attack damage 2.0",
+        "enchantability 15",
+        "repaired with ore dictionary ingotBronze",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:bronze_sword",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:bronze_sword"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:bronze_sword[minecraft:max_damage=500,minecraft:enchantable={value:15},minecraft:repairable={items:\"rekkit_materials:bronze_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 6.0) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 2.0) < 0.01"
+        }
+      ]
+    }
+  ]
+}

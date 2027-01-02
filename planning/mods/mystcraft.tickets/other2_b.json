@@ -1,0 +1,607 @@
+{
+ "tickets": [
+  {
+   "key": "other2_b-contracts-instability-score-a",
+   "title": "Contracts A: instability-score (instability_score, instability_effect_selection)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_score",
+    "instability_effect_selection"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/instability_score.json",
+    "planning/mods/mystcraft.contract/instability_effect_selection.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: instability_score: L3: score = age instability + base, scaled by difficulty (x0.25, x0.5, x1, x1.75) | L4: missing sun, moon or biome symbols add their penalty when the age is built; instability_effect_selection: L4: adds one effect level at a time while score exceeds the stabilization total | L4: removes the most expensive effect first when score falls below the total | L3: never adds an effect while score is at or below the total. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-instability-score-b",
+   "title": "Contracts B: instability-score (instability_score, instability_effect_selection)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_score",
+    "instability_effect_selection"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/instability_score.json",
+    "planning/mods/mystcraft.contract_b/instability_effect_selection.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: instability_score: L3: score = age instability + base, scaled by difficulty (x0.25, x0.5, x1, x1.75) | L4: missing sun, moon or biome symbols add their penalty when the age is built; instability_effect_selection: L4: adds one effect level at a time while score exceeds the stabilization total | L4: removes the most expensive effect first when score falls below the total | L3: never adds an effect while score is at or below the total. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-instability-core",
+   "title": "Instability: score, effect selection and removal",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 160,
+   "covers": [
+    "instability_score",
+    "instability_effect_selection"
+   ],
+   "files": [
+    "mods/mystcraft/src/instability/score.rs",
+    "mods/mystcraft/src/instability/selection.rs"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [
+    "InstabilityController#addNewEffects",
+    "InstabilityController#removeEffects",
+    "InstabilityController#validate",
+    "InstabilityManager#getProviderSet",
+    "InstabilityManager#getRandomEffect",
+    "AgeController#getInstabilityScore",
+    "AgeController#reconstruct"
+   ],
+   "after": [
+    "other2_b-contracts-instability-score-a",
+    "other2_b-contracts-instability-score-b"
+   ],
+   "description": "Build the score (penalties, difficulty factor), the provider table (cost, minimum, max level, weight 1) and the add and remove rules with the deficit check and largest-first removal. Done: levels 3 and 4 scenarios pass for both features."
+  },
+  {
+   "key": "other2_b-contracts-decay-a",
+   "title": "Contracts A: decay (instability_decay_effects)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_decay_effects"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/instability_decay_effects.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: instability_decay_effects: L3: trigger 700 black, 400 blue, purple and red, 1000 white | L4: decay spreads from its block and converts neighbours. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-decay-b",
+   "title": "Contracts B: decay (instability_decay_effects)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_decay_effects"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/instability_decay_effects.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: instability_decay_effects: L3: trigger 700 black, 400 blue, purple and red, 1000 white | L4: decay spreads from its block and converts neighbours. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-decay-effects",
+   "title": "Instability effects: decay providers",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "instability_decay_effects"
+   ],
+   "files": [
+    "mods/mystcraft/src/instability/decay.rs"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [
+    "ProviderDecayBlack#addEffects",
+    "ProviderDecayWhite#addEffects",
+    "ProviderDecayBlue#addEffects",
+    "ProviderDecayRed#addEffects",
+    "ProviderDecayPurple#addEffects",
+    "DecayHandler"
+   ],
+   "after": [
+    "other2_b-instability-core",
+    "other2_b-contracts-decay-a",
+    "other2_b-contracts-decay-b"
+   ],
+   "description": "Register the black, blue, purple, red and white decay effects with their trigger, cost and level rules from the effect table. Done: levels 3 and 4 pass; rates match the effect part."
+  },
+  {
+   "key": "other2_b-hazard-effects-a",
+   "title": "Instability effects: crumble, volcano, lightning, meteors",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [],
+   "files": [
+    "mods/mystcraft/src/instability/hazards_a.rs"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [
+    "ProviderCrumble#addEffects",
+    "ProviderVolcano#addEffects",
+    "ProviderLightning#addEffects",
+    "ProviderMeteor#addEffects"
+   ],
+   "after": [
+    "other2_b-instability-core"
+   ],
+   "description": "Register the crumble, volcano, lightning and meteor effects with their table values (volcano max 3, lightning max 20, crumble max 20). Done: level 3 scenarios pass; level 4 for the four effects passes."
+  },
+  {
+   "key": "other2_b-contracts-hazards-a",
+   "title": "Contracts A: hazards (instability_hazard_effects)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_hazard_effects"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/instability_hazard_effects.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: instability_hazard_effects: L3: each hazard keeps its trigger, cost and max level from the effect table | L4: each hazard's trigger, cost and weight come from the effect table, and rates from its effect part. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-hazards-b",
+   "title": "Contracts B: hazards (instability_hazard_effects)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_hazard_effects"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/instability_hazard_effects.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: instability_hazard_effects: L3: each hazard keeps its trigger, cost and max level from the effect table | L4: each hazard's trigger, cost and weight come from the effect table, and rates from its effect part. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-hazard-effects-b",
+   "title": "Instability effects: erosion, explosion, scorched, blindness, confusion",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "instability_hazard_effects"
+   ],
+   "files": [
+    "mods/mystcraft/src/instability/hazards_b.rs"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [
+    "ProviderErosion#addEffects",
+    "ProviderExplosion#addEffects",
+    "ProviderScorched#addEffects",
+    "ProviderBlindness#addEffects",
+    "ProviderConfusion#addEffects"
+   ],
+   "after": [
+    "other2_b-instability-core",
+    "other2_b-contracts-hazards-a",
+    "other2_b-contracts-hazards-b"
+   ],
+   "description": "Register the erosion, explosion, scorched, blindness and confusion effects with their table values (erosion max 2, explosion max 20, scorched max 2, blindness and confusion max 1). Done: level 3 and 4 scenarios pass."
+  },
+  {
+   "key": "other2_b-contracts-player-status-a",
+   "title": "Contracts A: player-status (instability_player_effects)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_player_effects"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/instability_player_effects.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: instability_player_effects: L3: each effect keeps its cost and max level from the effect table | L4: hunger, poison and weakness apply to players in the age. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-player-status-b",
+   "title": "Contracts B: player-status (instability_player_effects)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "instability_player_effects"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/instability_player_effects.json"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: instability_player_effects: L3: each effect keeps its cost and max level from the effect table | L4: hunger, poison and weakness apply to players in the age. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-player-status-effects",
+   "title": "Instability effects: player-status providers",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "instability_player_effects"
+   ],
+   "files": [
+    "mods/mystcraft/src/instability/player_status.rs"
+   ],
+   "spec": [
+    "Instability"
+   ],
+   "java": [
+    "ProviderEnemyRegeneration#addEffects",
+    "ProviderFatigue#addEffects",
+    "ProviderHunger#addEffects",
+    "ProviderPoison#addEffects",
+    "ProviderSlow#addEffects",
+    "ProviderWeakness#addEffects"
+   ],
+   "after": [
+    "other2_b-instability-core",
+    "other2_b-contracts-player-status-a",
+    "other2_b-contracts-player-status-b"
+   ],
+   "description": "Register enemy regeneration, fatigue, hunger, poison, slow and weakness with their max levels (10, 8, 8, 10, 9, 10). Done: levels 3 and 4 pass."
+  },
+  {
+   "key": "other2_b-contracts-age-provider-a",
+   "title": "Contracts A: age-provider (age_dimension_provider, age_creation_from_book)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "age_dimension_provider",
+    "age_creation_from_book"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/age_dimension_provider.json",
+    "planning/mods/mystcraft.contract/age_creation_from_book.json"
+   ],
+   "spec": [
+    "Ages"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: age_dimension_provider: L3: each age is its own dimension with save folder DIM_MYST<id> | L4: time advances and skips to sunrise when all players sleep | L5: spawn point is kept across reloads; age_creation_from_book: L3: first use of a dimension id creates the age with name Age <id> and a seed from the world seed | L3: an age book carries the dimension id, name and Generate Platform flag. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-age-provider-b",
+   "title": "Contracts B: age-provider (age_dimension_provider, age_creation_from_book)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "age_dimension_provider",
+    "age_creation_from_book"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/age_dimension_provider.json",
+    "planning/mods/mystcraft.contract_b/age_creation_from_book.json"
+   ],
+   "spec": [
+    "Ages"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: age_dimension_provider: L3: each age is its own dimension with save folder DIM_MYST<id> | L4: time advances and skips to sunrise when all players sleep | L5: spawn point is kept across reloads; age_creation_from_book: L3: first use of a dimension id creates the age with name Age <id> and a seed from the world seed | L3: an age book carries the dimension id, name and Generate Platform flag. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-age-provider",
+   "title": "Age dimension: provider, creation from a book, time and weather",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "age_dimension_provider",
+    "age_creation_from_book"
+   ],
+   "files": [
+    "mods/mystcraft/src/world/age.rs",
+    "mods/mystcraft/src/world/provider.rs"
+   ],
+   "spec": [
+    "Ages"
+   ],
+   "java": [
+    "AgeData#getAge",
+    "ItemAgebook#initializeCompound",
+    "WorldProviderMyst#getWorldTime",
+    "WorldProviderMyst#updateWeather",
+    "AgeController#getTimeToSunrise",
+    "AgeController#reconstruct"
+   ],
+   "after": [
+    "other2_b-instability-core",
+    "other2_b-contracts-age-provider-a",
+    "other2_b-contracts-age-provider-b"
+   ],
+   "description": "Build the age record created on first use (name, seed, no spawn, instability off), the book fields (dimension id, name, Generate Platform), the age's own world time with the sunrise skip, the save folder and the age build from its symbols. Done: levels 3 and 4 pass for both features."
+  },
+  {
+   "key": "other2_b-contracts-age-spawn-a",
+   "title": "Contracts A: age-spawn (age_spawn_point)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "age_spawn_point"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/age_spawn_point.json"
+   ],
+   "spec": [
+    "Ages"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: age_spawn_point: L4: first spawn is found in a biome near the origin, then a valid random point | L4: spawn platform block is placed under the spawn point. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-age-spawn-b",
+   "title": "Contracts B: age-spawn (age_spawn_point)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "age_spawn_point"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/age_spawn_point.json"
+   ],
+   "spec": [
+    "Ages"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: age_spawn_point: L4: first spawn is found in a biome near the origin, then a valid random point | L4: spawn platform block is placed under the spawn point. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-age-spawn-saved",
+   "title": "Age spawn point and saved data",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 120,
+   "covers": [
+    "age_spawn_point",
+    "age_saved_data"
+   ],
+   "files": [
+    "mods/mystcraft/src/world/spawn.rs",
+    "mods/mystcraft/src/world/age_save.rs"
+   ],
+   "spec": [
+    "Ages"
+   ],
+   "java": [
+    "WorldProviderMyst#verifySpawn",
+    "AgeData#a",
+    "AgeData#b",
+    "AgeData#markNeedsResend"
+   ],
+   "after": [
+    "other2_b-age-provider",
+    "other2_b-contracts-age-spawn-a",
+    "other2_b-contracts-age-spawn-b",
+    "other_b1-contract-age-data",
+    "other_b1-contract_b-age-data"
+   ],
+   "description": "Build the spawn search (biome near origin, random fallback with 1000 tries, platform under spawn) and the save and load of the age fields, with resend every 20 ticks. Done: levels 4 and 5 pass for both features."
+  },
+  {
+   "key": "other2_b-contracts-chunks-sky-a",
+   "title": "Contracts A: chunks-sky (age_chunk_generation, age_sky_light_weather)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "age_chunk_generation",
+    "age_sky_light_weather"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/age_chunk_generation.json",
+    "planning/mods/mystcraft.contract/age_sky_light_weather.json"
+   ],
+   "spec": [
+    "Chunk generation",
+    "Sky, light and weather"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: age_chunk_generation: L4: the same chunk coordinates always give the same terrain | L4: populate uses the age seed mixed with chunk position; age_sky_light_weather: L3: sky, fog and cloud colours come from the age controller with rain and storm tints | L4: rain and storm strengths update each tick and reach clients | L4: freezing and snow follow the biome temperature rule. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-chunks-sky-b",
+   "title": "Contracts B: chunks-sky (age_chunk_generation, age_sky_light_weather)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "age_chunk_generation",
+    "age_sky_light_weather"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/age_chunk_generation.json",
+    "planning/mods/mystcraft.contract_b/age_sky_light_weather.json"
+   ],
+   "spec": [
+    "Chunk generation",
+    "Sky, light and weather"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: age_chunk_generation: L4: the same chunk coordinates always give the same terrain | L4: populate uses the age seed mixed with chunk position; age_sky_light_weather: L3: sky, fog and cloud colours come from the age controller with rain and storm tints | L4: rain and storm strengths update each tick and reach clients | L4: freezing and snow follow the biome temperature rule. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-chunks-sky",
+   "title": "Age chunks, sky, light and weather",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 200,
+   "covers": [
+    "age_chunk_generation",
+    "age_sky_light_weather"
+   ],
+   "files": [
+    "mods/mystcraft/src/world/chunks.rs",
+    "mods/mystcraft/src/world/sky.rs"
+   ],
+   "spec": [
+    "Chunk generation",
+    "Sky, light and weather"
+   ],
+   "java": [
+    "ChunkProviderMyst#d",
+    "ChunkProviderMyst#a",
+    "WorldProviderMyst#drawClouds",
+    "WorldProviderMyst#getSkyColor",
+    "WorldProviderMyst#canBlockFreeze",
+    "SkyRendererMyst"
+   ],
+   "after": [
+    "other2_b-age-provider",
+    "other2_b-contracts-chunks-sky-a",
+    "other2_b-contracts-chunks-sky-b"
+   ],
+   "description": "Build the per-chunk terrain and populate steps seeded from the age seed, the sky, fog and cloud colour rules with rain and storm tints, and the freeze and snow rule. Done: levels 3 and 4 pass for both features."
+  },
+  {
+   "key": "other2_b-contracts-linking-a",
+   "title": "Contracts A: linking (link_permissions, link_options_flags, link_teleport)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "link_permissions",
+    "link_options_flags",
+    "link_teleport"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract/link_permissions.json",
+    "planning/mods/mystcraft.contract/link_options_flags.json",
+    "planning/mods/mystcraft.contract/link_teleport.json"
+   ],
+   "spec": [
+    "Linking"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write one scenario per attribute for these features from the part spec: link_permissions: L4: a restricted player cannot enter the restricted dimension | L5: permission lists survive a server restart; link_options_flags: L4: Intra Linking allows a link to the same dimension | L4: Disarm keeps mobs and link books behind | L4: Maintain Momentum keeps horizontal velocity rotated by spawn yaw; link_teleport: L4: players get a dimension change and age data; other entities are recreated in the target | L4: the arrival point is lifted until it is clear of blocks | L5: a rider arrives mounted again. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-contracts-linking-b",
+   "title": "Contracts B: linking (link_permissions, link_options_flags, link_teleport)",
+   "role": "test-smith",
+   "step": 3,
+   "effort_k": 60,
+   "covers": [
+    "link_permissions",
+    "link_options_flags",
+    "link_teleport"
+   ],
+   "files": [
+    "planning/mods/mystcraft.contract_b/link_permissions.json",
+    "planning/mods/mystcraft.contract_b/link_options_flags.json",
+    "planning/mods/mystcraft.contract_b/link_teleport.json"
+   ],
+   "spec": [
+    "Linking"
+   ],
+   "java": [],
+   "after": [],
+   "description": "Write the second, independent contract for these features from the part spec alone, without copying the other contract ticket: link_permissions: L4: a restricted player cannot enter the restricted dimension | L5: permission lists survive a server restart; link_options_flags: L4: Intra Linking allows a link to the same dimension | L4: Disarm keeps mobs and link books behind | L4: Maintain Momentum keeps horizontal velocity rotated by spawn yaw; link_teleport: L4: players get a dimension change and age data; other entities are recreated in the target | L4: the arrival point is lifted until it is clear of blocks | L5: a rider arrives mounted again. Done: each file exists and make contract-check passes for it."
+  },
+  {
+   "key": "other2_b-linking",
+   "title": "Linking: options, permissions, teleport",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 200,
+   "covers": [
+    "link_permissions",
+    "link_options_flags",
+    "link_teleport"
+   ],
+   "files": [
+    "mods/mystcraft/src/linking/options.rs",
+    "mods/mystcraft/src/linking/permissions.rs",
+    "mods/mystcraft/src/linking/teleport.rs"
+   ],
+   "spec": [
+    "Linking"
+   ],
+   "java": [
+    "LinkOptions",
+    "LinkListenerPermissions#isLinkPermitted",
+    "LinkListenerPermissions#canPlayerEnterDimension",
+    "LinkListenerBasic#isLinkPermitted",
+    "LinkListenerBasic#handleMomentum",
+    "LinkController#teleportEntity",
+    "LinkController#getCollidingWorldGeometry"
+   ],
+   "after": [
+    "other2_b-age-provider",
+    "other2_b-contracts-linking-a",
+    "other2_b-contracts-linking-b"
+   ],
+   "description": "Build the link options and flags, the per-player depart and enter permission lists saved in the world, and the teleport steps (mounts, players, other entities, collision lift, momentum). Done: levels 4 and 5 pass for the three features."
+  }
+ ]
+}

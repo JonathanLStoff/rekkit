@@ -1,0 +1,378 @@
+{
+  "id": "tin_shears",
+  "name": "Tin Shears",
+  "java": "Equipment Tin (tool.shears)",
+  "max_stack": 1,
+  "sprite": "thermalfoundation/textures/items/tool/tin/TinShears.png",
+  "durability": 200,
+  "attack_damage": 1.0,
+  "mining_speed": 4.5,
+  "mining_level": 1,
+  "enchantability": 7,
+  "repair": "rekkit_materials:tin_ingot",
+  "slot": "mainhand",
+  "scenarios": [
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears has 200 durability (2)",
+      "level": 2,
+      "covers": [
+        "lasts 200 uses"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "ctl": [
+            "inventory"
+          ],
+          "expect": "\"durability_left\": 200\\b"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears has enchantability 7 (2)",
+      "level": 2,
+      "covers": [
+        "enchantability 7"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:tin_shears[minecraft:enchantable={value:7}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears crafted from its recipe (2)",
+      "level": 2,
+      "covers": [
+        "crafted from its recipe"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:chest"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} minecraft:crafter[orientation=down_north]{Items:[{Slot:1b,id:\"rekkit_materials:tin_ingot\",count:1},{Slot:3b,id:\"rekkit_materials:tin_ingot\",count:1}]}"
+          ],
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 4
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_container": [
+            0,
+            0,
+            0,
+            "thermal_foundation:tin_shears",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears shears a sheep (2)",
+      "level": 2,
+      "covers": [
+        "shears a sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..8,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tf-sickle: tin_shears level 1 attributes",
+      "level": 1,
+      "covers": [
+        "durability 200",
+        "attack speed 4.5",
+        "attack damage 1.0",
+        "enchantability 7",
+        "repaired with ore dictionary ingotTin",
+        "stack size 1"
+      ],
+      "steps": [
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "bare_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "bare_dmg"
+        },
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:tin_shears[minecraft:max_damage=200,minecraft:enchantable={value:7},minecraft:repairable={items:\"rekkit_materials:tin_ingot\"},minecraft:max_stack_size=1]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "attribute": "minecraft:attack_speed",
+          "target": "@s",
+          "save": "worn_spd"
+        },
+        {
+          "attribute": "minecraft:attack_damage",
+          "target": "@s",
+          "save": "worn_dmg"
+        },
+        {
+          "expect_value": "abs($worn_spd - $bare_spd - 4.5) < 0.01"
+        },
+        {
+          "expect_value": "abs($worn_dmg - $bare_dmg - 1.0) < 0.01"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears cuts leaves whole",
+      "level": 1,
+      "covers": [
+        "cuts leaves whole"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_shears"
+        },
+        {
+          "build": [
+            [
+              0,
+              0,
+              0,
+              "minecraft:oak_leaves[persistent=true]"
+            ]
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "expect_item": [
+            "minecraft:oak_leaves",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears repaired with its material",
+      "level": 1,
+      "covers": [
+        "repaired with its material"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_shears"
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if items entity @s weapon.mainhand thermal_foundation:tin_shears[minecraft:repairable={items:\"rekkit_materials:tin_ingot\"}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "1"
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears is in the creative tab",
+      "level": 1,
+      "covers": [
+        "is in the creative tab"
+      ],
+      "steps": [
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "expect_item": [
+            "thermal_foundation:tin_shears",
+            ">=1"
+          ]
+        }
+      ]
+    },
+    {
+      "for": [
+        "tin_shears"
+      ],
+      "name": "tin_shears shears a sheep (1)",
+      "level": 1,
+      "covers": [
+        "shears a sheep"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "give": "thermal_foundation:tin_shears",
+          "count": 1
+        },
+        {
+          "hold": "thermal_foundation:tin_shears"
+        },
+        {
+          "summon": "minecraft:sheep",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,Color:0b}"
+        },
+        {
+          "interact_entity": "minecraft:sheep"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if entity @e[type=minecraft:sheep,distance=..5,nbt={Sheared:1b}]"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,601 @@
+{
+  "id": "wooden_devices",
+  "java": "TileLifter:19-92; BlockLifter:50-90; TileBellows:42-55; TileSensor:34-60; TileJarBrain:35-54; TileChestHungry:12",
+  "facts": {
+    "a": {
+      "levitator": {
+        "range_blocks": 10,
+        "per_stacked_unpowered": 10,
+        "rescan_ticks": 200,
+        "lift_per_tick": 0.1,
+        "lift_below_speed": 0.35,
+        "fall_factor_per_tick": 0.9,
+        "vis": 1,
+        "per_entity_ticks": 101
+      },
+      "bellows": {
+        "furnace_extra_cook_ticks": 1,
+        "every_ticks": 3,
+        "while_cook_time": "1 to 198 of 200"
+      },
+      "note_block_ear": {
+        "range_blocks": 64,
+        "signal_ticks": 10,
+        "notes": "0 to 24"
+      },
+      "brain_in_a_jar": {
+        "max_xp": 1000,
+        "pull_scale_blocks": 7
+      },
+      "hungry_chest": {
+        "slots": 27
+      }
+    },
+    "b": {
+      "levitator_range": "10 blocks each way; upward 10 more for each unpowered levitator directly below, downward 10 more for each directly above; ends at the first solid cube (TileLifter:22-48)",
+      "levitator_range_refresh": "on an update, and every 200 ticks (TileLifter:22)",
+      "levitator_up": "above: upward speed + 0.1 a tick while under 0.35, fall distance 0 (TileLifter:50-64)",
+      "levitator_down": "below: a falling speed times 0.9 a tick, fall distance 0 (TileLifter:66-80)",
+      "levitator_power": "redstone turns it off (TileLifter:50,66,90-92)",
+      "levitator_cost": "1 per entity and direction a tick; above 100 it takes 1 vis from the closest node and starts at 0; without a node it works all the same (TileLifter:60,76,82-87)"
+    }
+  },
+  "notes": "The bellows, note-block ear, hungry chest, nitor and brain in a jar are tested in their own contract files. Unit tests: sounds.",
+  "scenarios": [
+    {
+      "name": "a levitator column carries a player 10 blocks up, and another one down, unhurt",
+      "level": 4,
+      "covers": [
+        "a levitator column carries a player up and down safely"
+      ],
+      "area": [
+        13,
+        5,
+        18
+      ],
+      "java": "TileLifter#g:50-64 (up), 66-80 (down: falling speed * 0.9, fall distance 0), 90-92 (redstone: off). The shaft at x 2 has a levitator at its foot, the one at x 6 has one 9 blocks over its floor, the one at x 10 has none: the same 7 block fall costs about 4 health there",
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamerule natural_health_regeneration false"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            2,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            10,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~14 ~1 minecraft:glass"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~ ~14 ~ minecraft:air"
+          ],
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~14 ~1 minecraft:glass"
+          ],
+          "at": [
+            6,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~ ~14 ~ minecraft:air"
+          ],
+          "at": [
+            6,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~14 ~1 minecraft:glass"
+          ],
+          "at": [
+            10,
+            1,
+            2
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~ ~ ~ ~ ~14 ~ minecraft:air"
+          ],
+          "at": [
+            10,
+            1,
+            2
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            10,
+            2,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "tp": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "position.1",
+          "save": "base"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "state": "position.1",
+          "save": "off"
+        },
+        {
+          "expect_value": "abs($off - $base) <= 0.1"
+        },
+        {
+          "state": "health",
+          "save": "h0"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "state": "position.1",
+          "save": "p0"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p1"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p2"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p3"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p4"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p5"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p6"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "state": "position.1",
+          "save": "p7"
+        },
+        {
+          "expect_value": "max($p0, $p1, $p2, $p3, $p4, $p5, $p6, $p7) - $base >= 9.3"
+        },
+        {
+          "expect_value": "max($p0, $p1, $p2, $p3, $p4, $p5, $p6, $p7) - $base <= 11"
+        },
+        {
+          "state": "health",
+          "save": "h1"
+        },
+        {
+          "expect_value": "$h1 == $h0"
+        },
+        {
+          "tp": [
+            6,
+            8,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "state": "position.1",
+          "save": "down"
+        },
+        {
+          "expect_value": "abs($down - $base) <= 0.1"
+        },
+        {
+          "state": "health",
+          "save": "h2"
+        },
+        {
+          "expect_value": "$h2 == $h0"
+        },
+        {
+          "tp": [
+            10,
+            8,
+            2
+          ]
+        },
+        {
+          "wait": 80
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "expect_value": "abs($floor - $base) <= 0.1"
+        },
+        {
+          "state": "health",
+          "save": "h3"
+        },
+        {
+          "expect_value": "$h3 <= $h0 - 3"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 10"
+        },
+        {
+          "command": "gamerule natural_health_regeneration true"
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ]
+    },
+    {
+      "name": "devices B: two stacked levitators carry a player twenty blocks up, and one who drops in from above is caught unhurt [b]",
+      "level": 4,
+      "covers": [
+        "L4: a levitator column carries a player up and down safely"
+      ],
+      "area": [
+        6,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "wait": 210
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "tp": [
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "state": "position.1",
+          "save": "up"
+        },
+        {
+          "expect_value": "$up - $floor >= 18"
+        },
+        {
+          "expect_value": "$up - $floor <= 24"
+        },
+        {
+          "tp": [
+            1,
+            32,
+            1
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "state": "position.1",
+          "save": "caught"
+        },
+        {
+          "expect_value": "$caught - $floor >= 18"
+        },
+        {
+          "expect_value": "$caught - $floor <= 24"
+        },
+        {
+          "state": "health",
+          "save": "h"
+        },
+        {
+          "expect_value": "$h == 20"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        }
+      ]
+    },
+    {
+      "name": "devices B: under two stacked levitators a player comes down sixteen blocks unhurt; beside them, or with them powered, the fall hurts [b]",
+      "level": 4,
+      "covers": [
+        "L4: a levitator column carries a player up and down safely"
+      ],
+      "area": [
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "command": "tick rate 20"
+        },
+        {
+          "setblock": [
+            1,
+            20,
+            1,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            19,
+            1,
+            "thaumrust_3:arcane_levitator"
+          ]
+        },
+        {
+          "wait": 210
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "state": "position.1",
+          "save": "floor"
+        },
+        {
+          "tp": [
+            1,
+            16,
+            1
+          ]
+        },
+        {
+          "wait": 50
+        },
+        {
+          "state": "position.1",
+          "save": "y"
+        },
+        {
+          "expect_value": "$y - $floor < 0.5"
+        },
+        {
+          "state": "health",
+          "save": "safe"
+        },
+        {
+          "expect_value": "$safe == 20"
+        },
+        {
+          "tp": [
+            5,
+            16,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "health",
+          "save": "beside"
+        },
+        {
+          "expect_value": "$beside <= 13"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "health",
+          "save": "healed"
+        },
+        {
+          "expect_value": "$healed == 20"
+        },
+        {
+          "setblock": [
+            2,
+            20,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            19,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "tp": [
+            1,
+            16,
+            1
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "state": "health",
+          "save": "off"
+        },
+        {
+          "expect_value": "$off <= 13"
+        },
+        {
+          "command": "effect give @s minecraft:instant_health 1 5"
+        },
+        {
+          "command": "gamemode creative"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "tick rate 20"
+        }
+      ]
+    }
+  ]
+}

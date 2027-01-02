@@ -1,0 +1,287 @@
+{
+  "id": "acacia_leaves",
+  "java": "BlockGreenLeaves",
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "extrabiomes/extrabiomes.png#85"
+  },
+  "gui": null,
+  "energy": null,
+  "drops": "acacia_sapling 1 in 20",
+  "tint": "fixed arid colour ramp at temperature 0.9 and humidity 0.1",
+  "not_vanilla": true,
+  "not_shared": true,
+  "reason": "Acacia names equal vanilla's but the tree, colours and growth are the original's own",
+  "scenarios": [
+    {
+      "name": "Acacia Leaves: placed by a player on grass",
+      "for": [
+        "acacia_leaves"
+      ],
+      "level": 1,
+      "covers": [
+        "placed by a player on grass"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "give": "rustybiomes_xl:acacia_leaves",
+          "count": 1
+        },
+        {
+          "use": "rustybiomes_xl:acacia_leaves",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "rustybiomes_xl:acacia_leaves"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Acacia Leaves: decays when no wood is within 6 leaf steps",
+      "for": [
+        "acacia_leaves"
+      ],
+      "level": 3,
+      "covers": [
+        "decays when no wood is within 6 leaf steps"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:grass_block"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 100"
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "rustybiomes_xl:acacia_leaves"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_blocks": [
+            -1,
+            1,
+            -1,
+            1,
+            2,
+            1,
+            "rustybiomes_xl:acacia_leaves",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "Acacia Leaves: user-placed leaves never decay",
+      "for": [
+        "acacia_leaves"
+      ],
+      "level": 3,
+      "covers": [
+        "user-placed leaves never decay"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-2 ~ ~-2 ~2 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 100"
+        },
+        {
+          "give": "rustybiomes_xl:acacia_leaves",
+          "count": 1
+        },
+        {
+          "use": "rustybiomes_xl:acacia_leaves",
+          "on": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:oak_log"
+          ]
+        },
+        {
+          "wait": 2
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "rustybiomes_xl:acacia_leaves\\[(?=[^\\]]*persistent=true)"
+          ]
+        },
+        {
+          "command": "gamerule random_tick_speed 3"
+        }
+      ]
+    },
+    {
+      "name": "Acacia Leaves: shears give the leaf block itself",
+      "for": [
+        "acacia_leaves"
+      ],
+      "level": 3,
+      "covers": [
+        "shears give the leaf block itself"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "execute positioned {x} {y} {z} run fill ~-1 ~ ~-1 ~1 ~ ~2 minecraft:grass_block"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "rustybiomes_xl:acacia_leaves[persistent=true]"
+          ]
+        },
+        {
+          "give": "minecraft:shears",
+          "count": 1
+        },
+        {
+          "hold": "minecraft:shears"
+        },
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "wait": 2
+        },
+        {
+          "break": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "tp": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "rustybiomes_xl:acacia_leaves",
+            ">=1"
+          ]
+        }
+      ]
+    }
+  ]
+}

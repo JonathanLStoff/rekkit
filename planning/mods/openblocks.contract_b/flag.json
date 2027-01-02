@@ -1,0 +1,151 @@
+{
+  "id": "flag",
+  "name": "Flag",
+  "java": "BlockFlag (SIX_DIRECTIONS, SURFACE placement, TESR_ONLY, no collision, not opaque; registerBlockIcons sets the block icon to planks_oak (BlockFlag.func_149651_a), the drawing uses flagpole.png and flag.png). TileEntityFlag (IPlaceAwareTile, IActivateAwareTile; SyncableFloat angle, SyncableByte colorIndex; colour = item damage & 15). ItemFlagBlock: onItemUse returns false when sneaking (nothing placed); onItemRightClick in the air adds 1 to damage mod 16. Shape: setupDimensionsFromCenter takes HALF sizes. Standing (facing=up, orientation down() == DOWN): half 1/16 on x and z, height 16: 2/16 x 2/16 post [7,0,7,9,16,9]. Wall facing north or south (and the default facing=down, metadata 0, which setblock places): 2/16 wide, 10/16 deep: [7,0,3,9,16,13]. Wall facing east or west: 10/16 wide, 2/16 deep: [3,0,7,13,16,9]. Drawing (TileEntityFlagRenderer): translate to x+0.5, y, z+0.5, rotate by -angle around y; when facing is not up, rotate 45 degrees about x and move (0,-0.2,-0.7). Pole: ModelFlag, one box 1 x 16 x 1 pixels, textured openblocks/textures/models/flagpole.png. Cloth: openblocks/textures/models/flag.png, one 1 x 1 block quad drawn on both sides (z 0 and -0.001), tinted glColor3ub(COLORS[colorIndex & 15]). COLORS in order 0..15: (20,198,0) (41,50,156) (221,0,0) (255,174,201) (185,122,87) (181,230,29) (0,162,232) (128,0,64) (255,242,0) (255,127,39) (255,45,45) (255,23,151) (195,195,195) (163,73,164) (0,0,0) (255,255,255). Placement (BlockFlag.checkBlock): facing=down (XN_YN) is refused; facing=up accepts a fence below (Blocks.field_150422_aJ), a standing flag below, or a solid block below; other facings need the block on the orientation's down side solid. Neighbour change (func_149695_a): when checkBlock fails, world.func_147480_a(x,y,z,true) breaks it and drops the item. Angle (TileEntityFlag.onBlockPlacedBy): ang = player yaw only when orientation up() is DOWN (facing=down, which a player cannot place); otherwise ang = -BlockUtils.getRotationFromDirection(side.opposite()), with OpenModsLib getRotationFromDirection NORTH 0, SOUTH 180, WEST 90, EAST -90, DOWN -90, UP 90: clicked top gives 90, clicked north face gives -180. Right click (TileEntityFlag.onBlockActivated, server only): sneaking returns true (nothing); a standing flag (orientation down() == DOWN) adds 10 to angle, syncs and returns false (the click falls through to the held item); a wall flag returns true (nothing). Recipe (Config 422-426): shaped scc / sc / s, c = any carpet (c:carpets), s = stick, output 3 flags. Display name Flag (tile.openblocks.flag.name).",
+  "tile_entity": "TileEntityFlag",
+  "shape": [7, 0, 3, 9, 16, 13],
+  "facing": "all",
+  "faces": {
+    "side": "openblocks/textures/models/flagpole.png",
+    "front": "openblocks/textures/models/flag.png",
+    "back": "openblocks/textures/models/flag.png"
+  },
+  "gui": null,
+  "energy": null,
+  "attributes": [
+    "L1: registered, placeable on a surface in six directions, creative tab with 16 colour items",
+    "L1: 16 colours kept as state (colour index = metadata & 15); the item list shows all 16",
+    "L3: no collision; selection box a 2/16 x 2/16 post when standing, 2/16 wide and 10/16 deep on a north or south wall, 10/16 wide and 2/16 deep on an east or west wall (half sizes in the Java)",
+    "L3: placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails",
+    "L3: right click on a standing flag (not sneaking) turns it 10 degrees per click and does NOT use up the click (the held item still acts on the server); sneaking, or a flag on a wall, uses up the click and turns nothing",
+    "L3: placed with the angle of the clicked face, never the player's yaw: 90 on a top face, minus the rotation of the opposite side on a wall",
+    "L3: use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it",
+    "L3: not opaque, no model: drawn by the tile entity (pole 1/16 wide, cloth 1 x 1 block, double sided, tinted)",
+    "L3: recipe: 3 flags from carpet (any colour) and a wooden rod in the shape scc / sc / s",
+    "L4: a flag's colour and angle survive save and load (tile entity sync fields)"
+  ],
+  "scenarios": [
+    {
+      "name": "six facings: each flag keeps the facing it is set to",
+      "level": 1,
+      "covers": ["registered, placeable on a surface in six directions, creative tab with 16 colour items"],
+      "steps": [
+        {"setblock": [2, 0, 2, "minecraft:stone"]},
+        {"setblock": [1, 0, 3, "minecraft:stone"]},
+        {"setblock": [2, 0, 1, "minecraft:stone"]},
+        {"setblock": [-2, 0, 2, "minecraft:stone"]},
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [1, 3, 0, "minecraft:stone"]},
+        {"setblock": [0, 0, 2, "openblocks:flag[facing=up]"]},
+        {"setblock": [1, 0, 2, "openblocks:flag[facing=north]"]},
+        {"setblock": [2, 0, 2, "openblocks:flag[facing=south]"]},
+        {"setblock": [-1, 0, 2, "openblocks:flag[facing=east]"]},
+        {"setblock": [-1, 0, 0, "openblocks:flag[facing=west]"]},
+        {"setblock": [1, 2, 0, "openblocks:flag[facing=down]"]},
+        {"wait": 5},
+        {"expect_block": [0, 0, 2, "facing[^a-z]+up"]},
+        {"expect_block": [1, 0, 2, "facing[^a-z]+north"]},
+        {"expect_block": [2, 0, 2, "facing[^a-z]+south"]},
+        {"expect_block": [-1, 0, 2, "facing[^a-z]+east"]},
+        {"expect_block": [-1, 0, 0, "facing[^a-z]+west"]},
+        {"expect_block": [1, 2, 0, "facing[^a-z]+down"]}
+      ]
+    },
+    {
+      "name": "a standing flag on a standing flag survives a neighbour change",
+      "level": 3,
+      "covers": ["placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails"],
+      "steps": [
+        {"setblock": [0, 0, 0, "openblocks:flag[facing=up]"]},
+        {"setblock": [0, 1, 0, "openblocks:flag[facing=up]"]},
+        {"wait": 2},
+        {"setblock": [1, 1, 0, "minecraft:stone"]},
+        {"wait": 5},
+        {"expect_block": [0, 1, 0, "facing[^a-z]+up"]}
+      ]
+    },
+    {
+      "name": "a standing flag on a fence survives a neighbour change",
+      "level": 3,
+      "covers": ["placement needs a fence below for the top-facing case, a standing flag below, or a solid block on the face it is placed on; the neighbour update breaks and drops it when that fails"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:oak_fence"]},
+        {"setblock": [0, 1, 0, "openblocks:flag[facing=up]"]},
+        {"wait": 2},
+        {"setblock": [1, 1, 0, "minecraft:stone"]},
+        {"wait": 5},
+        {"expect_block": [0, 1, 0, "facing[^a-z]+up"]}
+      ]
+    },
+    {
+      "name": "right click turns a standing flag 10 degrees per click (10, then 20); sneaking turns nothing",
+      "level": 3,
+      "covers": ["right click on a standing flag (not sneaking) turns it 10 degrees per click and does NOT use up the click (the held item still acts on the server); sneaking, or a flag on a wall, uses up the click and turns nothing"],
+      "steps": [
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"setblock": [0, 1, 0, "openblocks:flag[facing=up]"]},
+        {"wait": 5},
+        {"expect_data": [0, 1, 0, "angle\\W+0\\.0"]},
+        {"tp": [-1, 0, 0]},
+        {"look": [-90, 7]},
+        {"interact": [0, 1, 0]},
+        {"wait": 5},
+        {"expect_data": [0, 1, 0, "angle\\W+10[^0-9]"]},
+        {"interact": [0, 1, 0]},
+        {"wait": 5},
+        {"expect_data": [0, 1, 0, "angle\\W+20[^0-9]"]},
+        {"key": "shift", "action": "down"},
+        {"wait": 5},
+        {"interact": [0, 1, 0]},
+        {"wait": 5},
+        {"key": "shift", "action": "up"},
+        {"wait": 5},
+        {"expect_data": [0, 1, 0, "angle\\W+20[^0-9]"]}
+      ]
+    },
+    {
+      "name": "a flag on a wall turns nothing on right click",
+      "level": 3,
+      "covers": ["right click on a standing flag (not sneaking) turns it 10 degrees per click and does NOT use up the click (the held item still acts on the server); sneaking, or a flag on a wall, uses up the click and turns nothing"],
+      "steps": [
+        {"setblock": [2, 1, 0, "openblocks:flag[facing=north]"]},
+        {"tp": [2, 0, -2]},
+        {"look": [0, 0]},
+        {"wait": 5},
+        {"interact": [2, 1, 0]},
+        {"wait": 5},
+        {"expect_data": [2, 1, 0, "angle\\W+0\\.0"]}
+      ]
+    },
+    {
+      "name": "16 air clicks wrap the colour: the 16th click gives colour 0 (metadata + 1 mod 16)",
+      "level": 3,
+      "covers": ["use in the air on the item cycles the colour (metadata + 1 mod 16); sneaking with use on a block does not place it"],
+      "steps": [
+        {"hold": "openblocks:flag"},
+        {"use_item": true}, {"use_item": true}, {"use_item": true}, {"use_item": true}, {"use_item": true},
+        {"use_item": true}, {"use_item": true}, {"use_item": true}, {"use_item": true}, {"use_item": true},
+        {"use_item": true}, {"use_item": true}, {"use_item": true}, {"use_item": true}, {"use_item": true},
+        {"use_item": true},
+        {"setblock": [0, 0, 0, "minecraft:stone"]},
+        {"tp": [-1, 0, 0]},
+        {"look": [-90, 32]},
+        {"use": "openblocks:flag", "on": [0, 0, 0]},
+        {"wait": 5},
+        {"expect_data": [0, 1, 0, "colorIndex\\W+0[^0-9]"]}
+      ]
+    },
+    {
+      "name": "flag is drawn in the world: the photo changes where the flag stands",
+      "level": 3,
+      "covers": ["not opaque, no model: drawn by the tile entity (pole 1/16 wide, cloth 1 x 1 block, double sided, tinted)"],
+      "steps": [
+        {"photo": "empty"},
+        {"setblock": [0, 0, 0, "openblocks:flag[facing=up]"]},
+        {"wait": 5},
+        {"photo": "flag"},
+        {"expect_photo": {"name": "flag", "diff_from": "empty", "region": [0.3, 0.2, 0.7, 1.0], "min_changed": 150}}
+      ]
+    }
+  ]
+}

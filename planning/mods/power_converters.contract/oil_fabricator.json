@@ -1,0 +1,396 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "bottom": "PowerConverterSprites/terrain_0.png#24",
+    "top": "PowerConverterSprites/terrain_0.png#25",
+    "front": "PowerConverterSprites/terrain_0.png#26",
+    "back": "PowerConverterSprites/terrain_0.png#27",
+    "left": "PowerConverterSprites/terrain_0.png#28",
+    "right": "PowerConverterSprites/terrain_0.png#29"
+  },
+  "gui": null,
+  "hardness": 1.0,
+  "energy": {
+    "role": "consumer",
+    "in": [
+      "all"
+    ],
+    "out": []
+  },
+  "max_stack": 64,
+  "scenarios": [
+    {
+      "name": "Oil Fabricator: keeps its buffered EU through a reload",
+      "level": 5,
+      "covers": [
+        "keeps its buffered EU when its chunk reloads"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:oil_fabricator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=east]{energy:10000}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{fluids:[{Fluid:\"buildrust:oil\",Amount:1}]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 40
+        },
+        {
+          "command": "tick freeze"
+        },
+        {
+          "reload_chunk": true
+        },
+        {
+          "remove": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "command": "tick unfreeze"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 3"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "Oil Fabricator: turns EU into oil for a tank",
+      "level": 3,
+      "covers": [
+        "turns EU into oil at 53 EU a mB, given to a tank beside it"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:oil_fabricator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=east]{energy:10000}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{fluids:[{Fluid:\"buildrust:oil\",Amount:1}]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "$a >= 61"
+        },
+        {
+          "expect_value": "$a <= 130"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "Oil Fabricator: redstone stops the oil, EU still taken up to 265",
+      "level": 4,
+      "covers": [
+        "stops making liquid while a redstone signal reaches it, and still takes up to 265 EU"
+      ],
+      "steps": [
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} power_converters:oil_fabricator"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} inrustrialcraft_2:batbox[facing=east]{energy:10000}"
+          ],
+          "at": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "setblock {x} {y} {z} buildrust:tank{fluids:[{Fluid:\"buildrust:oil\",Amount:1}]}"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:redstone_block"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "data": [
+            1,
+            0,
+            0,
+            "fluids[0].Amount"
+          ],
+          "save": "a"
+        },
+        {
+          "expect_value": "abs($a - 1) < 0.5"
+        },
+        {
+          "data": [
+            -1,
+            0,
+            0,
+            "energy"
+          ],
+          "save": "b"
+        },
+        {
+          "expect_value": "$b < 10000"
+        },
+        {
+          "expect_value": "$b >= 9600"
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    },
+    {
+      "name": "Oil Fabricator: crafted in a crafting table",
+      "level": 2,
+      "covers": [
+        "is crafted in a crafting table from advanced alloys, a BC tank, an IC2 mass fabricator, diamond gears and TNT"
+      ],
+      "steps": [
+        {
+          "command": "clear @s"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:crafting_table"
+          ]
+        },
+        {
+          "give": "inrustrialcraft_2:advanced_alloy",
+          "count": 4
+        },
+        {
+          "give": "buildrust:diamond_gear",
+          "count": 1
+        },
+        {
+          "give": "buildrust:tank",
+          "count": 2
+        },
+        {
+          "give": "minecraft:tnt",
+          "count": 1
+        },
+        {
+          "give": "inrustrialcraft_2:mass_fabricator",
+          "count": 1
+        },
+        {
+          "wait": 5
+        },
+        {
+          "interact": [
+            0,
+            0,
+            0
+          ],
+          "keep": true
+        },
+        {
+          "wait": 10
+        },
+        {
+          "click_slot": 0
+        },
+        {
+          "click_slot": 100,
+          "right": true
+        },
+        {
+          "click_slot": 102,
+          "right": true
+        },
+        {
+          "click_slot": 106,
+          "right": true
+        },
+        {
+          "click_slot": 108,
+          "right": true
+        },
+        {
+          "click_slot": 1
+        },
+        {
+          "click_slot": 101,
+          "right": true
+        },
+        {
+          "click_slot": 2
+        },
+        {
+          "click_slot": 103,
+          "right": true
+        },
+        {
+          "click_slot": 105,
+          "right": true
+        },
+        {
+          "click_slot": 3
+        },
+        {
+          "click_slot": 104,
+          "right": true
+        },
+        {
+          "click_slot": 4
+        },
+        {
+          "click_slot": 107,
+          "right": true
+        },
+        {
+          "wait": 5
+        },
+        {
+          "expect_slot": [
+            200,
+            "power_converters:oil_fabricator",
+            "==1"
+          ]
+        },
+        {
+          "click_slot": 200
+        },
+        {
+          "click_slot": 8
+        },
+        {
+          "wait": 5
+        },
+        {
+          "ctl": [
+            "close"
+          ]
+        },
+        {
+          "wait": 5
+        }
+      ],
+      "with": [
+        "buildrust",
+        "inrustrialcraft_2"
+      ]
+    }
+  ]
+}

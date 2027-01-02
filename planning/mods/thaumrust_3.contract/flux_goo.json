@@ -1,0 +1,1238 @@
+{
+  "shape": "full",
+  "facing": "none",
+  "faces": {
+    "all": "thaumcraft/resources/at_fluxgoo.png#0"
+  },
+  "gui": null,
+  "energy": null,
+  "scenarios": [
+    {
+      "name": "flux_goo: one layer does not slow a walker, four do, eight nearly halve the speed",
+      "level": 3,
+      "area": [
+        5,
+        24
+      ],
+      "covers": [
+        "slows what stands in it, more with each layer"
+      ],
+      "java": "BlockFluxGoo#a:46-53: motion x (1 - 0.1 x meta) a tick. Steady walking speed is a / (1 - 0.546 f), so f 1, 0.7, 0.3 give 1, 0.74, 0.54 of it; a little less where the walker touches two cells at once",
+      "steps": [
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 minecraft:air replace thaumrust_3:flux_goo"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "walk_speed": 3,
+          "save": "bare"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 minecraft:air replace thaumrust_3:flux_goo"
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 thaumrust_3:flux_goo[layers=1]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "walk_speed": 3,
+          "save": "one"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 minecraft:air replace thaumrust_3:flux_goo"
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 thaumrust_3:flux_goo[layers=4]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "walk_speed": 3,
+          "save": "four"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 minecraft:air replace thaumrust_3:flux_goo"
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 thaumrust_3:flux_goo[layers=8]"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "walk_speed": 3,
+          "save": "eight"
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "expect_value": "$bare > 3"
+        },
+        {
+          "expect_value": "$one >= $bare * 0.95"
+        },
+        {
+          "expect_value": "$four <= $bare * 0.85"
+        },
+        {
+          "expect_value": "$four >= $bare * 0.55"
+        },
+        {
+          "expect_value": "$eight <= $bare * 0.65"
+        },
+        {
+          "expect_value": "$eight >= $bare * 0.4"
+        },
+        {
+          "expect_value": "$eight < $four * 0.9"
+        },
+        {
+          "command": "fill ~-2 ~ ~-1 ~2 ~ ~22 minecraft:air replace thaumrust_3:flux_goo"
+        }
+      ],
+      "for": [
+        "flux_goo"
+      ]
+    },
+    {
+      "name": "flux_goo: broken in survival it drops nothing",
+      "level": 3,
+      "covers": [
+        "drops nothing"
+      ],
+      "java": "BlockFluxGoo#a:71-73 (quantity 0)",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "hold": "minecraft:netherite_pickaxe[enchantments={\"minecraft:efficiency\":5}]"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "break": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            0,
+            0
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 6
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:flux_goo",
+            "==0"
+          ]
+        },
+        {
+          "command": "gamemode creative"
+        }
+      ],
+      "for": [
+        "flux_goo"
+      ]
+    },
+    {
+      "name": "flux_goo: eight layers over air shrink a layer at a time and are lost on bare ground",
+      "level": 4,
+      "covers": [
+        "falls a layer at a time through air"
+      ],
+      "java": "BlockFluxGoo#tryToFall:138-159, #r_:161 (every 5 ticks), EntityFallingFluxGoo#j_:57-112 (a layer landing on ground goo cannot fall into is gone)",
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            5,
+            1,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "wait": 12
+        },
+        {
+          "expect_block": [
+            1,
+            5,
+            1,
+            "layers\\W+[1-7]\\b"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            1,
+            5,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_blocks": [
+            1,
+            1,
+            1,
+            1,
+            5,
+            1,
+            "thaumrust_3:flux_goo",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 8
+        }
+      ],
+      "for": [
+        "flux_goo"
+      ]
+    },
+    {
+      "name": "flux_goo: three layers falling on two make five, from a height and from right above; full goo takes none",
+      "level": 4,
+      "area": [
+        6,
+        3
+      ],
+      "covers": [
+        "adds falling layers to the goo below it"
+      ],
+      "java": "EntityFallingFluxGoo#j_:81-107 (total = meta + 1), BlockFluxGoo#canFallBelow:165-182 (meta 7 holds)",
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "thaumrust_3:flux_goo[layers=2]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            4,
+            1,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "thaumrust_3:flux_goo[layers=2]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            1,
+            1,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            1,
+            "layers\\W+5\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            0,
+            4,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            1,
+            "layers\\W+5\\b"
+          ]
+        },
+        {
+          "ctl": [
+            "command",
+            "execute if block {x} {y} {z} minecraft:air"
+          ],
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "expect": "Test passed"
+        },
+        {
+          "expect_block": [
+            4,
+            0,
+            1,
+            "layers\\W+8\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            1,
+            1,
+            "layers\\W+3\\b"
+          ]
+        }
+      ],
+      "for": [
+        "flux_goo"
+      ]
+    },
+    {
+      "name": "flux_goo B: a walker is not slowed by 1 layer, is by 4, and keeps about half his pace in 8 [b]",
+      "level": 3,
+      "covers": [
+        "slows what stands in it, more with each layer"
+      ],
+      "area": [
+        3,
+        14
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "bare0"
+        },
+        {
+          "key": "w",
+          "seconds": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "bare1"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG"
+              ]
+            ],
+            "key": {
+              "G": "thaumrust_3:flux_goo[layers=1]"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            5,
+            "flux_goo\\[.*layers=1\\b"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "one0"
+        },
+        {
+          "key": "w",
+          "seconds": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "one1"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG"
+              ]
+            ],
+            "key": {
+              "G": "thaumrust_3:flux_goo[layers=4]"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            5,
+            "flux_goo\\[.*layers=4\\b"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "four0"
+        },
+        {
+          "key": "w",
+          "seconds": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "four1"
+        },
+        {
+          "build": {
+            "layers": [
+              [
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG",
+                "GGG"
+              ]
+            ],
+            "key": {
+              "G": "thaumrust_3:flux_goo[layers=8]"
+            },
+            "at": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            5,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "tp": [
+            1,
+            0,
+            0.5
+          ]
+        },
+        {
+          "look": [
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "eight0"
+        },
+        {
+          "key": "w",
+          "seconds": 1.5
+        },
+        {
+          "wait": 10
+        },
+        {
+          "state": "position.2",
+          "save": "eight1"
+        },
+        {
+          "expect_value": "abs($bare1 - $bare0) >= 3"
+        },
+        {
+          "expect_value": "abs($one1 - $one0) >= abs($bare1 - $bare0) * 0.92"
+        },
+        {
+          "expect_value": "abs($four1 - $four0) <= abs($bare1 - $bare0) * 0.88"
+        },
+        {
+          "expect_value": "abs($four1 - $four0) >= abs($bare1 - $bare0) * 0.45"
+        },
+        {
+          "expect_value": "abs($eight1 - $eight0) <= abs($four1 - $four0) * 0.92"
+        },
+        {
+          "expect_value": "abs($eight1 - $eight0) <= abs($bare1 - $bare0) * 0.65"
+        },
+        {
+          "expect_value": "abs($eight1 - $eight0) >= abs($bare1 - $bare0) * 0.35"
+        }
+      ]
+    },
+    {
+      "name": "flux_goo B: broken in survival it leaves nothing, dirt broken after it leaves one dirt [b]",
+      "level": 3,
+      "covers": [
+        "drops nothing"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival @s"
+        },
+        {
+          "command": "clear @s"
+        },
+        {
+          "command": "kill @e[type=minecraft:item,distance=..12]"
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_entity": [
+            "minecraft:item",
+            "==0"
+          ],
+          "radius": 8
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "command": "execute at @s run tp @e[type=minecraft:item,distance=..8] @s"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_item": [
+            "thaumrust_3:flux_goo",
+            "==0"
+          ]
+        },
+        {
+          "tp": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "minecraft:dirt"
+          ]
+        },
+        {
+          "break": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 5
+        },
+        {
+          "tp": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "wait": 30
+        },
+        {
+          "expect_item": [
+            "minecraft:dirt",
+            "==1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flux_goo B: 8 layers over air go one by one, not at once, and leave nothing on bare ground [b]",
+      "level": 4,
+      "covers": [
+        "falls a layer at a time through air"
+      ],
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            6,
+            1,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "wait": 14
+        },
+        {
+          "expect_block": [
+            1,
+            6,
+            1,
+            "flux_goo\\[.*layers=[2-7]\\b"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            ">=1"
+          ],
+          "radius": 10
+        },
+        {
+          "wait": 100
+        },
+        {
+          "expect_block": [
+            1,
+            6,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            6,
+            2,
+            "thaumrust_3:flux_goo",
+            "==0"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "flux_goo B: it falls into water and fire, and stays whole on a torch and on stone [b]",
+      "level": 4,
+      "covers": [
+        "falls a layer at a time through air"
+      ],
+      "area": [
+        10,
+        4
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            0,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            2,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "minecraft:water"
+          ]
+        },
+        {
+          "setblock": [
+            1,
+            1,
+            1,
+            "thaumrust_3:flux_goo[layers=4]"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            0,
+            1,
+            "minecraft:netherrack"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            1,
+            1,
+            "minecraft:fire"
+          ]
+        },
+        {
+          "setblock": [
+            4,
+            2,
+            1,
+            "thaumrust_3:flux_goo[layers=4]"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            0,
+            1,
+            "minecraft:torch"
+          ]
+        },
+        {
+          "setblock": [
+            6,
+            1,
+            1,
+            "thaumrust_3:flux_goo[layers=4]"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            0,
+            1,
+            "minecraft:stone"
+          ]
+        },
+        {
+          "setblock": [
+            8,
+            1,
+            1,
+            "thaumrust_3:flux_goo[layers=4]"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_block": [
+            1,
+            1,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            4,
+            2,
+            1,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            6,
+            1,
+            1,
+            "flux_goo\\[.*layers=4\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            8,
+            1,
+            1,
+            "flux_goo\\[.*layers=4\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flux_goo B: 3 layers from a height make 2 into 5; 3 on 7 make 8 and the rest is lost [b]",
+      "level": 4,
+      "covers": [
+        "adds falling layers to the goo below it"
+      ],
+      "area": [
+        4,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=2]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=7]"
+          ]
+        },
+        {
+          "wait": 20
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=2\\b"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            5,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "setblock": [
+            2,
+            5,
+            0,
+            "thaumrust_3:flux_goo[layers=3]"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_block": [
+            0,
+            5,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            5,
+            0,
+            "minecraft:air"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=5\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            2,
+            0,
+            0,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            5,
+            0,
+            "thaumrust_3:flux_goo",
+            "==2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flux_goo B: goo set straight on goo sinks into it until it is full, and what is left stays on top [b]",
+      "level": 4,
+      "covers": [
+        "adds falling layers to the goo below it"
+      ],
+      "steps": [
+        {
+          "setblock": [
+            0,
+            0,
+            0,
+            "thaumrust_3:flux_goo[layers=5]"
+          ]
+        },
+        {
+          "setblock": [
+            0,
+            1,
+            0,
+            "thaumrust_3:flux_goo[layers=6]"
+          ]
+        },
+        {
+          "wait": 120
+        },
+        {
+          "expect_block": [
+            0,
+            0,
+            0,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "expect_block": [
+            0,
+            1,
+            0,
+            "flux_goo\\[.*layers=3\\b"
+          ]
+        },
+        {
+          "expect_entity": [
+            "thaumrust_3:falling_flux_goo",
+            "==0"
+          ],
+          "radius": 10
+        }
+      ]
+    },
+    {
+      "name": "flux_goo B: 8 layers on the ground never spread [b]",
+      "level": 4,
+      "covers": [],
+      "area": [
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "setblock": [
+            1,
+            0,
+            1,
+            "thaumrust_3:flux_goo[layers=8]"
+          ]
+        },
+        {
+          "wait": 200
+        },
+        {
+          "expect_block": [
+            1,
+            0,
+            1,
+            "flux_goo\\[.*layers=8\\b"
+          ]
+        },
+        {
+          "expect_blocks": [
+            0,
+            0,
+            0,
+            2,
+            1,
+            2,
+            "thaumrust_3:flux_goo",
+            "==1"
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "flux_goo",
+  "name": "Flux Goo",
+  "java": "BlockFluxGoo"
+}

@@ -1,0 +1,163 @@
+{
+  "type": "item",
+  "sprite": "ee/art/sprites/eqexsheet.png#84",
+  "max_stack": 1,
+  "durability": null,
+  "scenarios": [
+    {
+      "for": [
+        "infernal_armor"
+      ],
+      "name": "infernal_armor explodes (2)",
+      "level": 2,
+      "covers": [
+        "with offensive mode on, the extra key explodes at the wearer with strength 4.0",
+        "the charge key toggles offensive mode while it is worn"
+      ],
+      "steps": [
+        {
+          "equip": "equivalent_rust_2:infernal_armor",
+          "slot": "chest"
+        },
+        {
+          "key": "v",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "summon": "minecraft:zombie",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "nbt": "{NoAI:1b,PersistenceRequired:1b,Health:100f,active_effects:[{id:'minecraft:fire_resistance',duration:-1}],attributes:[{id:'minecraft:max_health',base:100.0},{id:'minecraft:armor',base:0.0}]}"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "before"
+        },
+        {
+          "key": "c",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        },
+        {
+          "data": {
+            "entity": "@e[type=minecraft:zombie,limit=1,sort=nearest]",
+            "path": "Health"
+          },
+          "save": "after"
+        },
+        {
+          "expect_value": "$after < $before"
+        },
+        {
+          "wait": 25
+        },
+        {
+          "key": "v",
+          "seconds": 0.2
+        },
+        {
+          "wait": 5
+        }
+      ]
+    },
+    {
+      "for": [
+        "infernal_armor"
+      ],
+      "name": "infernal_armor reduces other damage (2)",
+      "level": 2,
+      "covers": [
+        "worn on the chest, reduces damage by 30%, up to 375 points"
+      ],
+      "steps": [
+        {
+          "command": "difficulty easy"
+        },
+        {
+          "command": "item replace entity @s armor.head with air"
+        },
+        {
+          "command": "item replace entity @s armor.chest with air"
+        },
+        {
+          "command": "item replace entity @s armor.legs with air"
+        },
+        {
+          "command": "item replace entity @s armor.feet with air"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:infernal_armor",
+          "slot": "chest"
+        },
+        {
+          "damage": 10,
+          "type": "minecraft:generic",
+          "save": "worn"
+        },
+        {
+          "expect_value": "$worn <= $bare * 0.70"
+        }
+      ]
+    },
+    {
+      "for": [
+        "infernal_armor"
+      ],
+      "name": "infernal_armor worn, gives fire immunity #1 (2)",
+      "level": 2,
+      "covers": [
+        "worn, gives fire immunity"
+      ],
+      "steps": [
+        {
+          "command": "gamemode survival"
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:on_fire",
+          "save": "bare"
+        },
+        {
+          "equip": "equivalent_rust_2:infernal_armor",
+          "slot": "chest"
+        },
+        {
+          "wait": 5
+        },
+        {
+          "damage": 4,
+          "type": "minecraft:on_fire",
+          "save": "guarded"
+        },
+        {
+          "expect_value": "$bare > 0"
+        },
+        {
+          "expect_value": "$guarded < 1"
+        }
+      ]
+    }
+  ]
+}

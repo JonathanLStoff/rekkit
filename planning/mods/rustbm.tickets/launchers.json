@@ -1,0 +1,226 @@
+{
+ "tickets": [
+  {
+   "key": "launchers-machine-block",
+   "title": "Shared machine block and item (placement, facing, wrench, redstone, break)",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 150,
+   "covers": [],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: machine block"
+   ],
+   "java": [
+    "BJiQi#canBePlacedAt",
+    "BJiQi#onMachineActivated",
+    "BJiQi#isBeingPowered",
+    "IBJiQi#placeBlockAt",
+    "BJiQi#getJiQiID"
+   ],
+   "after": [
+    "contracts-launchers-a",
+    "contracts-launchers-b",
+    "base-multiblock-filler",
+    "base-electric"
+   ],
+   "description": "Build the one machine block for the seven kinds and its 13-damage item: canBePlacedAt by metadata, facing from yaw, tier from damage, right click and wrench to the tile (tools pass through), redstone to receptors, break drops the item and clears multiblock cells. Keep the d() axis quirk and name it. Done: make contract-check clean for machine and machine_item; their level 1, 3 and 5 scenarios pass. (There is no block `machine`: each of the 13 machines is its own block and item; the shared rules apply to all.)"
+  },
+  {
+   "key": "launchers-platform",
+   "title": "Launcher platform: 3x3 multiblock, missile slot, launch",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "launcher_platform_t1",
+    "launcher_platform_t2",
+    "launcher_platform_t3"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: platform"
+   ],
+   "java": [
+    "TFaSheDi#g",
+    "TFaSheDi#setMissile",
+    "TFaSheDi#launchMissile",
+    "TFaSheDi#shiTaiYuan",
+    "TFaSheDi#onCreate",
+    "TFaSheDi#onDestroy"
+   ],
+   "after": [
+    "launchers-machine-block",
+    "contracts-launchers-a",
+    "contracts-launchers-b"
+   ],
+   "description": "Build the platform for three tiers: the 7-cell multiblock, one missile slot (ItDaoDan or ItTeBieDaoDan), the missile sync, range by tier (min 10, far limit by tier), launchMissile with the frame's inaccuracy. The flight itself is the missiles slice; call its spawn API only. Done: make contract-check clean for launcher_platform_t1..t3; levels 1, 3 and 5 pass."
+  },
+  {
+   "key": "launchers-support-frame",
+   "title": "Launcher support frame: inaccuracy and multiblock cells",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "launcher_support_frame_t1",
+    "launcher_support_frame_t2",
+    "launcher_support_frame_t3"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: support frame"
+   ],
+   "java": [
+    "TFaSheJia#getInaccuracy",
+    "TFaSheJia#onCreate",
+    "TFaSheJia#onDestroy"
+   ],
+   "after": [
+    "launchers-platform",
+    "contracts-launchers-a",
+    "contracts-launchers-b"
+   ],
+   "description": "Build the support frame for three tiers: 3-tall placement with ground under it, two cells above, inaccuracy 15/7/0, clear its cells on break. No GUI. Done: make contract-check clean for launcher_support_frame_t1..t3; levels 1, 3 and 5 pass."
+  },
+  {
+   "key": "launchers-control-panel",
+   "title": "Launcher control panel: link, energy, redstone, packets, status",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 180,
+   "covers": [
+    "launcher_control_panel_t1",
+    "launcher_control_panel_t2",
+    "launcher_control_panel_t3",
+    "launcher_computer_peripheral"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: control panel",
+    "### Launchers: computer peripheral"
+   ],
+   "java": [
+    "TFaSheShiMuo#g",
+    "TFaSheShiMuo#canLaunch",
+    "TFaSheShiMuo#launch",
+    "TFaSheShiMuo#getStatus",
+    "TFaSheShiMuo#getMaxJoules",
+    "TFaSheQi#callMethod"
+   ],
+   "after": [
+    "launchers-support-frame",
+    "contracts-launchers-a",
+    "contracts-launchers-b"
+   ],
+   "description": "Build the control panel for three tiers: link to the platform, energy store 400000/60000/800000 J at 120/240/480 V (40 J per EU), redstone pulse launch, status texts, packets 0 to 3, the seven computer methods. Frequency storage uses the frequency slice API. Done: make contract-check clean for launcher_control_panel_t1..t3; levels 1, 3, 4 and 6 pass."
+  },
+  {
+   "key": "launchers-cruise",
+   "title": "Cruise launcher: slots, battery charge, aim, launch",
+   "role": "domain-builder-pro",
+   "step": 3,
+   "effort_k": 190,
+   "covers": [
+    "cruise_launcher"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: cruise launcher"
+   ],
+   "java": [
+    "TXiaoFaSheQi#g",
+    "TXiaoFaSheQi#setMissile",
+    "TXiaoFaSheQi#canLaunch",
+    "TXiaoFaSheQi#launch",
+    "TXiaoFaSheQi#onActivated"
+   ],
+   "after": [
+    "launchers-control-panel",
+    "contracts-launchers-a",
+    "contracts-launchers-b",
+    "contraption-disrupter-logic"
+   ],
+   "description": "Build the cruise launcher: missile slot 0 and battery slot 1, battery charge at 1% per tick, aim yaw and pitch easing, cruise missile sync and launch (tier <= 3, not too close, 8 blocks), exposed slot 0 only, insert from hand. The flight is the missiles slice. Done: make contract-check clean for cruise_launcher; levels 1, 3, 4 and 6 pass."
+  },
+  {
+   "key": "launchers-registry",
+   "title": "Launcher registry: live launchers by area",
+   "role": "domain-builder",
+   "step": 3,
+   "effort_k": 100,
+   "covers": [
+    "launcher_registry"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: registry"
+   ],
+   "java": [
+    "FaSheQiGuanLi#naFaSheQiInArea",
+    "FaSheQiGuanLi#qingLiFaSheQi",
+    "FaSheQiGuanLi#jiaFaSheQi"
+   ],
+   "after": [
+    "launchers-cruise",
+    "contraption-disrupter-logic"
+   ],
+   "description": "Build the launcher registry: add, purge all dead entries in one pass (fixed desync), strict area query. Frequency lookup uses frequency.rs from the frequency ticket and does not edit it. Done: levels 3 and 5 pass for the registry."
+  },
+  {
+   "key": "launchers-screens",
+   "title": "Launcher screens: platform, control panel, cruise GUI",
+   "role": "hook-engineer",
+   "step": 3,
+   "effort_k": 170,
+   "covers": [
+    "launcher_platform_t1",
+    "launcher_platform_t2",
+    "launcher_platform_t3",
+    "launcher_control_panel_t1",
+    "launcher_control_panel_t2",
+    "launcher_control_panel_t3",
+    "cruise_launcher"
+   ],
+   "files": [
+    "mods/icbm/src/launcher.rs",
+    "mods/icbm/hooks/src/glue/launcher.rs"
+   ],
+   "spec": [
+    "### Launchers: screens"
+   ],
+   "java": [
+    "GFaSheShiMuo#A_",
+    "GFaSheShiMuo#drawForegroundLayer",
+    "GXiaoFaSheQi#A_",
+    "GXiaoFaSheQi#c",
+    "CFaShiDi#b",
+    "CXiaoFaSheQi#b"
+   ],
+   "after": [
+    "launchers-registry",
+    "launchers-platform",
+    "launchers-control-panel",
+    "launchers-cruise"
+   ],
+   "description": "Build the three screens from the layout in the spec: platform slot and shift-click, control panel text fields by tier, cruise slots and shift-click, live status and energy text. Done: the three GUIs show the Java layout; make contract-check clean for the GUI slots of the covered ids; level 4 passes."
+  }
+ ]
+}
